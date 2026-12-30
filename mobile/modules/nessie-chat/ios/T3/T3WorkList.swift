@@ -5,7 +5,6 @@ import SwiftUI
 struct T3WorkList: View {
   let row: T3Row
   let model: T3SessionModel
-  let openThread: (String) -> Void
 
   var body: some View {
     Group {
@@ -26,7 +25,7 @@ struct T3WorkList: View {
     VStack(alignment: .leading, spacing: 1) {
       ForEach(row.rows ?? []) { line in
         switch line.kind {
-        case "subagent": T3Subagent(row: line, openThread: openThread)
+        case "subagent": T3Subagent(row: line)
         case "more":
           Button { model.toggle(line.group ?? "") } label: {
             Text(line.label ?? "").t3Text(.label, .regular, .muted)

@@ -82,6 +82,12 @@ export function createNativeDevFixture() {
       if (result instanceof Response) {
         return route.fulfill({ status: result.status, body: await result.text(), contentType: 'application/json' })
       }
+      // This ticket and the independently authorised list both name the Studio Mac thread.
+      if (pathname.endsWith('/t3-nes-413-implement/log') && result?.data?.session) {
+        const session = { ...result.data.session, machine: { id: machines.machines[0].id, label: machines.machines[0].label },
+          openUrl: 'https://app.t3.codes/threads/30000000-0000-4000-8000-000000000001/proof-review' }
+        return route.fulfill({ json: { data: { ...result.data, session } } })
+      }
       if (result !== undefined) return route.fulfill({ json: result })
       return route.fulfill({ status: 404, json: { error: { code: 'NOT_FOUND', message: 'Not found.' } } })
     }
@@ -180,13 +186,13 @@ function createSteeringSession([machine, other]) {
     respond(path, request, empty) {
       const method = request.method()
       const selected = new URL(request.url()).searchParams.get('executorId')
-      if (path === list && method === 'GET') return { json: { data: empty || (selected && selected !== machine.id) ? [] : [{
+      if (path === list && method === 'GET') return { json: { data: empty ? [] : [{
         executorId: machine.id, label: machine.label, enabled: true, available: true, serviceOnly: false,
         snapshot: { environmentId, rows: [row], more: false },
       }, {
         executorId: other.id, label: other.label, enabled: true, available: true, serviceOnly: false,
         snapshot: { environmentId: otherEnvironment, rows: otherRows, more: false },
-      }] } }
+      }].filter(item => !selected || item.executorId === selected) } }
       if (!empty && example.owns(path)) return example.respond(path, request)
       if (!empty && path.startsWith(otherPath) && method === 'GET') {
         const item = otherRows.find(entry => otherPath + entry.id === path)

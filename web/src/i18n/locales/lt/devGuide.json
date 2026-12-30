@@ -9,7 +9,6 @@
       "Skiltyje „Dev“ atverkite darbą ir pasirinkite darbo eigas. Pradėkite nuo šablono arba tuščios drobės. Palieskite žingsnį, kad jį pakeistumėte. Išsaugokite juodraštį ir paskelbkite versiją. Bilieto planą keiskite jo priklausomybių skiltyje.",
       "Atidarykite <strong>Dev</strong> pagrindinėje šoninėje juostoje, po <strong>Projektai</strong>. Atsiveria puslapis <strong>Darbas</strong>.",
       "Dev meniu yra septyni puslapiai: <strong>Darbas</strong>, <strong>Mašinos</strong>, <strong>Seansai</strong>, <strong>Builderella</strong>, <strong>Nesėkmingas CI</strong>, <strong>DeepTest</strong> ir <strong>Modelių nuostatos</strong>, tada <strong>Reikia jūsų</strong> ir <strong>Užduotys vykdomos</strong>, kiekviena užduotis – atskiroje eilutėje. Jūsų T3 Code seansai yra po jų, skiltyje <strong>T3 Sessions</strong>; paspauskite ją, kad atidarytumėte ar uždarytumėte sąrašą.",
-      "„iOS“ ir „Android“ atverkite „Dev“ ir palieskite <strong>Seansai</strong>, esantį po <strong>Mašinos</strong>. Sąrašas ir kiekvienas seansas atrodo taip pat kaip „T3 Code“. Ieškokite arba filtruokite pagal kompiuterį ar projektą, o eilutę braukite arba palaikykite, kad ją sutvarkytumėte. Seanse baigtas darbas suskleidžiamas į vieną eilutę, o įrankių iškvietos lieka paslėptos, kol jas paliečiate. Palieskite modelį po žinute, kad jį pakeistumėte, pažymėtumėte mėgstamus ar nustatytumėte jo parinktis. Mėgstamiems ir parinktims reikia naujausios „Nessie Computer“ versijos. Kol agentas dirba, mygtukas „Siųsti“ jį nukreipia. Palaikykite „Siųsti“, kad žinutė lauktų kito ėjimo.",
       "Mašinos puslapis atveriamas iš jos eilutės puslapyje <strong>Mašinos</strong>. Jame yra skirtukai <strong>Stebėjimas</strong>, <strong>Kompiuterių seansai</strong> ir <strong>Prieinamumas</strong>, o viršuje – <strong>Pristabdyti visą darbą</strong>. <strong>Stebėjimas</strong> grafike rodo procesoriaus ir vaizdo plokštės apkrovą per pastarąsias 60 sekundžių; telefono ir planšetės programėlėse palieskite grafiką, kad pamatytumėte konkretaus momento reikšmę.",
       "Jei nuoroda į kompiuterį neveikia, grįžkite į įrenginių sąrašą ir pasirinkite kompiuterį ten."
     ]
@@ -21,6 +20,12 @@
       "Kuris nors agentas dirba su užduotimis, pavyzdžiui, CTO agentas su užduočių darbo eiga. <development>Programinės įrangos kūrimas</development> paaiškina, kaip jį nustatyti.",
       "Kad agentai dirbtų per T3 Code, kiekvienas kūrėjas prijungia savo T3 Code. Žr. toliau <connect>Prijunkite T3 Code</connect>."
     ]
+  },
+  "sessions": {
+    "title": "„T3 Code“ seansai",
+    "read": "„iOS“ ir „Android“ atverkite „Dev“ ir palieskite <strong>Seansai</strong>, esantį po <strong>Mašinos</strong>. Sąrašas ir kiekvienas seansas atrodo taip pat kaip „T3 Code“. Ieškokite arba filtruokite pagal kompiuterį ar projektą, o eilutę braukite arba palaikykite, kad ją sutvarkytumėte. Seanse baigtas darbas suskleidžiamas į vieną eilutę, o įrankių iškvietos lieka paslėptos, kol jas paliečiate. Palieskite modelį po žinute, kad jį pakeistumėte, pažymėtumėte mėgstamus ar nustatytumėte jo parinktis. Mėgstamiems ir parinktims reikia naujausios „Nessie Computer“ versijos. Kol agentas dirba, mygtukas „Siųsti“ jį nukreipia. Palaikykite „Siųsti“, kad žinutė lauktų kito ėjimo.",
+    "follow": "Palieskite agentų skaičių ir pasirinkite giją. Rodyklė šalia įrankio iškvietimo atveria giją, kurią perskaitė įrankis. Paspaudę Atgal grįšite prie juodraščio. Jei norite atverti seansą kitame kompiuteryje, palieskite + ir pasirinkite Kompiuteriai. Mėgstami modeliai sinchronizuojami su „T3 Code“ kompiuteryje, kuriame vyksta seansas.",
+    "latest": "Slinkite aukštyn, kad perskaitytumėte ankstesnes žinutes. Norėdami grįžti prie naujausio atsakymo, palieskite rodyklę žemyn."
   },
   "t3": {
     "title": "Kas yra T3 Code",
@@ -58,7 +63,7 @@
       "Jei seansas jūsų laukia, apie tai praneša įspėjimas viršuje. T3 Code seanso atveju spauskite <strong>Atsakyti T3 Code</strong> ir atsakykite ten. Nessie Computer seanso atveju spauskite <strong>Atsakyti</strong> ir atsakykite jo puslapyje skiltyje Dev.",
       "Skiltyje <strong>Dirba su ja</strong> kiekviena eilutė yra vienas kodavimo seansas: <strong>Pagrindinis seansas</strong>, <strong>Peržiūros seansas</strong> arba <strong>Pagalbinis seansas</strong>, su būsena, mašina ir modeliu.",
       "Atidarykite T3 Code seansą ir perskaitykite, ką jis padarė: jūsų nurodymus, agento žinutes ir kiekvieną paleistą įrankį; <strong>Rodyti išvestį</strong> parodo rezultatą. Slenkant aukštyn „T3 Code“ seanse, senesnės žinutės įkeliamos automatiškai.",
-      "Norėdami atsakyti seansui ar pakeisti jo kryptį, spauskite <strong>Atidaryti T3 Code</strong>.",
+      "Norėdami atsakyti seansui ar pakeisti jo kryptį, spauskite <strong>Atidaryti T3 Code</strong>. „iOS“ ir „Android“ įrenginiuose seansą galite atverti ir tiesiai iš užduoties žurnalo, jei turite prieigą prie seanso tame kompiuteryje.",
       "<strong>Panaudoti žetonai</strong> rodo, ką kiekvienas modelis perskaitė ir parašė šios užduoties T3 Code seansuose ir kiek vykdymų nepavyko arba buvo paleisti iš naujo. „Mažiausiai“ reiškia, kad apie dalį naudojimo nepranešta. Skaičiams reikia atnaujinto Nessie Computer mašinoje, kurioje veikia T3 Code. Skiltyje atskiriami <strong>Nessie agentai</strong> (nurodant, už ką apmokestina Nessie, palyginti su asmeninėmis prenumeratomis ar vietiniais kompiuteriais) ir <strong>išoriniai kodavimo įrankiai</strong> (T3 Code seansai ir jų deleguoti subagentai pagal tiekėją ir modelį, už kuriuos Nessie neapmokestina).",
       "Apačioje <strong>Kas įvyko</strong> išvardija užduoties įvykius, naujausius pirma. Viršuje <strong>Atidaryti užduotį</strong> ir <strong>Atidaryti darbo pokalbį</strong> nuveda į užduotį jos lentoje ir į agento pokalbį apie ją."
     ],

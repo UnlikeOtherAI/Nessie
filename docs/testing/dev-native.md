@@ -38,11 +38,21 @@ project directory hides tickets and a failed fleet refresh offers a retry.
 
 ### Find and read a T3 Code session
 
-On both platforms open Dev with sessions on two computers. Check that **T3 Sessions** opens first and the search field has space on both sides. Collapse the list and check that **Work and tools** still opens Work and the machine list. Expand the list again. In the installed-app fixture, search for `fix/cart`, switch to Studio Mac for an empty result and clear the search. Filter by project and check the 17 archived editions under Store. On a computer you can manage, swipe a row for Settle and Snooze. A read-only row must offer no swipe changes. Switch teams and check that the prior search and rows are gone.
+On both platforms open **Dev → Sessions** below **Machines** with sessions on two computers. Check the badge for sessions that need you. Go Back to Dev and confirm that Work and Machines are still reachable. Open Sessions again. In the installed-app fixture, search for `fix/cart`, switch to Studio Mac for an empty result and clear the search. Filter by project and check the 17 archived editions under Store. On a computer you can manage, swipe a row for Settle and Snooze. A read-only row must offer no swipe changes. Switch teams and check that the prior search and rows are gone.
 
 Compare project initials in the menu and Work list with T3 Code. Check that an explicit icon colour wins, repeated projects keep their colour across statuses and filters, and emoji keep their artwork. Check an older row with initials and no colour as well.
 
-Open a session marked **Input** while a run is active. Check that the header also shows **Input**. Check files and changes from the header, then dismiss the sheet. Tap the provider icon to choose a model. Type a draft and check that the clock labelled Queue appears inside the composer without adding a row. Stop the run. Check the draft survives and reopen the model picker to verify the selection. Read across a user message and a Markdown reply, copy the reply, scroll back and tap the down arrow to reach the latest message. Check that multiline user bubbles end at the trailing margin. In a fresh running session tap the clock, retry the simulated lost receipt and check that only one queued message arrived.
+Open a session marked **Input** while a run is active. Check that the header also shows **Input**. Check files and changes from the header, then dismiss the sheet. Tap the provider icon to choose a model. Type a draft and hold Send to check the queue action. Dismiss the menu without sending. Leave the session, return and check the draft survives. Clear it, stop the run and reopen the model picker to verify the selection. Read across a user message and a Markdown reply, copy the reply, scroll back and tap the down arrow to reach the latest message. Check that multiline user bubbles end at the trailing margin. In a fresh running session use **+ → Queue**, retry the simulated lost receipt and check that only one queued message arrived.
+
+### Follow work and switch computers
+
+Use the installed app with `DEV_NATIVE_FIXTURE=1` on both platforms. Open **Fix the cart total after a discount** and type an unsent draft.
+
+1. Open the finished turn and the two-command group. Expand the failed command, then close the group and check the same line stays in view. Open the running turn and scroll within the large group without moving the whole conversation.
+2. Open **Read 1 thread**. Check the two thoughts and the T3 tool in order. Tap the tool for its output, then its arrow for **Review the print proof** on Studio Mac. Go Back. Tap the wrapped cart notification or **cart review** in the reply for **Check the cart total**. It is read-only. Back should restore the draft.
+3. Close the turn. Tap the agent count and open the live remote child. Check the completed local child as well. Open **+ → Computers**, choose Studio Mac, search for the proof and open it. Check that the original session still shows its own project and draft on return.
+4. Tap the model, star a model from another account and reopen the picker. Check the star in Favourites. Remove it and check again. The Studio Mac example uses the older provider list and must offer no local favourites. Repeat on the main example with `DEV_NATIVE_OLD_COMPUTER=1`.
+5. In the example ticket's implementation log, open the linked session and check Back. Other logs without a matching computer and thread stay readable without a console shortcut.
 
 ### Scroll through a T3 Code session
 
@@ -94,7 +104,7 @@ with the same two values.
   In a debug build, hide Expo's floating tools button (its dev menu, **Tools
   button**): it sits over the bar's trailing control.
 
-The journey: Dev's menu, its **T3 Sessions** section opened and closed, Work (In progress and Done), a ticket that needs you,
+The journey covers Dev’s menu, **Sessions** and Back, Work (In progress and Done), a ticket that needs you,
 its session's log with a tool's output, Back to the menu; Machines, a paused
 machine, Resume work, Pause all work, Sessions at once, a switch, a day's hours;
 the Monitor tab and Back; a ticket's machine under

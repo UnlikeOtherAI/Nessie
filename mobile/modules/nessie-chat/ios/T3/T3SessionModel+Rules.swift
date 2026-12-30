@@ -64,7 +64,8 @@ extension T3SessionModel {
     let epoch = accessEpoch
     let rows = DevExpanded.rows(detail)
     let content: ChatValue = .object([
-      "items": .array(rows), "runs": detail["runs"], "messages": detail["messages"]
+      "items": .array(rows), "runs": detail["runs"], "messages": detail["messages"],
+      "environmentId": detail["environmentId"]
     ])
     let models: ChatValue = .object(["catalog": detail["catalog"], "providers": detail["providers"]])
     let cursor = detail["hasMoreHistory"].yes ? detail["historyCursor"].text : ""
@@ -81,8 +82,9 @@ extension T3SessionModel {
       }
       guard let answer, epoch == accessEpoch else { return }
       drawnDetail = content
+      if drawnModels != models { catalogVersion += 1 }
       drawnModels = models
-      items = Dictionary(rows.map { ($0["sourceItemId"].text, $0) }, uniquingKeysWith: { _, last in last })
+      items = Dictionary(rows.map { ($0.devItemKey, $0) }, uniquingKeysWith: { _, last in last })
       if drawing != answer {
         show()
         drawing = answer
@@ -91,6 +93,7 @@ extension T3SessionModel {
       drawnCursor = cursor
       drawFailed = false
     } catch {
+      guard epoch == accessEpoch else { return }
       drawnDetail = .null
       drawnModels = .null
       if drawing == nil { drawFailed = true }
@@ -102,16 +105,25 @@ extension T3SessionModel {
       "query": .string(query), "toggled": .array(toggled.sorted().map { .string($0) })
     ]
     if let rail { more["rail"] = .string(rail) }
-    return try? await ask("picker", request: more)
+    guard canSend else { return nil }
+    if let answer: T3Picker = try? await ask("picker", request: more) { return answer }
+    // A return to a cached screen can precede the first draw in a new JavaScript session.
+    guard !Task.isCancelled, canSend else { return nil }
+    let models: ChatValue = .object(["catalog": detail["catalog"], "providers": detail["providers"]])
+    return try? await ask("picker", ["models": models], request: more)
   }
 
   func pick(_ key: String) async {
-    guard let choice: T3Choice = try? await ask("pick", ["key": .string(key)]) else { return }
+    let epoch = accessEpoch
+    guard canSend, let choice: T3Choice = try? await ask("pick", ["key": .string(key)]),
+      canSend, epoch == accessEpoch else { return }
     take(choice)
   }
 
   func setOption(_ id: String, _ value: ChatValue) async {
-    guard let choice: T3Choice = try? await ask("option", ["id": .string(id), "value": value]) else { return }
+    let epoch = accessEpoch
+    guard canSend, let choice: T3Choice = try? await ask("option", ["id": .string(id), "value": value]),
+      canSend, epoch == accessEpoch else { return }
     take(choice)
   }
 
@@ -124,20 +136,29 @@ extension T3SessionModel {
     var body: [String: Any] = ["provider": picked["instanceId"].text, "model": picked["model"].text]
     if !picked["options"].items.isEmpty { body["options"] = picked["options"].devJSON }
     // A choice that could not be saved stays here and goes with the next message.
+    let epoch = accessEpoch
     Task { @MainActor in
-      if let result = try? await api.get(path + "/model", "PUT", body), result["saved"].yes { revision += 1 }
+      guard canSend, epoch == accessEpoch else { return }
+      if let result = try? await api.get(path + "/model", "PUT", body), result["saved"].yes,
+        epoch == accessEpoch { revision += 1 }
     }
   }
 
   func star(_ key: String) async {
+    guard canSend, savingStars.insert(key).inserted else { return }
+    let epoch = accessEpoch
+    defer { if epoch == accessEpoch { savingStars.remove(key) } }
     guard let changes: [T3FavoriteChange] = try? await ask("star", ["key": .string(key)]),
-      let first = changes.first else { return }
+      let first = changes.first, canSend, epoch == accessEpoch else { return }
+    if errorKey == "t3Session.errors.favoriteFailed" { errorKey = nil }
     stars[key] = .flag(first.favorite)
     do {
       let result = try await api.get(path + "/favorites", "POST", ["changes": changes.map(\.body)])
+      guard epoch == accessEpoch else { return }
       guard result["saved"].yes else { throw URLError(.badServerResponse) }
       revision += 1
     } catch {
+      guard epoch == accessEpoch else { return }
       stars[key] = nil
       errorKey = "t3Session.errors.favoriteFailed"
     }

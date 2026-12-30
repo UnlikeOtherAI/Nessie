@@ -4,8 +4,8 @@ import Foundation
 struct T3Row: Decodable, Hashable, Identifiable, Sendable {
   let id, kind: String
   var text, at, label, title, summary, badge, problem, above, note, thread, icon, tone, status: String?
-  var driver, elapsed, run, group, item, since, agents, thought: String?
-  var grouped, done, open, failed, live, opens, scheduled: Bool?
+  var driver, elapsed, machine, run, group, item, since, agents, thought, expandedLabel: String?
+  var grouped, done, open, failed, live, opens, scheduled, notification, retry: Bool?
   var files, loads: [String]?
   var from: [T3Mark]?
   var to: T3Mark?
@@ -19,11 +19,11 @@ struct T3Row: Decodable, Hashable, Identifiable, Sendable {
 
 /// The words on the session's own controls, in T3's translations.
 struct T3Labels: Decodable, Hashable, Sendable {
-  let ask, copied, copy, end, less, more, quiet, share, speak, stop, thread: String
+  let agentList, ask, copied, copy, end, less, more, quiet, share, speak, stop, thread: String
 }
 
 struct T3Drawing: Decodable, Hashable, Sendable {
-  let rows: [T3Row]
+  let rows, agentRows: [T3Row]
   let button: T3Mark
   let labels: T3Labels
   var workingSince, agents: String?

@@ -50,7 +50,6 @@
  "\"Context compaction stopped\"": "Komprimace kontextu zastavena",
  "\"Context compaction\"": "Komprimace kontextu",
  "\"Context handed off\"": "Kontext předán",
- "\"Context handoff pending\"": "Čeká se na předání kontextu",
  "\"Context handoff\"": "Předání kontextu",
  "\"Continued\"": "Pokračováno",
  "\"Copied\"": "Zkopírováno",
@@ -298,6 +297,13 @@
    "fileName"
   ]
  ],
+ "[\"Compact threads in the background to avoid pauses (\",[\"providers\"],\").\"]": [
+  "Zkracovat kontext vláken na pozadí, aby nevznikaly prodlevy (",
+  [
+   "providers"
+  ],
+  ")."
+ ],
  "[\"Context compacted \",[\"before\"],\" → \",[\"after\"],\" tokens\"]": [
   "Kontext zkomprimován ",
   [
@@ -536,17 +542,6 @@
   [
    "target"
   ]
- ],
- "[\"Prepare context while the agent works with \",[\"providers\"],\". For \",[\"openCode\"],\", changes apply the next time T3 Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn.\"]": [
-  "Připraví kontext, zatímco agent pracuje s ",
-  [
-   "providers"
-  ],
-  ". U ",
-  [
-   "openCode"
-  ],
-  " se změny projeví, až T3 Code příště spustí server. V testech s Codexem klesly pauzy ze 7–8 sekund asi na 20 ms. Codex vyžaduje vzdálenou komprimaci v2 a změny použije v dalším tahu."
  ],
  "[\"Provider retry stopped (\",[\"progress\"],\")\"]": [
   "Opakování u poskytovatele zastaveno (",

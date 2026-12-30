@@ -7,6 +7,7 @@ struct T3FileChip: Decodable, Hashable, Sendable {
   let label, icon: String
   /// It stands in the text without a link or code around it.
   var bare: Bool?
+  var thread: Bool?
 }
 
 /// Keyed by the link's address without its escapes, or by the words that name the file.
@@ -14,10 +15,12 @@ typealias T3FileChips = [String: T3FileChip]
 
 /// What a link in a session leads to, unless it is a file.
 enum T3Link: Equatable {
-  case web(host: String), app, none
+  case web(host: String), thread, app, none
 
   init(_ url: URL) {
-    if ChatMessageLinks.isWeb(url) {
+    if url.absoluteString.hasPrefix("t3-thread://") || url.absoluteString.hasPrefix("https://app.t3.codes/threads/") {
+      self = .thread
+    } else if ChatMessageLinks.isWeb(url) {
       self = .web(host: url.host?.lowercased() ?? "")
     } else if let path = ChatMessageLinks.appPath(url), !Self.onDisk(path) {
       self = .app
@@ -52,7 +55,8 @@ struct T3Inline {
       let words = String(parsed[run.range].characters)
       let code = run.inlinePresentationIntent?.contains(.code) == true
       let address = run.link.map { $0.absoluteString.removingPercentEncoding ?? $0.absoluteString }
-      if let file = files[address ?? (code ? words : "")], !(run.link.map { T3Link($0) == .app } ?? false) {
+      if let file = files[address ?? (code ? words : "")], file.thread != true,
+         !(run.link.map { T3Link($0) == .app } ?? false) {
         // A name written half in bold is two runs of one link, and still one file.
         if run.link == nil || run.link != last { result = result + chip(file) }
       } else if code || run.link != nil {
@@ -78,7 +82,16 @@ struct T3Inline {
     while let next = paths.compactMap({ path in rest.range(of: path).map { (path, $0) } })
       .min(by: { $0.1.lowerBound < $1.1.lowerBound }) {
       result = result + Text(AttributedString(rest[..<next.1.lowerBound]))
-      if let file = bare[next.0] { result = result + chip(file) }
+      if let file = bare[next.0] {
+        if file.thread == true, let link = URL(string: next.0) {
+          var label = AttributedString(rest[next.1])
+          label.link = link
+          label.foregroundColor = look[.link]
+          result = result + icon(for: link) + Text(label)
+        } else {
+          result = result + chip(file)
+        }
+      }
       rest = AttributedString(rest[next.1.upperBound...])
     }
     return result + Text(rest)
@@ -100,7 +113,7 @@ struct T3Inline {
     case .web(let host):
       piece.foregroundColor = look[.link]
       piece.underlineStyle = Self.known(host) ? nil : .single
-    case .app: piece.foregroundColor = look[.link]
+    case .app, .thread: piece.foregroundColor = look[.link]
     case .none: piece.link = nil
     }
     return piece
@@ -119,6 +132,10 @@ struct T3Inline {
   private static func known(_ host: String) -> Bool { host == "github.com" || host.hasSuffix(".github.com") }
 
   @MainActor private func icon(for link: URL) -> Text {
+    if T3Link(link) == .thread {
+      return Text(Image(systemName: "bubble.left")).font(.system(size: points * 0.85, weight: .medium))
+        .foregroundStyle(look[.link]) + Text("\u{2009}")
+    }
     guard case .web(let host) = T3Link(link), Self.known(host), let image = T3Glyphs.github(points: points)
     else { return Text("") }
     return Text("\(image)\u{2009}").font(.system(size: points)).foregroundStyle(look[.link])

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// What one T3 Code session did for its ticket, oldest first: the instructions it was
 /// given, what the agent said, and each command or tool with how it ended. Read-only:
-/// answering or steering a session happens in T3 Code.
+/// The console opens separately if the computer also lists the session for this person.
 struct DevSessionLogPage: View {
   @Environment(\.openURL) private var openURL
   let api: ChatAPI
@@ -12,6 +12,7 @@ struct DevSessionLogPage: View {
   @State private var revision = 0
   @State private var title = ""
   @State private var openInT3: URL?
+  @State private var console: String?
   /// Earlier pages a person asked for, kept while the newest page re-reads itself.
   @State private var older: [ChatValue] = []
   /// The cursor before the earliest page shown; nil until an earlier page was read.
@@ -40,13 +41,22 @@ struct DevSessionLogPage: View {
               .filter { !$0.isEmpty }.joined(separator: " · "))
               .font(.subheadline).foregroundStyle(.secondary)
           }
-          DevNote(text: devText("log.readOnly"))
+          if let console {
+            NessieButton(devText("ticket.openSession", ["title": session["title"].text]), variant: .plain) {
+              navigate(console)
+            }
+          } else { DevNote(text: devText("log.readOnly")) }
           if session["organize"]["canOrganize"].yes {
             DevOrganizeMenu(
               api: api, subject: .session(session), ticketScope: true,
               navigate: navigate, moved: { revision += 1 },
               label: { NessieIcon(.more).frame(minWidth: 44, minHeight: 44) })
           }
+        }
+        .task(id: [session["openUrl"], session["machine"]["id"]]) {
+          console = nil
+          let route = await T3Destination.ticketRoute(api, session: session)
+          if !Task.isCancelled { console = route }
         }
         .onAppear { adopt(session) }
         .onChange(of: session) { _, next in adopt(next) }

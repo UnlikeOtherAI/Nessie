@@ -12,10 +12,22 @@ struct T3SessionSheet: View {
     DevT3SessionsModel.threadURL(environmentID: model.detail["environmentId"].text, threadID: model.threadID)
   }
 
+  @State private var computer: ChatValue?
+
+  private var title: String {
+    switch kind {
+    case "computers": computer?["label"].text ?? devText("sections.computers")
+    case "agents": model.drawing?.labels.agentList ?? ""
+    default: devWord("t3Session.drawers", kind)
+    }
+  }
+
   private var subject: String {
     let branch = model.session["branch"].text
     let count = model.session["pullRequestCount"].count
     return switch kind {
+    case "agents": model.title
+    case "computers": ""
     case "terminal": model.detail["machineLabel"].text
     case "branches": devDetails(
       branch.isEmpty ? devText("t3Session.drawers.defaultBranch") : branch,
@@ -27,8 +39,14 @@ struct T3SessionSheet: View {
   var body: some View {
     VStack(spacing: 0) {
       HStack(spacing: 12) {
+        if computer != nil {
+          Button { computer = nil } label: {
+            T3Symbol("chevron.left", 17, .medium).foregroundStyle(look[.foreground])
+              .frame(width: 36, height: 44).contentShape(Rectangle())
+          }.buttonStyle(.nessieFade).accessibilityLabel(devText("t3Session.back"))
+        }
         VStack(alignment: .leading, spacing: 0) {
-          Text(devWord("t3Session.drawers", kind)).t3Text(.title, .bold).accessibilityAddTraits(.isHeader)
+          Text(title).t3Text(.title, .bold).accessibilityAddTraits(.isHeader)
           if !subject.isEmpty { Text(subject).t3Text(.small, .regular, .muted).textSelection(.enabled) }
         }.lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
         Button { dismiss() } label: {
@@ -36,7 +54,11 @@ struct T3SessionSheet: View {
             .frame(width: 44, height: 44).contentShape(Circle())
         }.buttonStyle(.plain).t3Glass(look, in: Circle()).accessibilityLabel(L("Close"))
       }.padding(.leading, 17.5).padding(.trailing, 16).padding(.top, 18).padding(.bottom, 8)
-      if kind == "terminal" {
+      if kind == "agents" {
+        T3Agents(model: model)
+      } else if kind == "computers" {
+        T3Computers(model: model, computer: $computer, navigate: navigate)
+      } else if kind == "terminal" {
         VStack(spacing: 0) {
           Button { navigate(DevRoute.machine(model.executorID, view: "sessions")) } label: {
             line("desktopcomputer", devText("t3Session.drawers.openComputer"), "chevron.right")
@@ -65,6 +87,31 @@ struct T3SessionSheet: View {
       Text(words).t3Text(.body).frame(maxWidth: .infinity, alignment: .leading)
       T3Symbol(end, 12, .medium).foregroundStyle(look[.tertiary])
     }.padding(.horizontal, 16).frame(minHeight: 50).contentShape(Rectangle())
+  }
+}
+
+/// A sheet can offer another read and, for files, the full thread on T3 Code.
+struct T3SheetSays: View {
+  @Environment(\.t3Look) private var look
+  let words: String
+  var thread: URL?
+  var again: (() -> Void)?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Text(words).t3Text(.label, .regular, .muted)
+      HStack(spacing: 8) {
+        if let again { Button(action: again) { pill(devText("monitor.retry")) } }
+        if let thread { Link(destination: thread) { pill(devText("ticket.openInT3")) } }
+      }.buttonStyle(.nessieFade)
+    }
+    .padding(.horizontal, 17.5).padding(.top, 12)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+  }
+
+  private func pill(_ words: String) -> some View {
+    Text(words).t3Text(.label, .medium).padding(.horizontal, 18).frame(minHeight: 40)
+      .background(look[.grouped], in: Capsule()).contentShape(Capsule())
   }
 }
 
@@ -126,20 +173,7 @@ private struct T3Inspection: View {
   }
 
   private func says(_ words: String, again: Bool = false) -> some View {
-    VStack(alignment: .leading, spacing: 12) {
-      Text(words).t3Text(.label, .regular, .muted)
-      HStack(spacing: 8) {
-        if again { Button { attempt += 1 } label: { pill(devText("monitor.retry")) } }
-        if let thread { Link(destination: thread) { pill(devText("ticket.openInT3")) } }
-      }.buttonStyle(.nessieFade)
-    }
-    .padding(.horizontal, 17.5).padding(.top, 12)
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-  }
-
-  private func pill(_ words: String) -> some View {
-    Text(words).t3Text(.label, .medium).padding(.horizontal, 18).frame(minHeight: 40)
-      .background(look[.grouped], in: Capsule()).contentShape(Capsule())
+    T3SheetSays(words: words, thread: thread, again: again ? { attempt += 1 } : nil)
   }
 
   private func load() async {

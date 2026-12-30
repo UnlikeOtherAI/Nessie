@@ -3,37 +3,46 @@ import SwiftUI
 /// "Worked for 44m 26s": a finished turn, closed to one line, or the turn at work with a clock that runs.
 struct T3Fold: View {
   @Environment(\.t3Look) private var look
+  @Environment(\.t3ShowAgents) private var showAgents
   let row: T3Row
   let model: T3SessionModel
 
   var body: some View {
     let open = row.open == true
-    Button { model.toggle(row.run ?? "", loads: open ? [] : row.loads ?? []) } label: {
-      HStack(spacing: 8) {
-        if let since = row.since {
-          T3Working(since: since, label: row.label ?? "", model: model)
-        } else if row.label?.isEmpty == false {
-          Text(row.label ?? "").t3Text(.label, .medium, .muted).monospacedDigit().lineLimit(1)
+    HStack(spacing: 8) {
+      if row.since != nil || row.label?.isEmpty == false {
+        Button { model.toggle(row.run ?? "", loads: open ? [] : row.loads ?? []) } label: {
+          HStack(spacing: 8) {
+            if let since = row.since {
+              T3Working(since: since, label: row.label ?? "", model: model)
+            } else {
+              Text(row.label ?? "").t3Text(.label, .medium, .muted).monospacedDigit().lineLimit(1)
+            }
+            if model.loadingRuns.contains(row.run ?? "") { ProgressView().controlSize(.mini) } else if row.opens == true {
+              T3Chevron(open: open, size: 15, sideways: true)
+            }
+            Spacer(minLength: 0)
+          }
+          .frame(minHeight: row.agents == nil && row.opens == true ? 38.5 : 44).contentShape(Rectangle())
         }
-        if model.loadingRuns.contains(row.run ?? "") { ProgressView().controlSize(.mini) } else if row.opens == true {
-          T3Chevron(open: open, size: 15, sideways: true)
-        }
-        Spacer(minLength: 8)
-        if let agents = row.agents {
+        .allowsHitTesting(row.opens == true)
+        .accessibilityRemoveTraits(row.opens == true ? [] : .isButton)
+        .accessibilityAddTraits(open ? .isSelected : [])
+      }
+      if let agents = row.agents {
+        Button { showAgents?() } label: {
           HStack(spacing: 4) {
+            if row.since == nil && row.label?.isEmpty != false { Spacer(minLength: 0) }
             Text(agents).t3Text(.label, .medium, .muted).monospacedDigit().lineLimit(1)
             T3Chevron(open: false, size: 11, sideways: true)
-          }
+          }.frame(minHeight: 44).contentShape(Rectangle())
         }
+        .accessibilityIdentifier("nessie.t3.agents")
       }
-      .padding(.horizontal, 8).frame(minHeight: row.agents == nil && row.opens == true ? 38.5 : 44)
-      .contentShape(Rectangle())
     }
-    .buttonStyle(.nessieFade).allowsHitTesting(row.opens == true)
+    .buttonStyle(.nessieFade).padding(.horizontal, 8)
     .overlay(alignment: .bottom) { Rectangle().fill(look[.border]).frame(height: 0.5) }
     .padding(.bottom, 4)
-    .accessibilityRemoveTraits(row.opens == true ? [] : .isButton)
-    .accessibilityAddTraits(open ? .isSelected : [])
   }
 }
 
@@ -104,8 +113,10 @@ private struct T3WorkLine: View {
       HStack(spacing: 5.25) {
         T3RowSymbol(icon: row.icon ?? "", ink: ink)
           .opacity(row.failed == true && row.tone == nil ? 0.4 : 1)
-        Text(row.label ?? "")
-          .t3Text(.label, row.tone == nil ? .regular : .medium, row.tone == nil ? .muted : ink).lineLimit(1)
+        Text((chevron == true ? row.expandedLabel : nil) ?? row.label ?? "")
+          .t3Text(.label, row.tone == nil ? .regular : .medium, row.tone == nil ? .muted : ink)
+          .lineLimit(row.notification == true || (chevron == true && row.retry == true) ? nil : 1)
+          .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
           .frame(maxWidth: .infinity, alignment: .leading)
       }.modifier(T3Shimmer(live: row.live == true && chevron != true))
       if let chevron { T3Chevron(open: chevron).frame(width: slot) } else { Color.clear.frame(width: slot, height: 1) }
@@ -115,6 +126,7 @@ private struct T3WorkLine: View {
 }
 
 struct T3WorkRow: View {
+  @Environment(\.t3OpenThread) private var openThread
   @Environment(\.t3Look) private var look
   let row: T3Row
   let model: T3SessionModel
@@ -126,16 +138,30 @@ struct T3WorkRow: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      if row.opens == true {
-        Button { model.unfold(row.id) } label: {
-          T3WorkLine(row: row, chevron: open)
-        }.buttonStyle(.nessieFade)
+      if let thread = row.thread, row.notification == true {
+        Button { openThread?(thread) } label: { T3WorkLine(row: row, chevron: nil) }.buttonStyle(.nessieFade)
       } else if row.text != nil || row.tone != nil && row.at != nil {
         T3ErrorLine(row: row)
       } else {
-        T3WorkLine(row: row, chevron: nil)
+        HStack(spacing: 1) {
+          if row.opens == true {
+            Button { model.unfold(row.id) } label: {
+              T3WorkLine(row: row, chevron: open)
+            }.buttonStyle(.nessieFade)
+          } else {
+            T3WorkLine(row: row, chevron: nil)
+          }
+          if let thread = row.thread {
+            Button { openThread?(thread) } label: {
+              T3Symbol("arrow.up.right", 12, .medium).foregroundStyle(look[.muted])
+                .frame(width: 24.5, height: 28).contentShape(Rectangle())
+            }
+            .buttonStyle(.nessieFade).accessibilityLabel(model.drawing?.labels.thread ?? L("Open"))
+            .accessibilityIdentifier("nessie.t3.thread")
+          }
+        }
       }
-      if open { more }
+      if open && row.opens == true { more }
     }
     .contextMenu {
       Button { UIPasteboard.general.string = row.label } label: {
@@ -222,7 +248,8 @@ extension View {
 struct T3Subagent: View {
   @Environment(\.t3Look) private var look
   let row: T3Row
-  let openThread: (String) -> Void
+  @Environment(\.t3OpenThread) private var openThread
+  var inSheet = false
 
   private var ink: T3Look.Ink {
     switch row.tone {
@@ -233,8 +260,30 @@ struct T3Subagent: View {
     }
   }
 
-  var body: some View {
-    let line = HStack(spacing: 5.25) {
+  @ViewBuilder private var line: some View {
+    if inSheet { card } else { compact }
+  }
+
+  private var card: some View {
+    HStack(alignment: .top, spacing: 12) {
+      Circle().fill(look[ink]).frame(width: 8, height: 8).padding(4)
+        .background(look[ink].opacity(0.12), in: Circle()).padding(.top, 3)
+      VStack(alignment: .leading, spacing: 4) {
+        Text(row.label ?? "").t3Text(.body, .medium).lineLimit(2)
+        HStack(spacing: 8) {
+          Text(row.status ?? "").t3Text(.small, .medium, ink)
+          if let elapsed = row.elapsed { Text(elapsed).t3Text(.small, .regular, .muted).monospacedDigit() }
+          if let machine = row.machine { Text(machine).t3Text(.small, .regular, .muted) }
+        }.lineLimit(1)
+        if let summary = row.summary { Text(summary).t3Text(.small, .regular, .muted).lineLimit(3) }
+      }.frame(maxWidth: .infinity, alignment: .leading)
+      if row.thread != nil { T3Chevron(open: false, sideways: true).padding(.top, 5) }
+    }
+    .multilineTextAlignment(.leading).padding(.vertical, 12).padding(.horizontal, 17.5).contentShape(Rectangle())
+  }
+
+  private var compact: some View {
+    HStack(spacing: 5.25) {
       T3ProviderIcon(mark: T3Mark(driver: row.driver ?? "", label: "")).frame(width: 21)
       Text(row.label ?? "").t3Text(.label, .medium).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
       if let elapsed = row.elapsed { Text(elapsed).t3Text(.small, .regular, .muted).monospacedDigit().lineLimit(1) }
@@ -242,9 +291,26 @@ struct T3Subagent: View {
       Circle().fill(look[ink]).frame(width: 7, height: 7)
     }
     .padding(.horizontal, 1.75).frame(minHeight: 28).contentShape(Rectangle())
+  }
+
+  var body: some View {
     if let thread = row.thread {
-      Button { openThread(thread) } label: { line }.buttonStyle(.nessieFade)
+      Button { openThread?(thread) } label: { line }.buttonStyle(.nessieFade)
     } else { line }
+  }
+}
+
+struct T3Agents: View {
+  let model: T3SessionModel
+
+  var body: some View {
+    ScrollView {
+      LazyVStack(spacing: 0) {
+        ForEach(model.drawing?.agentRows ?? []) { row in
+          T3Subagent(row: row, inSheet: true)
+        }
+      }
+    }
   }
 }
 

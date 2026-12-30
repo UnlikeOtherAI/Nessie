@@ -9,7 +9,6 @@
       "Sadaļā Dev atveriet darbu un izvēlieties darbplūsmas. Sāciet ar veidni vai tukšu audeklu. Pieskarieties solim, lai to rediģētu. Saglabājiet melnrakstu un publicējiet versiju. Pieteikuma plānu rediģējiet tā atkarību sadaļā.",
       "Galvenajā sānjoslā zem <strong>Projects</strong> (Projekti) atveriet <strong>Dev</strong>. Tas atveras lapā <strong>Work</strong> (Darbs).",
       "Dev izvēlnē ir septiņas lapas: <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> un <strong>Model preferences</strong>, tad <strong>Nepieciešama jūsu rīcība</strong> un <strong>Tickets in progress</strong> ar vienu rindu katram ticket. Jūsu T3 Code sesijas atrodas zem tām, sadaļā <strong>T3 Sessions</strong>. Nospiediet to, lai atvērtu vai aizvērtu sarakstu.",
-      "iOS un Android ierīcēs atveriet Dev un pieskarieties <strong>Sessions</strong> zem <strong>Machines</strong>. Saraksts un katra sesija izskatās tāpat kā T3 Code. Meklējiet vai filtrējiet pēc datora vai projekta, un pavelciet rindu vai turiet to nospiestu, lai to sakārtotu. Sesijā pabeigtais darbs sakļaujas vienā rindā, un rīku izsaukumi paliek paslēpti, līdz tiem pieskaraties. Pieskarieties modelim zem ziņas, lai to mainītu, atzīmētu izlasi vai iestatītu tā opcijas. Izlasei un opcijām vajadzīgs jaunākais Nessie Computer. Kamēr aģents strādā, Sūtīt to virza. Turiet Sūtīt, lai ziņu ievietotu rindā nākamajam gājienam.",
       "Mašīnas lapa atveras no tās rindas lapā <strong>Machines</strong>. Tajā ir cilnes <strong>Monitor</strong> (Uzraudzība), <strong>Computer sessions</strong> (Datoru sesijas) un <strong>Availability</strong> (Pieejamība), bet augšā — <strong>Pause all work</strong> (Pauzēt visu darbu). <strong>Monitor</strong> grafikā rāda procesora un grafikas kartes noslodzi pēdējās 60 sekundēs; tālruņa un planšetdatora lietotnēs pieskarieties grafikam, lai nolasītu konkrētu brīdi.",
       "Ja saite uz datoru nedarbojas, atgriezieties iekārtu sarakstā un izvēlieties datoru tur."
     ]
@@ -21,6 +20,12 @@
       "Kāds aģents strādā ar uzdevumiem, piemēram, CTO aģents ar uzdevumu darbplūsmu. <development>Izstrāde</development> skaidro, kā to iestatīt.",
       "Lai aģenti strādātu caur T3 Code, katrs izstrādātājs savieno savu T3 Code. Skatiet tālāk <connect>Savienojiet T3 Code</connect>."
     ]
+  },
+  "sessions": {
+    "title": "T3 Code sesijas",
+    "read": "iOS un Android ierīcēs atveriet Dev un pieskarieties <strong>Sessions</strong> zem <strong>Machines</strong>. Saraksts un katra sesija izskatās tāpat kā T3 Code. Meklējiet vai filtrējiet pēc datora vai projekta, un pavelciet rindu vai turiet to nospiestu, lai to sakārtotu. Sesijā pabeigtais darbs sakļaujas vienā rindā, un rīku izsaukumi paliek paslēpti, līdz tiem pieskaraties. Pieskarieties modelim zem ziņas, lai to mainītu, atzīmētu izlasi vai iestatītu tā opcijas. Izlasei un opcijām vajadzīgs jaunākais Nessie Computer. Kamēr aģents strādā, Sūtīt to virza. Turiet Sūtīt, lai ziņu ievietotu rindā nākamajam gājienam.",
+    "follow": "Pieskarieties aģentu skaitam un izvēlieties sarunu. Bultiņa blakus rīka izsaukumam atver sarunu, ko rīks nolasīja. Poga Atpakaļ ļauj atgriezties pie melnraksta. Lai atvērtu sesiju citā datorā, pieskarieties + un izvēlieties Datori. Izlases modeļi tiek sinhronizēti ar T3 Code datorā, kurā darbojas sesija.",
+    "latest": "Ritiniet augšup, lai lasītu vecākas ziņas. Lai atgrieztos pie jaunākās atbildes, pieskarieties lejupvērstajai bultiņai."
   },
   "t3": {
     "title": "Kas ir T3 Code",
@@ -58,7 +63,7 @@
       "Ja sesija gaida jūs, par to vēsta paziņojums augšā. T3 Code sesijai nospiediet <strong>Answer in T3 Code</strong> (Atbildēt T3 Code) un atbildiet tur. Nessie Computer sesijai nospiediet <strong>Answer it</strong> (Atbildēt tai), lai atbildētu tās lapā sadaļā Dev.",
       "Sadaļā <strong>Working on it</strong> katra rinda ir viena kodēšanas sesija: <strong>Main session</strong> (Galvenā sesija), <strong>Review session</strong> (Pārskatīšanas sesija) vai <strong>Helper session</strong> (Palīgsesija) ar stāvokli, mašīnu un modeli.",
       "Atveriet T3 Code sesiju, lai izlasītu, ko tā izdarīja: jūsu norādījumus, aģenta ziņas un katru darbināto rīku; <strong>Show output</strong> (Rādīt izvadi) parāda rezultātu. Ritinot uz augšu T3 Code sesijā, vecākie ziņojumi tiek ielādēti automātiski.",
-      "Lai atbildētu sesijai vai mainītu tās virzienu, nospiediet <strong>Open in T3 Code</strong>.",
+      "Lai atbildētu sesijai vai mainītu tās virzienu, nospiediet <strong>Open in T3 Code</strong>. iOS un Android ierīcēs sesiju var atvērt arī tieši no uzdevuma žurnāla, ja jums ir piekļuve šai sesijai attiecīgajā datorā.",
       "<strong>Tokens used</strong> (Izmantotie tokeni) rāda, ko katrs modelis izlasīja un uzrakstīja šī pieteikuma T3 Code sesijās un cik izpildes neizdevās vai tika restartētas. “At least” (vismaz) nozīmē, ka par daļu lietojuma nav ziņots. Skaitļiem vajadzīgs atjaunināts Nessie Computer mašīnā, kurā darbojas T3 Code. Sadaļā tiek nošķirti <strong>Nessie aģenti</strong> (norādot, par ko Nessie izraksta rēķinu salīdzinājumā ar personīgajiem abonementiem vai lokālajiem datoriem) un <strong>ārējie kodēšanas rīki</strong> (T3 Code sesijas un to deleģētie apakšaģenti pēc pakalpojumu sniedzēja un modeļa, par kuriem Nessie neiekasē maksu).",
       "Apakšā <strong>What happened</strong> (Kas notika) uzskaita uzdevuma notikumus, jaunākos pirmos. Augšā <strong>Open ticket</strong> (Atvērt uzdevumu) un <strong>Open work conversation</strong> (Atvērt darba sarunu) aizved uz uzdevumu tā dēlī un uz aģenta sarunu par to."
     ],

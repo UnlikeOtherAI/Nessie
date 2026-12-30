@@ -11,6 +11,7 @@ let examples: [(String, DevSection)] = [
   ("/dev/builderella?fleet=flt_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", .fleetDashboard),
   ("/dev/work", .work),
   ("/dev/work?view=done", .work),
+  ("/dev/t3/" + task + "/review%2Fcart", .t3Session),
   ("/dev/work/" + task, .ticket),
   ("/dev/work/" + task + "/sessions/" + task, .sessionLog),
   ("/dev/machines", .machines),
@@ -118,6 +119,18 @@ let merged = DevSync.refresh(prior, latest, path: route)
 precondition(merged["messages"].items.map(\.id) == ["m1", "m2", "m3"])
 precondition(merged["messages"].items[1]["text"].text == "edited" && merged["historyCursor"].text == "earlier")
 precondition(DevSync.refresh(merged, prior, path: route)["snapshotSequence"].count == 9)
+// A matching catalogue key saves a download for this session only.
+let favorites = value(#"{"settings":{"favorites":[{"provider":"work","model":"opus"}]}}"#)
+let starred = prior.devReplacing(["catalog": favorites, "catalogKey": .string("one")])
+let same = latest.devReplacing(["catalogKey": .string("one")])
+let held = DevSync.refresh(starred, same, path: route)
+precondition(DevSync.heldCatalog(held) == "one" && held["catalog"] == favorites)
+for update in [["environmentId": ChatValue.string("office")], ["threadId": .string("b")], ["catalogKey": .string("two")]] {
+  precondition(DevSync.heldCatalog(DevSync.refresh(starred, same.devReplacing(update), path: route)).isEmpty)
+}
+let unstarred = latest.devReplacing(["catalog": value(#"{"settings":{"favorites":[]}}"#), "catalogKey": .string("two")])
+precondition(DevSync.refresh(held, unstarred, path: route)["catalog"] == unstarred["catalog"])
+
 // Why the computer could not be read survives the merge that keeps the saved conversation.
 let refused = value("""
   {"environmentId":"one","threadId":"a","messages":[],"bridgeReady":false,
@@ -194,6 +207,13 @@ let withWork = DevExpanded.apply(expandedPage, row: anchor, cursor: "more",
 let resumedWork = DevSync.refresh(withWork, latest.devReplacing(["items": .array([anchor])]), path: route)
 precondition(DevExpanded.rows(resumedWork).map(DevSync.key) == ["a:m2", "a:m4"])
 precondition(DevExpanded.workCursor(anchor, resumedWork["expandedItems"][anchor.devItemKey]).isEmpty)
+
+// An inherited item and a local item can have identical T3 ids.
+let inherited = anchor.devReplacing(["sourceThreadId": .string("parent")])
+let projected = anchor.devReplacing(["id": .string("local-projection")])
+precondition(DevSync.join([inherited], [anchor, projected]).items.map(\.devItemKey)
+  == ["parent:m2", "a:m2", "local-projection"])
+precondition(DevRoute(path: "/dev/t3/" + task + "/review%2Fcart")?.value(3) == "review/cart")
 
 let alert = value("""
   {"kind":"executor_session","executorId":"studio","executorSession":{"sessionId":"paper/one"}}

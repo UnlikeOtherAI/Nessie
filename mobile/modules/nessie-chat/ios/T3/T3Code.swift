@@ -10,7 +10,7 @@ struct T3Code: View {
   var body: some View {
     ScrollView(.horizontal, showsIndicators: false) {
       Text(T3Highlight.colour(text.isEmpty ? " " : text, language: language, look: look))
-        .font(.system(size: 14.4 * look.scale, design: .monospaced)).lineSpacing(4 * look.scale)
+        .font(look.font(.small, mono: true)).lineSpacing(3.5 * look.scale)
         .textSelection(.enabled).fixedSize(horizontal: true, vertical: true).padding(12)
     }
     .frame(maxWidth: .infinity, alignment: .leading)

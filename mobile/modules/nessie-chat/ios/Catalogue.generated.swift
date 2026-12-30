@@ -8,11 +8,11 @@ enum ActivityBodySlot: String, CaseIterable {
   case status, items
 }
 
-enum ChannelControlRole: String, Codable, Hashable {
+enum ChannelControlRole: String, Codable, Hashable, Sendable {
   case choice, status, toggle, link, button, add, remove, inspect, clone, file, send, retry, metric
 }
 
-struct ChannelControl: Codable, Hashable {
+struct ChannelControl: Codable, Hashable, Sendable {
   let id: String
   let role: ChannelControlRole
   let label: String
@@ -25,11 +25,11 @@ struct ChannelControl: Codable, Hashable {
   var trendLabel: String?
 }
 
-enum ChannelPanelLayout: String, Codable, Hashable {
+enum ChannelPanelLayout: String, Codable, Hashable, Sendable {
   case rows, picker, action, tile, metric
 }
 
-struct ChannelPanel: Codable, Hashable {
+struct ChannelPanel: Codable, Hashable, Sendable {
   let id: String
   let label: String
   let controls: [ChannelControl]
@@ -44,7 +44,7 @@ enum SectionListSlot: String, CaseIterable {
   case inbox, starred, projects, channels, dms
 }
 
-struct ConversationSummaryModel: Codable, Hashable {
+struct ConversationSummaryModel: Codable, Hashable, Sendable {
   let title: String
   let preview: String
   let unreadCount: Int
@@ -64,22 +64,22 @@ enum ConversationStackSlot: String, CaseIterable {
   case tabs, transcript, composer
 }
 
-struct FinanceFactGroup: Codable, Hashable {
+struct FinanceFactGroup: Codable, Hashable, Sendable {
   let id: String
   let title: String
   let facts: [FinanceFact]
 }
 
-struct FinanceFact: Codable, Hashable {
+struct FinanceFact: Codable, Hashable, Sendable {
   let label: String
   let value: String
 }
 
-enum FinanceFormControl: String, Codable, Hashable {
+enum FinanceFormControl: String, Codable, Hashable, Sendable {
   case text, decimal, calendar, integer, choice, record, attachment, statement
 }
 
-struct FinanceFormField: Codable, Hashable {
+struct FinanceFormField: Codable, Hashable, Sendable {
   let id: String
   let label: String
   let control: FinanceFormControl
@@ -98,7 +98,7 @@ struct FinanceFormField: Codable, Hashable {
   var input: String?
 }
 
-struct FinanceFormModel: Codable, Hashable {
+struct FinanceFormModel: Codable, Hashable, Sendable {
   let title: String
   let submitLabel: String
   let fields: [FinanceFormField]
@@ -106,12 +106,12 @@ struct FinanceFormModel: Codable, Hashable {
   var notice: String?
 }
 
-struct FinanceOption: Codable, Hashable {
+struct FinanceOption: Codable, Hashable, Sendable {
   let id: String
   let label: String
 }
 
-struct FinanceSummaryModel: Codable, Hashable {
+struct FinanceSummaryModel: Codable, Hashable, Sendable {
   let balances: FinanceTableModel
   let coverage: String
   let asOf: String
@@ -122,32 +122,32 @@ struct FinanceSummaryModel: Codable, Hashable {
   let groups: [FinanceFactGroup]
 }
 
-struct FinanceTableColumn: Codable, Hashable {
+struct FinanceTableColumn: Codable, Hashable, Sendable {
   let id: String
   let label: String
   let numeric: Bool
 }
 
-struct FinanceTableModel: Codable, Hashable {
+struct FinanceTableModel: Codable, Hashable, Sendable {
   let title: String
   let columns: [FinanceTableColumn]
   let rows: [FinanceTableRow]
   let emptyLabel: String
 }
 
-struct FinanceTableRow: Codable, Hashable {
+struct FinanceTableRow: Codable, Hashable, Sendable {
   let id: String
   let cells: [String]
   var openLabel: String?
 }
 
-struct FinanceWorkspaceModel: Codable, Hashable {
+struct FinanceWorkspaceModel: Codable, Hashable, Sendable {
   let title: String
   let actions: [FinanceOption]
   let table: FinanceTableModel
 }
 
-struct InboxTriageRowModel: Codable, Hashable {
+struct InboxTriageRowModel: Codable, Hashable, Sendable {
   let id: String
   let kind: String
   let title: String
@@ -160,7 +160,7 @@ enum ActivityListSlot: String, CaseIterable {
   case filter, list, pagination
 }
 
-struct MailAttachmentPillModel: Codable, Hashable {
+struct MailAttachmentPillModel: Codable, Hashable, Sendable {
   let index: Int
   let filename: String
   let mimeType: String
@@ -169,7 +169,7 @@ struct MailAttachmentPillModel: Codable, Hashable {
   var downloadPath: String?
 }
 
-struct MailFolderRowModel: Codable, Hashable {
+struct MailFolderRowModel: Codable, Hashable, Sendable {
   let id: String
   let role: String
   let title: String
@@ -178,7 +178,7 @@ struct MailFolderRowModel: Codable, Hashable {
   let source: String
 }
 
-struct MailMessageCardModel: Codable, Hashable {
+struct MailMessageCardModel: Codable, Hashable, Sendable {
   let id: String
   let threadId: String
   let fromLabel: String
@@ -192,7 +192,7 @@ struct MailMessageCardModel: Codable, Hashable {
   let attachments: [MailAttachmentPillModel]
 }
 
-struct MailThreadRowModel: Codable, Hashable {
+struct MailThreadRowModel: Codable, Hashable, Sendable {
   let id: String
   let senderName: String
   var senderEmail: String?
@@ -209,7 +209,7 @@ struct MailThreadRowModel: Codable, Hashable {
   var accountScope: String?
 }
 
-struct MenuAccessory: Codable, Hashable {
+struct MenuAccessory: Codable, Hashable, Sendable {
   let label: String
   var text: String?
   var icon: String?
@@ -217,7 +217,7 @@ struct MenuAccessory: Codable, Hashable {
   var progress: Bool?
 }
 
-struct MenuAction: Codable, Hashable {
+struct MenuAction: Codable, Hashable, Sendable {
   let id: String
   let label: String
   var icon: String?
@@ -226,13 +226,13 @@ struct MenuAction: Codable, Hashable {
   var items: [MenuAction]?
 }
 
-struct MenuColumn: Codable, Hashable {
+struct MenuColumn: Codable, Hashable, Sendable {
   let id: String
   let label: String
   let entries: [MenuEntry]
 }
 
-struct MenuCommand: Codable, Hashable {
+struct MenuCommand: Codable, Hashable, Sendable {
   let id: String
   let label: String
   let role: String
@@ -242,7 +242,7 @@ struct MenuCommand: Codable, Hashable {
   var items: [MenuAction]?
 }
 
-struct MenuEntry: Codable, Hashable {
+struct MenuEntry: Codable, Hashable, Sendable {
   let id: String
   let kind: String
   let depth: Int
@@ -278,12 +278,12 @@ enum MenuGroupSlot: String, CaseIterable {
   case header, items
 }
 
-struct MenuMove: Codable, Hashable {
+struct MenuMove: Codable, Hashable, Sendable {
   let label: String
   let target: String
 }
 
-struct MenuReorder: Codable, Hashable {
+struct MenuReorder: Codable, Hashable, Sendable {
   let label: String
   let position: String
   let actions: [MenuMove]
@@ -293,14 +293,14 @@ enum MenuRowContentSlot: String, CaseIterable {
   case leading, title, count, unread, badge, trailing
 }
 
-struct SectionDestination: Codable, Hashable {
+struct SectionDestination: Codable, Hashable, Sendable {
   let id: String
   let section: String
   let title: String
   let path: String
 }
 
-struct TeamPickerRow: Codable, Hashable {
+struct TeamPickerRow: Codable, Hashable, Sendable {
   let id: String
   let title: String
   var detail: String?
@@ -310,7 +310,7 @@ struct TeamPickerRow: Codable, Hashable {
   let busy: Bool
 }
 
-struct TeamPicker: Codable, Hashable {
+struct TeamPicker: Codable, Hashable, Sendable {
   let title: String
   let loading: Bool
   let emptyLabel: String
@@ -326,7 +326,7 @@ struct TeamPicker: Codable, Hashable {
   let busy: Bool
 }
 
-struct UnreadMessageModel: Codable, Hashable {
+struct UnreadMessageModel: Codable, Hashable, Sendable {
   let channelLabel: String
   let preview: String
   let createdAt: String

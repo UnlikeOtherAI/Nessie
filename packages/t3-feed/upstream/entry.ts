@@ -7,8 +7,13 @@ export { buildTraitsTriggerDisplay, getPromptControlledTraits, getTraitSelectCha
 } from '@t3tools/client-runtime/model-traits'
 export { contextCompactionTokenCounts, resolveWorkEntryToolPresentation,
 } from '@t3tools/client-runtime/work-log/presentation'
-export { toolCallLines, turnItemOutputText } from '@t3tools/client-runtime/work-log/item-detail'
-export { resolveHandoffEndpoints, resolveModelSwitchLabel, resolvePendingHandoff } from '@t3tools/client-runtime/handoff'
+export { threadReadTarget, threadActionReference, toolCallLines, turnItemOutputText,
+} from '@t3tools/client-runtime/work-log/item-detail'
+export { notificationChildThreadId } from '@t3tools/client-runtime/state/thread-execution'
+export {
+  bareThreadLinks, guessThreadLinkRef, hostedThreadLink, parseThreadLinkHref, threadLinkCandidates,
+} from '@t3tools/shared/threadLinks'
+export { resolveHandoffEndpoints, resolveModelSwitchLabel } from '@t3tools/client-runtime/handoff'
 export { resolveUserMessageDelivery, resolveUserMessageGrouping, resolveUserMessagePresentation,
 } from '@t3tools/client-runtime/user-message'
 export { formatWholeSecondsDuration } from '@t3tools/shared/orchestrationTimingCopy'

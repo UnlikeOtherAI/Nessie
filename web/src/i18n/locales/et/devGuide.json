@@ -9,7 +9,6 @@
       "Avage jaotises Dev töövaade ja valige töövood. Alustage mallist või tühjalt lõuendilt. Muutmiseks puudutage sammu. Salvestage mustand ja avaldage versioon. Pileti plaani saate muuta selle sõltuvuste all.",
       "Ava põhikülgribal <strong>Dev</strong>, jaotise <strong>Projects</strong> (Projektid) all. See avaneb lehel <strong>Work</strong> (Töö).",
       "Dev-i menüüs on seitse lehte: <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ja <strong>Model preferences</strong>. Järel on <strong>Needs you</strong> ja <strong>Tickets in progress</strong>, kumbki ühe reaga iga ticketi kohta. Sinu T3 Code seansid on nende all jaotises <strong>T3 Sessions</strong>. Loendi avamiseks või sulgemiseks vajuta seda.",
-      "Ava iOS-is või Androidis Dev ja puuduta valikut <strong>Sessions</strong>, mis on valiku <strong>Machines</strong> all. Loend ja iga seanss näevad välja nagu T3 Code’is. Otsi või filtreeri arvuti või projekti järgi ning korrastamiseks nipsa rida või hoia seda all. Seansis volditakse lõpetatud töö üheks reaks ja tööriistakutsed jäävad peidetuks, kuni neid puudutad. Puuduta sõnumi all olevat mudelit, et seda vahetada, lemmikuid märkida või valikuid seada. Lemmikud ja valikud vajavad uusimat Nessie Computerit. Agendi töötamise ajal suunab saatmine teda. Hoia saatmisnuppu all, et panna sõnum järgmise vooru järjekorda.",
       "Masina leht avaneb selle realt lehel <strong>Machines</strong>. Sellel on vahekaardid <strong>Monitor</strong> (Seire), <strong>Computer sessions</strong> (Arvutiseansid) ja <strong>Availability</strong> (Saadavus) ning üleval <strong>Pause all work</strong> (Peata kogu töö). <strong>Monitor</strong> näitab graafikul protsessori ja graafikakaardi kasutust viimase 60 sekundi jooksul; telefoni- ja tahvlirakendustes puuduta graafikut, et näha kindla hetke väärtust.",
       "Kui arvuti link ei tööta, mine tagasi masinate loendisse ja vali arvuti sealt."
     ]
@@ -21,6 +20,12 @@
       "Mõni agent töötab piletitega, näiteks pileti töövooga CTO agent. <development>Arendus</development> selgitab, kuidas selline seadistada.",
       "Et agendid töötaksid T3 Code'i kaudu, ühendab iga arendaja oma T3 Code'i. Vt allpool <connect>Ühenda T3 Code</connect>."
     ]
+  },
+  "sessions": {
+    "title": "T3 Code’i seansid",
+    "read": "Ava iOS-is või Androidis Dev ja puuduta valikut <strong>Sessions</strong>, mis on valiku <strong>Machines</strong> all. Loend ja iga seanss näevad välja nagu T3 Code’is. Otsi või filtreeri arvuti või projekti järgi ning korrastamiseks nipsa rida või hoia seda all. Seansis volditakse lõpetatud töö üheks reaks ja tööriistakutsed jäävad peidetuks, kuni neid puudutad. Puuduta sõnumi all olevat mudelit, et seda vahetada, lemmikuid märkida või valikuid seada. Lemmikud ja valikud vajavad uusimat Nessie Computerit. Agendi töötamise ajal suunab saatmine teda. Hoia saatmisnuppu all, et panna sõnum järgmise vooru järjekorda.",
+    "follow": "Puuduta agentide arvu ja vali vestluslõim. Tööriistakutse kõrval olev nool avab lõime, mida tööriist luges. Nupp Tagasi viib su tagasi mustandi juurde. Seansi avamiseks teises arvutis puuduta + ja vali Arvutid. Lemmikmudelid sünkroonitakse T3 Code’iga arvutis, kus seanss töötab.",
+    "latest": "Varasemate sõnumite lugemiseks keri üles. Viimase vastuse juurde naasmiseks puuduta allanoolt."
   },
   "t3": {
     "title": "Mis on T3 Code",
@@ -58,7 +63,7 @@
       "Kui mõni seanss ootab sind, ütleb seda teade üleval. T3 Code'i seansi puhul vajuta <strong>Answer in T3 Code</strong> (Vasta T3 Code'is) ja vasta seal. Nessie Computeri seansi puhul vajuta <strong>Answer it</strong> (Vasta sellele), et vastata selle lehel Devis.",
       "Jaotises <strong>Working on it</strong> on iga rida üks kodeerimisseanss: <strong>Main session</strong> (Põhiseanss), <strong>Review session</strong> (Ülevaatusseanss) või <strong>Helper session</strong> (Abiseanss), koos oleku, masina ja mudeliga.",
       "Ava T3 Code'i seanss ja loe, mida see tegi: sinu juhised, agendi sõnumid ja iga käivitatud tööriist, tulemuse näitab <strong>Show output</strong> (Näita väljundit). T3 Code’i seansis üles kerides laaditakse vanemad sõnumid automaatselt.",
-      "Seansile vastamiseks või suuna muutmiseks vajuta <strong>Open in T3 Code</strong>.",
+      "Seansile vastamiseks või suuna muutmiseks vajuta <strong>Open in T3 Code</strong>. iOS-is ja Androidis saad seansi avada ka otse ülesande logist, kui sul on selles arvutis seansile juurdepääs.",
       "<strong>Tokens used</strong> (Kasutatud tokenid) näitab, mida iga mudel selle pileti T3 Code’i seanssides luges ja kirjutas ning mitu käitust ebaõnnestus või taaskäivitus. „At least“ (vähemalt) tähendab, et osa kasutusest jäi teatamata. Arvude jaoks peab T3 Code’i käitavas masinas olema ajakohane Nessie Computer. Jaotis eristab <strong>Nessie agente</strong> (näidates, mille eest Nessie arveldab võrreldes isiklike tellimuste või kohalike arvutitega) <strong>välistest kooditööriistadest</strong> (T3 Code’i seansid ja delegeeritud alamagendid pakkuja ja mudeli järgi, mida Nessie ei arvelda).",
       "<strong>What happened</strong> (Mis juhtus) all loetleb pileti sündmused, uusimad eespool. <strong>Open ticket</strong> (Ava pilet) ja <strong>Open work conversation</strong> (Ava töövestlus) üleval viivad piletini selle tahvlil ja agendi vestluseni sellest."
     ],

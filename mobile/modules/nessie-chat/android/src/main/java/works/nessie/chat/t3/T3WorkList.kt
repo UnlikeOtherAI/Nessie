@@ -32,25 +32,25 @@ import works.nessie.ui.NessiePressable
  * opening eighty calls does not push the conversation away.
  */
 @Composable
-internal fun T3WorkList(row: T3Row, model: T3SessionModel, openThread: (String) -> Unit) {
+internal fun T3WorkList(row: T3Row, model: T3SessionModel) {
     val gap = Modifier.fillMaxWidth().padding(bottom = if (row.yes("joined")) 0.dp else 3.5.dp)
     when (row.box) {
-        "tools" -> T3WorkBox(row.rows.size, 256.dp, fadesAbove = true, gap) { T3WorkLines(row, model, openThread) }
+        "tools" -> T3WorkBox(row.rows.size, 256.dp, fadesAbove = true, gap) { T3WorkLines(row, model) }
         "thoughts" -> T3WorkBox(row.rows.size, 336.dp, fadesAbove = false, gap.padding(start = 24.5.dp)) {
             Column(Modifier.padding(vertical = 3.5.dp)) {
                 for (line in row.rows) key(line.id) { T3Thought(line, row.id, model) }
             }
         }
-        else -> Column(gap) { T3WorkLines(row, model, openThread) }
+        else -> Column(gap) { T3WorkLines(row, model) }
     }
 }
 
 @Composable
-private fun T3WorkLines(row: T3Row, model: T3SessionModel, openThread: (String) -> Unit) {
+private fun T3WorkLines(row: T3Row, model: T3SessionModel) {
     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
         for (line in row.rows) key(line.id) {
             when (line.kind) {
-                "subagent" -> T3Subagent(line, openThread)
+                "subagent" -> T3Subagent(line)
                 "more" -> NessiePressable({ model.toggle(line.group, row.id) },
                     Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(start = 28.dp), NessieFeedback.Fade,
                     contentAlignment = Alignment.CenterStart) { T3Text(line.label, ink = T3Ink.Muted) }

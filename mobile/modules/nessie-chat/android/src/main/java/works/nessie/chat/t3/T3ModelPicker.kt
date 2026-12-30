@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -70,10 +71,15 @@ private fun T3Models(model: T3SessionModel, done: () -> Unit) {
     var rail by remember { mutableStateOf<String?>(null) }
     var query by remember { mutableStateOf("") }
     var toggled by remember { mutableStateOf(emptySet<String>()) }
-    val catalog = model.detail?.text("catalogKey")
-    LaunchedEffect(listOf(rail, query, toggled, model.selection, model.stars, catalog, model.runtimeMode)) {
-        model.picker(rail, query, toggled)?.let { picker = it }
+    var attempt by remember { mutableIntStateOf(0) }
+    var failed by remember { mutableStateOf(false) }
+    val catalog = model.catalogVersion
+    LaunchedEffect(listOf(rail, query, toggled, model.selection, model.stars, catalog, model.runtimeMode, attempt)) {
+        failed = false
+        picker = model.picker(rail, query, toggled)
+        failed = picker == null
     }
+    if (failed) return T3SheetSays(model.session.dev("t3Session.drawers.loadFailed"), model.session, null) { attempt++ }
     val shown = picker
         ?: return Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { T3Spinner(24.dp) }
     Row(Modifier.fillMaxSize()) {
@@ -222,7 +228,7 @@ private fun T3ModelRow(row: T3Picker.Row, stars: Boolean, model: T3SessionModel,
             }
         }
         if (stars) NessiePressable({ model.star(row.key) }, Modifier.size(48.dp), NessieFeedback.Fade,
-            label = row.star, contentAlignment = Alignment.Center) {
+            enabled = row.key !in model.savingStars, label = row.star, contentAlignment = Alignment.Center) {
             T3Symbol(if (row.favorite) T3Glyph.StarFill else T3Glyph.Star, 18.dp,
                 if (row.favorite) T3Ink.Foreground else T3Ink.Muted)
         }

@@ -9,7 +9,6 @@
       "在 Dev 中打开“工作”，选择“工作流”。从模板或空白画布开始，点按步骤进行编辑。保存草稿后发布版本。要修改工单计划，请打开工单的依赖关系。",
       "在主侧边栏中打开 <strong>Projects</strong>（项目）下方的 <strong>Dev</strong>。它默认打开 <strong>Work</strong>（工作）。",
       "Dev 的菜单有七个页面：<strong>Work</strong>、<strong>Machines</strong>、<strong>Sessions</strong>、<strong>Builderella</strong>、<strong>Failing CI</strong>、<strong>DeepTest</strong>和<strong>模型偏好</strong>，之后是<strong>需要你处理</strong>和<strong>进行中的工单</strong>（每个工单占一行）。你的 T3 Code 会话位于其后的<strong>T3 Sessions</strong>下；按下它可以打开或关闭列表。",
-      "在 iOS 和 Android 上打开 Dev，轻点 <strong>Machines</strong> 下方的 <strong>Sessions</strong>。列表和每个会话的外观都与 T3 Code 一致。你可以搜索，也可以按电脑或项目筛选；滑动或长按某一行即可整理。在会话中，已完成的工作会折叠成一行，工具调用在你轻点之前保持隐藏。轻点消息下方的模型，可以更换模型、标记收藏或设置选项。收藏和选项需要最新版 Nessie Computer。智能体运行时，发送会引导当前轮次。长按发送可将消息排入下一轮。",
       "机器自己的页面从 <strong>Machines</strong> 中它所在的行打开。页面上有 <strong>Monitor</strong>（监控）、<strong>Computer sessions</strong>（电脑会话）和 <strong>Availability</strong>（可用时间）标签页，顶部有 <strong>Pause all work</strong>（暂停全部工作）。<strong>Monitor</strong> 以图表显示过去 60 秒的处理器和显卡使用率；在手机和平板应用中，触摸图表即可查看某一时刻的数值。",
       "如果无法打开指向某台计算机的链接，请返回机器列表并从中选择该计算机。"
     ]
@@ -21,6 +20,12 @@
       "有一个处理工单的智能体，例如带有工单工作流的 CTO 智能体。<development>开发</development>说明了如何设置。",
       "要让智能体通过 T3 Code 工作，每位开发者需连接自己的 T3 Code。见下方<connect>连接 T3 Code</connect>。"
     ]
+  },
+  "sessions": {
+    "title": "T3 Code 会话",
+    "read": "在 iOS 和 Android 上打开 Dev，轻点 <strong>Machines</strong> 下方的 <strong>Sessions</strong>。列表和每个会话的外观都与 T3 Code 一致。你可以搜索，也可以按电脑或项目筛选；滑动或长按某一行即可整理。在会话中，已完成的工作会折叠成一行，工具调用在你轻点之前保持隐藏。轻点消息下方的模型，可以更换模型、标记收藏或设置选项。收藏和选项需要最新版 Nessie Computer。智能体运行时，发送会引导当前轮次。长按发送可将消息排入下一轮。",
+    "follow": "轻点智能体数量即可选择会话。轻点工具调用旁的箭头，可打开该工具读取的对话。轻点“返回”即可继续编辑草稿。要打开另一台电脑上的会话，请轻点“+”，然后选择“电脑”。收藏的模型会与运行该会话的电脑上的 T3 Code 同步。",
+    "latest": "向上滚动可查看较早的消息。轻点向下箭头即可回到最新回复。"
   },
   "t3": {
     "title": "T3 Code 是什么",
@@ -58,7 +63,7 @@
       "如果有会话在等你，顶部会有提示。对于 T3 Code 会话，按 <strong>Answer in T3 Code</strong>（在 T3 Code 中回复）并在那里回复。对于 Nessie Computer 会话，按 <strong>Answer it</strong>（回复）在 Dev 中它的页面上回复。",
       "在 <strong>Working on it</strong> 下，每一行是一个编程会话：<strong>Main session</strong>（主会话）、<strong>Review session</strong>（评审会话）或 <strong>Helper session</strong>（辅助会话），并显示状态、机器和模型。",
       "打开 T3 Code 会话阅读它做了什么：你的指示、智能体的消息以及它运行的每个工具，结果用 <strong>Show output</strong>（显示输出）查看。在 T3 Code 会话中向上滚动，即可自动加载更早的消息。",
-      "要回复会话或改变它的方向，按 <strong>Open in T3 Code</strong>。",
+      "要回复会话或改变它的方向，按 <strong>Open in T3 Code</strong>。在 iOS 和 Android 上，如果你有权访问该电脑上的会话，也可以直接从工单日志中打开它。",
       "<strong>Tokens used</strong>（已用令牌）显示每个模型在此工单的 T3 Code 会话中读取和写入了多少，以及有多少次运行失败或重新启动。“At least”（至少）表示有一部分用量未上报。要看到这些数字，运行 T3 Code 的机器上需要最新版的 Nessie Computer。 该部分将 <strong>Nessie 代理</strong>（标明由 Nessie 计费的部分与个人订阅或本地计算机）与<strong>外部编程工具</strong>（T3 Code 会话及其委派的子代理，按提供商和模型分类，不由 Nessie 计费）区分开来。",
       "底部的 <strong>What happened</strong>（发生了什么）按从新到旧列出工单的事件。顶部的 <strong>Open ticket</strong>（打开工单）和 <strong>Open work conversation</strong>（打开工作对话）带你前往看板上的工单，以及智能体关于它的对话。"
     ],

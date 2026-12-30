@@ -78,6 +78,15 @@ struct T3Composer: View {
         Button { model.send(queue: true) } label: { Label(devText("t3Session.queue"), systemImage: "clock") }
         Divider()
       }
+      Button { openDrawer("computers") } label: {
+        Label(devText("sections.computers"), systemImage: "desktopcomputer")
+      }
+      if model.drawing?.agentRows.isEmpty == false {
+        Button { openDrawer("agents") } label: {
+          Label(model.drawing?.labels.agentList ?? "", systemImage: "person.2")
+        }
+      }
+      Divider()
       drawer("workspace", "folder")
       drawer("branches", "arrow.triangle.branch")
       drawer("terminal", "terminal")
@@ -85,12 +94,12 @@ struct T3Composer: View {
       T3Symbol("plus", 20, scales: true).foregroundStyle(look[.foreground])
         .frame(width: 44, height: 44).contentShape(Rectangle())
     }
-    .disabled(!model.currentRead)
     .accessibilityLabel(L("More"))
   }
 
   private func drawer(_ kind: String, _ symbol: String) -> some View {
     Button { openDrawer(kind) } label: { Label(devWord("t3Session.drawers", kind), systemImage: symbol) }
+      .disabled(!model.currentRead)
   }
 
   @ViewBuilder private var modelButton: some View {
@@ -228,7 +237,7 @@ struct T3FloatingStatus: View {
   @Environment(\.t3Look) private var look
   let agents: String?
   let showsEnd: Bool
-  let label: String
+  let labels: T3Labels
   let toAgents: () -> Void
   let toEnd: () -> Void
 
@@ -242,13 +251,14 @@ struct T3FloatingStatus: View {
           }
           .padding(.horizontal, 12).frame(minHeight: 44).contentShape(Capsule())
         }.buttonStyle(.nessieFade).t3Glass(look, in: Capsule())
+          .accessibilityLabel(labels.agentList).accessibilityValue(agents)
       }
       if showsEnd {
         Button(action: toEnd) {
           T3Symbol("chevron.down", 16).foregroundStyle(look[.foreground])
             .frame(width: 44, height: 44).contentShape(Circle())
         }
-        .buttonStyle(.nessieFade).accessibilityLabel(label).t3Glass(look, in: Circle()).transition(.opacity)
+        .buttonStyle(.nessieFade).accessibilityLabel(labels.end).t3Glass(look, in: Circle()).transition(.opacity)
       }
     }
     .animation(.easeOut(duration: 0.2), value: showsEnd)

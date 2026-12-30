@@ -9,7 +9,6 @@
       "Open in Dev de pagina Werk en kies Werkstromen. Begin met een sjabloon of een leeg canvas. Tik op een stap om die te bewerken. Sla het concept op en publiceer een versie. Bewerk het ticketplan bij de afhankelijkheden van het ticket.",
       "Open <strong>Dev</strong> in de hoofdzijbalk, onder <strong>Projects</strong> (Projecten). Het opent op <strong>Work</strong> (Werk).",
       "Het menu van Dev heeft zeven pagina’s, <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> en <strong>Modelvoorkeuren</strong>, daarna <strong>Heeft jou nodig</strong> en <strong>Tickets in uitvoering</strong> met één rij per ticket. Je T3 Code-sessies staan daarna onder <strong>T3 Sessions</strong>; druk erop om de lijst te openen of te sluiten.",
-      "Open Dev op iOS of Android en tik op <strong>Sessions</strong>, onder <strong>Machines</strong>. De lijst en elke sessie zien eruit zoals in T3 Code. Zoek, of filter op computer of project, en veeg over een rij of houd hem vast om hem te ordenen. In een sessie vouwt afgerond werk samen tot één regel en blijven toolaanroepen verborgen tot je erop tikt. Tik op het model onder je bericht om het te wisselen, favorieten te markeren of de opties in te stellen. Favorieten en opties vragen om de nieuwste Nessie Computer. Terwijl de agent werkt, stuurt Verzenden hem bij. Houd Verzenden ingedrukt om het bericht in de wachtrij te zetten voor de volgende beurt.",
       "De pagina van een machine open je via de rij onder <strong>Machines</strong>. Die heeft de tabbladen <strong>Monitor</strong> (Monitoring), <strong>Computer sessions</strong> (Computersessies) en <strong>Availability</strong> (Beschikbaarheid), met bovenaan <strong>Pause all work</strong> (Al het werk pauzeren). <strong>Monitor</strong> toont in een grafiek het gebruik van de processor en de grafische kaart in de afgelopen 60 seconden; raak in de telefoon- en tabletapps de grafiek aan om een moment af te lezen.",
       "Als een link naar een computer niet werkt, ga dan terug naar de lijst met machines en kies daar de computer."
     ]
@@ -21,6 +20,12 @@
       "Een agent werkt aan tickets, bijvoorbeeld een CTO-agent met een ticketworkflow. <development>Ontwikkeling</development> legt uit hoe je die instelt.",
       "Om agents via T3 Code te laten werken, verbindt elke ontwikkelaar zijn eigen T3 Code. Zie <connect>T3 Code verbinden</connect> hieronder."
     ]
+  },
+  "sessions": {
+    "title": "T3 Code-sessies",
+    "read": "Open Dev op iOS of Android en tik op <strong>Sessions</strong>, onder <strong>Machines</strong>. De lijst en elke sessie zien eruit zoals in T3 Code. Zoek, of filter op computer of project, en veeg over een rij of houd hem vast om hem te ordenen. In een sessie vouwt afgerond werk samen tot één regel en blijven toolaanroepen verborgen tot je erop tikt. Tik op het model onder je bericht om het te wisselen, favorieten te markeren of de opties in te stellen. Favorieten en opties vragen om de nieuwste Nessie Computer. Terwijl de agent werkt, stuurt Verzenden hem bij. Houd Verzenden ingedrukt om het bericht in de wachtrij te zetten voor de volgende beurt.",
+    "follow": "Tik op het aantal agents en kies een gesprek. De pijl naast een toolaanroep opent het gesprek dat de tool heeft gelezen. Met Terug ga je terug naar je concept. Tik op + en kies Computers om een sessie op een andere computer te openen. Je favoriete modellen worden gesynchroniseerd met T3 Code op de computer waarop de sessie draait.",
+    "latest": "Scrol omhoog voor eerdere berichten. Tik op de pijl omlaag om terug te gaan naar het laatste antwoord."
   },
   "t3": {
     "title": "Wat T3 Code is",
@@ -58,7 +63,7 @@
       "Wacht een sessie op jou, dan staat dat in een melding bovenaan. Druk bij een T3 Code-sessie op <strong>Answer in T3 Code</strong> (Antwoorden in T3 Code) en antwoord daar. Druk bij een Nessie Computer-sessie op <strong>Answer it</strong> (Beantwoorden) om op haar pagina in Dev te antwoorden.",
       "Onder <strong>Working on it</strong> is elke rij één codesessie: een <strong>Main session</strong> (Hoofdsessie), een <strong>Review session</strong> (Reviewsessie) of een <strong>Helper session</strong> (Hulpsessie), met status, machine en model.",
       "Open een T3 Code-sessie om te lezen wat ze deed: je instructies, de berichten van de agent en elk uitgevoerd hulpmiddel, met <strong>Show output</strong> (Uitvoer tonen) voor het resultaat. Scrol omhoog in een T3 Code-sessie om oudere berichten automatisch te laden.",
-      "Om de sessie te antwoorden of bij te sturen, druk je op <strong>Open in T3 Code</strong>.",
+      "Om de sessie te antwoorden of bij te sturen, druk je op <strong>Open in T3 Code</strong>. Op iOS en Android kun je de sessie ook rechtstreeks vanuit het ticketlogboek openen als je op die computer toegang hebt tot de sessie.",
       "<strong>Tokens used</strong> (Gebruikte tokens) toont wat elk model in de T3 Code-sessies van dit ticket heeft gelezen en geschreven, en hoeveel runs zijn mislukt of herstart. ‘At least’ (minstens) betekent dat een deel van het gebruik niet is gemeld. Voor de cijfers is een bijgewerkte Nessie Computer nodig op de machine waarop T3 Code draait. Het onderscheidt <strong>Nessie-agenten</strong> (met vermelding van wat Nessie factureert versus persoonlijke abonnementen of lokale computers) van <strong>externe programmeeromgevingen</strong> (T3 Code-sessies en hun gedelegeerde subagenten, per provider en model, niet door Nessie gefactureerd).",
       "<strong>What happened</strong> (Wat er gebeurde) onderaan toont de gebeurtenissen van het ticket, nieuwste eerst. <strong>Open ticket</strong> (Ticket openen) en <strong>Open work conversation</strong> (Werkgesprek openen) bovenaan brengen je naar het ticket op zijn bord en naar het gesprek van de agent erover."
     ],

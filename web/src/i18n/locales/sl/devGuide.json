@@ -9,7 +9,6 @@
       "V razdelku Dev odprite Delo in izberite Poteki dela. Začnite s predlogo ali praznim platnom. Tapnite korak, da ga uredite. Shranite osnutek in objavite različico. Načrt zahtevka uredite med njegovimi odvisnostmi.",
       "Odprite <strong>Dev</strong> v glavni stranski vrstici, pod <strong>Projekti</strong>. Odpre se na strani <strong>Delo</strong>.",
       "Dev-jev meni ima sedem strani, <strong>Delo</strong>, <strong>Naprave</strong>, <strong>Seje</strong>, <strong>Builderella</strong>, <strong>Neuspešni CI</strong>, <strong>DeepTest</strong> in <strong>Nastavitve modelov</strong>, nato <strong>Potrebuje vas</strong> in <strong>Naloge v teku</strong> z eno vrstico za vsako nalogo. Vaše seje T3 Code so pod <strong>T3 Sessions</strong> za njimi; pritisnite jo, da seznam odprete ali zaprete.",
-      "V sistemih iOS in Android odprite Dev in se dotaknite <strong>Seje</strong> pod <strong>Naprave</strong>. Seznam in vsaka seja sta videti kot v T3 Code. Iščite ali filtrirajte po računalniku ali projektu, vrstico pa podrsajte ali pridržite, da jo uredite. V seji se končano delo zloži v eno vrstico, klici orodij pa ostanejo skriti, dokler se jih ne dotaknete. Dotaknite se modela pod sporočilom, da ga zamenjate, označite priljubljene ali nastavite njegove možnosti. Za priljubljene in možnosti potrebujete najnovejši Nessie Computer. Medtem ko agent dela, ga Pošlji usmerja. Pridržite Pošlji, da sporočilo počaka na naslednji korak.",
       "Stran posamezne naprave odprete iz njene vrstice na strani <strong>Naprave</strong>. Ima zavihke <strong>Nadzor</strong>, <strong>Seje računalnika</strong> in <strong>Razpoložljivost</strong>, na vrhu pa <strong>Začasno ustavi vse delo</strong>. <strong>Nadzor</strong> na grafikonu prikazuje obremenitev procesorja in grafike v zadnjih 60 sekundah; v aplikacijah za telefon in tablico se dotaknite grafikona, da odčitate izbrani trenutek.",
       "Če povezava do računalnika ne deluje, se vrnite na seznam naprav in tam izberite računalnik."
     ]
@@ -21,6 +20,12 @@
       "Agent dela naloge, na primer agent CTO z delovnim tokom za naloge. <development>Razvoj</development> pojasni, kako ga nastavite.",
       "Če naj agenti delajo prek T3 Code, vsak razvijalec poveže svoj T3 Code. Glejte <connect>Povežite T3 Code</connect> spodaj."
     ]
+  },
+  "sessions": {
+    "title": "Seje T3 Code",
+    "read": "V sistemih iOS in Android odprite Dev in se dotaknite <strong>Seje</strong> pod <strong>Naprave</strong>. Seznam in vsaka seja sta videti kot v T3 Code. Iščite ali filtrirajte po računalniku ali projektu, vrstico pa podrsajte ali pridržite, da jo uredite. V seji se končano delo zloži v eno vrstico, klici orodij pa ostanejo skriti, dokler se jih ne dotaknete. Dotaknite se modela pod sporočilom, da ga zamenjate, označite priljubljene ali nastavite njegove možnosti. Za priljubljene in možnosti potrebujete najnovejši Nessie Computer. Medtem ko agent dela, ga Pošlji usmerja. Pridržite Pošlji, da sporočilo počaka na naslednji korak.",
+    "follow": "Tapnite število agentov in izberite nit. Puščica ob klicu orodja odpre nit, ki jo je orodje prebralo. Z gumbom Nazaj se vrnete k osnutku. Če želite odpreti sejo v drugem računalniku, tapnite + in izberite Računalniki. Priljubljeni modeli se sinhronizirajo s programom T3 Code v računalniku, v katerem poteka seja.",
+    "latest": "Za starejša sporočila se pomaknite navzgor. Če se želite vrniti na zadnji odgovor, tapnite puščico navzdol."
   },
   "t3": {
     "title": "Kaj je T3 Code",
@@ -58,7 +63,7 @@
       "Če seja čaka na vas, to pove obvestilo na vrhu. Pri seji T3 Code pritisnite <strong>Odgovori v T3 Code</strong> in odgovorite tam. Pri seji Nessie Computer pritisnite <strong>Odgovori</strong>, da odgovorite na njeni strani v razdelku Dev.",
       "Pod <strong>Delajo na njej</strong> je vsaka vrstica ena programerska seja: <strong>Glavna seja</strong>, <strong>Pregledna seja</strong> ali <strong>Pomožna seja</strong>, s stanjem, napravo in modelom.",
       "Odprite sejo T3 Code in preberite, kaj je naredila: vaša navodila, sporočila agenta in vsako orodje, ki ga je zagnal, z <strong>Pokaži izpis</strong> za rezultat. Ko se v seji T3 Code pomaknete navzgor, se starejša sporočila samodejno naložijo.",
-      "Da seji odgovorite ali spremenite njeno smer, pritisnite <strong>Odpri v T3 Code</strong>.",
+      "Da seji odgovorite ali spremenite njeno smer, pritisnite <strong>Odpri v T3 Code</strong>. V sistemih iOS in Android lahko sejo odprete tudi neposredno iz dnevnika zahtevka, če imate v tem računalniku dostop do seje.",
       "<strong>Porabljeni žetoni</strong> pokaže, kaj je vsak model prebral in napisal v sejah T3 Code za to nalogo ter koliko zagonov je spodletelo ali se je znova zagnalo. »Najmanj« pomeni, da del porabe ni bil sporočen. Za številke potrebujete posodobljen Nessie Computer na napravi, na kateri teče T3 Code. Razdelek ločuje <strong>Nessie agente</strong> (z oznako, kaj zaračunava Nessie v primerjavi z osebnimi naročninami ali lokalnimi računalniki) od <strong>zunanjih orodij za kodiranje</strong> (seje T3 Code in njihovi delegirani podagenti po ponudniku in modelu, ki jih Nessie ne zaračunava).",
       "<strong>Kaj se je zgodilo</strong> na dnu našteje dogodke naloge, najprej najnovejše. <strong>Odpri nalogo</strong> in <strong>Odpri delovni pogovor</strong> na vrhu vas pripeljeta do naloge na njeni tabli in do agentovega pogovora o njej."
     ],

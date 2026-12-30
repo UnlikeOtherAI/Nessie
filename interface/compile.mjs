@@ -46,7 +46,8 @@ function record(name, fields) {
     properties.push('  ' + (optional ? 'var ' : 'let ') + field + ': ' + (array ? '[' + swiftType + ']' : swiftType) + (optional ?? ''))
   }
   web += '\nexport type ' + name + ' = {\n' + ts.join('\n') + '\n}\n'
-  swift += '\nstruct ' + name + ': Codable, Hashable {\n' + properties.join('\n') + '\n}\n'
+  // The mobile app decodes menu rows off the main actor. All records contain only values from this catalogue.
+  swift += '\nstruct ' + name + ': Codable, Hashable, Sendable {\n' + properties.join('\n') + '\n}\n'
 }
 
 const screens = readdirSync(directory).sort().map(filename => [filename, read(new URL(filename, directory))])
@@ -58,7 +59,7 @@ for (const [filename, screen] of screens) {
     if (!Array.isArray(values) || !values.length || new Set(values).size !== values.length) throw new Error('Invalid variants in ' + filename)
     for (const value of values) identifier(value, /^[a-z][a-zA-Z0-9]*$/)
     web += '\nexport type ' + screen.component + ' = ' + values.map(value => JSON.stringify(value)).join(' | ') + '\n'
-    swift += '\nenum ' + screen.component + ': String, Codable, Hashable {\n  case ' + values.join(', ') + '\n}\n'
+    swift += '\nenum ' + screen.component + ': String, Codable, Hashable, Sendable {\n  case ' + values.join(', ') + '\n}\n'
   } else if (screen.slots) {
     slots(screen.component, screen.slots)
   } else if (screen.fields) {

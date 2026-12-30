@@ -9,7 +9,6 @@
       "Di Dev, buka Pekerjaan lalu pilih Alur kerja. Mulai dari templat atau kanvas kosong. Ketuk langkah untuk mengeditnya. Simpan draf lalu terbitkan versi. Edit rencana tiket di bagian dependensinya.",
       "Buka <strong>Dev</strong> di bilah samping utama, di bawah <strong>Proyek</strong>. Halaman yang terbuka adalah <strong>Pekerjaan</strong>.",
       "Menu Dev memiliki tujuh halaman, <strong>Pekerjaan</strong>, <strong>Mesin</strong>, <strong>Sesi</strong>, <strong>Builderella</strong>, <strong>CI gagal</strong>, <strong>DeepTest</strong> dan <strong>Preferensi model</strong>, lalu <strong>Perlu Anda</strong> dan <strong>Tiket yang sedang dikerjakan</strong> dengan satu baris untuk setiap tiket. Sesi T3 Code Anda ada di bawah <strong>T3 Sessions</strong> setelahnya; tekan untuk membuka atau menutup daftar.",
-      "Di iOS dan Android, buka Dev lalu ketuk <strong>Sesi</strong> di bawah <strong>Mesin</strong>. Daftar dan setiap sesi tampil seperti di T3 Code. Cari atau filter berdasarkan komputer atau proyek, dan geser atau tahan sebuah baris untuk menatanya. Di dalam sesi, pekerjaan yang selesai dilipat menjadi satu baris dan panggilan alat tetap tersembunyi sampai Anda mengetuknya. Ketuk model di bawah pesan Anda untuk menggantinya, menandai favorit, atau mengatur opsinya. Favorit dan opsi memerlukan Nessie Computer terbaru. Selama agen bekerja, Kirim mengarahkannya. Tahan Kirim untuk mengantrekan pesan bagi giliran berikutnya.",
       "Halaman sebuah mesin dibuka dari barisnya di <strong>Mesin</strong>. Di dalamnya ada tab <strong>Monitor</strong>, <strong>Sesi komputer</strong>, dan <strong>Ketersediaan</strong>, serta <strong>Jeda semua pekerjaan</strong> di bagian atas. <strong>Monitor</strong> menampilkan grafik pemakaian prosesor dan grafis selama 60 detik terakhir; di aplikasi ponsel dan tablet, sentuh grafik untuk membaca satu saat tertentu.",
       "Jika tautan ke komputer tidak berfungsi, kembali ke daftar mesin dan pilih komputer tersebut di sana."
     ]
@@ -21,6 +20,12 @@
       "Ada agen yang mengerjakan tiket, misalnya agen CTO dengan alur kerja tiket. <development>Pengembangan</development> menjelaskan cara menyiapkannya.",
       "Agar agen bekerja melalui T3 Code, setiap pengembang menghubungkan T3 Code miliknya. Lihat <connect>Hubungkan T3 Code</connect> di bawah."
     ]
+  },
+  "sessions": {
+    "title": "Sesi T3 Code",
+    "read": "Di iOS dan Android, buka Dev lalu ketuk <strong>Sesi</strong> di bawah <strong>Mesin</strong>. Daftar dan setiap sesi tampil seperti di T3 Code. Cari atau filter berdasarkan komputer atau proyek, dan geser atau tahan sebuah baris untuk menatanya. Di dalam sesi, pekerjaan yang selesai dilipat menjadi satu baris dan panggilan alat tetap tersembunyi sampai Anda mengetuknya. Ketuk model di bawah pesan Anda untuk menggantinya, menandai favorit, atau mengatur opsinya. Favorit dan opsi memerlukan Nessie Computer terbaru. Selama agen bekerja, Kirim mengarahkannya. Tahan Kirim untuk mengantrekan pesan bagi giliran berikutnya.",
+    "follow": "Ketuk jumlah agen dan pilih utas. Panah di samping panggilan alat membuka utas yang dibaca alat tersebut. Tombol Kembali membawa Anda ke draf. Untuk membuka sesi di komputer lain, ketuk + dan pilih Komputer. Model favorit disinkronkan dengan T3 Code di komputer yang menjalankan sesi tersebut.",
+    "latest": "Gulir ke atas untuk membaca pesan sebelumnya. Ketuk panah bawah untuk kembali ke balasan terbaru."
   },
   "t3": {
     "title": "Apa itu T3 Code",
@@ -58,7 +63,7 @@
       "Jika sebuah sesi menunggu Anda, pemberitahuan di bagian atas menyatakannya. Untuk sesi T3 Code, tekan <strong>Jawab di T3 Code</strong> dan jawab di sana. Untuk sesi Nessie Computer, tekan <strong>Jawab</strong> untuk menjawab di halamannya di Dev.",
       "Di bawah <strong>Mengerjakan</strong>, setiap baris adalah satu sesi coding: <strong>Sesi utama</strong>, <strong>Sesi peninjauan</strong>, atau <strong>Sesi pembantu</strong>, dengan status, mesin, dan modelnya.",
       "Buka sesi T3 Code untuk membaca apa yang dilakukannya: instruksi Anda, pesan agen, dan setiap alat yang dijalankannya, dengan <strong>Tampilkan keluaran</strong> untuk hasilnya. Gulir ke atas dalam sesi T3 Code untuk memuat pesan lama secara otomatis.",
-      "Untuk menjawab sesi atau mengubah arahnya, tekan <strong>Buka di T3 Code</strong>.",
+      "Untuk menjawab sesi atau mengubah arahnya, tekan <strong>Buka di T3 Code</strong>. Di iOS dan Android, Anda juga bisa membuka sesi langsung dari log tiket jika Anda memiliki akses ke sesi itu di komputer tersebut.",
       "<strong>Token yang dipakai</strong> menunjukkan apa yang dibaca dan ditulis setiap model dalam sesi T3 Code untuk tiket ini, serta berapa banyak proses yang gagal atau dimulai ulang. “Setidaknya” berarti sebagian pemakaian tidak dilaporkan. Angka ini memerlukan Nessie Computer versi terbaru di mesin yang menjalankan T3 Code. Bagian ini memisahkan <strong>agen Nessie</strong> (menandai apa yang ditagih Nessie vs langganan pribadi atau komputer lokal) dari <strong>harness pemrograman eksternal</strong> (sesi T3 Code dan subagen delegasinya, menurut penyedia dan model, yang tidak ditagih oleh Nessie).",
       "<strong>Yang terjadi</strong> di bagian bawah mencantumkan peristiwa tiket, terbaru lebih dulu. <strong>Buka tiket</strong> dan <strong>Buka percakapan kerja</strong> di bagian atas membawa Anda ke tiket di papannya dan ke percakapan agen tentang tiket itu."
     ],

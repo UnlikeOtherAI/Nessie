@@ -9,7 +9,6 @@
       "Í Dev skaltu opna Vinna og velja Verkflæði. Byrjaðu með sniðmáti eða á auðum fleti. Pikkaðu á skref til að breyta því. Vistaðu drögin og birtu útgáfu. Breyttu áætlun verkbeiðninnar undir tengslum hennar við önnur verk.",
       "Opnaðu <strong>Dev</strong> í aðalhliðarstikunni, fyrir neðan <strong>Projects</strong> (Verkefni). Það opnast á <strong>Work</strong> (Vinna).",
       "Valmynd Dev hefur sjö síður, <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> og <strong>Model preferences</strong>, síðan <strong>Þarfnast þín</strong> og <strong>Miðar í vinnslu</strong> með einni línu fyrir hvern miða. T3 Code setturnar þínar eru undir <strong>T3 Sessions</strong> þar á eftir. Ýttu á hann til að opna eða loka listanum.",
-      "Opnaðu Dev í iOS eða Android og ýttu á <strong>Sessions</strong>, undir <strong>Machines</strong>. Listinn og hver lota líta út eins og í T3 Code. Leitaðu eða síaðu eftir tölvu eða verkefni og strjúktu yfir línu eða haltu henni inni til að skipuleggja hana. Í lotu fellur lokin vinna saman í eina línu og verkfæraköll haldast falin þar til þú ýtir á þau. Ýttu á líkanið undir skilaboðunum til að skipta um það, merkja eftirlæti eða stilla valkosti þess. Eftirlæti og valkostir þurfa nýjustu útgáfu af Nessie Computer. Á meðan fulltrúinn vinnur stýrir Senda honum. Haltu Senda inni til að setja skilaboðin í biðröð fyrir næstu umferð.",
       "Síða vélar opnast úr línu hennar á <strong>Machines</strong>. Hún er með flipana <strong>Monitor</strong> (Vöktun), <strong>Computer sessions</strong> (Tölvulotur) og <strong>Availability</strong> (Tiltækileiki) og <strong>Pause all work</strong> (Setja alla vinnu í bið) efst. <strong>Monitor</strong> sýnir á línuriti notkun örgjörva og skjákorts síðustu 60 sekúndur; í síma- og spjaldtölvuforritunum geturðu snert línuritið til að lesa af tilteknu augnabliki.",
       "Ef tengill á tölvu virkar ekki skaltu fara aftur í vélalistann og velja tölvuna þar."
     ]
@@ -21,6 +20,12 @@
       "Umboðsmaður vinnur að verkmiðum, til dæmis CTO-umboðsmaður með vinnuflæði verkmiða. <development>Þróun</development> útskýrir hvernig á að setja hann upp.",
       "Til að umboðsmenn vinni í gegnum T3 Code tengir hver forritari sinn eigin T3 Code. Sjá <connect>Tengdu T3 Code</connect> hér fyrir neðan."
     ]
+  },
+  "sessions": {
+    "title": "Lotur í T3 Code",
+    "read": "Opnaðu Dev í iOS eða Android og ýttu á <strong>Sessions</strong>, undir <strong>Machines</strong>. Listinn og hver lota líta út eins og í T3 Code. Leitaðu eða síaðu eftir tölvu eða verkefni og strjúktu yfir línu eða haltu henni inni til að skipuleggja hana. Í lotu fellur lokin vinna saman í eina línu og verkfæraköll haldast falin þar til þú ýtir á þau. Ýttu á líkanið undir skilaboðunum til að skipta um það, merkja eftirlæti eða stilla valkosti þess. Eftirlæti og valkostir þurfa nýjustu útgáfu af Nessie Computer. Á meðan fulltrúinn vinnur stýrir Senda honum. Haltu Senda inni til að setja skilaboðin í biðröð fyrir næstu umferð.",
+    "follow": "Pikkaðu á fjölda fulltrúa og veldu þráð. Örin við hliðina á verkfærakalli opnar þráðinn sem verkfærið las. Með Til baka ferðu aftur í uppkastið þitt. Til að opna lotu á annarri tölvu skaltu pikka á + og velja Tölvur. Uppáhaldslíkönin þín samstillast við T3 Code á tölvunni sem keyrir lotuna.",
+    "latest": "Flettu upp til að lesa eldri skilaboð. Pikkaðu á örina niður til að fara aftur í nýjasta svarið."
   },
   "t3": {
     "title": "Hvað T3 Code er",
@@ -58,7 +63,7 @@
       "Ef lota bíður eftir þér segir tilkynning efst frá því. Fyrir T3 Code-lotu ýtirðu á <strong>Answer in T3 Code</strong> (Svara í T3 Code) og svarar þar. Fyrir Nessie Computer-lotu ýtirðu á <strong>Answer it</strong> (Svara henni) til að svara á síðu hennar í Dev.",
       "Undir <strong>Working on it</strong> er hver lína ein forritunarlota: <strong>Main session</strong> (Aðallota), <strong>Review session</strong> (Yfirferðarlota) eða <strong>Helper session</strong> (Aðstoðarlota), með stöðu, vél og líkani.",
       "Opnaðu T3 Code-lotu til að lesa hvað hún gerði: fyrirmæli þín, skilaboð umboðsmannsins og hvert verkfæri sem hann keyrði, með <strong>Show output</strong> (Sýna úttak) fyrir niðurstöðuna. Flettu upp í T3 Code-lotu til að sækja eldri skilaboð sjálfkrafa.",
-      "Til að svara lotunni eða breyta stefnu hennar ýtirðu á <strong>Open in T3 Code</strong>.",
+      "Til að svara lotunni eða breyta stefnu hennar ýtirðu á <strong>Open in T3 Code</strong>. Í iOS og Android geturðu einnig opnað lotuna beint úr færsluskrá verksins ef þú hefur aðgang að henni á þeirri tölvu.",
       "<strong>Tokens used</strong> (Notaðir tókar) sýnir hvað hvert líkan las og skrifaði í T3 Code-lotum þessa miða og hve margar keyrslur mistókust eða voru endurræstar. „At least“ (að minnsta kosti) þýðir að hluti notkunarinnar var ekki tilkynntur. Tölurnar krefjast uppfærðrar Nessie Computer á vélinni sem keyrir T3 Code. Hluti þessi aðskilur <strong>Nessie-umboðsmenn</strong> (sem sýnir hvað Nessie reikningsfærir samanborið við persónulegar áskriftir eða staðbundnar tölvur) frá <strong>utanaðkomandi kóðunartólum</strong> (T3 Code-lotum og framseldum undirumboðsmönnum eftir veitanda og líkani, sem Nessie reikningsfærir ekki).",
       "<strong>What happened</strong> (Hvað gerðist) neðst telur upp atburði verkmiðans, þá nýjustu fyrst. <strong>Open ticket</strong> (Opna verkmiða) og <strong>Open work conversation</strong> (Opna vinnusamtalið) efst fara með þig í verkmiðann á borðinu og í samtal umboðsmannsins um hann."
     ],

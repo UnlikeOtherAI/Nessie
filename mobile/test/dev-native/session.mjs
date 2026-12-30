@@ -9,7 +9,7 @@
 // DEV_NATIVE_OLD_COMPUTER=1 leaves the model catalogue out, as a Nessie Computer from before it does.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { exampleCatalog, exampleSession } from '../../../packages/t3-feed/tests/example.ts'
+import { exampleCatalog, exampleSession, linkedWork } from '../../../packages/t3-feed/tests/example.ts'
 
 const ENVIRONMENT = '30000000-0000-4000-8000-000000000002'
 const reply = [
@@ -65,7 +65,10 @@ const example = () => {
   const { items, runs } = exampleSession()
   const end = items.findIndex(({ item }) => item.type === 'assistant_message' && item.phase === 'final_answer')
   items[end] = { ...items[end], item: { ...items[end].item, text: reply } }
+  const review = items.find(({ item }) => item.type === 'subagent')
+  Object.assign(review.item, { childThreadId: 'basket', title: 'Check the cart total', result: 'The totals agree.' })
   items.push(...manyCommands(items))
+  items.push(...linkedWork(items, '30000000-0000-4000-8000-000000000001'))
   return {
     session: {
       id: 'handoff', title: 'Fix the cart total after a discount', projectTitle: 'Store', projectMonogram: 'ST',

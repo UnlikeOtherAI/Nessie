@@ -9,7 +9,6 @@
       "V časti Vývoj otvorte Prácu a vyberte Pracovné postupy. Začnite šablónou alebo prázdnym plátnom. Ťuknutím upravte krok. Uložte koncept a publikujte verziu. Plán tiketu upravíte v jeho závislostiach.",
       "Otvorte <strong>Dev</strong> v hlavnom bočnom paneli pod položkou <strong>Projekty</strong>. Otvorí sa na stránke <strong>Práca</strong>.",
       "Ponuka Dev má sedem stránok: <strong>Práca</strong>, <strong>Stroje</strong>, <strong>Relácie</strong>, <strong>Builderella</strong>, <strong>Zlyhávajúce CI</strong>, <strong>DeepTest</strong> a <strong>Predvoľby modelov</strong>. Potom nasleduje <strong>Potrebuje vás</strong> a <strong>Úlohy v riešení</strong> s jedným riadkom na úlohu. Vaše sedenia T3 Code sú za nimi pod <strong>T3 Sessions</strong>. Stlačením zoznam otvoríte alebo zatvoríte.",
-      "V systémoch iOS a Android otvorte Dev a ťuknite na <strong>Relácie</strong> pod položkou <strong>Stroje</strong>. Zoznam aj každá relácia vyzerajú ako v T3 Code. Hľadajte alebo filtrujte podľa počítača či projektu. Reláciu usporiadate potiahnutím riadka alebo jeho podržaním. V relácii sa hotová práca zbalí do jedného riadka a volania nástrojov zostanú skryté, kým na ne neťuknete. Ťuknutím na model pod správou ho zmeníte, označíte obľúbené alebo nastavíte jeho možnosti. Obľúbené a možnosti vyžadujú najnovší Nessie Computer. Kým agent pracuje, Odoslať ho usmerní. Podržaním tlačidla Odoslať zaradíte správu do frontu na ďalší ťah.",
       "Stránka stroja sa otvára z jeho riadka na stránke <strong>Stroje</strong>. Má karty <strong>Monitor</strong>, <strong>Relácie počítača</strong> a <strong>Dostupnosť</strong> a hore tlačidlo <strong>Pozastaviť všetku prácu</strong>. <strong>Monitor</strong> ukazuje v grafe vyťaženie procesora a grafiky za posledných 60 sekúnd; v aplikáciách pre telefón a tablet sa grafu dotknite a odčítate hodnotu v danom okamihu.",
       "Ak odkaz na počítač nefunguje, vráťte sa do zoznamu strojov a vyberte ho tam."
     ]
@@ -21,6 +20,12 @@
       "Agent pracuje na tiketoch, napríklad agent CTO s pracovným postupom tiketov. Ako ho nastaviť, vysvetľuje <development>Vývoj</development>.",
       "Ak majú agenti pracovať cez T3 Code, každý vývojár pripojí svoj vlastný T3 Code. Pozri <connect>Pripojte T3 Code</connect> nižšie."
     ]
+  },
+  "sessions": {
+    "title": "Relácie T3 Code",
+    "read": "V systémoch iOS a Android otvorte Dev a ťuknite na <strong>Relácie</strong> pod položkou <strong>Stroje</strong>. Zoznam aj každá relácia vyzerajú ako v T3 Code. Hľadajte alebo filtrujte podľa počítača či projektu. Reláciu usporiadate potiahnutím riadka alebo jeho podržaním. V relácii sa hotová práca zbalí do jedného riadka a volania nástrojov zostanú skryté, kým na ne neťuknete. Ťuknutím na model pod správou ho zmeníte, označíte obľúbené alebo nastavíte jeho možnosti. Obľúbené a možnosti vyžadujú najnovší Nessie Computer. Kým agent pracuje, Odoslať ho usmerní. Podržaním tlačidla Odoslať zaradíte správu do frontu na ďalší ťah.",
+    "follow": "Ťuknite na počet agentov a vyberte vlákno. Šípka vedľa volania nástroja otvorí vlákno, ktoré nástroj prečítal. Tlačidlom Späť sa vrátite k rozpísanej správe. Ak chcete otvoriť reláciu na inom počítači, ťuknite na + a vyberte Počítače. Obľúbené modely sa synchronizujú s T3 Code na počítači, kde relácia beží.",
+    "latest": "Staršie správy zobrazíte posunutím nahor. K najnovšej odpovedi sa vrátite ťuknutím na šípku nadol."
   },
   "t3": {
     "title": "Čo je T3 Code",
@@ -58,7 +63,7 @@
       "Ak na vás čaká relácia, hovorí to upozornenie hore. Pri relácii T3 Code stlačte <strong>Odpovedať v T3 Code</strong> a odpovedzte tam. Pri relácii Nessie Computer stlačte <strong>Odpovedať</strong> a odpovedzte na jej stránke v sekcii Dev.",
       "V časti <strong>Pracujú na ňom</strong> je každý riadok jedna programátorská relácia: <strong>Hlavná relácia</strong>, <strong>Kontrolná relácia</strong> alebo <strong>Pomocná relácia</strong>, s jej stavom, strojom a modelom.",
       "Otvorte reláciu T3 Code a prečítajte si, čo urobila: vaše pokyny, správy agenta a každý nástroj, ktorý spustil, s voľbou <strong>Zobraziť výstup</strong> pre výsledok. Pri posúvaní nahor v relácii T3 Code sa automaticky načítajú staršie správy.",
-      "Ak chcete relácii odpovedať alebo zmeniť jej smer, stlačte <strong>Otvoriť v T3 Code</strong>.",
+      "Ak chcete relácii odpovedať alebo zmeniť jej smer, stlačte <strong>Otvoriť v T3 Code</strong>. V systémoch iOS a Android môžete reláciu otvoriť aj priamo z denníka tiketu, ak k nej máte na danom počítači prístup.",
       "<strong>Spotrebované tokeny</strong> ukazujú, koľko toho každý model prečítal a napísal v reláciách T3 Code pre tento tiket a koľko behov zlyhalo alebo sa reštartovalo. „Najmenej“ znamená, že časť spotreby nebola nahlásená. Údaje vyžadujú aktuálny Nessie Computer na stroji, na ktorom beží T3 Code. Sekcia oddeľuje <strong>agentov Nessie</strong> (s vyznačením, čo Nessie účtuje oproti osobnému predplatnému alebo lokálnemu počítaču) a <strong>externé kódovacie nástroje</strong> (relácie T3 Code a ich delegovaných subagentov podľa poskytovateľa a modelu, ktoré Nessie neúčtuje).",
       "<strong>Čo sa stalo</strong> dole uvádza udalosti tiketu od najnovších. <strong>Otvoriť tiket</strong> a <strong>Otvoriť pracovnú konverzáciu</strong> hore vás zavedú na tiket na jeho nástenke a do konverzácie agenta o ňom."
     ],

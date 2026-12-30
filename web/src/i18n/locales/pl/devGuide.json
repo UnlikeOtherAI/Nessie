@@ -9,7 +9,6 @@
       "W sekcji Dev otwórz Pracę i wybierz Przepływy pracy. Zacznij od szablonu lub pustego obszaru roboczego. Dotknij kroku, aby go edytować. Zapisz szkic i opublikuj wersję. Plan zgłoszenia zmienisz w jego zależnościach.",
       "Otwórz <strong>Dev</strong> w głównym pasku bocznym, pod <strong>Projects</strong> (Projekty). Otwiera się na <strong>Work</strong> (Praca).",
       "Menu Dev ma siedem stron: <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferencje modeli</strong>, a potem <strong>Wymaga ciebie</strong> i <strong>Zgłoszenia w toku</strong>, z jednym wierszem na zgłoszenie. Twoje sesje T3 Code są pod <strong>T3 Sessions</strong> za nimi; naciśnij, aby otworzyć lub zwinąć listę.",
-      "W iOS i Androidzie otwórz Dev i stuknij <strong>Sessions</strong> pod <strong>Machines</strong>. Lista i każda sesja wyglądają tak jak w T3 Code. Szukaj lub filtruj według komputera albo projektu, a wiersz przesuń lub przytrzymaj, aby go uporządkować. W sesji zakończona praca zwija się do jednego wiersza, a wywołania narzędzi są ukryte, dopóki ich nie stukniesz. Stuknij model pod wiadomością, aby go zmienić, oznaczyć ulubione lub ustawić jego opcje. Ulubione i opcje wymagają najnowszego Nessie Computer. Gdy agent pracuje, Wyślij nadaje mu kierunek. Przytrzymaj Wyślij, aby dodać wiadomość do kolejki na następną turę.",
       "Stronę maszyny otworzysz z jej wiersza w <strong>Machines</strong>. Ma karty <strong>Monitor</strong> (Monitorowanie), <strong>Computer sessions</strong> (Sesje komputerów) i <strong>Availability</strong> (Dostępność), a u góry <strong>Pause all work</strong> (Wstrzymaj całą pracę). <strong>Monitor</strong> pokazuje na wykresie użycie procesora i karty graficznej z ostatnich 60 sekund; w aplikacjach na telefon i tablet dotknij wykresu, aby odczytać wybrany moment.",
       "Jeśli link do komputera nie działa, wróć do listy maszyn i wybierz z niej komputer."
     ]
@@ -21,6 +20,12 @@
       "Nad zgłoszeniami pracuje agent, na przykład agent CTO z przepływem pracy zgłoszeń. Jak go ustawić, wyjaśnia <development>Tworzenie oprogramowania</development>.",
       "Aby agenci pracowali przez T3 Code, każdy programista łączy własny T3 Code. Zobacz <connect>Połącz T3 Code</connect> poniżej."
     ]
+  },
+  "sessions": {
+    "title": "Sesje T3 Code",
+    "read": "W iOS i Androidzie otwórz Dev i stuknij <strong>Sessions</strong> pod <strong>Machines</strong>. Lista i każda sesja wyglądają tak jak w T3 Code. Szukaj lub filtruj według komputera albo projektu, a wiersz przesuń lub przytrzymaj, aby go uporządkować. W sesji zakończona praca zwija się do jednego wiersza, a wywołania narzędzi są ukryte, dopóki ich nie stukniesz. Stuknij model pod wiadomością, aby go zmienić, oznaczyć ulubione lub ustawić jego opcje. Ulubione i opcje wymagają najnowszego Nessie Computer. Gdy agent pracuje, Wyślij nadaje mu kierunek. Przytrzymaj Wyślij, aby dodać wiadomość do kolejki na następną turę.",
+    "follow": "Stuknij liczbę agentów i wybierz wątek. Strzałka obok wywołania narzędzia otwiera wątek odczytany przez narzędzie. Przycisk Wstecz przywraca szkic wiadomości. Aby otworzyć sesję na innym komputerze, stuknij + i wybierz Komputery. Ulubione modele synchronizują się z T3 Code na komputerze, na którym działa sesja.",
+    "latest": "Przewiń w górę, aby przeczytać wcześniejsze wiadomości. Stuknij strzałkę w dół, aby wrócić do najnowszej odpowiedzi."
   },
   "t3": {
     "title": "Czym jest T3 Code",
@@ -58,7 +63,7 @@
       "Jeśli jakaś sesja na ciebie czeka, mówi o tym komunikat u góry. W sesji T3 Code naciśnij <strong>Answer in T3 Code</strong> (Odpowiedz w T3 Code) i odpowiedz tam. W sesji Nessie Computer naciśnij <strong>Answer it</strong> (Odpowiedz), aby odpowiedzieć na jej stronie w Dev.",
       "W <strong>Working on it</strong> każdy wiersz to jedna sesja programistyczna: <strong>Main session</strong> (Sesja główna), <strong>Review session</strong> (Sesja przeglądu) lub <strong>Helper session</strong> (Sesja pomocnicza), ze stanem, maszyną i modelem.",
       "Otwórz sesję T3 Code, aby przeczytać, co zrobiła: twoje instrukcje, wiadomości agenta i każde uruchomione narzędzie, z <strong>Show output</strong> (Pokaż wynik) dla rezultatu. Gdy przewijasz sesję T3 Code w górę, starsze wiadomości wczytują się automatycznie.",
-      "Aby odpowiedzieć sesji albo zmienić jej kierunek, naciśnij <strong>Open in T3 Code</strong>.",
+      "Aby odpowiedzieć sesji albo zmienić jej kierunek, naciśnij <strong>Open in T3 Code</strong>. Na iOS i Androidzie możesz też otworzyć sesję bezpośrednio z dziennika zgłoszenia, jeśli masz do niej dostęp na tym komputerze.",
       "<strong>Tokens used</strong> (Zużyte tokeny) pokazuje, ile każdy model przeczytał i napisał w sesjach T3 Code tego zgłoszenia oraz ile uruchomień się nie powiodło lub zostało wznowionych. „At least” (co najmniej) oznacza, że części zużycia nie zgłoszono. Dane wymagają aktualnej aplikacji Nessie Computer na maszynie, na której działa T3 Code. Sekcja rozdziela <strong>agentów Nessie</strong> (z oznaczeniem, co rozlicza Nessie, a co korzysta z osobistej subskrypcji lub lokalnego komputera) od <strong>zewnętrznych narzędzi programistycznych</strong> (sesji T3 Code i ich delegowanych podagentów według dostawcy i modelu, nierozliczanych przez Nessie).",
       "<strong>What happened</strong> (Co się stało) na dole wymienia zdarzenia zgłoszenia, od najnowszych. <strong>Open ticket</strong> (Otwórz zgłoszenie) i <strong>Open work conversation</strong> (Otwórz rozmowę o pracy) u góry prowadzą do zgłoszenia na jego tablicy i do rozmowy agenta na jego temat."
     ],

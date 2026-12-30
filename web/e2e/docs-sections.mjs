@@ -26,7 +26,7 @@ const pages = [
   { ids: ['tool-sections'], paths: { cs: '/cs/dokumentace/mcp', en: '/docs/mcp' } },
   { ids: ['manage-connections'], paths: { cs: '/cs/dokumentace/pripojeni', en: '/docs/connect' } },
   {
-    ids: ['where-to-find-it', 'what-t3-code-is', 'organize-t3-sessions', 'connect-t3-code'],
+    ids: ['where-to-find-it', 'what-t3-code-is', 'sessions', 'organize-t3-sessions', 'connect-t3-code'],
     paths: { cs: '/cs/dokumentace/dev', en: '/docs/dev' },
   },
   {
@@ -114,9 +114,18 @@ try {
           await page.getByText(language === 'cs' ? 'správnému účtu HubSpot' : 'correct HubSpot account').waitFor()
         }
         if (ids.includes('what-t3-code-is')) {
+          const session = language === 'cs'
+            ? ['Klepněte na počet agentů', 'Oblíbené modely se synchronizují', 'přímo ze záznamu u tiketu']
+            : ['Tap the agent count', 'Model favourites sync', 'directly from the ticket log']
+          for (const text of session) await page.getByText(text).first().waitFor()
+          if (process.env.WEB_E2E_EVIDENCE_DIR && language === 'en') {
+            await page.locator('#sessions').evaluate(heading => heading.scrollIntoView({ block: 'start' }))
+            const file = resolve(process.env.WEB_E2E_EVIDENCE_DIR, `dev-sessions-${width}.png`)
+            await page.screenshot({ path: file, animations: 'disabled' })
+          }
           await page.getByText(language === 'cs' ? 'zařadit do fronty na další tah' : 'queue a message for the next turn').waitFor()
-          const menu = language === 'cs' ? 'Práce a nástroje' : 'Work and tools'
-          await page.getByText(menu, { exact: true }).first().waitFor()
+          const menu = language === 'cs' ? 'Relace' : 'Sessions'
+          await page.locator('h2#sessions ~ p').getByText(menu, { exact: true }).first().waitFor()
           await page.getByText(language === 'cs' ? 'šipku dolů' : 'tap the down arrow').first().waitFor()
         }
         if (ids.includes('how-you-appear')) {

@@ -9,7 +9,6 @@
       "F’Dev, iftaħ Xogħol u agħżel Flussi tax-xogħol. Ibda b’mudell jew b’kanvas vojt. Mess pass biex teditjah. Issejvja l-abbozz u ppubblika verżjoni. Editja l-pjan tal-biljett fit-taqsima tad-dipendenzi tiegħu.",
       "Iftaħ <strong>Dev</strong> fil-sidebar prinċipali, taħt <strong>Proġetti</strong>. Jinfetaħ fuq <strong>Xogħol</strong>.",
       "Il-menu ta’ Dev għandu seba’ paġni, <strong>Xogħol</strong>, <strong>Magni</strong>, <strong>Sessjonijiet</strong>, <strong>Builderella</strong>, <strong>CI li qed tfalli</strong>, <strong>DeepTest</strong> u <strong>Preferenzi tal-mudelli</strong>, imbagħad <strong>Qed jistenna lilek</strong> u <strong>Tickets li qed issir</strong> b’ringiela waħda għal kull ticket. Is-sessjonijiet tiegħek tat-T3 Code jinsabu taħt <strong>T3 Sessions</strong> warajhom; ikklikkja fuqu biex tiftaħ jew tagħlaq il-lista.",
-      "Fuq iOS u Android, iftaħ Dev u agħfas <strong>Sessjonijiet</strong>, taħt <strong>Magni</strong>. Il-lista u kull sessjoni jidhru bħal f’T3 Code. Fittex jew iffiltra skont il-kompjuter jew il-proġett, u żerżaq ringiela jew żommha magħfusa biex torganizzaha. F’sessjoni, ix-xogħol lest jintewa f’linja waħda u s-sejħiet tal-għodod jibqgħu moħbija sakemm tagħfashom. Agħfas il-mudell taħt il-messaġġ biex tibdlu, timmarka l-favoriti jew tissettja l-għażliet tiegħu. Il-favoriti u l-għażliet jeħtieġu l-aħħar Nessie Computer. Waqt li l-aġent ikun qed jaħdem, Ibgħat jiggwidah. Żomm Ibgħat magħfus biex tpoġġi l-messaġġ fil-kju għad-dawra li jmiss.",
       "Il-paġna ta’ magna tinfetaħ mir-ringiela tagħha f’<strong>Magni</strong>. Għandha t-tabs <strong>Monitoraġġ</strong>, <strong>Sessjonijiet tal-kompjuters</strong> u <strong>Disponibbiltà</strong>, u <strong>Ippawża x-xogħol kollu</strong> fuq nett. <strong>Monitoraġġ</strong> juri fi grafika l-użu tal-proċessur u tal-grafika matul l-aħħar 60 sekonda; fl-apps tal-mowbajl u t-tablet, miss il-grafika biex taqra mument partikolari.",
       "Jekk link għal kompjuter ma taħdimx, erġa’ lura għal-lista tal-magni u agħżel il-kompjuter minn hemm."
     ]
@@ -21,6 +20,12 @@
       "Aġent jaħdem fuq il-biljetti, pereżempju aġent CTO b’workflow tal-biljetti. <development>Żvilupp</development> jispjega kif twaqqfu.",
       "Biex l-aġenti jaħdmu permezz ta’ T3 Code, kull żviluppatur jikkonnettja T3 Code tiegħu. Ara <connect>Ikkonnettja T3 Code</connect> hawn taħt."
     ]
+  },
+  "sessions": {
+    "title": "Sessjonijiet ta’ T3 Code",
+    "read": "Fuq iOS u Android, iftaħ Dev u agħfas <strong>Sessjonijiet</strong>, taħt <strong>Magni</strong>. Il-lista u kull sessjoni jidhru bħal f’T3 Code. Fittex jew iffiltra skont il-kompjuter jew il-proġett, u żerżaq ringiela jew żommha magħfusa biex torganizzaha. F’sessjoni, ix-xogħol lest jintewa f’linja waħda u s-sejħiet tal-għodod jibqgħu moħbija sakemm tagħfashom. Agħfas il-mudell taħt il-messaġġ biex tibdlu, timmarka l-favoriti jew tissettja l-għażliet tiegħu. Il-favoriti u l-għażliet jeħtieġu l-aħħar Nessie Computer. Waqt li l-aġent ikun qed jaħdem, Ibgħat jiggwidah. Żomm Ibgħat magħfus biex tpoġġi l-messaġġ fil-kju għad-dawra li jmiss.",
+    "follow": "Agħfas fuq in-numru ta’ aġenti u agħżel konverżazzjoni. Il-vleġġa ħdejn is-sejħa tal-għodda tiftaħ il-konverżazzjoni li qrat l-għodda. Lura tieħdok lura għall-abbozz tiegħek. Biex tiftaħ sessjoni fuq kompjuter ieħor, agħfas + u agħżel Kompjuters. Il-mudelli favoriti tiegħek jiġu sinkronizzati ma’ T3 Code fuq il-kompjuter li jħaddem is-sessjoni.",
+    "latest": "Skrollja ’l fuq biex taqra l-messaġġi ta’ qabel. Agħfas il-vleġġa ’l isfel biex terġa’ tara l-aħħar tweġiba."
   },
   "t3": {
     "title": "X’inhu T3 Code",
@@ -58,7 +63,7 @@
       "Jekk sessjoni qed tistennik, avviż fuq nett jgħidlek. Għal sessjoni ta’ T3 Code, agħfas <strong>Wieġeb f’T3 Code</strong> u wieġeb hemmhekk. Għal sessjoni ta’ Nessie Computer, agħfas <strong>Wieġibha</strong> biex twieġeb fil-paġna tagħha f’Dev.",
       "Taħt <strong>Qed jaħdem fuqu</strong>, kull ringiela hija sessjoni ta’ kodifikazzjoni waħda: <strong>Sessjoni prinċipali</strong>, <strong>Sessjoni ta’ reviżjoni</strong> jew <strong>Sessjoni ta’ għajnuna</strong>, bl-istat, il-magna u l-mudell tagħha.",
       "Iftaħ sessjoni ta’ T3 Code biex taqra x’għamlet: l-istruzzjonijiet tiegħek, il-messaġġi tal-aġent u kull għodda li ħaddem, b’<strong>Uri l-output</strong> għar-riżultat. Skrollja ’l fuq f’sessjoni ta’ T3 Code biex il-messaġġi l-antiki jitgħabbew awtomatikament.",
-      "Biex twieġeb lis-sessjoni jew tbiddel id-direzzjoni tagħha, agħfas <strong>Iftaħ f’T3 Code</strong>.",
+      "Biex twieġeb lis-sessjoni jew tbiddel id-direzzjoni tagħha, agħfas <strong>Iftaħ f’T3 Code</strong>. Fuq iOS u Android tista’ wkoll tiftaħ is-sessjoni direttament mir-reġistru tal-biljett jekk għandek aċċess għaliha fuq dak il-kompjuter.",
       "<strong>Tokens użati</strong> juri x’qara u x’kiteb kull mudell fis-sessjonijiet ta’ T3 Code għal dan it-ticket, u kemm eżekuzzjonijiet fallew jew reġgħu bdew. “Mill-inqas” ifisser li parti mill-użu ma ġietx irrappurtata. Għaċ-ċifri trid Nessie Computer aġġornat fuq il-magna li tħaddem T3 Code. Tissepara l-<strong>aġenti ta’ Nessie</strong> (b’indikazzjoni ta’ x’jiċċarġja Nessie kontra abbonamenti personali jew kompjuters lokali) mill-<strong>għodod esterni tal-ikkodjar</strong> (sessjonijiet ta’ T3 Code u s-sub-aġenti delegati tagħhom, skont il-fornitur u l-mudell, mhux iċċarġjati minn Nessie).",
       "<strong>X’ġara</strong> fil-qiegħ jelenka l-ġrajjiet tal-biljett, l-aktar ġodda l-ewwel. <strong>Iftaħ il-biljett</strong> u <strong>Iftaħ il-konverżazzjoni tax-xogħol</strong> fuq nett jeħduk għall-biljett fuq il-bord tiegħu u għall-konverżazzjoni tal-aġent dwaru."
     ],

@@ -59,12 +59,17 @@ test('a compaction and a handoff are dividers', async () => {
   })
 })
 
-test('a model of another account is announced as the coming handoff, one of the same account is not', async () => {
-  const away = (await rowsOf({ selection: { instanceId: 'codex', model: 'gpt-6.3-astra' } })).at(-1)
-  assert.equal(away?.kind === 'divider' && away.label, 'Context handoff pending')
-  assert.equal(away?.kind === 'divider' && away.to?.name, '6.3 Astra')
-  const stay = await rowsOf({ selection: { instanceId: 'claude-work', model: 'claude-sonnet-5-6' } })
-  assert.equal(stay.at(-1)?.kind, 'thinking')
+test('a queued follow-up or a rolled-back turn cannot displace the live reply', async () => {
+  const input = exampleSession()
+  const session = await open()
+  const before = session.view(input, now)
+  const runs = [
+    { id: 'undo', ordinal: 4, status: 'rolled_back' },
+    ...input.runs, { id: 'queue', ordinal: 3, status: 'queued', requestedAt: new Date(now).toISOString() },
+  ]
+  const after = session.view({ ...input, runs }, now)
+  assert.equal(after.workingSince, input.runs[1]?.startedAt)
+  assert.deepEqual(after.rows, before.rows)
 })
 
 test('the pill counts the agents of the last turn and any that still work', async () => {
@@ -110,7 +115,10 @@ test('the words follow the language of the reader', async () => {
   assert.notEqual(german.label, 'Worked for 10m 0s')
   for (const locale of ['cs', 'de', 'es', 'fr', 'it']) {
     const session = await open(locale)
-    const labels = Object.entries(session.labels())
+    const { agentList, ...other } = session.labels()
+    // The French noun has the same spelling as the English one.
+    assert.equal(agentList, { cs: 'Agenti', de: 'Agenten', es: 'Agentes', fr: 'Agents', it: 'Agenti' }[locale])
+    const labels = Object.entries(other)
     const english = (await open()).labels()
     assert.deepEqual(labels.filter(([name, label]) => label === english[name as keyof typeof english]), [], locale)
   }
@@ -146,13 +154,61 @@ test('picking a model gives it the options the session has for it, and a star na
   assert.equal(models.star('codex:gpt-6.3-astra')[0]?.favorite, true)
 })
 
+test('unstar removes older T3 aliases only on the chosen account, and respects exact model names', async () => {
+  const original = exampleCatalog()
+  const catalog = {
+    providers: original.providers.map(provider => provider.instanceId === 'claude-work' ? {
+      ...provider, models: provider.models.map(model => model.slug !== 'claude-opus-5-6' ? model
+        : { ...model, aliases: ['opus', 'claude-sonnet-5-6'] }),
+    } : provider),
+    settings: { ...original.settings, favorites: [
+      { provider: 'claude-work', model: 'opus' },
+      { provider: 'claudeAgent', model: 'claude-opus-5-6' },
+      { provider: 'claude-work', model: 'claude-sonnet-5-6' },
+    ] },
+  }
+  const models = (await open()).models({ selection: null }, { catalog })
+  assert.deepEqual(models.star('claude-work:claude-opus-5-6'), [
+    { provider: 'claude-work', model: 'claude-opus-5-6', favorite: false },
+    { provider: 'claude-work', model: 'opus', favorite: false },
+  ])
+  assert.deepEqual(models.star('claude-work:claude-sonnet-5-6'), [
+    { provider: 'claude-work', model: 'claude-sonnet-5-6', favorite: false },
+  ])
+})
+
+test('the computer’s hidden models and disabled project providers stay out of favourites and search', async () => {
+  const original = exampleCatalog()
+  const catalog = {
+    ...original, settings: {
+      ...original.settings,
+      favorites: [
+        { provider: 'claude-work', model: 'claude-opus-5-6' },
+        { provider: 'claudeAgent', model: 'claude-opus-5-6' },
+      ],
+      providerModelPreferences: { 'claude-work': { hiddenModels: ['claude-opus-5-6'] } },
+      projectSettingsOverrides: { store: { providerInstances: { claudeAgent: { enabled: false } } } },
+    },
+  }
+  const session = await open()
+  const visible = (project: string, query: string) =>
+    session.models({ selection: null, project, query, rail: 'favorites' }, { catalog })
+      .picker().rows.flatMap(row => row.kind === 'model' ? [row.key] : [])
+  assert.deepEqual(visible('print', ''), ['claudeAgent:claude-opus-5-6'])
+  assert.deepEqual(visible('store', ''), [])
+  assert.deepEqual(visible('store', 'opus'), [])
+  assert.deepEqual(visible('store', 'sonnet'), ['claude-work:claude-sonnet-5-6'])
+})
+
 test('a computer older than the catalogue still lists its models, without stars or options', async () => {
   const selection = { instanceId: 'codex', model: 'gpt-6.3-astra' }
-  const picker = (await open()).models({ selection, runtimeMode: 'full-access' }, {
+  const models = (await open()).models({ selection, runtimeMode: 'full-access' }, {
     providers: [
       { provider: 'codex', models: ['gpt-6.3-astra'] }, { provider: 'claudeAgent', models: ['claude-opus-5-6'] },
     ],
-  }).picker()
+  })
+  const picker = models.picker()
+  assert.deepEqual(models.star('codex:gpt-6.3-astra'), [])
   assert.equal(picker.stars, false)
   assert.equal(picker.tabs.some(({ key }) => key === 'favorites'), false)
   assert.equal(picker.rail, 'codex')

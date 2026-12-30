@@ -9,7 +9,6 @@
       "Dev bölümünde İş’i açıp İş akışları’nı seçin. Bir şablonla veya boş tuvalle başlayın. Düzenlemek için bir adıma dokunun. Taslağı kaydedip bir sürüm yayımlayın. Biletin planını bağımlılıklar bölümünde düzenleyin.",
       "Ana kenar çubuğunda <strong>Projects</strong> (Projeler) altındaki <strong>Dev</strong>’i açın. <strong>Work</strong> (İşler) ile açılır.",
       "Dev menüsünde yedi sayfa vardır: <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> ve <strong>Model preferences</strong>. Bunların ardından <strong>Sizi bekliyor</strong> ve her görev için birer satır içeren <strong>Üzerinde çalışılan görevler</strong> gelir. T3 Code oturumlarınız bunların altında <strong>T3 Sessions</strong> başlığı altındadır; listeyi açmak ya da kapatmak için buna basın.",
-      "iOS ve Android’de Dev’i açın ve <strong>Machines</strong> altındaki <strong>Sessions</strong> öğesine dokunun. Liste ve her oturum T3 Code’daki gibi görünür. Arayın veya bilgisayara ya da projeye göre filtreleyin; bir satırı düzenlemek için kaydırın veya basılı tutun. Oturumda biten iş tek satıra katlanır, araç çağrıları da siz dokunana kadar gizli kalır. Modeli değiştirmek, favorileri işaretlemek veya seçeneklerini ayarlamak için mesajınızın altındaki modele dokunun. Favoriler ve seçenekler için en yeni Nessie Computer gerekir. Aracı çalışırken Gönder onu yönlendirir. Mesajı sonraki tur için sıraya almak üzere Gönder’i basılı tutun.",
       "Bir makinenin kendi sayfası, <strong>Machines</strong>’teki satırından açılır. Sayfada <strong>Monitor</strong> (İzleme), <strong>Computer sessions</strong> (Bilgisayar oturumları) ve <strong>Availability</strong> (Kullanılabilirlik) sekmeleri, üstte de <strong>Pause all work</strong> (Tüm işi duraklat) bulunur. <strong>Monitor</strong>, son 60 saniyedeki işlemci ve grafik kullanımını bir grafikte gösterir; telefon ve tablet uygulamalarında belirli bir anı okumak için grafiğe dokunun.",
       "Bir bilgisayarın bağlantısı çalışmıyorsa makine listesine dönüp bilgisayarı oradan seçin."
     ]
@@ -21,6 +20,12 @@
       "Bir ajan görevler üzerinde çalışır; örneğin görev iş akışı olan bir CTO ajanı. Nasıl kuracağınızı <development>Geliştirme</development> anlatır.",
       "Ajanların T3 Code üzerinden çalışması için her geliştirici kendi T3 Code’unu bağlar. Aşağıda <connect>T3 Code’u bağlayın</connect> bölümüne bakın."
     ]
+  },
+  "sessions": {
+    "title": "T3 Code oturumları",
+    "read": "iOS ve Android’de Dev’i açın ve <strong>Machines</strong> altındaki <strong>Sessions</strong> öğesine dokunun. Liste ve her oturum T3 Code’daki gibi görünür. Arayın veya bilgisayara ya da projeye göre filtreleyin; bir satırı düzenlemek için kaydırın veya basılı tutun. Oturumda biten iş tek satıra katlanır, araç çağrıları da siz dokunana kadar gizli kalır. Modeli değiştirmek, favorileri işaretlemek veya seçeneklerini ayarlamak için mesajınızın altındaki modele dokunun. Favoriler ve seçenekler için en yeni Nessie Computer gerekir. Aracı çalışırken Gönder onu yönlendirir. Mesajı sonraki tur için sıraya almak üzere Gönder’i basılı tutun.",
+    "follow": "Ajan sayısına dokunup bir konuşma seçin. Araç çağrısının yanındaki ok, aracın okuduğu konuşmayı açar. Geri düğmesiyle taslağınıza dönersiniz. Başka bir bilgisayardaki oturumu açmak için + simgesine dokunup Bilgisayarlar’ı seçin. Favori modelleriniz, oturumu çalıştıran bilgisayardaki T3 Code ile eşitlenir.",
+    "latest": "Önceki mesajları okumak için yukarı kaydırın. Son yanıta dönmek için aşağı oka dokunun."
   },
   "t3": {
     "title": "T3 Code nedir",
@@ -58,7 +63,7 @@
       "Bir oturum sizi bekliyorsa üstteki bir bildirim bunu söyler. T3 Code oturumu için <strong>Answer in T3 Code</strong> (T3 Code’da yanıtla) düğmesine basıp orada yanıtlayın. Nessie Computer oturumu için Dev’deki sayfasında yanıtlamak üzere <strong>Answer it</strong>’e (Yanıtla) basın.",
       "<strong>Working on it</strong> altında her satır bir kodlama oturumudur: durumu, makinesi ve modeliyle <strong>Main session</strong> (Ana oturum), <strong>Review session</strong> (İnceleme oturumu) ya da <strong>Helper session</strong> (Yardımcı oturum).",
       "Ne yaptığını okumak için bir T3 Code oturumunu açın: talimatlarınız, ajanın mesajları ve çalıştırdığı her araç; sonuç için <strong>Show output</strong> (Çıktıyı göster). T3 Code oturumunda yukarı kaydırdığınızda eski mesajlar otomatik olarak yüklenir.",
-      "Oturumu yanıtlamak ya da gidişatını değiştirmek için <strong>Open in T3 Code</strong>’a basın.",
+      "Oturumu yanıtlamak ya da gidişatını değiştirmek için <strong>Open in T3 Code</strong>’a basın. iOS ve Android’de oturuma o bilgisayarda erişim izniniz varsa oturumu doğrudan talep günlüğünden de açabilirsiniz.",
       "<strong>Tokens used</strong> (Kullanılan token’lar), bu talebin T3 Code oturumlarında her modelin ne kadar okuyup yazdığını ve kaç çalıştırmanın başarısız olduğunu ya da yeniden başladığını gösterir. “At least” (en az), kullanımın bir kısmının bildirilmediği anlamına gelir. Sayılar için T3 Code’u çalıştıran makinede güncel bir Nessie Computer gerekir. Bölüm, <strong>Nessie ajanlarını</strong> (Nessie’nin faturalandırdıklarını kişisel aboneliklerden veya yerel bilgisayarlardan ayırarak) ve <strong>harici kodlama ortamlarını</strong> (T3 Code oturumları ve devredilen alt ajanları, sağlayıcı ve modele göre; Nessie tarafından faturalandırılmaz) birbirinden ayırır.",
       "En alttaki <strong>What happened</strong> (Neler oldu), görevin olaylarını en yenisi üstte listeler. Üstteki <strong>Open ticket</strong> (Görevi aç) ve <strong>Open work conversation</strong> (Çalışma sohbetini aç), sizi panodaki göreve ve ajanın onunla ilgili sohbetine götürür."
     ],

@@ -24,8 +24,9 @@ struct T3SessionScreen: View {
 
   var body: some View {
     T3SessionPage(
-      model: model, openModels: { choosesModel = true }, openDrawer: { sheet = T3SheetKind(id: $0) },
-      openThread: { navigate("/dev/t3/" + ClientsLink.segment(model.executorID) + "/" + ClientsLink.segment($0)) })
+      model: model, openModels: { choosesModel = true }, openDrawer: { sheet = T3SheetKind(id: $0) })
+      .environment(\.t3OpenThread, { model.followThread($0, navigate: navigate) })
+      .environment(\.t3ShowAgents, { sheet = T3SheetKind(id: "agents") })
       .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { width = $0 }
       .toolbar {
         T3SessionBar(model: model, room: width, rail: rail, navigate: navigate) { sheet = T3SheetKind(id: $0) }
@@ -35,10 +36,14 @@ struct T3SessionScreen: View {
         T3SessionSheet(model: model, kind: sheet.id) { route in
           self.sheet = nil
           navigate(route)
-        }.t3Surface()
+        }.environment(\.t3OpenThread, { href in
+          self.sheet = nil
+          model.followThread(href, navigate: navigate)
+        }).t3Surface()
       }
       // Access that ended takes what the sheet shows with it.
-      .onChange(of: model.detail == .null) { if $1 { sheet = nil } }
+      .onChange(of: model.detail["environmentId"]) { _, _ in sheet = nil; choosesModel = false }
+      .onChange(of: model.canSend) { if !$1 { choosesModel = false } }
       .sheet(isPresented: $choosesModel) { T3ModelPicker(model: model).t3Surface() }
       .t3Surface()
       .task(id: active ? model.revision : -1) {
@@ -49,7 +54,7 @@ struct T3SessionScreen: View {
   }
 }
 
-/// `terminal`, `branches` or `workspace`, by the button that opened it.
+/// One sheet at a time, including links reached from the conversation.
 private struct T3SheetKind: Identifiable { let id: String }
 
 /// T3's header: a bold title with the project and computer under it, and the tools in one capsule.
@@ -134,7 +139,6 @@ private struct T3SessionPage: View {
   let model: T3SessionModel
   let openModels: () -> Void
   let openDrawer: (String) -> Void
-  let openThread: (String) -> Void
   @State private var above = false
   @State private var jump = T3Jump()
 
@@ -175,7 +179,7 @@ private struct T3SessionPage: View {
           version: .init(row: row, labels: drawing.labels, width: viewport.width, scale: look.scale),
           viewport: viewport.height
         ) {
-          T3RowView(row: row, labels: drawing.labels, model: model, openThread: openThread).equatable()
+          T3RowView(row: row, labels: drawing.labels, model: model).equatable()
             .frame(maxWidth: 760, alignment: .leading).frame(maxWidth: .infinity).padding(.horizontal, 16)
         }
       }
@@ -190,8 +194,8 @@ private struct T3SessionPage: View {
     .onChange(of: model.sent.count) { before, now in if now > before { jump.go() } }
     .overlay(alignment: .bottom) {
       T3FloatingStatus(
-        agents: drawing.agents, showsEnd: above, label: drawing.labels.end,
-        toAgents: { jump.go(to: model.openAgents()) }, toEnd: { jump.go() }
+        agents: drawing.agents, showsEnd: above, labels: drawing.labels,
+        toAgents: { openDrawer("agents") }, toEnd: { jump.go() }
       ).padding(.bottom, 4)
     }
   }

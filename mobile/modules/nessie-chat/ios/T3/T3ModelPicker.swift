@@ -7,6 +7,8 @@ struct T3ModelPicker: View {
   @Environment(\.dismiss) private var dismiss
   let model: T3SessionModel
   @State private var picker: T3Picker?
+  @State private var failed = false
+  @State private var attempt = 0
   @State private var rail: String?
   @State private var query = ""
   @State private var toggled: Set<String> = []
@@ -15,19 +17,22 @@ struct T3ModelPicker: View {
     let rail: String?
     let query: String
     let toggled: Set<String>
-    let selection, stars, catalog: ChatValue
+    let selection, stars: ChatValue
+    let catalog, attempt: Int
     let mode: String
   }
 
   private var question: Question {
     Question(
       rail: rail, query: query, toggled: toggled, selection: model.selection, stars: .object(model.stars),
-      catalog: model.detail["catalogKey"], mode: model.runtimeMode)
+      catalog: model.catalogVersion, attempt: attempt, mode: model.runtimeMode)
   }
 
   var body: some View {
     Group {
-      if let picker {
+      if failed {
+        T3SheetSays(words: devText("t3Session.drawers.loadFailed"), again: { attempt += 1 })
+      } else if let picker {
         GeometryReader { room in
           VStack(spacing: 0) {
             HStack(spacing: 0) {
@@ -56,9 +61,11 @@ struct T3ModelPicker: View {
     .padding(.top, 22)
     .background(look[.screen].ignoresSafeArea())
     .task(id: question) {
-      if let answer = await model.picker(rail: rail, query: query, toggled: toggled), !Task.isCancelled {
-        picker = answer
-      }
+      failed = false
+      let answer = await model.picker(rail: rail, query: query, toggled: toggled)
+      guard !Task.isCancelled else { return }
+      picker = answer
+      failed = answer == nil
     }
     .presentationDetents([.fraction(0.795), .large]).presentationDragIndicator(.visible)
     .accessibilityIdentifier("nessie.t3.models")
@@ -183,6 +190,7 @@ private struct T3ModelRow: View {
             .foregroundStyle(look[favorite ? .foreground : .muted])
             .frame(width: 46, height: 46).contentShape(Rectangle())
         }.buttonStyle(.nessieFade).accessibilityLabel(row.star ?? "")
+          .disabled(model.savingStars.contains(row.key ?? ""))
       }
     }
     .padding(.leading, 12).padding(.trailing, stars ? 3 : 12)

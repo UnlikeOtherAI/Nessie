@@ -3,6 +3,7 @@ export type Message = { readonly source: unknown; readonly values: Record<string
 export type Resolve = (message: unknown) => string
 export type Item = Record<string, unknown> & { readonly type: string; readonly status: string; readonly id: string }
 export type ItemRow = {
+  readonly id?: string
   readonly sourceThreadId: string
   readonly sourceItemId: string
   readonly visibility: string
@@ -39,7 +40,7 @@ export type FeedMessage = {
   readonly streaming: boolean
   readonly inputIntent?: string
   readonly senderThreadId?: string
-  readonly linkedSender?: { readonly title?: string; readonly threadId?: string }
+  readonly linkedSender?: { readonly title?: string; readonly threadId?: string; readonly environmentId?: string }
   readonly idleCompaction?: string
   readonly createdAt: string
   readonly updatedAt: string
@@ -64,7 +65,7 @@ export type FeedEntry =
   | Base & {
     readonly type: 'work-toggle'; readonly groupId: string; readonly summary: string; readonly expanded: boolean
     readonly hasFailure?: boolean; readonly shimmer?: boolean; readonly summaryKind: string; readonly thought?: string
-    readonly toolSurface?: string
+    readonly toolSurface?: string; readonly summaryToolIcon?: string
   }
   | Base & { readonly type: 'sent-message'; readonly text: string }
   | Base & { readonly type: 'viewed-images'; readonly images: ReadonlyArray<{ readonly path: string }> }
@@ -109,7 +110,7 @@ export function createThreadFeedCache(): FeedCache
 export function deriveThreadFeedPresentation(
   feed: readonly FeedEntry[], latest: LatestRun | null, openRuns: ReadonlySet<string>, openGroups: ReadonlySet<string>,
   workingSince: string | null, runlessWork: boolean, cache: FeedCache, display: {
-    toolCallVisibility: string; revealedMessageId: string | null; hasSubagents?: boolean
+    toolCallVisibility: string; revealedMessageId: string | null; hasSubagents?: boolean; environmentId?: string
   }, resolve: Resolve, locale: string,
 ): FeedEntry[]
 export function terminalAnswerIds(feed: readonly FeedEntry[]): ReadonlySet<string>
@@ -137,10 +138,18 @@ export function resolveHandoffEndpoints(item: Item, runs: readonly unknown[]): {
   readonly from: ReadonlyArray<{ readonly instanceId: string; readonly model?: string }>
   readonly to: { readonly instanceId: string; readonly model?: string }
 }
-export function resolvePendingHandoff(
-  projection: { readonly runs: readonly unknown[]; readonly visibleTurnItems: readonly ItemRow[] },
-  selection: Selection | null | undefined, providers: readonly unknown[],
-): ReturnType<typeof resolveHandoffEndpoints> | null
+export type ThreadRef = { readonly environmentId: string; readonly threadId: string }
+export type ThreadLink = { readonly environmentId: string | null; readonly threadId: string; readonly hosted?: boolean }
+export function bareThreadLinks(text: string): readonly string[]
+export function hostedThreadLink(ref: ThreadRef): string
+export function parseThreadLinkHref(href: string): ThreadLink | null
+export function threadLinkCandidates(link: ThreadLink, environmentId: string): readonly ThreadRef[]
+export function guessThreadLinkRef(link: ThreadLink, refs: readonly ThreadRef[]): ThreadRef | null
+export function threadReadTarget(item: Item, environmentId: string): {
+  readonly ref: ThreadRef; readonly title: string | null
+} | null
+export function threadActionReference(item: Item, environmentId: string): ThreadRef | null
+export function notificationChildThreadId(source: object): string | undefined
 export function resolveModelSwitchLabel(change: unknown, providers: readonly unknown[]): string | null
 export function resolveUserMessagePresentation(message: FeedMessage): {
   readonly text: string; readonly attribution: 'automation' | 'agent' | 't3code' | 'guest' | null
@@ -159,6 +168,7 @@ export function isCompactionCommandMessage(message: FeedMessage): boolean
 export function isThreadMoveMessage(message: FeedMessage): boolean
 export function resolveSubagentRowPresentation(agent: Item, child: boolean, resolve: Resolve): {
   readonly title: string; readonly statusLabel: string; readonly tone: string; readonly live: boolean
+  readonly detail: string | null; readonly runsOn: string | null
 }
 export function subagentCardElapsed(
   agents: readonly Item[], now: number, resolve: Resolve, locale: string,
@@ -236,5 +246,5 @@ export const phrases: {
   | 'thinking' | 'noOutput' | 'options' | 'favorites' | 'runtime' | 'defaultModel' | 'legacyModel' | 'unavailableModel'
   | 'olderLess' | 'olderMore'
   | 'noMatches' | 'noFavorites' | 'noModels' | 'findModel' | 'chooseModel' | 'askAnything' | 'copied'
-  | 'showFullMessage' | 'handoffPending' | 'copyMessage' | 'shareResponse' | 'openThread' | 'scrollToEnd'
+  | 'showFullMessage' | 'agentList' | 'copyMessage' | 'shareResponse' | 'openThread' | 'scrollToEnd'
   | 'stopAgent' | 'readAloud' | 'stopReading', Phrase>>

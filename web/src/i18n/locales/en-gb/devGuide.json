@@ -9,7 +9,6 @@
       "In Dev, open Work and choose Workflows. Start from a template or a blank canvas. Tap a step to edit it. Save the draft, then publish a revision. Open a ticket’s dependencies to edit its plan.",
       "Open <strong>Dev</strong> in the main sidebar, below <strong>Projects</strong>. It opens on <strong>Work</strong>.",
       "Dev’s menu has seven pages, <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> and <strong>Model preferences</strong>, then <strong>Needs you</strong> and <strong>Tickets in progress</strong> with one row per ticket. Your T3 Code sessions are under <strong>T3 Sessions</strong> after them; press it to open or close the list.",
-      "On iOS and Android, open Dev and tap <strong>Sessions</strong>, below <strong>Machines</strong>. The list and each session look as they do in T3 Code. Search, or filter by computer or project, and swipe or hold a row to organise it. In a session, finished work folds into one line and tool calls stay hidden until you tap them. Tap the model below your message to change it, mark favourites or set its options. Favourites and options need the latest Nessie Computer. While the agent runs, Send steers it. Hold Send to queue the message for the next turn.",
       "A machine's own page opens from its row on <strong>Machines</strong>. It has the <strong>Monitor</strong>, <strong>Computer sessions</strong> and <strong>Availability</strong> tabs, and <strong>Pause all work</strong> at the top. <strong>Monitor</strong> charts processor and graphics use over the last 60 seconds; in the phone and tablet apps, touch the chart to read a moment.",
       "If a link to a computer doesn’t work, go back to the list of machines and choose the computer there."
     ]
@@ -21,6 +20,12 @@
       "An agent works tickets, for example a CTO agent with a ticket workflow. <development>Development</development> explains how to set one up.",
       "To have agents work through T3 Code, each developer connects their own T3 Code. See <connect>Connect T3 Code</connect> below."
     ]
+  },
+  "sessions": {
+    "title": "T3 Code sessions",
+    "read": "On iOS and Android, open Dev and tap <strong>Sessions</strong>, below <strong>Machines</strong>. The list and each session look as they do in T3 Code. Search, or filter by computer or project, and swipe or hold a row to organise it. In a session, finished work folds into one line and tool calls stay hidden until you tap them. Tap the model below your message to change it, mark favourites or set its options. Favourites and options need the latest Nessie Computer. While the agent runs, Send steers it. Hold Send to queue the message for the next turn.",
+    "follow": "Tap the agent count and choose a thread, or tap the arrow beside a tool call to open the thread it read. Back returns to your draft. To open a session on another computer, tap + and choose Computers. Model favourites sync with T3 Code on the computer running that session.",
+    "latest": "Scroll up for earlier messages. To return to the latest reply, tap the down arrow."
   },
   "t3": {
     "title": "What T3 Code is",
@@ -58,7 +63,7 @@
       "If a session is waiting for you, a notice at the top says so. For a T3 Code session, press <strong>Answer in T3 Code</strong> and answer it there. For a Nessie Computer session, press <strong>Answer it</strong> to answer on its page in Dev.",
       "Under <strong>Working on it</strong>, each row is one coding session: a <strong>Main session</strong>, a <strong>Review session</strong> or a <strong>Helper session</strong>, with its state, machine and model.",
       "Open a T3 Code session to read what it did: your instructions, the agent's messages and each tool it ran, with <strong>Show output</strong> for the result. Scroll up in a T3 Code session to load older messages automatically.",
-      "To answer the session or change its course, press <strong>Open in T3 Code</strong>.",
+      "To answer the session or change its course, press <strong>Open in T3 Code</strong>. On iOS and Android, you can also open the session directly from the ticket log if you have access to it on that computer.",
       "<strong>Tokens used</strong> shows what each model read and wrote in this ticket's T3 Code sessions, and how many runs failed or restarted. “At least” means part of the usage was not reported. The counts need an up-to-date Nessie Computer on the machine that runs T3 Code. It separates <strong>Nessie agents</strong> (marking what Nessie bills vs personal subscriptions or local computers) from <strong>coding harnesses</strong> (T3 Code sessions and their delegated subagents, by provider and model, not billed by Nessie).",
       "<strong>What happened</strong> at the bottom lists the ticket's events, newest first. <strong>Open ticket</strong> and <strong>Open work conversation</strong> at the top take you to the ticket on its board and to the agent's conversation about it."
     ],
