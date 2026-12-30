@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { renderTicketWorkDigest, type TicketWorkDigest } from './ticket-work-digest.js'
+import { loadTicketWorkDigest, renderTicketWorkDigest, type TicketWorkDigest } from './ticket-work-digest.js'
 import { renderTicketWorkKickoff } from './ticket-work-kickoff.js'
 
 const emptyDigest: TicketWorkDigest = {
@@ -194,12 +194,16 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
   )
   assert.match(rendered, /On follow-up wakes, read only what changed:/)
   assert.match(rendered, /Formal prerequisites \(dependency_unblocked\) and human replies/)
-  assert.match(rendered, /let the 12-hour check run instead of calling check_back_in\(60\)/)
+  assert.match(
+    rendered,
+    /let Nessie schedule the next check \(up to 12 hours when idle\) instead of calling check_back_in\(60\)/,
+  )
 })
 
 test('renderTicketWorkDigest surfaces archive-only settlement hint and settled-read skip accurately', () => {
   const archivedUnsettled = renderTicketWorkDigest({
     ...emptyDigest,
+    prStatus: { state: 'MERGED', head: 'd7f2493da', checks: null },
     dependencies: {
       incompleteBlockers: [{
         id: 't-24', status: 'review', sameProject: true, number: 24,
@@ -210,59 +214,133 @@ test('renderTicketWorkDigest surfaces archive-only settlement hint and settled-r
     sessions: [
       {
         sessionId: 'sess-settled', state: 'closed', branch: 't3/ie-17', model: 'gpt-6.3-astra',
-        prNumber: 24, prHead: 'd7f2493da', pendingTurn: false, released: true,
+        prNumber: 24, prState: 'MERGED', prHead: 'd7f2493da', pendingTurn: false, released: true,
         settled: true, archived: true, mergeSettledSha: 'f28b8448d', openQuestions: 0,
       },
       {
         sessionId: 'sess-archived-old', state: 'closed', branch: 't3/ie-17', model: 'gpt-6.3-astra',
-        prNumber: 24, prHead: 'd7f2493da', pendingTurn: false, released: true,
-        settled: false, archived: true, openQuestions: 0,
+        prNumber: 24, prState: 'MERGED', prHead: 'd7f2493da', pendingTurn: false, released: true,
+        withdrawn: true, settled: false, archived: true, openQuestions: 0,
       },
     ],
+    omittedSessionCount: 2,
   }).join('\n')
 
   assert.match(archivedUnsettled, /dependency_unblocked wakes you automatically when all prerequisites finish/)
-  assert.match(archivedUnsettled, /archive-only settlement via dev_thread_organize \(action="settle", retire=true\)/)
-  assert.match(archivedUnsettled, /Skip redundant dev_thread_read calls/)
+  assert.match(archivedUnsettled, /superseded archived session\(s\) sess-archived-old lack settlement/)
+  assert.match(archivedUnsettled, /dev_thread_organize \(action="settle", retire=true\)/)
+  assert.match(archivedUnsettled, /\(2 earlier session\(s\) not shown/)
+  assert.match(archivedUnsettled, /Skip redundant status or transcript dev_thread_read calls/)
+  assert.match(archivedUnsettled, /imports:true and transfers:true checks still apply before Done/)
+
+  const soleArchived = renderTicketWorkDigest({
+    ...emptyDigest,
+    sessions: [{
+      sessionId: 'sess-sole', state: 'closed', branch: 't3/ie-17', model: 'gpt-6.3-astra',
+      prNumber: null, prHead: null, pendingTurn: false, released: true,
+      withdrawn: true, settled: false, archived: true, openQuestions: 0,
+    }],
+  }).join('\n')
+  assert.doesNotMatch(soleArchived, /superseded archived session/)
+
+  const openPrArchived = renderTicketWorkDigest({
+    ...emptyDigest,
+    prStatus: { state: 'OPEN', head: 'd7f2493da', checks: null },
+    sessions: [
+      {
+        sessionId: 'sess-newer', state: 'idle', branch: 't3/ie-17', model: 'gpt-6.3-astra',
+        prNumber: 24, prState: 'OPEN', prHead: 'd7f2493da', pendingTurn: false, released: false,
+        openQuestions: 0,
+      },
+      {
+        sessionId: 'sess-old-open-pr', state: 'closed', branch: 't3/ie-17', model: 'gpt-6.3-astra',
+        prNumber: 24, prState: 'OPEN', prHead: 'd7f2493da', pendingTurn: false, released: true,
+        withdrawn: true, settled: false, archived: true, openQuestions: 0,
+      },
+    ],
+  }).join('\n')
+  assert.doesNotMatch(openPrArchived, /superseded archived session/)
+
+  const missingSettledFlag = renderTicketWorkDigest({
+    ...emptyDigest,
+    sessions: [
+      {
+        sessionId: 'sess-new', state: 'idle', branch: 't3/ie-17', model: 'gpt-6.3-astra',
+        prNumber: null, prHead: null, pendingTurn: false, released: false, openQuestions: 0,
+      },
+      {
+        sessionId: 'sess-unset', state: 'closed', branch: 't3/ie-17', model: 'gpt-6.3-astra',
+        prNumber: null, prHead: null, pendingTurn: false, released: true,
+        withdrawn: true, archived: true, openQuestions: 0,
+      },
+    ],
+  }).join('\n')
+  assert.match(missingSettledFlag, /superseded archived session\(s\) sess-unset lack settlement/)
 
   const allConfirmed = renderTicketWorkDigest({
     ...emptyDigest,
     prStatus: { state: 'MERGED', head: '30577f7', checks: null },
     sessions: [{
       sessionId: 'sess-done', state: 'closed', branch: 't3/ie-18', model: 'claude-opus-5-6',
-      prNumber: 19, prHead: '30577f7', pendingTurn: false, released: true,
+      prNumber: 19, prState: 'MERGED', prHead: '30577f7', pendingTurn: false, released: true,
       settled: true, archived: true, mergeSettledSha: 'd27c713ce',
       importSettlement: 'confirmed', importSettledSha: 'd27c713ce', openQuestions: 0,
     }],
   }).join('\n')
 
-  assert.match(allConfirmed, /Skip redundant dev_thread_read calls/)
-  assert.doesNotMatch(allConfirmed, /archive-only settlement via dev_thread_organize/)
+  assert.match(allConfirmed, /Skip redundant status or transcript dev_thread_read calls/)
+  assert.doesNotMatch(allConfirmed, /superseded archived session/)
 
   const mergedWithoutReceipt = renderTicketWorkDigest({
     ...emptyDigest,
     prStatus: { state: 'MERGED', head: '30577f7', checks: null },
     sessions: [{
       sessionId: 'sess-no-merge-receipt', state: 'closed', branch: 't3/ie-18', model: 'claude-opus-5-6',
-      prNumber: 19, prHead: '30577f7', pendingTurn: false, released: true,
+      prNumber: 19, prState: 'MERGED', prHead: '30577f7', pendingTurn: false, released: true,
       settled: true, archived: true, openQuestions: 0,
     }],
   }).join('\n')
 
-  assert.doesNotMatch(mergedWithoutReceipt, /Skip redundant dev_thread_read calls/)
+  assert.doesNotMatch(mergedWithoutReceipt, /Skip redundant status or transcript dev_thread_read calls/)
+
+  const multiPrMergedWithoutReceipt = renderTicketWorkDigest({
+    ...emptyDigest,
+    prStatus: { state: 'OPEN', head: '9999999', checks: null },
+    sessions: [{
+      sessionId: 'sess-other-pr', state: 'closed', branch: 't3/ie-18a', model: 'claude-opus-5-6',
+      prNumber: 18, prState: 'MERGED', prHead: '30577f7', pendingTurn: false, released: true,
+      settled: true, archived: true, openQuestions: 0,
+    }],
+  }).join('\n')
+
+  assert.doesNotMatch(multiPrMergedWithoutReceipt, /Skip redundant status or transcript dev_thread_read calls/)
 
   const pendingImport = renderTicketWorkDigest({
     ...emptyDigest,
     prStatus: { state: 'MERGED', head: '30577f7', checks: null },
     sessions: [{
       sessionId: 'sess-pending-imp', state: 'closed', branch: 't3/ie-18', model: 'claude-opus-5-6',
-      prNumber: 19, prHead: '30577f7', pendingTurn: false, released: true,
+      prNumber: 19, prState: 'MERGED', prHead: '30577f7', pendingTurn: false, released: true,
       settled: true, archived: true, mergeSettledSha: 'd27c713ce',
       importSettlement: 'pending', openQuestions: 0,
     }],
   }).join('\n')
 
-  assert.doesNotMatch(pendingImport, /Skip redundant dev_thread_read calls/)
+  assert.doesNotMatch(pendingImport, /Skip redundant status or transcript dev_thread_read calls/)
+
+  const pendingTransfer = renderTicketWorkDigest({
+    ...emptyDigest,
+    prStatus: { state: 'MERGED', head: '30577f7', checks: null },
+    sessions: [{
+      sessionId: 'sess-pending-xfer', state: 'closed', branch: 't3/ie-18', model: 'claude-opus-5-6',
+      prNumber: 19, prState: 'MERGED', prHead: '30577f7', pendingTurn: false, released: true,
+      settled: true, archived: true, mergeSettledSha: 'd27c713ce',
+      transferPending: true, openQuestions: 0,
+    }],
+  }).join('\n')
+
+  assert.match(pendingTransfer, /transferSettlement=pending/)
+  assert.doesNotMatch(pendingTransfer, /Skip redundant status or transcript dev_thread_read calls/)
 })
 
 test('renderTicketWorkKickoff tells waiting open-question tickets not to poll with check_back_in', () => {
@@ -285,4 +363,69 @@ test('renderTicketWorkKickoff tells waiting open-question tickets not to poll wi
 
   assert.match(rendered, /Open question: your comment at 2026-12-30 06:50 UTC/)
   assert.match(rendered, /do not call check_back_in just to poll for the reply/)
+  assert.match(rendered, /let Nessie schedule the next check \(up to 12 hours when idle\)/)
+})
+
+test('loadTicketWorkDigest loads transferPending, archiveSettleCandidate, prState, and omittedSessionCount', async () => {
+  const fakeDb = {
+    taskEval: { findMany: async () => [] },
+    taskChecklist: { findUnique: async () => null },
+    taskDependency: { findMany: async () => [], count: async () => 0 },
+    taskComment: { findMany: async () => [] },
+    devTicketWriter: {
+      findMany: async () => [
+        {
+          id: 'w-xfer', sessionId: 'thread:xfer', workUnitId: null, branch: 't3/ie-18', prNumber: 19,
+          prHead: 'aaaa1111', feedbackState: {
+            status: 'confirmed', mergeWake: 'merge9999', settledMerge: 'merge9999',
+            snapshot: { state: 'merged', head: 'aaaa1111' },
+          },
+          feedbackCheckedAt: null, shutdown: { archived: true }, pendingTurn: null,
+          releasedAt: new Date('2026-12-30T01:00:00Z'), withdrawnAt: null,
+          intent: { originalEnvironmentId: 'env-old', transferSettlements: {} }, configured: null, coordination: [],
+        },
+        {
+          id: 'w-arch', sessionId: 'thread:arch', workUnitId: null, branch: 't3/ie-18', prNumber: 19,
+          prHead: 'aaaa1111', feedbackState: null, feedbackCheckedAt: null, shutdown: { archived: true },
+          pendingTurn: null, releasedAt: new Date('2026-12-29T23:00:00Z'),
+          withdrawnAt: new Date('2026-12-29T22:50:00Z'), intent: null, configured: null, coordination: [],
+        },
+      ],
+      count: async () => 5,
+    },
+    devThreadLink: {
+      findMany: async () => [
+        { id: 'w-xfer', environmentId: 'env-new', state: 'closed', organizeState: { settled: true, archived: true } },
+        { id: 'w-arch', environmentId: 'env-old', state: 'closed', organizeState: { settled: false, archived: true } },
+      ],
+    },
+    devTicketTurn: {
+      findMany: async () => [
+        { writerId: 'w-xfer', requestKey: 'req-1', receipt: { mode: 'transferred' } },
+      ],
+    },
+    $queryRaw: async () => [{ id: 'w-arch' }],
+    agentTicketWork: {
+      findUnique: async () => ({
+        pullRequestUrl: 'https://github.com/ImagePrintCz/ERP/pull/19',
+        lastPrState: 'MERGED',
+        lastChecks: null,
+      }),
+    },
+  } as unknown as Parameters<typeof loadTicketWorkDigest>[0]
+
+  const digest = await loadTicketWorkDigest(fakeDb, {
+    taskId: 'task-18', organizationId: 'org-1', teamId: 'team-1', projectId: 'proj-1', workId: 'work-18',
+  })
+  assert.ok(digest)
+  assert.equal(digest.omittedSessionCount, 3)
+  assert.equal(digest.sessions[0]?.transferPending, true)
+  assert.equal(digest.sessions[0]?.archiveSettleCandidate, false)
+  assert.equal(digest.sessions[0]?.prState, 'MERGED')
+  assert.equal(digest.sessions[1]?.archiveSettleCandidate, true)
+  const text = renderTicketWorkDigest(digest).join('\n')
+  assert.match(text, /transferSettlement=pending/)
+  assert.match(text, /superseded archived session\(s\) w-arch lack settlement/)
+  assert.match(text, /\(3 earlier session\(s\) not shown/)
+  assert.doesNotMatch(text, /Skip redundant status or transcript dev_thread_read calls/)
 })

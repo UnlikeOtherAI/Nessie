@@ -1,16 +1,22 @@
 import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
-import type { Prisma } from '@prisma/client'
+import { archivedUnsettledLinkSql } from '@nessie/team-admin'
+import { Prisma } from '@prisma/client'
 import {
   aggregateSessionUsageRows,
   compactPreview,
   extractModel,
+  hasTransferPending,
   isShutdownArchived,
+  isTransferredReceipt,
   parseCheckCounts,
   parseFeedbackSnapshot,
   parsePrNumber,
   parseSettlementReceipts,
   sumOptionalBigInt,
+  type FeedbackConflictState,
   type GroupedUsageRow,
+  type SessionUsageDigest,
+  type TicketWorkDigest,
 } from './ticket-work-digest-parse.js'
 
 const MAX_OPEN_EVALS = 10
@@ -20,85 +26,7 @@ const MAX_COMMENT_CHARS = 220
 const MAX_WRITERS = 3
 
 export { renderTicketWorkDigest } from './ticket-work-digest-render.js'
-
-export type FeedbackConflictState = 'present' | 'clear' | 'unknown'
-
-export type SessionUsageDigest = {
-  runs: number
-  unmeasuredRuns?: number
-  inputTokens: number | null
-  mainInputTokens?: number | null
-  cacheReadTokens?: number | null
-  peakRunInputTokens?: number | null
-}
-
-export type TicketWorkDigest = {
-  evals: {
-    total: number
-    ticked: number
-    open: Array<{ id: string; title: string; liveVerification: boolean }>
-  }
-  checklist: {
-    total: number
-    completed: number
-    open: Array<{ key: string; title: string }>
-  } | null
-  dependencies: {
-    incompleteBlockers: Array<{
-      id: string
-      status: string
-      sameProject: boolean
-      number: number | null
-      title: string | null
-      prNumber?: number | null
-      prState?: string | null
-    }>
-    dependentCount: number
-  }
-  prStatus?: {
-    state: string | null
-    head?: string | null
-    feedbackHead?: string | null
-    conflicts?: FeedbackConflictState | null
-    checkedAt?: Date | null
-    checks: { passed: number; failed: number; pending: number } | null
-  } | null
-  codingUsage?: {
-    runs: number
-    unmeasuredRuns?: number
-    inputTokens: number | null
-    mainInputTokens?: number | null
-    cacheReadTokens?: number | null
-    outputTokens: number | null
-  } | null
-  recentComments: Array<{
-    id: string
-    author: string
-    createdAt: Date
-    preview: string
-  }>
-  sessions: Array<{
-    sessionId: string
-    state: string
-    branch: string | null
-    model: string | null
-    prNumber: number | null
-    prHead: string | null
-    feedbackHead?: string | null
-    prConflicts?: FeedbackConflictState | null
-    pendingTurn: boolean
-    released: boolean
-    withdrawn?: boolean
-    settled?: boolean
-    archived?: boolean
-    mergeSettledSha?: string | null
-    importSettlement?: 'confirmed' | 'pending' | null
-    importSettledSha?: string | null
-    openQuestions: number
-    snoozedUntil?: string | null
-    usage?: SessionUsageDigest | null
-  }>
-}
+export type { FeedbackConflictState, SessionUsageDigest, TicketWorkDigest }
 
 /**
  * Compact verified live ticket state embedded in every `ticket.work` kickoff
@@ -129,7 +57,8 @@ export const loadTicketWorkDigest = async (
     ...(Object.keys(usageThreadScope).length > 0 ? { thread: usageThreadScope } : {}),
   }
   const [
-    evalRows, checklist, blockerRows, dependentCount, commentRows, writerRows, workRow, usageAgg, unavailableRuns,
+    evalRows, checklist, blockerRows, dependentCount, commentRows, writerRows, totalWriterCount,
+    workRow, usageAgg, unavailableRuns,
   ] = await Promise.all([
     db.taskEval.findMany({
       where: { taskId: input.taskId },
@@ -193,6 +122,7 @@ export const loadTicketWorkDigest = async (
       select: {
         id: true,
         sessionId: true,
+        workUnitId: true,
         branch: true,
         prNumber: true,
         prHead: true,
@@ -210,6 +140,9 @@ export const loadTicketWorkDigest = async (
         },
       },
     }),
+    typeof db.devTicketWriter.count === 'function'
+      ? db.devTicketWriter.count({ where: { taskId: input.taskId, workId: input.workId } })
+      : Promise.resolve(null),
     db.agentTicketWork
       ? db.agentTicketWork.findUnique({
           where: { id: input.workId },
@@ -240,13 +173,41 @@ export const loadTicketWorkDigest = async (
   ])
 
   const writerIds = writerRows.map((row) => row.id)
-  const links = writerIds.length > 0 && db.devThreadLink
-    ? await db.devThreadLink.findMany({
-        where: { id: { in: writerIds } },
-        select: { id: true, environmentId: true, state: true, organizeState: true, lastCheckedAt: true },
-      })
-    : []
+  const [links, turnRows, archivedCandidateRows] = writerIds.length > 0
+    ? await Promise.all([
+        db.devThreadLink
+          ? db.devThreadLink.findMany({
+              where: { id: { in: writerIds } },
+              select: { id: true, environmentId: true, state: true, organizeState: true, lastCheckedAt: true },
+            })
+          : Promise.resolve([]),
+        typeof db.devTicketTurn?.findMany === 'function'
+          ? db.devTicketTurn.findMany({
+              where: { writerId: { in: writerIds } },
+              select: { writerId: true, requestKey: true, receipt: true },
+            })
+          : Promise.resolve([]),
+        typeof db.$queryRaw === 'function'
+          ? db.$queryRaw<Array<{ id: string }>>(Prisma.sql`
+              SELECT d.id FROM dev_ticket_writers d
+              JOIN agent_ticket_work w ON w.id = d.work_id
+              JOIN dev_thread_links l ON l.id = d.id
+              WHERE d.work_id = ${input.workId}::uuid AND d.task_id = ${input.taskId}::uuid
+                AND d.id IN (${Prisma.join(writerIds.map((id) => Prisma.sql`${id}::uuid`))})
+                AND (${archivedUnsettledLinkSql})
+            `)
+          : Promise.resolve(null),
+      ])
+    : [[], [], null]
   const linkById = new Map(links.map((link) => [link.id, link]))
+  const transferredKeysByWriter = new Map<string, string[]>()
+  for (const turn of turnRows) {
+    if (!isTransferredReceipt(turn.receipt)) continue
+    const list = transferredKeysByWriter.get(turn.writerId) ?? []
+    list.push(turn.requestKey)
+    transferredKeysByWriter.set(turn.writerId, list)
+  }
+  const archivedCandidateIds = archivedCandidateRows ? new Set(archivedCandidateRows.map((r) => r.id)) : null
 
   const sessionUsageByKey = new Map<string, SessionUsageDigest>()
   const sessionThreadIds = [...new Set(writerRows.map((r) => r.sessionId).filter((id): id is string => Boolean(id)))]
@@ -369,12 +330,19 @@ export const loadTicketWorkDigest = async (
       ? true
       : (typeof organized?.archived === 'boolean' ? organized.archived : undefined)
     const receipts = showSettlement ? parseSettlementReceipts(row.intent, row.feedbackState, nowMs) : null
+    const sessionPrState = row.prNumber !== null
+      ? (sameAsWorkPr && workPrTerminal ? workPrState : (fb.state ?? (sameAsWorkPr ? workPrState : null)))
+      : null
+    const transferPending = showSettlement && hasTransferPending(
+      row.intent, row.feedbackState, row.workUnitId, row.prNumber, transferredKeysByWriter.get(row.id) ?? [],
+    )
     return {
       sessionId: row.id,
       state: linkState,
       branch: row.branch,
       model: extractModel(row.intent, row.configured),
       prNumber: row.prNumber,
+      ...(sessionPrState ? { prState: sessionPrState } : {}),
       prHead: row.prHead ?? fb.head,
       ...(feedbackHead ? { feedbackHead } : {}),
       ...(sessionConflicts ? { prConflicts: sessionConflicts } : {}),
@@ -383,9 +351,11 @@ export const loadTicketWorkDigest = async (
       ...(row.withdrawnAt ? { withdrawn: true } : {}),
       ...(showSettlement && typeof organized?.settled === 'boolean' ? { settled: organized.settled } : {}),
       ...(showSettlement && typeof archived === 'boolean' ? { archived } : {}),
+      ...(archivedCandidateIds !== null ? { archiveSettleCandidate: archivedCandidateIds.has(row.id) } : {}),
       ...(receipts?.mergeSettledSha ? { mergeSettledSha: receipts.mergeSettledSha } : {}),
       ...(receipts?.importSettlement ? { importSettlement: receipts.importSettlement } : {}),
       ...(receipts?.importSettledSha ? { importSettledSha: receipts.importSettledSha } : {}),
+      ...(transferPending ? { transferPending: true } : {}),
       openQuestions: row.coordination.length,
       snoozedUntil,
       ...(usage ? { usage } : {}),
@@ -440,6 +410,10 @@ export const loadTicketWorkDigest = async (
       }
     : null
 
+  const omittedSessionCount = totalWriterCount != null && totalWriterCount > writerRows.length
+    ? totalWriterCount - writerRows.length
+    : 0
+
   return {
     evals: { total: evalRows.length, ticked, open: openEvals },
     checklist: checklistDigest,
@@ -448,5 +422,6 @@ export const loadTicketWorkDigest = async (
     codingUsage,
     recentComments,
     sessions,
+    ...(omittedSessionCount > 0 ? { omittedSessionCount } : {}),
   }
 }

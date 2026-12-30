@@ -94,7 +94,10 @@ A non-agent comment closes it structurally, without interpreting its text.
 Only an event admitted by the current origin and board-access rules wakes the
 work; an answer does not grant access. A human message or move that wakes the
 work also clears its open question. A reminder does not count as an answer.
-The agent may set a check-back while waiting for a response.
+Formal prerequisites (`dependency_unblocked`) and board-editor replies
+(`awaitsAnswer`) wake the work immediately, so agents should not set short
+`check_back_in` reminders just to poll for them; exit silently and let Nessie
+schedule the next check (up to 12 hours when idle).
 
 Preserve lock ordering: ticket, thread run slot, work record, reminder. A
 reminder claim takes the slot before the record and reminder; teardown holds
