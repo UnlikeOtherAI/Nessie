@@ -56,12 +56,12 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Read one exact knowledge-page version, with bounded continuation.',
   label: 'KB Page Read',
   description:
-    "Read a knowledge page's text. The result returns a versionId, draftRevision and "
-    + 'nextOffset when more text remains; pass all three back to continue without mixing revisions. '
-    + 'Defaults to the published version when available. Before editing Markdown, read any different '
-    + 'latestVersionId explicitly as versionId. Publication retains source restrictions. A person can review and share the exact published body '
-    + 'with its project from the document’s Let <project> read this button. Agents cannot approve this release.'
-    + DOCUMENT_READ_CONTROL_DESCRIPTION + repeatReadSentence('Reading the same exact versionId'),
+    "Read a knowledge page's text. Native pages use offset and limit (omit action, section, query, question, "
+    + 'researchId and retry); returns versionId, draftRevision and nextOffset. Defaults to the published version. '
+    + 'Before editing Markdown, read any different latestVersionId as versionId. Publication keeps source '
+    + 'restrictions; a person can share the published body via Let <project> read this. Section controls apply '
+    + 'only to uploaded file pages (kind=file).' + DOCUMENT_READ_CONTROL_DESCRIPTION
+    + repeatReadSentence('Reading the same exact versionId'),
   parameters: {
     type: 'object',
     properties: {
