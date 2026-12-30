@@ -18,11 +18,29 @@ type Item = Page['items'][number]
 export const identity = (t: Header) => digest([t.threadId, t.projectId, t.branch ?? null, t.worktreePath ?? null,
   t.latestRunId ?? null, t.providerInstanceId, t.model, t.movedTo?.environmentId ?? null, t.movedTo?.threadId ?? null])
 export const pullLinks = (t: Header) => digest((t.pullRequests ?? []).map(p => [p.url, p.state ?? null]).sort())
+const activeRunStatuses = ['preparing', 'queued', 'starting', 'running', 'waiting']
+
 // A queued follow-up may not yet be reflected in the header. An earlier,
 // cancelled request with no start time is terminal and must not hold later runs.
 export const pendingRun = (page: Page) => !!page.recentRuns?.some(r =>
-  ['preparing', 'queued', 'starting', 'running', 'waiting'].includes(r.status)
+  activeRunStatuses.includes(r.status)
   || r.runId === page.thread.latestRunId && !r.startedAt)
+
+// A thread whose latest run was cancelled before starting is terminal when the
+// header also reports cancelled with no active run and no other run is active.
+// Use only on import-scan, organize, and archive-retirement checks; keep
+// `pendingRun` / `idlePage` strict where a started or completed turn is required.
+export const busyOrPendingRun = (page: Page) => {
+  const { thread } = page
+  if (t3TurnBusy(thread)) return true
+  const runs = page.recentRuns
+  if (!runs?.length) return false
+  const latestMatches = runs.filter(r => r.runId === thread.latestRunId)
+  return runs.some(r => activeRunStatuses.includes(r.status)
+    || (r.runId === thread.latestRunId && !r.startedAt
+      && !(latestMatches.length === 1 && r.status === 'cancelled'
+        && thread.status === 'cancelled' && thread.activeRunId === null)))
+}
 // A missing run list cannot rule out a queued turn. Require the recorded
 // latest run as well as the idle header before reporting either end idle.
 export const observedRun = (page: Page) => page.thread.activeRunId === null

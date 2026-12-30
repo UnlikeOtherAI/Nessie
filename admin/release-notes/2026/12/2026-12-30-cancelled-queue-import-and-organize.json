@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Treat unstarted cancelled T3 runs as terminal for import scans, organize, and archive retirement",
+  "changes": [
+    "Stopped archived or moved T3 ticket sessions whose latest queued turn was cancelled before starting (`status: 'cancelled'`, `startedAt: null`, `activeRunId: null`, no active runs) from permanently blocking `dev_thread_read imports:true`, replacement `dev_thread_start` guards, `dev_thread_organize`, and archive-only predecessor retirement."
+  ]
+}

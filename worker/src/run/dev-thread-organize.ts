@@ -1,8 +1,7 @@
 import { checkT3Organize, lockT3PhysicalThread, physicalT3OrganizePolicy, readT3AfterChange, reserveT3GroupCreation,
   retiresT3Thread, t3OrganizeFailureText,
   t3TicketOrganizePolicy, verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
-import { applyDevT3Organize, devT3Connection, devT3OrganizeError, readBackDevT3Organize,
-  t3TurnBusy } from '@nessie/mcp-manage'
+import { applyDevT3Organize, devT3Connection, devT3OrganizeError, readBackDevT3Organize } from '@nessie/mcp-manage'
 import { DevSessionOrganizeStateSchema, isT3GroupAction, T3ThreadOrganizeSchema, type T3ThreadOrganize,
   type T3ThreadOrganizeError } from '@nessie/schemas'
 import type { DevThreadLink, Prisma } from '@prisma/client'
@@ -11,7 +10,7 @@ import { chooseProjectGroup, groupsUnavailable, joinProjectGroup, noteGroupsUnav
   t3GroupStateOf } from './dev-project-group.js'
 import { archiveAuthority } from './dev-ticket-archive.js'
 import { settleArchived } from './dev-ticket-archive-retirement.js'
-import { pendingRun } from './dev-ticket-import-proof.js'
+import { busyOrPendingRun } from './dev-ticket-import-proof.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { currentWorkspace, readWriter, type TicketWriter } from './dev-ticket-writer.js'
@@ -142,7 +141,7 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
     const busyWriter = checked?.retired
       ?? (rawPage.thread.pendingRequestCount > 0 && policy.writer ? await readWriter(tx, link.id) : null)
     const page = busyWriter ? await clearProvenStalePendingPage(tx, client, busyWriter, rawPage) : rawPage
-    const refusal = checkT3Organize(requested, policy, t3TurnBusy(page.thread) || pendingRun(page))
+    const refusal = checkT3Organize(requested, policy, busyOrPendingRun(page))
     if (refusal) throw new Error(t3OrganizeFailureText(refusal))
     return { page, policy, checked, links: all.links }
   }

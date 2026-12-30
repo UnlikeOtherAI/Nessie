@@ -120,6 +120,51 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   } finally {
     host.threads.delete(stray.threadId)
   }
+  // An archived source whose latest queued turn was cancelled before starting is terminal for
+  // import scanning (empty -> none, peer copy -> verified), while active, mismatched, non-cancelled
+  // unstarted, or duplicate latest-run snapshots stay fail-closed (unavailable).
+  const prevStatus = source.status
+  const prevLatest = source.latestRunId
+  const prevRuns = source.recentRuns
+  const cancelledCopy = add('d')
+  host.threads.delete(cancelledCopy.threadId)
+  try {
+    source.status = 'cancelled'
+    source.latestRunId = 'cancelled-queue'
+    source.recentRuns = [
+      { runId: 'cancelled-queue', status: 'cancelled', startedAt: null },
+      { runId: prevLatest!, status: 'completed', startedAt: updatedAt },
+    ]
+    const cancelledEmpty = await inspect()
+    assert.equal(cancelledEmpty.status, 'none')
+    assert.equal(cancelledEmpty.incomplete, false)
+    host.threads.set(cancelledCopy.threadId, cancelledCopy)
+    const cancelledVerified = await inspect()
+    assert.equal(cancelledVerified.status, 'verified')
+    host.threads.delete(cancelledCopy.threadId)
+    source.recentRuns = [
+      { runId: 'cancelled-queue', status: 'cancelled', startedAt: null },
+      { runId: prevLatest!, status: 'running', startedAt: updatedAt },
+    ]
+    const activeEarlier = await inspect()
+    assert.equal(activeEarlier.status, 'unavailable')
+    assert.equal(activeEarlier.incomplete, true)
+    source.recentRuns = [{ runId: 'cancelled-queue', status: 'completed', startedAt: null }]
+    assert.equal((await inspect()).status, 'unavailable')
+    source.recentRuns = [
+      { runId: 'cancelled-queue', status: 'cancelled', startedAt: null },
+      { runId: 'cancelled-queue', status: 'cancelled', startedAt: null },
+    ]
+    assert.equal((await inspect()).status, 'unavailable')
+    source.status = 'completed'
+    source.recentRuns = [{ runId: 'cancelled-queue', status: 'cancelled', startedAt: null }]
+    assert.equal((await inspect()).status, 'unavailable')
+  } finally {
+    host.threads.delete(cancelledCopy.threadId)
+    source.status = prevStatus
+    source.latestRunId = prevLatest
+    source.recentRuns = prevRuns
+  }
   const first = add('a')
   await db.devEnvironment.update({ where: { id: environmentId }, data: { remoteEnvironmentId: null } })
   assert.equal((await inspect()).status, 'unavailable')

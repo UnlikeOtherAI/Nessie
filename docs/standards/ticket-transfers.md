@@ -47,3 +47,10 @@ open branch PRs, and the session is idle with no holds. Transcript reads and all
 remain refused. If the superseded session itself had earlier transfer sources without confirmed
 settlement receipts, both `dev_thread_read({ references: true })` and settlement return an explicit
 `unconfirmedEarlierTransfers` notice so those sources are checked with the owner before Done.
+
+An archived or moved session whose latest run was cancelled before starting (`status: 'cancelled'`,
+`startedAt: null`, `activeRunId: null`, unique latest run entry, and no active or queued runs) is
+terminal for import scanning (`dev_thread_read imports:true` and replacement-launch guards),
+`dev_thread_organize`, and archive-only retirement (when `precedingWriter` matches the recorded
+`lastRunId`), while `pendingRun` and `idlePage` stay strict wherever a started or completed turn is
+required.
