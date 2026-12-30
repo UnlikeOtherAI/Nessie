@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Pošta",
-          "covers": "Povezani poštanski sandučići: pretraga, čitanje, organiziranje, nacrti, slanje s poništavanjem i spremanje pošte u Nessie. Priložite lokalne datoteke ili dokumente koje možete čitati u ovom timu. Za IMAP pošaljite izravno bez spremanja skice. Datoteke do 10 MiB prenesite izravno u Klijente i Dokumente."
+          "covers": "Povezani poštanski sandučići: pretraga, čitanje, organiziranje, nacrti, slanje s poništavanjem, provjera je li e-pošta poslana ili vraćena i spremanje pošte u Nessie. Priložite lokalne datoteke ili dokumente koje možete čitati u ovom timu. Za IMAP pošaljite izravno bez spremanja skice. Datoteke do 10 MiB prenesite izravno u Klijente i Dokumente."
         },
         "channelsInbox": {
           "title": "Pristigla pošta kanala",

@@ -136,7 +136,7 @@ export const replyToEmailTriggerArrival = async (
       organizationId: owner.organizationId, ownerUserId: owner.userId, automaticReply: true, html: signed.html,
       inlineImages: signed.inlineImages,
       mail: { idempotencyKey: key, to: [scope.senderAddress], subject: original.subject,
-        body: signed.text, inReplyTo: original.messageId },
+        body: signed.text, inReplyTo: original.messageId, references: original.replyReferences },
         }, { ...deps, authorizeDispatch: authorizeReplyDispatch(assertOwner, reserve) })
   }
   const message = args.message

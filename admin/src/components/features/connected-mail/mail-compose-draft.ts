@@ -98,14 +98,22 @@ export const initialMailForwardDraft = (
     subject: /^Fwd:/iu.test(message.subject) ? message.subject : `Fwd: ${message.subject}`,
   }
 }
+const sameMessageId = (left: string, right: string): boolean =>
+  left.replace(/[<>\s]/gu, '').toLowerCase() === right.replace(/[<>\s]/gu, '').toLowerCase()
+
 export const mailComposeReplyHeaders = (
   message?: ConnectedMailMessage, frozen?: Pick<MailComposeCardRecord, 'inReplyTo' | 'threadId'>,
-) => ({
-  inReplyTo: frozen?.inReplyTo ?? message?.messageId ?? undefined,
-  providerThreadId: frozen?.threadId ?? message?.threadId,
+): { inReplyTo?: string; providerThreadId?: string; references?: string[] } => {
+  const inReplyTo = frozen?.inReplyTo ?? message?.messageId ?? undefined
   // The whole chain, spelled as its senders spelled it: other mail systems compare these exactly.
-  references: message?.replyReferences,
-})
+  const chain = message?.replyReferences ?? []
+  return {
+    inReplyTo,
+    providerThreadId: frozen?.threadId ?? message?.threadId,
+    // Only the answered message's own: a card's frozen original may not be the message on screen.
+    ...(inReplyTo && chain.some((id) => sameMessageId(id, inReplyTo)) ? { references: chain } : {}),
+  }
+}
 export const recipients = (value: string): string[] => value.split(',').map((part) => part.trim()).filter(Boolean)
 
 /** Build the raw compose/draft payload shared by autosave and send. */

@@ -104,6 +104,19 @@
       "Tekan <strong>Kirim</strong>. Anda punya 15 detik untuk menekan <strong>Urungkan</strong>, yang mengembalikan draf. Jika draf Gmail tidak terbuka, coba muat lagi. Email tidak akan terkirim."
     ]
   },
+  "outcome": {
+    "title": "Saat email tidak sampai",
+    "text": [
+      "Nessie memberi tahu Anda jika email tidak terkirim atau kembali. Tidak ada yang perlu diaktifkan."
+    ],
+    "items": [
+      "Sebelum mengirim, Nessie memeriksa apakah domain setiap penerima, yaitu bagian setelah @, dapat menerima email. Jika tidak bisa, Nessie menyebutkannya di samping alamat agar Anda dapat memperbaikinya.",
+      "Jika server surat Anda menolak email, email itu dibuka lagi sebagai draf beserta alasannya.",
+      "Jika email kembali kemudian, <strong>Peringatan</strong> menampilkan satu baris dengan alamat dan alasannya, misalnya alamat tidak ada atau kotak surat penuh. Hanya Anda yang melihatnya, juga saat Anda menulis dari kotak surat tim.",
+      "Nessie mencari email yang kembali selama enam hari setelah pengiriman. Ini berlaku untuk kotak surat yang terhubung dengan kata sandi. Di Gmail dan Microsoft 365, email yang kembali masuk ke <strong>Kotak Masuk</strong> Anda sebagai pesan.",
+      "Jika koneksi terputus saat email sedang dikirim, Nessie tidak dapat memastikan apakah email sudah terkirim, dan tidak akan mengirimnya lagi. Periksa <strong>Terkirim</strong> terlebih dahulu."
+    ]
+  },
   "files": {
     "title": "File dan gambar jarak jauh",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Pakai kotak masuk dari Claude atau Codex",
     "text": [
       "Aplikasi AI yang terhubung dapat memakai dua bagian alat, <strong>Mail</strong> dan <strong>Channels · Inbox</strong>. Ia hanya menjangkau yang Anda jangkau, dengan izin dan kotak surat yang Anda centang di <strong>Pengaturan Anda</strong> → <strong>Keamanan</strong> → <strong>Nessie MCP</strong>. Membaca, mengubah, dan mengirim adalah izin terpisah.",
-      "Aplikasi yang boleh mengirim tidak bertanya setiap kali. Tiap email menunggu 15 detik, dan selama itu bisa diurungkan. Lihat <connect>menghubungkan aplikasi AI</connect>."
+      "Aplikasi yang boleh mengirim tidak bertanya setiap kali. Tiap email menunggu 15 detik, dan selama itu bisa diurungkan. Lihat <connect>menghubungkan aplikasi AI</connect>.",
+      "Setelah itu aplikasi dapat memeriksa apakah email sudah terkirim, tidak terkirim atau kembali, dan alasannya. Balasannya dikirim ke alamat yang diminta email, dalam percakapan yang sama."
     ]
   },
   "devices": {

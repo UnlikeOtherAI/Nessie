@@ -104,6 +104,19 @@
       "Brúigh <strong>Seol</strong>. Tá 15 soicind agat chun <strong>Cealaigh</strong> a bhrú, a thugann an dréacht ar ais. Mura n-osclaítear an dréacht Gmail, bain triail as é a lódáil arís. Ní sheolfar an ríomhphost."
     ]
   },
+  "outcome": {
+    "title": "Nuair nach sroicheann ríomhphost",
+    "text": [
+      "Insíonn Nessie duit nuair nach ndeachaigh ríomhphost amach nó nuair a tháinig sé ar ais. Ní gá aon rud a chasadh air."
+    ],
+    "items": [
+      "Sula seoltar é, seiceálann Nessie an féidir le fearann gach faighteora, an chuid tar éis an @, ríomhphoist a fháil. Mura féidir, taispeánann Nessie é in aice leis an seoladh ionas gur féidir leat é a cheartú.",
+      "Má dhiúltaíonn do fhreastalaí poist an ríomhphost, osclaítear arís mar dhréacht é leis an gcúis.",
+      "Má thagann an ríomhphost ar ais ina dhiaidh sin, taispeánann <strong>Alerts</strong> líne leis an seoladh agus an chúis, mar shampla seoladh nach ann dó nó bosca poist lán. Is tusa amháin a fheiceann é, fiú nuair a scríobh tú ó bhosca poist foirne.",
+      "Lorgaíonn Nessie ríomhphost a tháinig ar ais ar feadh sé lá tar éis seolta. Oibríonn sé seo le boscaí poist nasctha le pasfhocal. I Gmail agus Microsoft 365, tagann ríomhphost a tháinig ar ais isteach i do <strong>Bhosca isteach</strong> mar theachtaireacht.",
+      "Má cailleadh an nasc agus an ríomhphost á sheoladh, ní féidir le Nessie a rá an ndeachaigh sé amach, agus ní sheolann sé arís é. Seiceáil <strong>Seolta</strong> ar dtús."
+    ]
+  },
   "files": {
     "title": "Comhaid agus íomhánna cianda",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Do bhosca isteach ó Claude nó Codex",
     "text": [
       "Is féidir le feidhmchlár IS nasctha dhá chuid uirlisí a úsáid, <strong>Mail</strong> agus <strong>Channels · Inbox</strong>. Ní shroicheann sé ach a sroicheann tú féin, leis na ceadanna agus na boscaí a thiceálann tú in <strong>Do shocruithe</strong> → <strong>Slándáil</strong> → <strong>Nessie MCP</strong>. Is ceadanna ar leith iad léamh, athrú agus seoladh.",
-      "Ní chuireann feidhmchlár a bhfuil cead seolta aige ceist ort gach uair. Fanann gach ríomhphost 15 soicind, agus is féidir é a chealú sa tréimhse sin. Féach <connect>feidhmchlár IS a nascadh</connect>."
+      "Ní chuireann feidhmchlár a bhfuil cead seolta aige ceist ort gach uair. Fanann gach ríomhphost 15 soicind, agus is féidir é a chealú sa tréimhse sin. Féach <connect>feidhmchlár IS a nascadh</connect>.",
+      "Ina dhiaidh sin, is féidir leis an aip seiceáil an ndeachaigh ríomhphost amach, nach ndeachaigh, nó an dtáinig sé ar ais, agus cén fáth. Téann a fhreagraí chuig an seoladh a iarrann an ríomhphost, sa chomhrá céanna."
     ]
   },
   "devices": {

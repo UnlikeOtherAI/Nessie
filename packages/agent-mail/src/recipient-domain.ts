@@ -70,6 +70,7 @@ export const undeliverableRecipientDomains = async (
     if (own && (within(domain, own) || within(own, domain))) return []
     return [domain]
   }))].slice(0, MAX_DOMAINS)
-  const problems = await Promise.all(domains.map(async (domain) => ({ domain, problem: await domainProblem(domain, input.dns) })))
+  const problems = await Promise.all(domains.map(async (domain) =>
+    ({ domain, problem: await domainProblem(domain, input.dns) })))
   return problems.flatMap(({ domain, problem }) => problem ? [{ domain, problem }] : [])
 }

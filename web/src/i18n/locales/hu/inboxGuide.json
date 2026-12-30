@@ -104,6 +104,19 @@
       "Nyomja meg a <strong>Küldés</strong> gombot. 15 másodperce van a <strong>Visszavonás</strong> gombra, amely visszahozza a piszkozatot. Ha nem nyílik meg a Gmail-piszkozat, próbálja meg újra betölteni. Ezzel nem küldi el a levelet."
     ]
   },
+  "outcome": {
+    "title": "Ha egy e-mail nem érkezik meg",
+    "text": [
+      "A Nessie szól, ha egy e-mail nem ment el, vagy visszaérkezett. Nem kell semmit bekapcsolni."
+    ],
+    "items": [
+      "Küldés előtt a Nessie ellenőrzi, hogy az egyes címzettek tartománya, vagyis a @ utáni rész, tud-e e-mailt fogadni. Ha nem tud, a Nessie a cím mellett megnevezi, hogy javíthassa.",
+      "Ha a levelezőszerver visszautasítja az e-mailt, az az okkal együtt vázlatként nyílik meg újra.",
+      "Ha az e-mail később visszaérkezik, a <strong>Riasztások</strong> között megjelenik egy sor a címmel és az okkal, például hogy a cím nem létezik vagy a postafiók tele van. Csak Ön látja, akkor is, ha csapatpostafiókból írt.",
+      "A Nessie a küldés után hat napig keresi a visszaérkezett e-maileket. Ez a jelszóval csatlakoztatott postafiókoknál működik. A Gmailben és a Microsoft 365-ben a visszaérkezett e-mail üzenetként érkezik a <strong>Beérkezett</strong> mappába.",
+      "Ha a kapcsolat megszakadt az e-mail küldése közben, a Nessie nem tudja megállapítani, elment-e a levél, ezért nem küldi újra. Előbb ellenőrizze az <strong>Elküldve</strong> mappát."
+    ]
+  },
   "files": {
     "title": "Fájlok és távoli képek",
     "items": [
@@ -141,7 +154,8 @@
     "title": "A Beérkezett használata Claude-ból vagy Codexből",
     "text": [
       "Egy csatlakoztatott AI-alkalmazás két eszközszakaszt használhat: <strong>Mail</strong> és <strong>Channels · Inbox</strong>. Csak azt éri el, amit Ön is, a <strong>Saját beállítások</strong> → <strong>Biztonság</strong> → <strong>Nessie MCP</strong> alatt bejelölt jogosultságokkal és postafiókokkal. Az olvasás, a módosítás és a küldés külön jogosultság.",
-      "A küldésre jogosult alkalmazás nem kérdez minden alkalommal. Minden e-mail 15 másodpercig vár, ezalatt visszavonható. Lásd: <connect>AI-alkalmazás csatlakoztatása</connect>."
+      "A küldésre jogosult alkalmazás nem kérdez minden alkalommal. Minden e-mail 15 másodpercig vár, ezalatt visszavonható. Lásd: <connect>AI-alkalmazás csatlakoztatása</connect>.",
+      "Ezt követően az alkalmazás megnézheti, hogy az e-mailt elküldték-e, nem ment-e el vagy visszaérkezett-e, és miért. A válaszok arra a címre mennek, amelyet az e-mail megad, ugyanabban a beszélgetésben."
     ]
   },
   "devices": {

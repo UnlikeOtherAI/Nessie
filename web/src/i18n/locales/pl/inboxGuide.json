@@ -104,6 +104,19 @@
       "Naciśnij <strong>Wyślij</strong>. Masz 15 sekund na <strong>Cofnij</strong>, co przywraca szkic. Jeśli wersja robocza w Gmailu się nie otworzy, spróbuj wczytać ją ponownie. Wiadomość nie zostanie wysłana."
     ]
   },
+  "outcome": {
+    "title": "Gdy e-mail nie dociera",
+    "text": [
+      "Nessie informuje, gdy e-mail nie został wysłany lub wrócił. Nie trzeba niczego włączać."
+    ],
+    "items": [
+      "Przed wysłaniem Nessie sprawdza, czy domena każdego odbiorcy, czyli część po znaku @, może odbierać e-maile. Jeśli nie może, Nessie zaznacza ją obok adresu, żebyś mógł ją poprawić.",
+      "Jeśli serwer pocztowy odrzuci e-mail, otworzy się on ponownie jako szkic z podaniem przyczyny.",
+      "Jeśli e-mail wróci później, <strong>Alerty</strong> pokażą wiersz z adresem i przyczyną, na przykład adres, który nie istnieje, albo pełną skrzynkę. Widzisz je tylko ty, także gdy piszesz ze skrzynki zespołu.",
+      "Nessie szuka zwróconych e-maili przez sześć dni po wysłaniu. Działa to dla skrzynek podłączonych hasłem. W Gmailu i Microsoft 365 zwrócony e-mail trafia w <strong>Skrzynce odbiorczej</strong> jako wiadomość.",
+      "Jeśli połączenie zostało przerwane w czasie wysyłania e-maila, Nessie nie może stwierdzić, czy e-mail wyszedł, i nie wysyła go ponownie. Najpierw sprawdź <strong>Wysłane</strong>."
+    ]
+  },
   "files": {
     "title": "Pliki i obrazy zdalne",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Skrzynka w Claude lub Codex",
     "text": [
       "Połączona aplikacja AI może korzystać z dwóch sekcji narzędzi, <strong>Mail</strong> i <strong>Channels · Inbox</strong>. Sięga tylko tam, gdzie Ty, z uprawnieniami i skrzynkami zaznaczonymi w <strong>Twoje ustawienia</strong> → <strong>Bezpieczeństwo</strong> → <strong>Nessie MCP</strong>. Odczyt, zmiany i wysyłanie to osobne uprawnienia.",
-      "Aplikacja z prawem wysyłania nie pyta za każdym razem. Każdy e-mail czeka 15 sekund i w tym czasie można go cofnąć. Zobacz <connect>łączenie aplikacji AI</connect>."
+      "Aplikacja z prawem wysyłania nie pyta za każdym razem. Każdy e-mail czeka 15 sekund i w tym czasie można go cofnąć. Zobacz <connect>łączenie aplikacji AI</connect>.",
+      "Potem aplikacja może sprawdzić, czy e-mail został wysłany, nie wyszedł albo wrócił, i dlaczego. Jej odpowiedzi trafiają na adres, o który prosi e-mail, w tej samej rozmowie."
     ]
   },
   "devices": {

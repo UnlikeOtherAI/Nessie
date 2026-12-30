@@ -1,6 +1,6 @@
 import { EmailAttachmentError } from '@nessie/runtime'
 import {
-  ClientsDispatchRequired, ConnectedMailError, GmailDraftError, MicrosoftDraftError, UndeliverableRecipientError,
+  ClientsDispatchRequired, ConnectedMailError, UndeliverableRecipientError,
   type GmailDraftErrorCode, type MicrosoftDraftErrorCode,
 } from '@nessie/team-admin'
 

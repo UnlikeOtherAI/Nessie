@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Correo",
-          "covers": "Buzones conectados: buscar, leer, organizar, redactar, enviar con opción de deshacer y archivar correo en Nessie. Adjunta archivos locales o documentos que puedas leer en este equipo. Con IMAP, envía directamente sin guardar un borrador. Suba archivos de hasta 10 MiB directamente a Clientes y Documentos."
+          "covers": "Buzones conectados: buscar, leer, organizar, redactar, enviar con opción de deshacer, comprobar si un correo se envió o regresó, y archivar correo en Nessie. Adjunta archivos locales o documentos que puedas leer en este equipo. Con IMAP, envía directamente sin guardar un borrador. Suba archivos de hasta 10 MiB directamente a Clientes y Documentos."
         },
         "channelsInbox": {
           "title": "Bandeja de canales",

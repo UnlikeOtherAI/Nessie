@@ -20,7 +20,9 @@ export const ringMailDelivery = async (
   const [connection, person, customerMail] = await Promise.all([
     db.mailboxConnection.findUnique({ where: { id: action.connectionId }, select: { address: true } }),
     db.user.count({ where: { id: action.ownerUserId } }),
-    db.commsMessage.findUnique({ where: { clientRequestId: action.clientRequestId }, select: { conversationId: true } }),
+    db.commsMessage.findUnique({
+      where: { clientRequestId: action.clientRequestId }, select: { conversationId: true },
+    }),
   ])
   if (!connection || !person) return
   await db.userAlert.createMany({
@@ -31,7 +33,8 @@ export const ringMailDelivery = async (
       mailboxConnectionId: action.connectionId,
       // A reply to a customer opens their conversation rather than the mailbox.
       ...(customerMail ? { commsConversationId: customerMail.conversationId } : {}),
-      eventKey: mailDeliveryAlertKey(action.id, item.outcome === 'bounced' ? item.recipient ?? 'bounced' : item.outcome),
+      eventKey: mailDeliveryAlertKey(action.id,
+        item.outcome === 'bounced' ? item.recipient ?? 'bounced' : item.outcome),
       metadata: {
         ...item, source: 'mailbox', accountId: action.connectionId, account: connection.address.slice(0, 320),
       } satisfies MailDeliveryAlertMetadata,

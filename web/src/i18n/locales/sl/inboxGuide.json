@@ -104,6 +104,19 @@
       "Pritisnite <strong>Pošlji</strong>. Imate 15 sekund za <strong>Razveljavi</strong>, kar vrne osnutek. Če se osnutek v Gmailu ne odpre, ga poskusite znova naložiti. S tem sporočila ne boste poslali."
     ]
   },
+  "outcome": {
+    "title": "Ko e-pošta ne pride",
+    "text": [
+      "Nessie vas obvesti, ko e-pošta ni odšla ali se je vrnila. Ničesar ni treba vklopiti."
+    ],
+    "items": [
+      "Pred pošiljanjem Nessie preveri, ali domena vsakega prejemnika, to je del za znakom @, sprejema e-pošto. Če je ne more, jo Nessie navede ob naslovu, da jo lahko popravite.",
+      "Če poštni strežnik e-pošto zavrne, se ta znova odpre kot osnutek z razlogom.",
+      "Če se e-pošta kasneje vrne, <strong>Opozorila</strong> prikažejo vrstico z naslovom in razlogom, na primer da naslov ne obstaja ali da je predal poln. Vidite jo samo vi, tudi če ste pisali iz skupnega poštnega predala ekipe.",
+      "Nessie išče vrnjeno e-pošto šest dni po pošiljanju. To deluje za poštne predale, povezane z geslom. V Gmailu in Microsoftu 365 vrnjena e-pošta pride v vaš predal <strong>Prejeto</strong> kot sporočilo.",
+      "Če je bila povezava prekinjena med pošiljanjem, Nessie ne more ugotoviti, ali je e-pošta odšla, in je ne pošlje znova. Najprej preverite <strong>Poslano</strong>."
+    ]
+  },
   "files": {
     "title": "Datoteke in oddaljene slike",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Prejeto iz Claude ali Codex",
     "text": [
       "Povezana aplikacija z UI lahko uporablja dva razdelka orodij, <strong>Mail</strong> in <strong>Channels · Inbox</strong>. Doseže le to, kar vi, z dovoljenji in predali, ki jih označite v <strong>Vaše nastavitve</strong> → <strong>Varnost</strong> → <strong>Nessie MCP</strong>. Branje, spreminjanje in pošiljanje so ločena dovoljenja.",
-      "Aplikacija, ki sme pošiljati, ne vpraša vsakič. Vsako sporočilo čaka 15 sekund in ga lahko takrat prekličete. Glejte <connect>povezovanje aplikacije z UI</connect>."
+      "Aplikacija, ki sme pošiljati, ne vpraša vsakič. Vsako sporočilo čaka 15 sekund in ga lahko takrat prekličete. Glejte <connect>povezovanje aplikacije z UI</connect>.",
+      "Nato lahko aplikacija preveri, ali je bila e-pošta poslana, ali ni odšla ali se je vrnila, in zakaj. Odgovori gredo na naslov, ki ga e-pošta zahteva, v istem pogovoru."
     ]
   },
   "devices": {

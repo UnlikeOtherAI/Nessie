@@ -104,6 +104,19 @@
       "Agħfas <strong>Ibgħat</strong>. Għandek 15-il sekonda biex tagħfas <strong>Annulla</strong>, li ġġib lura l-abbozz. Jekk l-abbozz tal-Gmail ma jinfetaħx, erġa’ pprova tellgħu. L-email ma tintbagħatx."
     ]
   },
+  "outcome": {
+    "title": "Meta email ma tasalx",
+    "text": [
+      "Nessie jgħidlek meta email ma ħarġitx jew reġgħet lura. M’hemm xejn li trid tixgħel."
+    ],
+    "items": [
+      "Qabel ma tibgħat, Nessie jiċċekkja li d-dominju ta’ kull destinatarju, il-parti wara l-@, jista’ jirċievi email. Jekk ma jistax, Nessie jiktbha ħdejn l-indirizz biex tkun tista’ tikkoreġieh.",
+      "Jekk is-server tal-posta tiegħek jirrifjuta l-email, din terġa’ tinfetaħ bħala abbozz bir-raġuni.",
+      "Jekk l-email jerġa’ jasal lura aktar tard, <strong>Twissijiet</strong> juri linja bl-indirizz u r-raġuni, bħal indirizz li ma jeżistix jew mailbox mimlija. Int biss tarah, anke meta tkun ibgħatu minn mailbox tat-tim.",
+      "Nessie jfittex email rritornat għal sitt ijiem wara li tibgħat. Dan jaħdem għal mailboxes konnessi b’password. F’Gmail u Microsoft 365, email rritornat jasal fil-<strong>Kaxxa tad-dħul</strong> tiegħek bħala messaġġ.",
+      "Jekk il-konnessjoni tintilef waqt li qed tintbagħat email, Nessie ma jistax jgħid jekk telqitx, u ma jibgħatha darba oħra. Qabel xejn iċċekkja fil-<strong>Mibgħut</strong>."
+    ]
+  },
   "files": {
     "title": "Fajls u stampi remoti",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Il-kaxxa tad-dħul minn Claude jew Codex",
     "text": [
       "App tal-IA mqabbda tista’ tuża żewġ taqsimiet ta’ għodod, <strong>Mail</strong> u <strong>Channels · Inbox</strong>. Tilħaq biss dak li tilħaq int, bil-permessi u l-kaxex li timmarka f’<strong>Is-settings tiegħek</strong> → <strong>Sigurtà</strong> → <strong>Nessie MCP</strong>. Qari, tibdil u bgħit huma permessi separati.",
-      "App li tista’ tibgħat ma tistaqsix kull darba. Kull email tistenna 15-il sekonda, li fihom tista’ titħassar. Ara <connect>qabbad app tal-IA</connect>."
+      "App li tista’ tibgħat ma tistaqsix kull darba. Kull email tistenna 15-il sekonda, li fihom tista’ titħassar. Ara <connect>qabbad app tal-IA</connect>.",
+      "Wara, l-app tista’ tiċċekkja jekk email intbagħatx, ma telqitx jew reġgħet lura, u għala. Ir-risposti tagħha jmorru fl-indirizz li l-email titlob, fl-istess konversazzjoni."
     ]
   },
   "devices": {

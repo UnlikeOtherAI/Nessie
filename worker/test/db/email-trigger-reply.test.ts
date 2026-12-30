@@ -16,6 +16,7 @@ dbTest('private PA replies only to its exact delivered UID, using canonical SMTP
   const original: MailboxMessage = { uid: 10, uidValidity: 7, from: f.correspondent.address,
     fromName: 'Allowed', to: [f.mailbox.address], cc: ['unapproved@example.test'], subject: 'Same subject',
     date: new Date().toISOString(), messageId: 'original-10@example.test', text: 'Update please',
+    replyReferences: ['Root@Example.test', 'original-10@example.test'],
     attachments: [], truncated: false, replySafety: { fromAddressCount: 1, replyToAddress: null, classification: 'normal' } }
   await withSmtp(async (sendMailbox, received) => {
     let reads = 0
@@ -53,6 +54,7 @@ dbTest('private PA replies only to its exact delivered UID, using canonical SMTP
     assert.deepEqual(sent.toAddresses, [f.correspondent.address])
     assert.deepEqual(sent.ccAddresses, [])
     assert.equal(sent.inReplyTo, original.messageId)
+    assert.match(received[0]!, /^References: <Root@Example\.test> <original-10@example\.test>\r?$/m)
     assert.match(received[0]!, /Auto-Submitted: auto-replied/i)
     assert.equal(sent.textBody, args.text)
     await emailTriggerReplyConsent(f.prisma, f.actor, f.trigger.id, { kind: 'revoke', consentId })

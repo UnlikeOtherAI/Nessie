@@ -102,6 +102,33 @@ per account. A provider gets 18 seconds, within a 36-second request deadline.
 Cancellation closes active provider reads. An outstanding credential refresh
 continues to occupy its account's slot until it settles.
 
+## Sending and replying
+
+| Mail tool | Result |
+| --- | --- |
+| `nessie_mail_send` (`mail_send`) | Accepts an email and holds it 15 seconds for Undo. The answer repeats the recipients and subject it will leave with, an `idempotencyKey` and the call that tells the outcome. |
+| `nessie_mail_send_status` (`mail_send`) | What became of it, by `actionId` or `idempotencyKey`. It waits up to 25 seconds for a held email to leave. Asked again later, it names each address the email came back from and why ([delivery.md](delivery.md)). |
+| `nessie_mail_send_undo` (`mail_send`) | Stops a held email. |
+| `nessie_mail_draft_write` (`mail_write`) | Creates, changes or discards a Gmail or Microsoft 365 draft. |
+
+**A reply needs `replyToThreadRef` and `body`.** Nessie reads the email it
+answers and takes the rest from there (`api/src/mcp/mail-reply.ts`): the address
+in `Reply-To`, or the sender when there is none, the subject, and the whole
+`References` chain in its senders' own spelling, because other mail systems
+compare ids exactly. It answers the newest message somebody else wrote;
+`inReplyTo` names another one. `nessie_mail_thread_get` shows each message's
+`replyTo`. Refused, with nothing sent:
+
+- `REPLY_ADDRESS_DIFFERS`: `to` names the sender although the email asks for
+  replies elsewhere. The answer carries that address in `replyTo`.
+- `REPLY_THREAD_REQUIRED`: `inReplyTo` or `replyAll` without the conversation.
+- `RECIPIENT_DOMAIN_UNREACHABLE`: a recipient's domain cannot receive mail.
+
+A refusal is sent twice in one MCP answer: as text, and as `structuredContent`
+with the same `code` and `error`. A client that reads only structured content
+puts its own code in place of an error that has none, and the reason is lost.
+Every code has its sentence in `api/src/mcp/tools/mail-send-failure.ts`.
+
 Read-only clients may run searches automatically. The person can revoke the
 program in Your settings › Security › Nessie MCP. Only an active connection
 shows the owner how to revoke it and select different mailboxes. Expired and

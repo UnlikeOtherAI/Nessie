@@ -109,6 +109,7 @@ export const sendMailComposeCard = async (
         throw new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE')
       }
       mail.inReplyTo = original.messageId
+      mail.references = original.replyReferences
     }
     const result = await sendConnectedMailboxMail(deps.prisma, actor, record.data.accountId,
       { ...mail, folder: record.data.folder, idempotencyKey: card.id }, serviceDeps)

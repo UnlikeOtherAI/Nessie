@@ -37,15 +37,18 @@ import { signRichMail } from './rich-mail-body.js'
 
 export type { MailboxSendActionInput } from './mailbox-send-claim.js'
 
-/** The words, and — only when there are any — each attached file's name, type and bytes. */
+/**
+ * The words, and — only when there are any — each attached file's name, type and bytes. The reply's chain
+ * follows from `inReplyTo`, so it is left out: the same email read again keeps its fingerprint.
+ */
 export const mailboxSendFingerprint = (
-  input: Pick<ConnectedMailboxSendInput, 'to' | 'cc' | 'bcc' | 'subject' | 'body' | 'inReplyTo'>,
+  { to, cc, bcc, subject, body, inReplyTo }: Omit<ConnectedMailboxSendInput, 'idempotencyKey'>,
   attachments: readonly OutboundAttachment[] = [],
   html?: string,
   inlineImages: readonly SignatureInlineImage[] = [],
   listUnsubscribe?: { url: string },
 ): string => {
-  const hash = createHash('sha256').update(canonicalDraftFingerprintInput(input))
+  const hash = createHash('sha256').update(canonicalDraftFingerprintInput({ to, cc, bcc, subject, body, inReplyTo }))
   // Only a signed send has an HTML part, so an unsigned send keeps its old fingerprint.
   if (html !== undefined) hash.update(`\0html\0${html}`)
   // Likewise only a marketing email has a one-click unsubscribe header.

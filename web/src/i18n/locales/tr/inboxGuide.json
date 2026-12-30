@@ -104,6 +104,19 @@
       "<strong>Gönder</strong>'e basın. Taslağı geri getiren <strong>Geri al</strong> için 15 saniyeniz vardır. Gmail taslağı açılmazsa yeniden yüklemeyi deneyin. Bu işlem e-postayı göndermez."
     ]
   },
+  "outcome": {
+    "title": "E-posta ulaşmadığında",
+    "text": [
+      "Nessie, bir e-postanın gönderilmediğini ya da geri döndüğünü size bildirir. Açmanız gereken bir ayar yoktur."
+    ],
+    "items": [
+      "Göndermeden önce Nessie, her alıcının alan adının (@ işaretinden sonraki kısım) e-posta alıp alamadığını kontrol eder. Alamıyorsa, adresin yanında alan adını gösterir ki düzeltebilesiniz.",
+      "Posta sunucunuz e-postayı reddederse, e-posta nedeniyle birlikte taslak olarak yeniden açılır.",
+      "E-posta sonradan geri dönerse, <strong>Alerts</strong> adresi ve nedeni gösteren bir satır çıkarır; örneğin adres mevcut değil ya da posta kutusu dolu. Bunu yalnızca siz görürsünüz; ekip posta kutusundan yazdığınızda da durum böyledir.",
+      "Nessie, gönderimden sonra altı gün boyunca geri dönen e-postaları arar. Bu, parolayla bağlanmış posta kutuları için çalışır. Gmail ve Microsoft 365'te geri dönen e-posta, bir ileti olarak <strong>Gelen Kutusu</strong>na düşer.",
+      "Gönderim sırasında bağlantı kesilirse Nessie, e-postanın gidip gitmediğini bilemez ve yeniden göndermez. Önce <strong>Gönderildi</strong> klasörünü kontrol edin."
+    ]
+  },
   "files": {
     "title": "Dosyalar ve uzak resimler",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Gelen kutusunu Claude veya Codex'ten kullanma",
     "text": [
       "Bağlı bir yapay zekâ uygulaması iki araç bölümünü kullanabilir: <strong>Mail</strong> ve <strong>Channels · Inbox</strong>. Yalnızca sizin ulaştıklarınıza, <strong>Ayarlarınız</strong> → <strong>Güvenlik</strong> → <strong>Nessie MCP</strong> altında işaretlediğiniz izin ve posta kutularıyla ulaşır. Okuma, değiştirme ve gönderme ayrı izinlerdir.",
-      "Gönderme izni olan uygulama her seferinde sormaz. Her e-posta 15 saniye bekler ve bu sürede geri alınabilir. Bkz. <connect>yapay zekâ uygulaması bağlama</connect>."
+      "Gönderme izni olan uygulama her seferinde sormaz. Her e-posta 15 saniye bekler ve bu sürede geri alınabilir. Bkz. <connect>yapay zekâ uygulaması bağlama</connect>.",
+      "Ardından uygulama, bir e-postanın gönderilip gönderilmediğini, gitmediğini ya da geri dönüp dönmediğini ve nedenini kontrol edebilir. Yanıtları, aynı konuşmada e-postanın istediği adrese gider."
     ]
   },
   "devices": {

@@ -104,6 +104,19 @@
       "Apăsați <strong>Trimite</strong>. Aveți 15 secunde să apăsați <strong>Anulează</strong>, care readuce ciorna. Dacă ciorna din Gmail nu se deschide, încercați să o încărcați din nou. Mesajul nu va fi trimis."
     ]
   },
+  "outcome": {
+    "title": "Când un e-mail nu ajunge",
+    "text": [
+      "Nessie te anunță când un e-mail nu a plecat sau s-a întors. Nu trebuie să activezi nimic."
+    ],
+    "items": [
+      "Înainte de trimitere, Nessie verifică dacă domeniul fiecărui destinatar, partea de după @, poate primi e-mailuri. Dacă nu poate, Nessie îl indică lângă adresă, ca să poți corecta.",
+      "Dacă serverul de e-mail refuză mesajul, acesta se deschide din nou ca ciornă, cu motivul.",
+      "Dacă e-mailul se întoarce mai târziu, <strong>Alerte</strong> afișează un rând cu adresa și motivul, de exemplu o adresă care nu există sau o cutie poștală plină. Îl vezi doar tu, chiar și atunci când ai scris dintr-o cutie poștală a echipei.",
+      "Nessie caută e-mailurile returnate timp de șase zile de la trimitere. Asta funcționează pentru cutiile poștale conectate cu parolă. În Gmail și Microsoft 365, un e-mail returnat ajunge în <strong>Mesaje primite</strong> ca mesaj.",
+      "Dacă conexiunea s-a întrerupt în timpul trimiterii, Nessie nu poate ști dacă e-mailul a plecat și nu îl trimite din nou. Verifică mai întâi <strong>Trimis</strong>."
+    ]
+  },
   "files": {
     "title": "Fișiere și imagini externe",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Inboxul din Claude sau Codex",
     "text": [
       "O aplicație AI conectată poate folosi două secțiuni de instrumente, <strong>Mail</strong> și <strong>Channels · Inbox</strong>. Ajunge doar unde ajungeți dvs., cu permisiunile și căsuțele bifate în <strong>Setările dvs.</strong> → <strong>Securitate</strong> → <strong>Nessie MCP</strong>. Citirea, modificarea și trimiterea sunt permisiuni separate.",
-      "O aplicație care are voie să trimită nu întreabă de fiecare dată. Fiecare e-mail așteaptă 15 secunde, timp în care poate fi anulat. Vedeți <connect>conectarea unei aplicații AI</connect>."
+      "O aplicație care are voie să trimită nu întreabă de fiecare dată. Fiecare e-mail așteaptă 15 secunde, timp în care poate fi anulat. Vedeți <connect>conectarea unei aplicații AI</connect>.",
+      "Apoi aplicația poate verifica dacă un e-mail a fost trimis, dacă nu a plecat sau s-a întors și de ce. Răspunsurile merg la adresa cerută de e-mail, în aceeași conversație."
     ]
   },
   "devices": {

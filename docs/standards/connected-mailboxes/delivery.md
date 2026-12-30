@@ -1,0 +1,97 @@
+# What became of a sent email
+
+**Scope:** every email a person, a program or an agent sends through a connected
+IMAP/SMTP mailbox, and the drafts Gmail and Microsoft 365 send for them: the
+domain check before it is accepted, its delivery, the copy in Sent, a returned
+email and who hears about it.
+
+**Gate:** `pnpm --filter @nessie/agent-mail test:mcp-mail`,
+`DATABASE_URL=… pnpm --filter @nessie/team-admin test:mcp-mail`,
+`pnpm --filter @nessie/api exec node --test --import tsx test/mcp-mail-reply.test.ts`.
+
+One contract says it everywhere: `MailDeliverySchema` (`@nessie/schemas`,
+`mail-delivery.ts`). `readMailboxDelivery` reads it from `MailboxSendAction`,
+`readDraftDelivery` from a Gmail or Microsoft draft action. Both answer the
+sender only.
+
+| State | Meaning |
+| --- | --- |
+| `held` | Inside its Undo window. |
+| `sending` | Handed to the mail server, no answer yet. |
+| `sent` | The mail server took it. `watchedUntil` says until when a return still changes this. |
+| `bounced` | It left, and at least one recipient's server sent it back. `bounces` names each address and reason. |
+| `not_sent` | It never left. `reason` says why. |
+| `unknown` | The connection was lost while it was handed over. It is never sent again by itself. |
+| `cancelled` | Undone inside the window. |
+
+`final` is true once nothing can change the answer. A reason is read from SMTP
+codes and RFC 3463 statuses (`delivery-reason.ts`), never from a server's
+sentence. `detail` keeps what the server wrote: it is untrusted text, shown to a
+program with that warning and never to a person as Nessie's own words.
+
+## Before it is accepted
+
+A recipient's domain is looked up before Nessie accepts the email, while its
+sender can still correct the address (`recipient-domain.ts`). Only a definite
+answer refuses, with `RECIPIENT_DOMAIN_UNREACHABLE` and `details.domains`:
+
+- `missing`: DNS says the domain does not exist.
+- `no_mail`: it publishes a null MX (RFC 7505), or it has no MX and no address
+  record. A domain without an MX still receives at its own address
+  (RFC 5321 5.1), so a missing MX alone refuses nothing.
+
+A lookup that fails or takes longer than two seconds refuses nothing. The
+sender's own domain and private suffixes (`.local`, `.internal`, …) are never
+looked up, because the company's own server routes them. A replayed request is
+not looked up again. The API passes `recipientDomainDns` at start-up; a test app
+has none unless it brings one. Unattended agent sends and Clients replies are
+not checked before they leave, and hear of a dead address from the bounce.
+
+## Handing it over
+
+The SMTP client says how far a failed attempt got (`failedBeforeDelivery`). A
+server that could not be reached, a refused sign-in, and any definite 4yz or 5yz
+answer mean the email did not leave: the action returns to `ready` with its
+reason. `delivery_unknown` is only for a connection lost after the message was
+handed over with no answer. A held email whose server cannot be reached waits
+and is tried again before its sender is told. A composer that is still open
+takes the email back and says why.
+
+## Afterwards
+
+A sent action carries `follow_up_at`. The worker's mail sweep takes what is due,
+one sign-in for all of a mailbox's emails (`mailbox-send-follow-up.ts`), at 20
+seconds, 1, 5 and 15 minutes, 1, 4 and 12 hours, then 1, 2, 3, 5 and 6 days
+after the send. New mail in that mailbox brings the next look forward: at most
+once a minute in the first hour, then once an hour. The date read is part of the
+claim, so one worker takes each email.
+
+- **The copy in Sent.** The sealed MIME waits in `sent_copy_ciphertext`. The
+  first look searches Sent for the `Message-ID`: a provider that files its own
+  copy keeps that one, otherwise Nessie appends the exact message with `\Seen`,
+  and its Bcc line, which only the sender's copy has. A host known to file by
+  itself gets time to do so. The sealed copy is erased once it is filed, or
+  after 24 hours.
+- **A returned email.** The Inbox and Junk are read without marking anything as
+  seen. A notice counts only when it is an RFC 3464 report whose returned
+  headers carry the email's own `Message-ID` and whose recipient action is
+  `failed`. A delay changes nothing. Each failed recipient is added to `bounces`
+  once.
+
+Watching ends after six days, when the mailbox changes owner, or when its access
+ends. Gmail and Microsoft 365 file their own Sent copies, and their bounces are
+not watched: `watchedUntil` is null and a failure arrives as an email.
+
+## Who hears about it
+
+The sender gets one `mail_delivery` row in their own bell for each address an
+email came back from (five at most per email), one for an email that did not
+leave, and one for an unknown outcome (`mail-delivery-alerts.ts`). It names the
+address and the reason, and opens the mailbox, or the customer's conversation
+when the email was a reply to one. Nobody else in the team sees it, for a shared
+mailbox too. There is no switch, and no phone push: a push has to prove a team,
+and a private mailbox belongs to none. An email from the Clients Outbox reports
+on its own row there and rings nothing.
+
+A program reads the same with `nessie_mail_send_status`
+([mcp.md](mcp.md#sending-and-replying)).

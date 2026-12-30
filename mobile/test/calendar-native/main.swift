@@ -324,6 +324,13 @@ expectEqual(ChatAlertRoute.destination(json("{'kind':'calendar_shift','calendarS
             "/calendar/events/e1")
 expectEqual(ChatAlertRoute.destination(json("{'kind':'calendar_shift','calendarShift':{'eventId':null}}")), "/calendar")
 
+// A returned email opens the mailbox it left from, or the customer's conversation it answered.
+expectEqual(ChatAlertRoute.destination(json("{'kind':'mail_delivery','commsConversationId':null,"
+  + "'mailDelivery':{'source':'mailbox','accountId':'a1'}}")), "/channels/inbox/mail/mailbox/a1")
+expectEqual(ChatAlertRoute.destination(json("{'kind':'mail_delivery','commsConversationId':'c1',"
+  + "'mailDelivery':{'source':'mailbox','accountId':'a1'}}")), "/comms/conversations/c1")
+expectEqual(ChatAlertRoute.destination(json("{'kind':'mail_delivery','mailDelivery':null}")), "/channels/inbox")
+
 // The working time left today.
 do {
   let busy = entry(shift("e1", 9, 12, "'me'"))

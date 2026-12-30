@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Posti",
-          "covers": "Yhdistetyt postilaatikot: haku, lukeminen, järjestäminen, luonnosten kirjoittaminen, lähettäminen peruutusmahdollisuudella ja postin arkistointi Nessieen. Liitä paikallisia tiedostoja tai asiakirjoja, joita voit lukea tässä tiimissä. Lähetä IMAP-viesti suoraan tallentamatta luonnosta. Voit ladata enintään 10 MiB:n tiedostoja suoraan Asiakkaat- ja Asiakirjat-osioihin."
+          "covers": "Yhdistetyt postilaatikot: haku, lukeminen, järjestäminen, luonnosten kirjoittaminen, lähettäminen peruutusmahdollisuudella, tarkistus onko sähköposti lähetetty tai palautunut, ja postin arkistointi Nessieen. Liitä paikallisia tiedostoja tai asiakirjoja, joita voit lukea tässä tiimissä. Lähetä IMAP-viesti suoraan tallentamatta luonnosta. Voit ladata enintään 10 MiB:n tiedostoja suoraan Asiakkaat- ja Asiakirjat-osioihin."
         },
         "channelsInbox": {
           "title": "Kanavien saapuneet",
