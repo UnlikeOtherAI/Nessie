@@ -17,6 +17,7 @@ import { runTicketWorkSweep } from '../../src/control/ticket-work-sweep.js'
 import { revalidateClaimedTicketQuestions } from '../../src/run/execute/ticket-question-kickoff.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
 import { runBlockedIdleReminderTests } from './ticket-work-blocked-idle-cases.js'
 import {
@@ -274,7 +275,7 @@ runDatabaseTest(
       agentId: s.agentId, threadId: first.work.threadId, workId: first.work.id,
       dueAt: new Date(Date.now() - 1_000), note: 'pre-closure check',
     } })
-    await sweepDueAgentReminders(prisma, { limit: 20 })
+    await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
     const pending1 = await prisma.runThreadPendingMessage.findFirstOrThrow({
       where: { threadId: first.work.threadId }, select: { messageId: true, triggerDeliveryId: true },
     })
@@ -304,7 +305,7 @@ runDatabaseTest(
       agentId: s.agentId, threadId: second.work.threadId, workId: second.work.id,
       dueAt: new Date(Date.now() - 1_000), note: 'folded reminder',
     } })
-    await sweepDueAgentReminders(prisma, { limit: 20 })
+    await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
     await move(prisma, s, second.task.id, s.columns.review)
     await drainTicketJobs(prisma, s, seen)
     await move(prisma, s, second.task.id, s.columns.done)
@@ -330,7 +331,7 @@ runDatabaseTest(
       agentId: s.agentId, threadId: third.work.threadId, workId: third.work.id,
       dueAt: new Date(Date.now() - 1_000), note: 'claimed before end',
     } })
-    await sweepDueAgentReminders(prisma, { limit: 20 })
+    await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
     const claimedRun = await prisma.run.findFirstOrThrow({
       where: { threadId: third.work.threadId, status: 'pending', ticketWorkId: third.work.id },
       select: { id: true, triggerMessageId: true, triggerDeliveryId: true },
