@@ -78,7 +78,7 @@ the lead agent never counts it.
 
 ## What the ticket's agent is told
 
-Active assignments get an hourly check (`ensureTicketWorkCheckBack`). When a ticket sits in `Review` with no active coding session and its coding session is already settled (or it is awaiting a human answer), automatic fallback checks back off to 12 hours (`TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES`) and explicit `check_back_in` intervals up to 24 hours are honoured while event wakes still fire immediately. Parked work waits for a person and cancels its reminders. When
+Active assignments get an hourly check (`ensureTicketWorkCheckBack`). When a ticket sits in `Review` with no active coding session and its coding session is already settled (or it is awaiting a human answer), or when a ticket in `In progress` or `Review` is cleanly idle (every unreleased coding session idle, no failing checks, no merged PR awaiting closure, no open questions or pending settlements) while blocked on open formal prerequisites or awaiting a human answer, automatic fallback checks back off to 12 hours (`TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES`) and explicit `check_back_in` intervals up to 24 hours are honoured while event wakes (`dependency_unblocked`, human replies, session activity) still fire immediately and the minute sweep tightens reminders back inside 60 minutes as soon as the ticket leaves that state. Parked work waits for a person and cancels its reminders. When
 that check, or one the agent set itself, wakes the agent on a ticket that is not
 moving, the kickoff says so with the reason and since when, and asks it to
 continue, ask the person who can unblock it, or move the ticket

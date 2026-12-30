@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import {
   ensureTicketWorkCheckBack,
+  TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE,
   TICKET_WORK_HOURLY_CHECK_NOTE,
   TICKET_WORK_IDLE_REVIEW_CHECK_NOTE,
 } from '@nessie/team-admin'
@@ -223,4 +224,156 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   assert.equal(pulledExplicit!.note, 'waiting on UAT')
   const pulledExplicitMinutes = (pulledExplicit!.dueAt.getTime() - sweepNow.getTime()) / 60_000
   assert.ok(pulledExplicitMinutes > 59 && pulledExplicitMinutes <= 60.5, `expected <=60m, got ${pulledExplicitMinutes}`)
+})
+
+runDatabaseTest(
+  'blocked/awaiting cleanly idle tickets back off to 12h, guard transferred archives, and tighten on change',
+  async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const seen = new Set<string>()
+  const prereq = await newTask(prisma, s)
+  const { task, work } = await startWork(prisma, s, seen)
+  const context = await onRealRun(prisma, ticketWorkToolContext(prisma, s, work))
+  await prisma.taskDependency.create({ data: { taskId: task.id, dependsOnTaskId: prereq.id } })
+
+  // Unreleased writer with a cleanly idle DevThreadLink while blocked on an open prerequisite.
+  const writerId = randomUUID()
+  const envId = randomUUID()
+  const reqKey = randomUUID()
+  await prisma.$executeRaw`
+    INSERT INTO dev_ticket_writers (
+      id, task_id, work_id, agent_id, project_id, team_id, organization_id,
+      assignment_revision, generation, source, request_key, intent, branch, worktree, pr_number, session_id, last_run_id
+    ) VALUES (
+      ${writerId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
+      ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
+      1, 1, 't3', ${reqKey}::uuid, '{}'::jsonb, 'feat/blocked', '/tmp/wt', 55, 't3-blocked', 'run-1'
+    )`
+  await prisma.devThreadLink.create({
+    data: {
+      id: writerId, organizationId: s.organizationId, teamId: s.teamId, environmentId: envId,
+      taskId: task.id, projectId: s.projectId, remoteProjectId: 'proj-1', threadId: 't3-blocked',
+      requestKey: reqKey, requestDigest: 'dig-1', credentialDigest: 'cred-1',
+      role: 'implementer', title: 'Blocked idle session', state: 'idle',
+      agentId: s.agentId, runId: context.run.id,
+    },
+  })
+  await clearPending(prisma, work.id)
+
+  // Automatic fallback backs off to 12h with TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE.
+  const now = new Date()
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+  const [blockedAuto] = await pendingOf(prisma, work.id)
+  assert.equal(blockedAuto!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
+  const blockedMins = (blockedAuto!.dueAt.getTime() - now.getTime()) / 60_000
+  assert.ok(blockedMins > 719 && blockedMins <= 720.5, `expected ~720m blocked fallback, got ${blockedMins}`)
+
+  // Explicit 480m check_back_in is honoured while cleanly idle & blocked.
+  const explicitBlocked = await executeBuiltinTool(
+    'check_back_in', { minutes: 480, note: 'waiting on prereq' }, context,
+  )
+  assert.equal(explicitBlocked.success, true, explicitBlocked.output)
+  assert.doesNotMatch(explicitBlocked.output, /not 480/)
+
+  // Failing checks or an open coordination question immediately tighten via sweep back inside 60m.
+  await prisma.agentTicketWork.update({
+    where: { id: work.id },
+    data: { lastChecks: { passed: 2, failed: 1, pending: 0 } },
+  })
+  await runTicketWorkSweep(prisma, { now })
+  const [pulledChecks] = await pendingOf(prisma, work.id)
+  assert.ok((pulledChecks!.dueAt.getTime() - now.getTime()) / 60_000 <= 60.5)
+  await prisma.agentTicketWork.update({
+    where: { id: work.id },
+    data: { lastChecks: { passed: 3, failed: 0, pending: 0 } },
+  })
+  await executeBuiltinTool('check_back_in', { minutes: 480, note: 'waiting on prereq' }, context)
+
+  const coordId = randomUUID()
+  await prisma.devTicketCoordination.create({
+    data: {
+      id: coordId, writerId, workId: work.id, organizationId: s.organizationId, teamId: s.teamId,
+      projectId: s.projectId, generation: 1, coordinatorRunId: context.run.id,
+      key: 'q-1', kind: 'question', status: 'human',
+    },
+  })
+  await runTicketWorkSweep(prisma, { now })
+  assert.ok(((await pendingOf(prisma, work.id))[0]!.dueAt.getTime() - now.getTime()) / 60_000 <= 60.5)
+  await prisma.devTicketCoordination.delete({ where: { id: coordId } })
+
+  // A working session also tightens via sweep.
+  await executeBuiltinTool('check_back_in', { minutes: 480, note: 'waiting on prereq' }, context)
+  await prisma.devThreadLink.update({ where: { id: writerId }, data: { state: 'working' } })
+  await runTicketWorkSweep(prisma, { now })
+  assert.ok(((await pendingOf(prisma, work.id))[0]!.dueAt.getTime() - now.getTime()) / 60_000 <= 60.5)
+  await prisma.devThreadLink.update({ where: { id: writerId }, data: { state: 'idle' } })
+
+  // Closing the prerequisite (done) tightens the long reminder back to <= 60m.
+  await executeBuiltinTool('check_back_in', { minutes: 480, note: 'waiting on prereq' }, context)
+  await prisma.task.update({ where: { id: prereq.id }, data: { status: 'done' } })
+  await runTicketWorkSweep(prisma, { now })
+  assert.ok(((await pendingOf(prisma, work.id))[0]!.dueAt.getTime() - now.getTime()) / 60_000 <= 60.5)
+
+  // Cleanly idle writer + awaitingAnswerAt (even with no open prereqs) also backs off to 12h,
+  // unless lastPrState is MERGED.
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: now } })
+  await clearPending(prisma, work.id)
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'MERGED' } })
+  await runTicketWorkSweep(prisma, { now })
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+  await prisma.agentTicketWork.update({
+    where: { id: work.id },
+    data: { awaitingAnswerAt: null, lastPrState: 'MERGED' },
+  })
+
+  // Review ticket with a transferred-PR archived predecessor (stale organizeState before release)
+  // stays hourly until settled; once observed reopened after release it no longer blocks idle_review.
+  await move(prisma, s, task.id, s.columns.review)
+  await drainTicketJobs(prisma, s, seen)
+  await finishRuns(prisma, work.threadId)
+  const relAt = new Date(now.getTime() - 10_000)
+  await prisma.$executeRaw`
+    UPDATE dev_ticket_writers
+    SET withdrawn_at = ${relAt}, released_at = ${relAt}, shutdown = '{"archived":true,"threadId":"t3-blocked"}'::jsonb
+    WHERE id = ${writerId}::uuid`
+  await prisma.devThreadLink.update({
+    where: { id: writerId },
+    data: {
+      state: 'closed', lastCheckedAt: new Date(relAt.getTime() - 5_000),
+      organizeState: { archived: false, settled: false, snoozed: false, group: null },
+    },
+  })
+  const succId = randomUUID()
+  await prisma.$executeRaw`
+    INSERT INTO dev_ticket_writers (
+      id, task_id, work_id, agent_id, project_id, team_id, organization_id,
+      assignment_revision, generation, source, request_key, intent, branch, worktree, pr_number,
+      session_id, last_run_id, created_at, withdrawn_at, released_at, shutdown
+    ) VALUES (
+      ${succId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
+      ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
+      1, 1, 't3', ${randomUUID()}::uuid,
+      ${JSON.stringify({ transfer: { from: writerId, number: 55, head: 'a'.repeat(40), marker: writerId } })}::jsonb,
+      'feat/blocked', '/tmp/wt2', 55, 't3-succ', 'run-2', ${now}, ${now}, ${now}, '{"archived":true}'::jsonb
+    )`
+  await clearPending(prisma, work.id)
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+
+  // Once a fresh observation after release records archived=false (reopened), the historical
+  // shutdown receipt is ignored even while settled=false, allowing idle_review 12h backoff.
+  await prisma.devThreadLink.update({
+    where: { id: writerId },
+    data: {
+      lastCheckedAt: new Date(relAt.getTime() + 5_000),
+      organizeState: { archived: false, settled: false, snoozed: false, group: null },
+    },
+  })
+  await clearPending(prisma, work.id)
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
 })

@@ -284,18 +284,25 @@ test('loadTicketWorkDigest handles live merged PR, shutdown receipt, mismatch, u
           feedbackCheckedAt: checkedAt, shutdown: null, pendingTurn: null, releasedAt: null, withdrawnAt: null,
           intent: null, configured: null, coordination: [],
         },
-        // Stale organizeState (archived:false) overridden by reconciler shutdown receipt ({ archived:true }).
+        // Stale organizeState (archived:false) before release overridden by shutdown receipt ({ archived:true }).
         {
           id: 'w-archived-receipt', sessionId: null, branch: 't3/pr-31', prNumber: 31, prHead: 'old111111111',
           feedbackState: null, feedbackCheckedAt: null, shutdown: { archived: true, threadId: 't-1' },
-          pendingTurn: null, releasedAt: new Date(), withdrawnAt: null,
+          pendingTurn: null, releasedAt: new Date('2026-12-30T04:10:00Z'), withdrawnAt: null,
           intent: null, configured: null, coordination: [],
         },
         // Missing shutdown receipt ({ archived:true, missing:true }) does NOT claim archived=true.
         {
           id: 'w-missing-receipt', sessionId: null, branch: 't3/pr-30', prNumber: 30, prHead: 'old000000000',
           feedbackState: null, feedbackCheckedAt: null, shutdown: { archived: true, missing: true },
-          pendingTurn: null, releasedAt: new Date(), withdrawnAt: null,
+          pendingTurn: null, releasedAt: new Date('2026-12-30T04:10:00Z'), withdrawnAt: null,
+          intent: null, configured: null, coordination: [],
+        },
+        // Reopened after release: newer lastCheckedAt with organizeState.archived=false wins over shutdown receipt.
+        {
+          id: 'w-reopened-after-release', sessionId: null, branch: 't3/pr-29', prNumber: 29, prHead: 'old999999999',
+          feedbackState: null, feedbackCheckedAt: null, shutdown: { archived: true, threadId: 't-2' },
+          pendingTurn: null, releasedAt: new Date('2026-12-30T04:10:00Z'), withdrawnAt: null,
           intent: null, configured: null, coordination: [],
         },
       ],
@@ -308,10 +315,17 @@ test('loadTicketWorkDigest handles live merged PR, shutdown receipt, mismatch, u
         { id: 'w-unverified', environmentId: 'env-1', state: 'idle', organizeState: null },
         {
           id: 'w-archived-receipt', environmentId: 'env-1', state: 'closed',
+          lastCheckedAt: new Date('2026-12-30T04:05:00Z'),
           organizeState: { settled: false, archived: false },
         },
         {
           id: 'w-missing-receipt', environmentId: 'env-1', state: 'closed',
+          lastCheckedAt: new Date('2026-12-30T04:05:00Z'),
+          organizeState: { settled: false, archived: false },
+        },
+        {
+          id: 'w-reopened-after-release', environmentId: 'env-1', state: 'closed',
+          lastCheckedAt: new Date('2026-12-30T04:15:00Z'),
           organizeState: { settled: false, archived: false },
         },
       ],
@@ -346,12 +360,14 @@ test('loadTicketWorkDigest handles live merged PR, shutdown receipt, mismatch, u
   assert.equal(digest.sessions[4]?.settled, false)
   assert.equal(digest.sessions[4]?.archived, true)
   assert.equal(digest.sessions[5]?.archived, false)
+  assert.equal(digest.sessions[6]?.archived, false)
   assert.equal(digest.codingUsage?.cacheReadTokens, undefined)
 
   const rendered = renderTicketWorkDigest(digest).join('\n')
   assert.match(rendered, /PR #33 @open22222, conflicts=present/)
   assert.match(rendered, /PR #31 @old111111, released=true, settled=false, archived=true/)
   assert.match(rendered, /PR #30 @old000000, released=true, settled=false(?!, archived=true)/)
+  assert.match(rendered, /PR #29 @old999999, released=true, settled=false(?!, archived=true)/)
   assert.match(rendered, /PR #34 @published \(host=@olderhost\)/)
   assert.doesNotMatch(rendered, /% cached/)
 })

@@ -6,7 +6,11 @@ import {
   type TicketStallReason,
 } from '@nessie/schemas'
 
-import { TICKET_WORK_HOURLY_CHECK_NOTE, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE } from './agent-reminders.js'
+import {
+  TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE,
+  TICKET_WORK_HOURLY_CHECK_NOTE,
+  TICKET_WORK_IDLE_REVIEW_CHECK_NOTE,
+} from './agent-reminders.js'
 
 /**
  * The one deterministic check of a project's tickets In progress
@@ -176,7 +180,22 @@ export const readStalledTickets = async (
         id: true, taskId: true, agentId: true, status: true, startedAt: true, endedAt: true, lastWakeAt: true,
         lastWakeReason: true, awaitingAnswerAt: true, executorId: true, lastPrState: true, sessionIds: true,
         sessionOrigins: true,
-        _count: { select: { reminders: { where: { status: 'pending', note: { notIn: [TICKET_WORK_HOURLY_CHECK_NOTE, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE] } } } } },
+        _count: {
+          select: {
+            reminders: {
+              where: {
+                status: 'pending',
+                note: {
+                  notIn: [
+                    TICKET_WORK_HOURLY_CHECK_NOTE,
+                    TICKET_WORK_IDLE_REVIEW_CHECK_NOTE,
+                    TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE,
+                  ],
+                },
+              },
+            },
+          },
+        },
       },
     }),
     prisma.devThreadLink.findMany({
