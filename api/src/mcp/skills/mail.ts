@@ -6,7 +6,7 @@ export const mailSkill: SectionSkill = {
   title: 'Mail',
   when: 'Search, read, organise and draft mail in the selected mailboxes, send, and file mail into Nessie.',
   scopes: {
-    read: ['mail_read'],
+    read: ['mail_read', 'mail_send'],
     change: [
       'boards_write', 'calendar_write', 'documents_write', 'finance_write', 'mail_read', 'mail_send', 'mail_write',
     ],
@@ -29,10 +29,9 @@ export const mailSkill: SectionSkill = {
     'Accepted is not delivered. After every send read nessie_mail_send_status, and tell the person when the '
       + 'email was not sent or came back, with its reason.',
     'IMAP has no drafts. Clients channels send at once with clients_send. Any other nessie_mail_send can be '
-      + 'stopped with nessie_mail_send_undo within 15 seconds.',
-    'Reading changes nothing in the mailbox, and nessie_mail_organise moves to a recoverable trash. From a '
-      + 'personal mailbox, filing into something shared needs `confirmSharedSpace`, `confirmSharedProject` or '
-      + '`confirmSharedFinance`.',
+      + 'stopped with nessie_mail_send_undo within 15 seconds. nessie_mail_organise moves to a recoverable trash.',
+    'Reading changes nothing in the mailbox. From a personal mailbox, filing into something shared needs '
+      + '`confirmSharedSpace`, `confirmSharedProject` or `confirmSharedFinance`.',
   ],
   elsewhere: [
     { section: 'documents', for: 'Spaces to save attachments in' },
