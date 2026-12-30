@@ -141,3 +141,45 @@ test('snoozed sessions park feedback while expired or unsnoozed sessions resume 
     await sweep()
     assert.equal(notices.length, 2)
   })
+
+test('PR feedback delivers behind unstarted cancelled runs when the recorded turn completed and stays blocked otherwise',
+  { skip: !process.env.DATABASE_URL }, async t => {
+    const { db, writer, transport, host, notices, sweep } = await feedbackRoutingFixture(t, 'github')
+    await sweep()
+    const at = new Date().toISOString()
+    transport.status = 'cancelled'
+    transport.latestRunId = 'cancelled-2'
+    host.state.comment = 'Please rebase onto main'
+
+    // A cancelled run that actually started keeps feedback blocked.
+    transport.recentRuns = [
+      { runId: 'cancelled-2', status: 'cancelled', startedAt: at, providerInstanceId: 'codex', model: 'fixture' },
+      { runId: 'initial', status: 'completed', startedAt: at, providerInstanceId: 'codex', model: 'fixture' },
+    ]
+    await sweep()
+    assert.equal(notices.length, 0)
+
+    // An unstarted cancelled tail behind a failed recorded turn stays blocked.
+    transport.recentRuns = [
+      { runId: 'cancelled-2', status: 'cancelled', startedAt: null, providerInstanceId: 'codex', model: 'fixture' },
+      { runId: 'cancelled-1', status: 'cancelled', startedAt: null, providerInstanceId: 'codex', model: 'fixture' },
+      { runId: 'initial', status: 'failed', startedAt: at, providerInstanceId: 'codex', model: 'fixture' },
+    ]
+    await sweep()
+    assert.equal(notices.length, 0)
+
+    // An unstarted cancelled tail behind a completed recorded turn delivers and advances lastRunId.
+    transport.recentRuns = [
+      { runId: 'cancelled-2', status: 'cancelled', startedAt: null, providerInstanceId: 'codex', model: 'fixture' },
+      { runId: 'cancelled-1', status: 'cancelled', startedAt: null, providerInstanceId: 'codex', model: 'fixture' },
+      { runId: 'initial', status: 'completed', startedAt: at, providerInstanceId: 'codex', model: 'fixture' },
+    ]
+    transport.beforeAccept = async () => {
+      transport.latestRunId = undefined
+      transport.recentRuns = undefined
+      transport.status = 'completed'
+    }
+    await sweep()
+    assert.equal(notices.length, 1)
+    assert.equal((await db.devTicketWriter.findUniqueOrThrow({ where: { id: writer.id } })).lastRunId, 'feedback-1')
+  })

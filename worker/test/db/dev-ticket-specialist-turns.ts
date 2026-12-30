@@ -13,6 +13,7 @@ import { returnDelegationResults } from '../../src/run/delegation/return.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
+import { registerCancelledQueueTests } from './dev-ticket-cancelled-queue.js'
 import { registerReviewerApprovalTests } from './dev-ticket-reviewer-approvals.js'
 import { registerTicketRepairTests } from './dev-ticket-review-regressions.js'
 import { fixtureStart } from './dev-ticket-writer.js'
@@ -442,6 +443,7 @@ export function registerTicketSpecialistTests(fixture: () => { ctx: Parent; seed
     await checkTicketSpecialistRefusals(ctx, seed)
   })
   registerReviewerApprovalTests(fixture)
+  registerCancelledQueueTests(fixture)
   it('answers an ordinary writer after a model switch without enabling specialists', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')

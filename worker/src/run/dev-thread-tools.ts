@@ -17,8 +17,8 @@ import { configureTicketThread, followThreadConfig } from './dev-ticket-config.j
 import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { moveTicketThread } from './dev-ticket-move.js'
 import { followSession, sessionMovedOn, withheldTurn } from './dev-ticket-follow.js'
-import { currentWorkspace, currentWriter, endedWriter, finishedBehindQueue, readWriter, recordThreadEvidence,
-  strayBranch, unlinkedPull } from './dev-ticket-writer.js'
+import { currentWorkspace, currentWriter, endedWriter, finishedBehindQueue, idleBehindCancelledQueue, readWriter,
+  recordThreadEvidence, strayBranch, unlinkedPull } from './dev-ticket-writer.js'
 import { mergedTicketEvidence, verifyReleasedMerge } from './dev-ticket-merged-evidence.js'
 import { readTicketPullRequestDetail } from './dev-ticket-pr-read.js'
 import { publication, publisher, publishTicket, releasedPublication } from './dev-ticket-pull-request.js'
@@ -247,9 +247,11 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       throw new Error('The writer is still working with a follow-up queued. Wait for the next ticket wake. '
         + 'Do not retry, recover, interrupt or replace this session.')
     }
+    const moved = sessionMovedOn(writer, page.thread)
+      && !(coordinated?.kind !== 'session' && idleBehindCancelledQueue(writer, page))
     if (!page.thread.worktreePath || delivery && page.thread.branch !== writer.branch
       || page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model
-      || sessionMovedOn(writer, page.thread)) {
+      || moved) {
       throw new Error('T3 writer workspace is not confirmed.')
     }
     await recordThreadEvidence(prisma, writer, page)
@@ -349,8 +351,11 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         let target: string | undefined
         if (writer && !writer.pendingTurn) {
           const page = await follow(await readActiveThread())
-          if (writer.lastRunId && page.thread.activeRunId === writer.lastRunId && sessionMovedOn(writer, page.thread)
-            && queuedBehindWriter(await ticketTimeline(prisma, link, page), writer.lastRunId)) target = writer.lastRunId
+          if (writer.lastRunId && sessionMovedOn(writer, page.thread) && (
+            page.thread.activeRunId === writer.lastRunId
+              && queuedBehindWriter(await ticketTimeline(prisma, link, page), writer.lastRunId)
+            || coordinated?.kind !== 'session' && idleBehindCancelledQueue(writer, page)
+          )) target = writer.lastRunId
           await revalidate()
         }
         return client.wait(link.threadId!, input.timeoutMs, target)
