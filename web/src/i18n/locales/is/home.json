@@ -313,5 +313,15 @@
     "title": "Teymið þitt er að fara að stækka verulega.",
     "request": "Biðja um boð",
     "download": "Sæktu forritin"
+  },
+  "supporters": {
+    "title": "Mestan stuðning fengum við frá",
+    "items": {
+      "sentry": "Villuvöktun í öllum forritum okkar",
+      "e2b": "Örugg umhverfi fyrir fulltrúa okkar",
+      "livekit": "Rauntímaraddir fyrir fulltrúa okkar",
+      "nimble": "Lifandi vefgögn fyrir fulltrúa",
+      "mixpanel": "Vörugreiningar fyrir Nessie"
+    }
   }
 }

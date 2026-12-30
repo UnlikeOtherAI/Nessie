@@ -211,6 +211,18 @@ covers who sees which region, mouse, touch and keyboard, that the words stay
 inside the disc and add no sideways scroll, long translations on a phone, and
 Arabic. Set `REGION_SCREENSHOTS` to keep pictures. It never runs in CI.
 
+## Supporters row
+
+Under the hero the homepage thanks the companies whose startup programmes back
+Nessie (`web/src/home/supporters.tsx`): one row of logos under the heading
+"Received most generous support from", the same wording as the DeepTest site.
+A company is listed only when Nessie uses what it gave. Adding one is a row in
+`supporters`, its logo from the company's own brand assets in
+`web/public/media/supporters/<key>.svg`, and a `supporters.items.<key>` caption
+in every language's `home.json`: three to five words on what the company
+provides for us, never its slogan. Check the programme's terms and the
+company's brand guidelines before a logo goes up.
+
 ## Legal pages
 
 Terms and Privacy are translated. In every language except English they carry

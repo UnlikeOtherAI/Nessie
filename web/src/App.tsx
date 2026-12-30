@@ -10,6 +10,7 @@ import { Pricing } from './home/pricing'
 import { RegionBadge } from './home/region-badge'
 import { Departments } from './home/sales'
 import { Suite } from './home/suite'
+import { Supporters } from './home/supporters'
 import { Industries } from './industries/grid'
 import { UnderTheHood } from './home/under-the-hood'
 import { Wave } from './home/wave'
@@ -36,6 +37,8 @@ export function App({ apiOrigin }: { apiOrigin: string }) {
         {/* Before the pitch, for anyone who already has somewhere to be. */}
         <SignedInTeams />
         <Hero apiOrigin={apiOrigin} />
+        {/* The companies whose startup programmes back us, straight under the fold. */}
+        <Supporters />
         {/* What the product does for a business, before how it does it. */}
         <Suite />
         <Assistant />

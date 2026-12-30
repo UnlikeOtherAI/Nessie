@@ -313,5 +313,15 @@
     "title": "Ekibiniz çok daha büyümek üzere.",
     "request": "Davet isteyin",
     "download": "Uygulamaları indirin"
+  },
+  "supporters": {
+    "title": "En cömert desteği şu kuruluşlardan aldık",
+    "items": {
+      "sentry": "Uygulamalarımızda hata izleme",
+      "e2b": "Ajanlarımız için güvenli izole ortamlar",
+      "livekit": "Ajanlarımız için gerçek zamanlı ses",
+      "nimble": "Ajanlar için canlı web verisi",
+      "mixpanel": "Nessie için ürün analitiği"
+    }
   }
 }

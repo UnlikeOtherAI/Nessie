@@ -373,5 +373,15 @@
     "title": "Il tuo team sta per diventare molto più grande.",
     "request": "Richiedi un invito",
     "download": "Scarica le app"
+  },
+  "supporters": {
+    "title": "Abbiamo ricevuto il sostegno più generoso da",
+    "items": {
+      "sentry": "Monitoraggio errori nelle nostre app",
+      "e2b": "Sandbox sicure per i nostri agenti",
+      "livekit": "Voce in tempo reale per i nostri agenti",
+      "nimble": "Dati web in tempo reale per gli agenti",
+      "mixpanel": "Analisi di prodotto per Nessie"
+    }
   }
 }

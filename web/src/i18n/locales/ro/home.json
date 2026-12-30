@@ -373,5 +373,15 @@
     "title": "Echipa dvs. e pe cale să crească mult.",
     "request": "Cereți o invitație",
     "download": "Descărcați aplicațiile"
+  },
+  "supporters": {
+    "title": "Am primit cel mai generos sprijin de la",
+    "items": {
+      "sentry": "Monitorizarea erorilor în aplicațiile noastre",
+      "e2b": "Sandboxuri sigure pentru agenții noștri",
+      "livekit": "Voce în timp real pentru agenții noștri",
+      "nimble": "Date web în timp real pentru agenți",
+      "mixpanel": "Analiza produsului Nessie"
+    }
   }
 }

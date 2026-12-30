@@ -313,5 +313,15 @@
     "title": "Jūsu komanda drīz kļūs ievērojami lielāka.",
     "request": "Pieprasīt ielūgumu",
     "download": "Lejupielādēt lietotnes"
+  },
+  "supporters": {
+    "title": "Vislielāko atbalstu saņēmām no",
+    "items": {
+      "sentry": "Kļūdu uzraudzība mūsu lietotnēs",
+      "e2b": "Drošas vides mūsu aģentiem",
+      "livekit": "Reāllaika balss mūsu aģentiem",
+      "nimble": "Tiešsaistes tīmekļa dati aģentiem",
+      "mixpanel": "Produktu analītika Nessie"
+    }
   }
 }

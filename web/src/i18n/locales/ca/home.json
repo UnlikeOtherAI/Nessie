@@ -373,5 +373,15 @@
     "title": "El teu equip està a punt de fer-se molt més gran.",
     "request": "Sol·licita una invitació",
     "download": "Descarrega les aplicacions"
+  },
+  "supporters": {
+    "title": "Hem rebut el suport més generós de",
+    "items": {
+      "sentry": "Monitorització d’errors a les nostres apps",
+      "e2b": "Entorns aïllats per als nostres agents",
+      "livekit": "Veu en temps real per als nostres agents",
+      "nimble": "Dades web en directe per als agents",
+      "mixpanel": "Analítica de producte per a Nessie"
+    }
   }
 }

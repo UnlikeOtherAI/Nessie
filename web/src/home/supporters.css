@@ -1,0 +1,80 @@
+/* Supporters: one full-width row of logos, each with a few small words. */
+.n-supporters {
+  padding: 56px 0;
+  border-block: 1px solid rgba(11, 23, 42, 0.08);
+  background: #fff;
+}
+
+.n-supporters-title {
+  margin: 0;
+  color: var(--n-muted);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.n-supporters-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 32px 24px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.n-supporters-row li {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  text-align: center;
+}
+
+.n-supporters-row a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+}
+
+.n-supporter-logo {
+  width: auto;
+  max-width: 100%;
+  height: 28px;
+}
+
+/* Marks drawn with air around them, or with a tall symbol, sized to match. */
+.n-supporter-sentry {
+  height: 44px;
+}
+
+.n-supporter-livekit,
+.n-supporter-mixpanel {
+  height: 32px;
+}
+
+.n-supporter-nimble {
+  height: 22px;
+}
+
+.n-supporters-row span {
+  max-width: 180px;
+  color: var(--n-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+@media (max-width: 860px) {
+  .n-supporters-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .n-supporters-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

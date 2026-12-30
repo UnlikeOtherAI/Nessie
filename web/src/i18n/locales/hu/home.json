@@ -313,5 +313,15 @@
     "title": "A csapatod hamarosan sokkal nagyobb lesz.",
     "request": "Meghívó kérése",
     "download": "Alkalmazások letöltése"
+  },
+  "supporters": {
+    "title": "Ezektől kaptuk a legnagyobb támogatást",
+    "items": {
+      "sentry": "Hibafigyelés alkalmazásainkban",
+      "e2b": "Biztonságos környezetek ügynökeinknek",
+      "livekit": "Valós idejű hang ügynökeinknek",
+      "nimble": "Élő webes adatok ügynökeinknek",
+      "mixpanel": "Termékanalitika a Nessie-hez"
+    }
   }
 }
