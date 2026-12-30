@@ -104,6 +104,7 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
     watch: undefined as { pendingBackgroundTasks: unknown[]; openPullRequestCount: number
       pullRequests: unknown[]; blockedOnThreadWait?: boolean } | undefined,
     recentRuns: undefined as unknown[] | undefined,
+    latestRunId: undefined as string | undefined,
   }
   const interruptions: string[] = []
   let latest = 'initial'
@@ -137,7 +138,7 @@ export async function feedbackRoutingFixture(t: TestContext, provider: 'github' 
       await readHook?.()
       return { isError: false, content: [], structuredContent: {
         thread: { threadId: remoteThread, projectId: 'demo', title: 'Writer', status: transport.busy ? 'running' : transport.status,
-          branch, worktreePath: '/fixture', latestRunId: latest, activeRunId: transport.busy ? latest : null,
+          branch, worktreePath: '/fixture', latestRunId: transport.latestRunId ?? latest, activeRunId: transport.busy ? latest : null,
           ...(transport.moved ? { movedTo: { threadId: 'other-thread', environmentId: 'other-env' } } : {}),
           archived: transport.stopped, settled: transport.settled, pendingRequestCount: transport.questions,
           ...(transport.readOnly ? { readOnly: true } : {}), snoozed: transport.snoozed, runtimeMode: 'approval-required',

@@ -4,11 +4,12 @@ import { devThreadAdmission, liveDevThreadStates } from '@nessie/executor-manage
 import { DevT3Error, DevT3Refusal, type DevT3Client } from '@nessie/mcp-manage'
 import type { TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { settleDevThreadSend, type DevThreadSendReceipt } from '../run/dev-thread-send-receipt.js'
+import { coordinationSession } from '../run/dev-ticket-coordination.js'
 import { followThreadConfig } from '../run/dev-ticket-config.js'
 import { projectTurn } from '../run/dev-ticket-follow.js'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
 import { pendingRun } from '../run/dev-ticket-import-proof.js'
-import { WriterWithdrawn, type TicketWriter } from '../run/dev-ticket-writer.js'
+import { idleBehindCancelledQueue, WriterWithdrawn, type TicketWriter } from '../run/dev-ticket-writer.js'
 import { digest } from '../run/dev-ticket-workspace.js'
 import { HumanAuthorityDeferredError } from '../run/human-authority.js'
 import { feedbackChanges, observationDigest, repositoryFeedbackMessage,
@@ -305,10 +306,15 @@ async function threadReadiness(
     || !thread.worktreePath || thread.branch !== writer.branch || thread.providerInstanceId !== writer.intent.provider
     || thread.model !== writer.intent.choice.model
     || thread.movedTo || thread.archived || thread.settled) return 'terminal'
+  const candidateTail = idleBehindCancelledQueue(writer, page)
+  const cancelledTail = candidateTail && (await coordinationSession(deps.db, writer))?.kind !== 'session'
+    ? candidateTail : null
   // A held queue entry or silent background turn may exist only in recentRuns.
-  if (thread.pendingRequestCount || thread.activeRunId || pendingRun(page) || thread.latestRunId !== writer.lastRunId
+  if (thread.pendingRequestCount || thread.activeRunId
+    || (!cancelledTail && (pendingRun(page) || thread.latestRunId !== writer.lastRunId))
     || thread.readOnly || thread.snoozed) return 'blocked'
-  if (thread.status === 'completed' || thread.status === 'idle') return 'ready'
+  if (cancelledTail ? cancelledTail.status === 'completed'
+    : thread.status === 'completed' || thread.status === 'idle') return 'ready'
   // Only the repository feedback queue can pass the writer's own PR watch.
   // Keep the watch live and retain the busy fence for review and settlement.
   if (!thread.solePullWatch || !writer.prNumber || !writer.lastRunId || thread.threadId !== link.threadId

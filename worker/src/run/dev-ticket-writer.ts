@@ -2,7 +2,7 @@ import { currentUnitAuthority } from './workflow-unit-authority.js'
 import type { encryptWithKeyRing } from '@nessie/runtime'
 import type { DevThreadLink, Prisma } from '@prisma/client'
 import { allowsExternalTicketLaunch, lockWriterFence, sameWriterFence, ticketWriterFence, type WriterFence } from '@nessie/executor-manage'
-import { ticketLaunchGrants, t3RunObservation, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
+import { precedingWriter, ticketLaunchGrants, t3RunObservation, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
 import { digest, type Choice, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export class WriterWithdrawn extends Error {}
@@ -148,10 +148,23 @@ export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevTh
 
 type Page = Awaited<ReturnType<DevT3Client['read']>>
 
-// Only ticket reads and completion notices can use this observation. Never
-// treat a cancelled queue as permission to send to a superseded turn.
+// Only ticket reads and completion notices use this observation. Never treat a
+// cancelled queue as permission to send to a superseded turn; ordinary idle
+// writers behind unstarted cancellations use `idleBehindCancelledQueue`.
 export const finishedBehindQueue = (writer: TicketWriter, page: { endedBeforeCancellation: string | null }) =>
   !!writer.lastRunId && page.endedBeforeCancellation === writer.lastRunId
+
+/** Non-null when an ordinary writer is cleanly idle and every run after `writer.lastRunId`
+ * was cancelled without ever starting, so `writer.lastRunId` was never superseded. */
+export function idleBehindCancelledQueue(writer: TicketWriter, page: Page) {
+  const t = page.thread
+  if (!writer.lastRunId || writer.pendingTurn || writer.workUnitId
+    || t.activeRunId !== null || t.archived || t.settled || t.movedTo || t.readOnly || t3TurnBusy(t)) return null
+  if (!page.recentRuns?.every(r =>
+    ['completed', 'cancelled', 'failed', 'interrupted', 'rolled_back'].includes(r.status))) return null
+  const prior = precedingWriter(t.latestRunId, page.recentRuns)
+  return prior?.runId === writer.lastRunId ? prior : null
+}
 
 /** A coding agent can switch branches in its own worktree. The session stays readable, so the ticket agent can
  * send it back. Only the reserved branch is ever reviewed or published. */

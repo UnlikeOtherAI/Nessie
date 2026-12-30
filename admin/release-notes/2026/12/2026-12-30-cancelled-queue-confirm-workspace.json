@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Allow ordinary ticket writers to publish open PRs, send, wait and receive PR feedback behind unstarted cancelled runs",
+  "changes": [
+    "Ordinary non-workflow, non-coordinated T3 ticket writers whose recorded turn ended behind unstarted cancelled queue entries are no longer rejected by `confirmWorkspace` (open-PR publish, send, review) or `dev_thread_wait`, and receive automatic PR feedback when that recorded turn completed.",
+    "Started cancelled runs, queued/active runs, running background reviewers, workflow work units, coordinated sessions, merged-PR recovery, and settlement continue to fail closed."
+  ]
+}

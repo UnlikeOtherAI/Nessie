@@ -228,6 +228,10 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       hasMore: older || remote.hasMore, nextPosition: continuation.length ? older ? 6 : 8 : remote.position,
       ...(!args.itemId && remote.historyPage ? remote.historyPage(threadId, args) : {}),
     })
+    if (name === 't3_thread_wait') {
+      const target = typeof args.runId === 'string' ? args.runId : remote.queued ?? remote.latest
+      return response({ threadId, runId: target, status: remote.active ? 'running' : remote.terminal, timedOut: false })
+    }
     if (name === 't3_thread_send') {
       assert.equal(args.mode, kind === 'ordinary' ? undefined : 'queue')
       const key = String(args.clientRequestId)
@@ -237,6 +241,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         return response(seen.receipt as Record<string, unknown>)
       }
       remote.latest = randomUUID()
+      remote.queued = null
+      remote.earlierCancellation = null
+      remote.cancelled = false
       remote.active = true
       const receipt = { threadId, runId: remote.latest, messageId: remote.latest, status: 'running', delivery: 'started' }
       messages.set(key, { message: args.message, receipt })
