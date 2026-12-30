@@ -70,6 +70,33 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     assert.ok('candidates' in result)
     return result
   }
+  const empty = await inspect()
+  assert.equal(empty.status, 'none')
+  assert.equal(empty.incomplete, false)
+  assert.deepEqual(empty.candidates, [])
+  assert.match(empty.notice, /No imported copies/)
+  // A ticket pinned to its source Computer can still prove sibling Computers have no copies,
+  // while still failing closed if a stray copy actually exists on a pinned-away Computer.
+  const owner = (await db.mcpServerInstance.findUniqueOrThrow({ where: { id: original.intent.instanceId },
+    select: { scopeId: true } })).scopeId!
+  await db.devTicketPlacement.create({ data: { taskId: original.taskId, pinnedMachineId: original.machineId,
+    setByUserId: owner } })
+  try {
+    const pinnedEmpty = await inspect()
+    assert.equal(pinnedEmpty.status, 'none')
+    assert.equal(pinnedEmpty.incomplete, false)
+    const stray = add('p')
+    try {
+      const pinnedStray = await inspect()
+      assert.equal(pinnedStray.status, 'unavailable')
+      assert.equal(pinnedStray.incomplete, true)
+      assert.deepEqual(pinnedStray.candidates, [])
+    } finally {
+      host.threads.delete(stray.threadId)
+    }
+  } finally {
+    await db.devTicketPlacement.delete({ where: { taskId: original.taskId } })
+  }
   const first = add('a')
   await db.devEnvironment.update({ where: { id: environmentId }, data: { remoteEnvironmentId: null } })
   assert.equal((await inspect()).status, 'unavailable')

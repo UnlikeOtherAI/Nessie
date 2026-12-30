@@ -124,7 +124,9 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       pending: t.pendingRequestCount, ...detail })
   }
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
-    status: !chosen ? candidates.length ? 'ambiguous' : 'unavailable' : !idlePage(chosen.page) ? 'busy' : 'verified',
+    status: !chosen
+      ? candidates.length ? 'ambiguous' : scan.incomplete ? 'unavailable' : 'none'
+      : !idlePage(chosen.page) ? 'busy' : 'verified',
     notice: candidates.some(c => c.followUp) ? 'An open follow-up needs verification. To resume a permitted one, '
       + 'pass its followUp object, importRef and original sessionId to dev_thread_recover. '
       + 'reopenSettledAt reopens only that settlement. No launch or approval.'
@@ -132,7 +134,8 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       : chosen ? 'Read only. For a verified idle copy after merge and release, use dev_thread_recover '
       + 'with the original sessionId, its importRef and settleOnly:true. Verify the receipt. '
       + 'Never duplicate a writer.'
-      : candidates.length ? 'Inspect by importRef. Confirm the intended destination before relinking.' : retry }
+      : candidates.length ? 'Inspect by importRef. Confirm the intended destination before relinking.'
+      : scan.incomplete ? retry : 'No imported copies were found on any eligible sibling Computer.' }
 }
 
 export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref: string,

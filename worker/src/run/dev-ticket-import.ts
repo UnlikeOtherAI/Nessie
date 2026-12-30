@@ -46,14 +46,21 @@ export async function ticketPeerRegistration(tx: Prisma.TransactionClient, deps:
   return row
 }
 
-async function importAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
+async function importScanAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
   if (env.id === deps.link.environmentId) return
   const { writer } = deps
   const row = await ticketPeerRegistration(tx, deps, env, 'native-import')
   if (!row) return
   const reason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId)
-  if (reason && reason !== 'slots_full') return
-  return launchGrant(tx, writer, env.instanceId)
+  const admissible = !reason || reason === 'slots_full'
+  if (!admissible && reason !== 'pinned_elsewhere' && reason !== 'platform_mismatch') return
+  const grant = await launchGrant(tx, writer, env.instanceId)
+  return { grant, admissible }
+}
+
+async function importAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
+  const access = await importScanAuthority(tx, deps, env)
+  return access?.admissible ? access.grant : undefined
 }
 
 export async function discoverImports(deps: Discovery, pendingMove?: { environmentId: string; threadId: string }) {
@@ -100,8 +107,8 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
     if (!instanceId || !machineId || !remoteEnvironmentId) { incomplete = true; continue }
     const env = { id, instanceId, machineId, remoteEnvironmentId }
     try {
-      const grant = await importAuthority(db, deps, env)
-      if (!grant) { incomplete = true; continue }
+      const access = await importScanAuthority(db, deps, env)
+      if (!access) { incomplete = true; continue }
       const remote = await connect(db, resolver, organizationId, instanceId, triggerId)
       const listed = await remote.client.projects()
       if (listed.length >= 200) incomplete = true
@@ -133,7 +140,7 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
         for (const page of pages) {
           const t = page.thread
           if (t.readOnly || (movedTo && t.threadId !== movedTo.threadId)) continue
-          if (!canAdoptThreadModel(writer, project, t)) {
+          if (!access.admissible || !canAdoptThreadModel(writer, project, t)) {
             incomplete = true
             continue
           }
@@ -143,9 +150,9 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
             continue
           }
           const token = digest([writer.id, writer.generation, identity(source), id, remoteEnvironmentId, instanceId,
-            machineId, remote.credentialDigest, grant, digest(project), identity(t)])
-          candidates.push({ ...remote, env, route: project, source, sourceClient: old.client, page, proof, grant,
-            token })
+            machineId, remote.credentialDigest, access.grant, digest(project), identity(t)])
+          candidates.push({ ...remote, env, route: project, source, sourceClient: old.client, page, proof,
+            grant: access.grant, token })
         }
       }
     } catch { incomplete = true }
