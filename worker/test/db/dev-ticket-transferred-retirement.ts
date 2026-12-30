@@ -320,11 +320,17 @@ export async function checkTransferredArchiveRetirement(
       assert.equal(await status(mergedId), undefined)
       await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }), readErr)
       await db.toolGrant.update({ where: { id: grantB.id }, data: { updatedAt: grantB.updatedAt } })
-      // Negative: unrotated trigger delivery -> denied.
-      await db.run.update({ where: { id: failedRunId }, data: { triggerDeliveryId: unrotatedDelivery.id } })
-      assert.equal(await status(mergedId), undefined)
-      await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }), readErr)
-      await db.run.update({ where: { id: failedRunId }, data: { triggerDeliveryId: failedDelivery.id } })
+      // Negative: unrotated trigger delivery at current revision -> denied.
+      const freshUnrotated = await db.agentTriggerDelivery.create({ data: { triggerId: work.triggerId,
+        createdAt: deliveredAt, deliveredAt, status: 'delivered', source: 'pickup', payload, dedupeKey: randomUUID() } })
+      try {
+        await db.run.update({ where: { id: failedRunId }, data: { triggerDeliveryId: freshUnrotated.id } })
+        assert.equal(await status(mergedId), undefined)
+        await assert.rejects(tool('dev_thread_read', { sessionId: mergedId, mergedEvidence: true }), readErr)
+      } finally {
+        await db.run.update({ where: { id: failedRunId }, data: { triggerDeliveryId: failedDelivery.id } })
+        await db.agentTriggerDelivery.deleteMany({ where: { id: freshUnrotated.id } })
+      }
       // Negative: later writer reservation (null sessionId/lastRunId) supersedes it -> denied.
       const reservedId = randomUUID()
       const reservedAt = new Date(+mergedAt + 5_000)
