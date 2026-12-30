@@ -16,6 +16,7 @@ test('stale Gmail claims return only transitions won by this sweep', async () =>
   ]
   const writes: string[] = []
   const prisma = {
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
     gmailDraftAction: {
       findMany: async (input: { take: number }) => {
         assert.equal(input.take, 50)
