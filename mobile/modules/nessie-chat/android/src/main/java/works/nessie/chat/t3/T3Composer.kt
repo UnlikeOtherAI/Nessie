@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -134,11 +135,11 @@ private fun t3Queue(model: T3SessionModel, draft: T3Draft) =
 private fun T3ModelButton(model: T3SessionModel, expanded: Boolean, openModels: () -> Unit) {
     val button = model.drawing?.button ?: return
     val focus = LocalFocusManager.current
-    val spoken = listOf(model.session.dev("t3Session.chooseProvider"), button.name, button.summary)
-        .filter(String::isNotEmpty).joinToString(", ")
+    val spoken = listOf(model.session.dev("t3Session.chooseProvider"), button.label, button.name, button.summary)
+        .filter(String::isNotEmpty).distinct().joinToString(", ")
     NessiePressable({ focus.clearFocus(); openModels() }, Modifier.alpha(if (model.canSend) 1f else 0.45f),
         NessieFeedback.Fade, enabled = model.canSend && !model.busy, label = spoken) {
-        Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 8.dp),
+        Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 8.dp).clearAndSetSemantics { },
             horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             T3ProviderIcon(button, size = 18.dp, ground = T3Ink.Grouped)
             if (expanded) {
@@ -234,7 +235,7 @@ internal fun T3FloatingStatus(
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         if (agents.isNotEmpty()) NessiePressable(toAgents, Modifier.clip(pill).background(T3Ink.Card.color)
             .border(1.dp, T3Ink.Border.color, pill), NessieFeedback.Fade, label = "${labels.agentList}, $agents") {
-            Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp),
+            Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp).clearAndSetSemantics { },
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 T3Symbol(T3Glyph.Person2, 13.dp, T3Ink.Foreground)
                 T3Text(agents, size = T3Size.Small, weight = FontWeight.Medium, maxLines = 1, digits = true)

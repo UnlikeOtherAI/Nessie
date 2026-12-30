@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Recognise linked threads and model accounts",
+  "changes": [
+    "A link to a thread listed in Sessions shows its current title and project icon.",
+    "When two accounts offer the same model, the picker shows the account initials beside the provider logo.",
+    "TalkBack reads the account name on the model button and announces the agent count and model options once."
+  ]
+}

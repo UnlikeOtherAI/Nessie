@@ -25,6 +25,7 @@
     "title": "Sessioner i T3 Code",
     "read": "Öppna Dev på iOS eller Android och tryck på <strong>Sessioner</strong> under <strong>Maskiner</strong>. Listan och varje session ser ut som i T3 Code. Sök, eller filtrera efter dator eller projekt, och svep eller håll på en rad för att ordna den. I en session fälls färdigt arbete ihop till en rad och verktygsanrop är dolda tills du trycker på dem. Tryck på modellen under meddelandet för att byta den, märka favoriter eller ställa in dess alternativ. Favoriter och alternativ kräver senaste Nessie Computer. Medan agenten arbetar styr Skicka den. Håll på Skicka för att köa meddelandet till nästa tur.",
     "follow": "Tryck på antalet agenter och välj en tråd. Pilen bredvid ett verktygsanrop öppnar tråden som verktyget läste. Med Tillbaka kommer du tillbaka till utkastet. Tryck på + och välj Datorer för att öppna en session på en annan dator. Dina favoritmodeller synkroniseras med T3 Code på datorn där sessionen körs.",
+    "account": "Länkar till trådar du kan se visar den aktuella rubriken och projektikonen. Har du flera konton hos samma leverantör kan du skilja dem åt med hjälp av initialerna bredvid logotypen. Skärmläsaren läser upp kontonamnet när modellknappen får fokus.",
     "latest": "Rulla uppåt för att läsa tidigare meddelanden. Tryck på nedåtpilen för att återgå till det senaste svaret."
   },
   "t3": {

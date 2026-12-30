@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Recognise linked threads and model accounts",
+  "changes": [
+    "A link to a thread listed in Sessions shows its current title and project icon.",
+    "When two accounts offer the same model, the picker shows the account initials beside the provider logo.",
+    "VoiceOver reads the account name when you focus the model button."
+  ]
+}

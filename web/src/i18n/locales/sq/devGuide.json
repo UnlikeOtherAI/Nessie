@@ -25,6 +25,7 @@
     "title": "Sesionet e T3 Code",
     "read": "Në iOS dhe Android, hap Dev dhe prek <strong>Seancat</strong>, poshtë <strong>Makinat</strong>. Lista dhe çdo seancë duken si në T3 Code. Kërko ose filtro sipas kompjuterit apo projektit, dhe rrëshqit një rresht ose mbaje shtypur për ta organizuar. Brenda një seance, puna e përfunduar paloset në një rresht dhe thirrjet e mjeteve mbeten të fshehura derisa t’i prekësh. Prek modelin poshtë mesazhit për ta ndryshuar, për të shënuar të preferuarat ose për të caktuar opsionet e tij. Të preferuarat dhe opsionet kërkojnë versionin më të ri të Nessie Computer. Ndërsa agjenti punon, Dërgo e drejton. Mbaj shtypur Dërgo për ta vënë mesazhin në radhë për turnin tjetër.",
     "follow": "Prekni numrin e agjentëve dhe zgjidhni një bisedë. Shigjeta pranë thirrjes së një mjeti hap bisedën që lexoi mjeti. Me butonin Prapa ktheheni te drafti. Për të hapur një sesion në një kompjuter tjetër, prekni + dhe zgjidhni Kompjuterët. Modelet e preferuara sinkronizohen me T3 Code në kompjuterin ku po zhvillohet sesioni.",
+    "account": "Lidhjet e bisedave që mund të shihni tregojnë titullin aktual dhe ikonën e projektit. Nëse keni disa llogari te i njëjti ofrues, mund t’i dalloni nga inicialet pranë logos. Lexuesi i ekranit shqipton emrin e llogarisë kur fokusi kalon te butoni i modelit.",
     "latest": "Lëvizni lart për të lexuar mesazhet e mëparshme. Prekni shigjetën poshtë për t’u kthyer te përgjigjja më e fundit."
   },
   "t3": {

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -45,6 +44,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -200,16 +201,12 @@ private fun T3ModelRow(row: T3Picker.Row, stars: Boolean, model: T3SessionModel,
                 done()
             }
         }, Modifier.weight(1f).alpha(if (row.enabled) 1f else 0.45f), NessieFeedback.Fade, row.enabled,
-            isSelected = row.selected) {
+            role = Role.RadioButton, isSelected = row.selected) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 5.25.dp, end = 7.dp, bottom = 5.25.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 T3Radio(row.selected)
-                row.mark?.let {
-                    // The initials take no room of their own: icon and initials stand centred on the icon's place.
-                    Box(Modifier.width(20.dp).wrapContentWidth(unbounded = true)) {
-                        T3ProviderIcon(it, size = 20.dp, ground = ground)
-                    }
-                }
+                // Account initials extend beyond the logo. Measure both before laying out the model name.
+                row.mark?.let { T3ProviderIcon(it, size = 20.dp, ground = ground) }
                 Column(Modifier.weight(1f)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically) {
@@ -281,8 +278,9 @@ private fun T3ModelOption(option: T3Picker.Option, model: T3SessionModel) {
     T3Menu(option.choices.map { choice ->
         T3MenuItem(choice.label, choice.detail, selected = choice.selected) { set(choice.id) }
     }, option.label + ", " + option.value) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 14.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 14.dp)
+            .clearAndSetSemantics { }, horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically) {
             T3Text(option.label, Modifier.weight(1f), T3Size.Body, maxLines = 1)
             T3Text(option.value, size = T3Size.Label, ink = T3Ink.Muted, maxLines = 1)
             T3Symbol(T3Glyph.ChevronDown, 12.dp)

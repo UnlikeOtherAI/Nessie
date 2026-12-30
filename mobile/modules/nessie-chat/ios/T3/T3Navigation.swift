@@ -9,7 +9,21 @@ private struct T3AgentsKey: EnvironmentKey {
   static let defaultValue: (@MainActor () -> Void)? = nil
 }
 
+struct T3LinkedThread: Decodable, Equatable, Sendable {
+  let title, project: String
+  let glyph, color: String?
+}
+
+private struct T3ThreadLinksKey: EnvironmentKey {
+  static let defaultValue: [String: T3LinkedThread] = [:]
+}
+
 extension EnvironmentValues {
+  var t3ThreadLinks: [String: T3LinkedThread] {
+    get { self[T3ThreadLinksKey.self] }
+    set { self[T3ThreadLinksKey.self] = newValue }
+  }
+
   var t3OpenThread: (@MainActor (String) -> Void)? {
     get { self[T3ThreadKey.self] }
     set { self[T3ThreadKey.self] = newValue }
@@ -18,6 +32,42 @@ extension EnvironmentValues {
   var t3ShowAgents: (@MainActor () -> Void)? {
     get { self[T3AgentsKey.self] }
     set { self[T3AgentsKey.self] = newValue }
+  }
+}
+
+/// A visible conversation with inline links needs one list to label them all, without fetching any child.
+struct T3ThreadLinks: ViewModifier {
+  let model: T3SessionModel
+  let active: Bool
+  @State private var labels: [String: T3LinkedThread] = [:]
+  @State private var resolved: Lookup?
+
+  private struct Lookup: Equatable {
+    let epoch: Int
+    let environment: String
+    let links: [String]
+  }
+
+  func body(content: Content) -> some View {
+    let environment = model.detail["environmentId"].text
+    let links = active && model.currentRead && !environment.isEmpty ? model.drawing?.threadLinks ?? [] : []
+    let lookup = Lookup(epoch: model.accessEpoch, environment: environment, links: links)
+    let current = resolved?.epoch == lookup.epoch && resolved?.environment == environment && !links.isEmpty
+    content.environment(\.t3ThreadLinks, current ? labels : [:])
+      .task(id: lookup) {
+        guard !links.isEmpty else {
+          labels = [:]
+          resolved = nil
+          return
+        }
+        while model.api.isActive, !Task.isCancelled, lookup.epoch == model.accessEpoch {
+          let answer = await model.labels(for: links)
+          guard model.api.isActive, !Task.isCancelled, lookup.epoch == model.accessEpoch else { return }
+          labels = answer
+          resolved = lookup
+          try? await Task.sleep(for: .seconds(30))
+        }
+      }
   }
 }
 
@@ -49,14 +99,25 @@ struct T3Destination: Decodable, Sendable {
 extension T3SessionModel {
   var route: String { T3Destination(executorId: executorID, threadId: threadID).route }
 
-  /// Only a foreign environment or an unscoped link needs the team's list of computers. A newly started
-  /// local agent may already be openable before the computer has advertised it in that list.
+  private var origin: ChatValue {
+    .object([
+      "executorId": .string(executorID), "threadId": .string(threadID), "environmentId": detail["environmentId"]
+    ])
+  }
+
+  func labels(for links: [String]) async -> [String: T3LinkedThread] {
+    guard let lists = try? await DevSnapshots.shared.fetch(api, devT3ListsPath, forceNetwork: false),
+      !Task.isCancelled else { return [:] }
+    let answer: [String: T3LinkedThread]? = try? await ask("threadLabels", [
+      "origin": origin, "machines": lists, "hrefs": .array(links.map(ChatValue.string))
+    ])
+    return answer ?? [:]
+  }
+
+  /// An explicitly local agent can be openable before its computer advertises it.
   func followThread(_ href: String, navigate: @escaping (String) -> Void) {
     guard detail != .null else { return }
     let epoch = accessEpoch
-    let origin: ChatValue = .object([
-      "executorId": .string(executorID), "threadId": .string(threadID), "environmentId": detail["environmentId"]
-    ])
     linkTask?.cancel()
     linkTask = Task { @MainActor in
       var fields: [String: ChatValue] = ["href": .string(href), "origin": origin]

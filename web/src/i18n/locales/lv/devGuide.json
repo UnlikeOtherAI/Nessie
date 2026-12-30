@@ -25,6 +25,7 @@
     "title": "T3 Code sesijas",
     "read": "iOS un Android ierīcēs atveriet Dev un pieskarieties <strong>Sessions</strong> zem <strong>Machines</strong>. Saraksts un katra sesija izskatās tāpat kā T3 Code. Meklējiet vai filtrējiet pēc datora vai projekta, un pavelciet rindu vai turiet to nospiestu, lai to sakārtotu. Sesijā pabeigtais darbs sakļaujas vienā rindā, un rīku izsaukumi paliek paslēpti, līdz tiem pieskaraties. Pieskarieties modelim zem ziņas, lai to mainītu, atzīmētu izlasi vai iestatītu tā opcijas. Izlasei un opcijām vajadzīgs jaunākais Nessie Computer. Kamēr aģents strādā, Sūtīt to virza. Turiet Sūtīt, lai ziņu ievietotu rindā nākamajam gājienam.",
     "follow": "Pieskarieties aģentu skaitam un izvēlieties sarunu. Bultiņa blakus rīka izsaukumam atver sarunu, ko rīks nolasīja. Poga Atpakaļ ļauj atgriezties pie melnraksta. Lai atvērtu sesiju citā datorā, pieskarieties + un izvēlieties Datori. Izlases modeļi tiek sinhronizēti ar T3 Code datorā, kurā darbojas sesija.",
+    "account": "Saitēs uz jums redzamajām sarunām ir norādīts pašreizējais nosaukums un projekta ikona. Ja pie viena pakalpojumu sniedzēja jums ir vairāki konti, tos var atšķirt pēc iniciāļiem blakus logotipam. Kad fokuss ir uz modeļa pogas, ekrāna lasītājs nosauc konta nosaukumu.",
     "latest": "Ritiniet augšup, lai lasītu vecākas ziņas. Lai atgrieztos pie jaunākās atbildes, pieskarieties lejupvērstajai bultiņai."
   },
   "t3": {

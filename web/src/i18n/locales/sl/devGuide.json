@@ -25,6 +25,7 @@
     "title": "Seje T3 Code",
     "read": "V sistemih iOS in Android odprite Dev in se dotaknite <strong>Seje</strong> pod <strong>Naprave</strong>. Seznam in vsaka seja sta videti kot v T3 Code. Iščite ali filtrirajte po računalniku ali projektu, vrstico pa podrsajte ali pridržite, da jo uredite. V seji se končano delo zloži v eno vrstico, klici orodij pa ostanejo skriti, dokler se jih ne dotaknete. Dotaknite se modela pod sporočilom, da ga zamenjate, označite priljubljene ali nastavite njegove možnosti. Za priljubljene in možnosti potrebujete najnovejši Nessie Computer. Medtem ko agent dela, ga Pošlji usmerja. Pridržite Pošlji, da sporočilo počaka na naslednji korak.",
     "follow": "Tapnite število agentov in izberite nit. Puščica ob klicu orodja odpre nit, ki jo je orodje prebralo. Z gumbom Nazaj se vrnete k osnutku. Če želite odpreti sejo v drugem računalniku, tapnite + in izberite Računalniki. Priljubljeni modeli se sinhronizirajo s programom T3 Code v računalniku, v katerem poteka seja.",
+    "account": "Povezave do niti, ki jih lahko vidite, prikazujejo trenutni naslov in ikono projekta. Če imate pri istem ponudniku več računov, jih ločite po začetnicah ob logotipu. Ko fokus premaknete na gumb modela, bralnik zaslona prebere ime računa.",
     "latest": "Za starejša sporočila se pomaknite navzgor. Če se želite vrniti na zadnji odgovor, tapnite puščico navzdol."
   },
   "t3": {

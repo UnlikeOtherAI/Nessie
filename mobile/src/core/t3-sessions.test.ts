@@ -155,6 +155,45 @@ test('a ticket needs its own computer and a newly opened local child can precede
   assert.deepEqual(await ask({ kind: 'destination', href, machines, executorId: 'desk' }), expected)
   assert.equal(await ask({ kind: 'destination', href: 't3-thread://v1/basket', origin }), null)
   assert.deepEqual(await ask({ kind: 'destination', href: 't3-thread://v1/basket', origin, machines }), expected)
+  const custom = { kind: 'destination' as const, href: 't3-thread://v2/home/a%2Fb', origin }
+  assert.equal(await ask(custom), null)
+  const scoped = [{ ...machines[0], snapshot: { ...snapshot, rows: [{ id: 'a/b' }] } }]
+  assert.deepEqual(await ask({ ...custom, machines: scoped }), { ...origin, threadId: 'a/b' })
+})
+
+test('inline links take current titles and project marks only from the selected team’s matching rows', async () => {
+  const ask = screenOf(new DrawingService())
+  const local = 't3-thread://v1/basket'
+  const remote = 'https://app.t3.codes/threads/studio/basket'
+  const text = `Check [our cart](${local}), then [their copy](${remote}) and ${local}.`
+  const messages = [{ id: 'm', kind: 'assistant', at: null, text }]
+  const view = await ask<T3SessionDrawing>({ ...rows, models, detail: { items: [], runs: [], messages } })
+  assert.deepEqual(view?.threadLinks, [remote, local])
+  assert.equal(view?.rows[0]?.kind === 'assistant' && view.rows[0].text, text)
+  const origin = { executorId: 'desk', threadId: 'parent', environmentId: 'home' }
+  const row = { id: 'basket', title: 'Cart [v2]', projectTitle: 'Store', updatedAt: '2026-12-29T09:00:00Z' }
+  const desk = { executorId: 'desk', enabled: true, snapshot: {
+    environmentId: 'home', rows: [{ ...row, projectMonogram: 'ST' }],
+  } }
+  const mac = { executorId: 'mac', enabled: true, snapshot: {
+    environmentId: 'studio', rows: [{ ...row, title: 'Proof', projectIcon: { kind: 'emoji', emoji: '📖' } }],
+  } }
+  const query = { kind: 'threadLabels' as const, hrefs: [remote, local], origin }
+  const labels = await ask({ ...query, machines: [mac, desk] })
+  assert.deepEqual(JSON.parse(JSON.stringify(labels)), {
+    [remote]: { title: 'Proof', project: 'Store', glyph: '📖' },
+    [local]: { title: 'Cart [v2]', project: 'Store', glyph: 'ST', color: 'auto' },
+  })
+  const renamed = { ...desk, snapshot: { ...desk.snapshot, rows: [{ ...row, title: '  Review basket  ' }] } }
+  const latest = await ask<Record<string, { title: string }>>({ ...query, machines: [renamed] })
+  assert.equal(latest?.[local]?.title, 'Review basket')
+  assert.equal(latest?.[remote], undefined)
+  assert.deepEqual(await ask({ ...query, machines: [] }), {})
+  assert.deepEqual(await ask({ ...query, machines: [{ ...mac, enabled: false }, { ...desk, serviceOnly: true }] }), {})
+  const other = { ...mac, executorId: 'elsewhere', snapshot: { ...mac.snapshot, environmentId: 'third' } }
+  assert.deepEqual(await ask({ ...query, hrefs: [local], machines: [mac, other] }), {})
+  const oldAddress = 'https://app.t3.codes/threads/home/basket'
+  assert.deepEqual(await ask({ ...query, hrefs: [oldAddress], machines: [{ ...mac, executorId: 'desk' }] }), {})
 })
 
 test('the clock says a minute of seconds at once', async () => {

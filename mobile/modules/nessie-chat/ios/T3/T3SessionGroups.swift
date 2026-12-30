@@ -117,13 +117,24 @@ struct T3ProjectIcon: View {
     Group {
       if let glyph = entry.glyph, !glyph.isEmpty {
         let ink = entry.color.flatMap { devT3ProjectInk($0, project: project, dark: look.dark) }
-        Text(glyph).font(.system(size: side * (ink == nil ? 0.75 : 0.48), weight: .bold))
-          .foregroundStyle(ink ?? look[.foreground]).lineLimit(1).minimumScaleFactor(0.6)
-          .frame(width: side, height: side)
-          .background(ink?.opacity(0.15) ?? .clear, in: .rect(cornerRadius: 5))
+        T3ProjectMark(glyph: glyph, ink: ink, side: side)
       } else {
         T3Symbol("folder.fill", points, scales: true).foregroundStyle(look[.muted]).frame(width: side, height: side)
       }
     }.accessibilityLabel(project)
+  }
+}
+
+/// The same project artwork can sit in a session list or within a line of Markdown.
+struct T3ProjectMark: View {
+  let glyph: String
+  let ink: Color?
+  let side: CGFloat
+
+  var body: some View {
+    Text(glyph).font(.system(size: side * (ink == nil ? 0.75 : 0.48), weight: .bold))
+      .foregroundStyle(ink ?? .primary).lineLimit(1).minimumScaleFactor(0.6)
+      .frame(width: side, height: side)
+      .background(ink?.opacity(0.15) ?? .clear, in: .rect(cornerRadius: 5))
   }
 }

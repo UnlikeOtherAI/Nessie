@@ -25,6 +25,7 @@
     "title": "Sessions de T3 Code",
     "read": "A iOS i Android, obre Dev i toca <strong>Sessions</strong>, sota <strong>Machines</strong>. La llista i cada sessió es veuen com a T3 Code. Cerca o filtra per ordinador o projecte, i llisca una fila o mantén-la premuda per organitzar-la. Dins d’una sessió, la feina acabada es plega en una línia i les crides a eines queden amagades fins que les toques. Toca el model sota el missatge per canviar-lo, marcar preferits o ajustar-ne les opcions. Els preferits i les opcions necessiten l’última versió de Nessie Computer. Mentre l’agent treballa, Envia el reorienta. Mantén premut Envia per posar el missatge a la cua del torn següent.",
     "follow": "Toca el nombre d’agents i tria un fil. La fletxa al costat d’una crida a una eina obre el fil que ha llegit l’eina. Amb Enrere tornes a l’esborrany. Per obrir una sessió en un altre ordinador, toca + i tria Ordinadors. Els models preferits se sincronitzen amb T3 Code a l’ordinador on s’executa la sessió.",
+    "account": "Els enllaços als fils que pots veure mostren el títol actual i la icona del projecte. Si tens més d’un compte amb el mateix proveïdor, els pots distingir per les inicials al costat del logotip. El lector de pantalla llegeix el nom del compte quan el focus és al botó del model.",
     "latest": "Desplaça’t cap amunt per veure missatges anteriors. Per tornar a l’última resposta, toca la fletxa avall."
   },
   "t3": {

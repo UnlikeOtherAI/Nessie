@@ -7,7 +7,7 @@ import SwiftUI
 struct T3Look: Equatable {
   enum Ink: CaseIterable {
     case screen, card, grouped, subtle, foreground, muted, tertiary, border, hairline, separator
-    case primary, onPrimary, link, file, prominent, warning, warningSoft, danger, dangerSoft, failure
+    case primary, onPrimary, link, threadLink, file, prominent, warning, warningSoft, danger, dangerSoft, failure
     case bubble, bubbleInk, bubbleMuted, composer, composerEdge, glass, code, badge, badgeInk, chevron
     case sky, emerald, indigo, amber, fuchsia, rose
 
@@ -26,6 +26,8 @@ struct T3Look: Equatable {
       case .primary: ("#1b4ed8", "#346bf1")
       case .onPrimary: ("#ffffff", "#ffffff")
       case .link: ("#1b4ed8", "#3b70f1")
+      // T3's thread accent at its 5:1 contrast on the default chat and bubble surfaces.
+      case .threadLink: ("#00726e", "#009c96")
       case .file: ("#0096af", "#0096af")
       case .warning: ("#bb4d00", "#ffb900")
       case .warningSoft: ("#fcf4e8", "#312108")

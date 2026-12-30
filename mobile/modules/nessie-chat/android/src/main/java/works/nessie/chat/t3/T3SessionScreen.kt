@@ -68,8 +68,9 @@ internal fun T3SessionScreen(session: PageSession, machine: String, thread: Stri
             agents = { drawer = "agents" },
         )
     }
+    val links = rememberT3ThreadLinks(model)
     T3Surface {
-        CompositionLocalProvider(LocalT3Navigation provides destinations) {
+        CompositionLocalProvider(LocalT3Navigation provides destinations, LocalT3ThreadLinks provides links) {
             T3Console(model, openDrawer, { choosesModel = true })
             if (choosesModel && model.canSend) T3ModelPicker(model) { choosesModel = false }
             if (drawer.isNotEmpty() && model.detail != null) T3SessionSheet(model, drawer) { drawer = "" }

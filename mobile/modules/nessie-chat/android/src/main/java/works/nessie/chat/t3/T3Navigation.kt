@@ -1,5 +1,12 @@
 package works.nessie.chat
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -26,12 +33,48 @@ internal suspend fun PageSession.t3TicketRoute(href: String, machine: String): S
     if (active()) "/dev/t3/${segment(target.text("executorId"))}/${segment(target.text("threadId"))}" else null
 }
 
-/** A local agent can be openable before its computer advertises it. Only a foreign or unscoped link needs the list. */
+internal data class T3LinkedThread(val title: String, val glyph: String, val color: String, val project: String)
+internal val LocalT3ThreadLinks = compositionLocalOf { emptyMap<String, T3LinkedThread>() }
+
+private fun T3SessionModel.origin(environment: String) =
+    cardJson("executorId" to machine, "threadId" to thread, "environmentId" to environment)
+
+/** Only a visible conversation with inline links needs titles. One list covers all links, without fetching a child. */
+@Composable
+internal fun rememberT3ThreadLinks(model: T3SessionModel): Map<String, T3LinkedThread> {
+    val hrefs = model.drawing?.threadLinks.orEmpty()
+    val environment = model.detail?.text("environmentId").orEmpty()
+    if (hrefs.isEmpty() || environment.isEmpty() || !model.currentRead) return emptyMap()
+    val visible = visibleReadKey() ?: return emptyMap()
+    val actions = rememberActions()
+    val read = devT3Lists(model.session, null, actions)
+    RefreshVisiblePage(model.session, read.loading, 30_000L, actions::refresh)
+    if (read.failed || read.accessLost || read.denied) return emptyMap()
+    val machines = read.value?.optJSONArray("data") ?: return emptyMap()
+    var links by remember(model, visible, environment, model.accessEpoch) {
+        mutableStateOf(emptyMap<String, T3LinkedThread>())
+    }
+    LaunchedEffect(model, visible, environment, model.accessEpoch, machines, read.loading, hrefs) {
+        if (read.loading) return@LaunchedEffect
+        val fields = mapOf("machines" to machines, "hrefs" to JSONArray(hrefs), "origin" to model.origin(environment))
+        links = quietly {
+            model.ask("threadLabels", fields) { value ->
+                val labels = value as? JSONObject ?: return@ask null
+                labels.keys().asSequence().associateWith { key ->
+                    val item = labels.obj(key)
+                    T3LinkedThread(item.text("title"), item.text("glyph"), item.text("color"), item.text("project"))
+                }
+            }
+        }.orEmpty()
+    }
+    return links
+}
+
+/** An explicitly local agent can be openable before its computer advertises it. */
 internal fun T3SessionModel.followThread(href: String) {
     val data = detail ?: return
     val epoch = accessEpoch
-    val origin = cardJson("executorId" to machine, "threadId" to thread, "environmentId" to data.text("environmentId"))
-    val fields = mapOf("href" to href, "origin" to origin)
+    val fields = mapOf("href" to href, "origin" to origin(data.text("environmentId")))
     linkTask?.cancel()
     linkTask = scope.launch {
         val target = quietly {
