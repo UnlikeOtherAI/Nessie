@@ -128,7 +128,7 @@ export async function checkTransferredArchiveRetirement(
     // 6. Trigger rotated to a third distinct authority without a newer successor -> denied.
     await updateRule({ ...rotatedConfig, archiveTestVersion: 3 })
     assert.equal(await status(), undefined)
-    await assert.rejects(settle(), /No authority over this archived session/)
+    await assert.rejects(settle(), /Ticket workspace or grant changed/)
     await updateRule(rotatedConfig)
     // 7. Repository mismatch on predecessor -> denied.
     await db.devTicketWriter.update({ where: { id: oldId }, data: { intent: { ...baseOldIntent,
@@ -138,7 +138,7 @@ export async function checkTransferredArchiveRetirement(
     await db.devTicketWriter.update({ where: { id: oldId }, data: { intent: baseOldIntent as Prisma.InputJsonValue } })
     // 8. Done status, hold, and awaitingAnswerAt -> denied.
     await db.task.update({ where: { id: taskId }, data: { status: 'done' } })
-    await assert.rejects(settle(), /No access to this ticket session/)
+    await assert.rejects(settle(), /No authority over this archived session/)
     await db.task.update({ where: { id: taskId }, data: { status: 'review' } })
     await db.agentTicketWork.update({ where: { id: workId },
       data: { deliveryReceipt: { hold: { agentId, runId: ctx.run.id, at: new Date().toISOString() } } } })
