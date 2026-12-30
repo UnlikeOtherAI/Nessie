@@ -7,6 +7,7 @@ import { DIRECT_DOCUMENT_READ_MAX_BYTES, type DocumentReadInput } from '@nessie/
 import { fileServiceFor } from '../file-service.js'
 import { markUnknownPrivateConversationChannels } from '../execute/private-conversation-lineage.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { ToolArgumentsError } from '../tool-util.js'
 import { buildVisibleChannelWhere, resolveRunTeamId } from './access.js'
 import { readDocumentBytes } from '../../documents/source.js'
 import { isTextLikeMime, readDocumentBytesAsText } from './document-bytes-text.js'
@@ -158,7 +159,7 @@ export const runAttachmentReadTool = async (
 ): Promise<ToolExecutionResult> => {
   const id = (input.id ?? '').trim()
   if (!id) {
-    throw new Error('id is required.')
+    throw new ToolArgumentsError('id is required.')
   }
   const textRange = parseAttachmentTextRange(input)
 
