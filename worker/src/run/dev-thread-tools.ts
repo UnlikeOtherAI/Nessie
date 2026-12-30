@@ -335,7 +335,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
           throw new Error('The session just started another turn. Read it again.')
         }
         await revalidate()
-        response.thread = await clearProvenStalePending(prisma, client, writer, response.thread, response.items)
+        response.thread = await clearProvenStalePending(
+          prisma, client, writer, response.thread, response.items, { allowActiveRun: true },
+        )
         await recordThreadEvidence(prisma, writer, response)
         const notices = [strayBranch(writer, response.thread), unlinkedPull(writer, response.thread),
           await withheldTurn(prisma, writer, link)].filter(Boolean)

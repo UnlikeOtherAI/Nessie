@@ -7,6 +7,7 @@ import {
   WorkflowGraphV2Schema, type WorkflowCursor,
 } from '@nessie/schemas'
 import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
+import { clearProvenStalePendingPage } from '../run/dev-ticket-stale-pending.js'
 import type { TicketWriter } from '../run/dev-ticket-writer.js'
 
 type Page = Awaited<ReturnType<DevT3Client['read']>>
@@ -70,7 +71,10 @@ export async function readProgress(db: PrismaClient, client: DevT3Client, writer
         source: TICKET_WORK_PURPOSE, authorizerOrigin: HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data,
       }), { ticketWorkId: writer.workId })
       await createWorkerHumanAuthority({ prisma: db, humanAuthorityAdmission }, actor)()
-      const tail = await ticketTimeline(db, link, await client.read(threadId, query, chars))
+      const rawTail = await ticketTimeline(db, link, await client.read(threadId, query, chars))
+      const tail = rawTail.thread.pendingRequestCount > 0
+        ? await clearProvenStalePendingPage(db, client, writer, rawTail, { allowActiveRun: true })
+        : rawTail
       if (!activeWriter(tail, turn) || tail.hasMore || tail.thread.projectId !== link.remoteProjectId
         || tail.thread.updatedAt !== page.thread.updatedAt) throw new Error('Session changed during inactivity check')
       return { nextPosition: tail.nextPosition, items: tail.items.filter(item => item.runId === turn) }

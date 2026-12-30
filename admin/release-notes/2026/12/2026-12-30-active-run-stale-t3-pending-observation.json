@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep active T3 coding sessions in working state when only stale prior-run pending questions remain",
+  "changes": [
+    "Allow read/observation paths (dev-thread-requests polling, workflow-progress inactivity checks, and dev_thread_read) to clear proven stale prior-run pendingRequestCount while the current turn is actively running, using the same exact-count, post-list header re-read, and Postgres prior-run closed/delivered proof.",
+    "Stops active coding sessions with leftover prior-run T3 pendingRequestCount from displaying false waiting/pending status, re-classifying closed questions every 10 seconds, or disabling healthy-progress reminder re-arming, while keeping all write/publish/settlement gates strictly terminal-only."
+  ]
+}

@@ -219,7 +219,14 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     return
   }
   const closed = thread.settled || thread.archived
-  const awaiting = !unresolved && writer && activeTicketTurn(page, writer.lastRunId) && thread.pendingRequestCount > 0
+  const stalePendingIds = !unresolved && writer && !queued && thread.pendingRequestCount > 0
+    ? await readProvenStalePendingIds(db, client, writer, thread, page.items,
+      { allowActiveRun: true, allowResolvedProtected: true })
+    : null
+  const effectiveThread = stalePendingIds ? { ...thread, pendingRequestCount: 0 } : thread
+  const effectivePage = stalePendingIds ? { ...page, thread: effectiveThread } : page
+  const awaiting = !unresolved && writer && activeTicketTurn(effectivePage, writer.lastRunId)
+    && effectiveThread.pendingRequestCount > 0
   let incomplete = false
   const children = new Set<string>()
   const approvals = writer && !unresolved
@@ -233,11 +240,6 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if ((awaiting || childApproval) && writer && !coordinated) {
     coordinated = await ensureQuestionQueue(db, writer, link, routes)
   }
-  const stalePendingIds = !unresolved && writer && !queued && !awaiting
-    ? await readProvenStalePendingIds(db, client, writer, thread, page.items)
-    : null
-  const effectiveThread = stalePendingIds ? { ...thread, pendingRequestCount: 0 } : thread
-  const effectivePage = stalePendingIds ? { ...page, thread: effectiveThread } : page
   const { snapshot, groupState, requestIds } = observeDevThread(link, writer
     ? { ...effectivePage, items: effectivePage.items.filter(item => item.runId === writer.lastRunId) } : effectivePage)
   const protectedKeys: string[] = []
@@ -308,7 +310,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     : undefined
   for (const id of history?.children ?? []) children.add(id)
   const progress = writer && !unresolved && !queued && !completedPrior
-    ? await readProgress(db, client, writer, link, page, coordination?.humanAuthority).catch(() => null)
+    ? await readProgress(db, client, writer, link, effectivePage, coordination?.humanAuthority).catch(() => null)
     : null
   // A completed parent can still have children doing real work. Only the
   // current writer's final receipt (or explicit closure) ends supervision.
@@ -328,7 +330,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const fresh = await permitted(tx, link, candidate)
     if (!fresh || fresh.launchRevision !== current.launchRevision) return
     if (writer) await currentWriter(tx, writer, link, routes, true)
-    if (stalePendingIds && writer && !await areProvenStaleQuestions(tx, writer, stalePendingIds)) return
+    if (stalePendingIds && writer
+      && !await areProvenStaleQuestions(tx, writer, stalePendingIds, { allowResolvedProtected: true })) return
     const updated = await tx.devThreadLink.updateMany({ where: fence, data: historyOnly ? {
       lastCheckedAt: snapshot.lastCheckedAt, updatedAt: link.updatedAt,
     } : {
@@ -348,7 +351,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       : requestIds
     observed.push(...approvalKeys, ...protectedKeys)
     const quiet = !unresolved && !queued && !completedPrior && writer
-      && await persistProgress(tx, writer, page, progress)
+      && await persistProgress(tx, writer, effectivePage, progress)
     if (quiet) observed.push(quiet)
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
     observedSignal = true

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { it } from 'node:test'
+import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { t3TurnBusy } from '@nessie/mcp-manage'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
@@ -41,12 +42,56 @@ export function registerStalePendingTests(fixture: () => { ctx: Parent; seed: Ti
     const run2 = f.remote.latest!
     assert.notEqual(run2, run1)
 
-    // While run2 is still active, check() closes run1's question row, but stays busy (no finish wake).
+    // While run2 is still active, poll 1 closes run1's question row; poll 2 proves the leftover
+    // pendingRequestCount is strictly stale so the live link reports working/null without waking CTO.
     const wakesBeforeRun2Poll = await f.wakes()
     await f.check()
     const closedRow = (await f.query()).find(row => row.id === qRow.id)
     assert.equal(closedRow?.status, 'closed')
     assert.equal(await f.wakes(), wakesBeforeRun2Poll)
+
+    await f.check()
+    const linkDuringRun2 = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+    assert.equal(linkDuringRun2.state, 'working')
+    assert.equal(linkDuringRun2.waitingKind, null)
+    assert.equal(await f.wakes(), wakesBeforeRun2Poll)
+
+    // dev_thread_read during the active turn also preserves working/null rather than false waiting/pending.
+    await runDevThread('dev_thread_read', { sessionId: f.sessionId, limit: 10 }, f.ctx, f.connect, f.routes)
+    const linkAfterActiveRead = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+    assert.equal(linkAfterActiveRead.state, 'working')
+    assert.equal(linkAfterActiveRead.waitingKind, null)
+
+    // Mid-run approval on active run2 alongside the stale run1 question: stays waiting with owner notice,
+    // then once resolved in T3 the fenced poller closes the protected: row and returns link to working/null
+    // so run2 is not wedged and still wakes cleanly upon completion.
+    await f.prisma.approvalRequest.updateMany({
+      where: { agentId: seed.agentId, action: APPROVAL_ACTIONS.ticketCodingDecision, status: 'pending' },
+      data: { status: 'expired' },
+    })
+    const approvalItemId = 'approval-' + randomUUID()
+    f.remote.protectedType = 'approval_request'
+    f.remote.protectedItem = approvalItemId
+    const wakesBeforeMidRunApproval = await f.wakes()
+    await f.check()
+    const linkDuringApproval = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+    assert.equal(linkDuringApproval.state, 'waiting')
+    assert.equal(linkDuringApproval.waitingKind, 'approval')
+    const protectedOpen = (await f.query()).find(row => row.key === 'protected:' + approvalItemId)
+    assert.equal(protectedOpen?.status, 'human')
+    assert.equal(await f.wakes(), wakesBeforeMidRunApproval + 1)
+
+    // Approval resolves in T3 (pendingCount drops back to 1 for oldReqId only): fenced poller closes
+    // protected: row and restores working/null without an extra wake.
+    f.remote.protectedItem = null
+    const wakesAfterApprovalNotice = await f.wakes()
+    await f.check()
+    const linkAfterApprovalResolved = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+    assert.equal(linkAfterApprovalResolved.state, 'working')
+    assert.equal(linkAfterApprovalResolved.waitingKind, null)
+    const protectedClosed = (await f.query()).find(row => row.key === 'protected:' + approvalItemId)
+    assert.equal(protectedClosed?.status, 'closed')
+    assert.equal(await f.wakes(), wakesAfterApprovalNotice)
 
     // 3. run2 finishes (status=completed, activeRunId=null), but T3 still reports pendingRequestCount=1
     //    and lists only oldReqId from run1.
@@ -213,5 +258,36 @@ export function registerStalePendingTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal(wakeRowBlocked.lastWake, run2)
     assert.notEqual(wakeRowBlocked.lastWake, run3)
     assert.equal(await f.wakes(), wakesBeforeApproval)
+
+    // 5. Active-run allowActiveRun security guards: clears only proven stale prior-run questions;
+    //    default callers stay terminal-only; extra approvals, waiting status, or mid-poll races fail closed.
+    const activeThread = { ...baseThread, status: 'running' as const, activeRunId: run2, latestRunId: run2 }
+    const activeClient = {
+      pendingQuestions: async () => [oldReqId],
+      read: async () => ({ ...page, thread: activeThread }),
+    }
+    assert.equal(await readProvenStalePendingIds(f.prisma, activeClient, writerAfter, activeThread), null)
+    assert.deepEqual(
+      await readProvenStalePendingIds(f.prisma, activeClient, writerAfter, activeThread, undefined,
+        { allowActiveRun: true }),
+      [oldReqId],
+    )
+    // Extra real approval/secret on the active run (count=2 vs 1 stale question) fails closed.
+    assert.equal(await readProvenStalePendingIds(f.prisma, activeClient, writerAfter,
+      { ...activeThread, pendingRequestCount: 2 }, undefined, { allowActiveRun: true }), null)
+    // Waiting status, archived active thread, or current-run pending item fails closed even with allowActiveRun.
+    assert.equal(await readProvenStalePendingIds(f.prisma, activeClient, writerAfter,
+      { ...activeThread, status: 'waiting' }, undefined, { allowActiveRun: true }), null)
+    assert.equal(await readProvenStalePendingIds(f.prisma, activeClient, writerAfter,
+      { ...activeThread, archived: true }, undefined, { allowActiveRun: true }), null)
+    assert.equal(await readProvenStalePendingIds(f.prisma, activeClient, writerAfter, activeThread,
+      [{ runId: run2, type: 'approval_request', status: 'pending' }], { allowActiveRun: true }), null)
+    // Mid-poll race where a real request raises pendingRequestCount during listing fails closed.
+    const activeRaceClient = {
+      pendingQuestions: async () => [oldReqId],
+      read: async () => ({ ...page, thread: { ...activeThread, pendingRequestCount: 2 } }),
+    }
+    assert.equal(await readProvenStalePendingIds(f.prisma, activeRaceClient, writerAfter, activeThread,
+      undefined, { allowActiveRun: true }), null)
   })
 }
