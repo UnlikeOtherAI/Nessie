@@ -85,17 +85,16 @@ export const parseSettlementReceipts = (
   const expectedToken = nonEmptyString(attempt?.['token']) ?? nonEmptyString(intent['importToken'])
   const unsettledAt = nonEmptyString(intent['unsettledImportAt'])
   const recentUnsettled = unsettledAt !== null && Date.parse(unsettledAt) > nowMs - IMPORT_SETTLEMENT_GRACE_MS
-  const hasCleanup = intent['importCleanup'] != null
   const settled = intent['importSettlement'] && typeof intent['importSettlement'] === 'object'
     && !Array.isArray(intent['importSettlement'])
     ? (intent['importSettlement'] as Record<string, unknown>)
     : null
   const settledSha = nonEmptyString(settled?.['sha'])
   const settledToken = nonEmptyString(settled?.['token'])
-  if (!hasCleanup && mergeWake && expectedToken && settledSha === mergeWake && settledToken === expectedToken) {
+  if (mergeWake && expectedToken && settledSha === mergeWake && settledToken === expectedToken) {
     return { mergeSettledSha, importSettlement: 'confirmed', importSettledSha: settledSha }
   }
-  if (expectedToken || recentUnsettled || hasCleanup) {
+  if (expectedToken || recentUnsettled) {
     return { mergeSettledSha, importSettlement: 'pending', importSettledSha: null }
   }
   return { mergeSettledSha, importSettlement: null, importSettledSha: null }
