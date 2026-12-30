@@ -22,6 +22,8 @@ const hasCurrentRunPendingItem = (
 ) => Boolean(items?.some(item => item.runId === lastRunId
   && PENDING_ITEM_STATUSES.has(item.status) && REQUEST_ITEM_TYPES.has(item.type)))
 
+type StalePendingOptions = { allowActiveRun?: boolean }
+
 const isTerminalWriterHeader = (
   thread: Pick<ThreadHeader, 'threadId' | 'status' | 'activeRunId' | 'latestRunId' | 'pendingRequestCount'
     | 'pendingQuestionRequestIds' | 'blockedOnThreadWait' | 'pendingBackgroundTasks'>,
@@ -33,6 +35,22 @@ const isTerminalWriterHeader = (
   && thread.latestRunId === writer.lastRunId
   && !t3WorkInFlight(thread)
   && TERMINAL_THREAD_STATUSES.has(thread.status)
+  && !thread.pendingQuestionRequestIds?.length,
+)
+
+const isActiveWriterHeader = (
+  thread: Pick<ThreadHeader, 'threadId' | 'status' | 'activeRunId' | 'latestRunId' | 'pendingRequestCount'
+    | 'pendingQuestionRequestIds' | 'blockedOnThreadWait' | 'pendingBackgroundTasks' | 'archived' | 'settled'>,
+  writer: Pick<StalePendingWriter, 'sessionId' | 'lastRunId'>,
+) => Boolean(
+  writer.sessionId && writer.lastRunId
+  && thread.threadId === writer.sessionId
+  && thread.activeRunId === writer.lastRunId
+  && thread.latestRunId === writer.lastRunId
+  && thread.status === 'running'
+  && !thread.archived
+  && !thread.settled
+  && !thread.blockedOnThreadWait
   && !thread.pendingQuestionRequestIds?.length,
 )
 
@@ -90,14 +108,17 @@ export async function readProvenStalePendingIds(
   client: StalePendingClient,
   writer: StalePendingWriter,
   thread: Pick<ThreadHeader, 'threadId' | 'status' | 'activeRunId' | 'latestRunId' | 'pendingRequestCount'
-    | 'pendingQuestionRequestIds' | 'blockedOnThreadWait' | 'pendingBackgroundTasks'>,
+    | 'pendingQuestionRequestIds' | 'blockedOnThreadWait' | 'pendingBackgroundTasks' | 'archived' | 'settled'>,
   items?: readonly Pick<ThreadItem, 'runId' | 'type' | 'status'>[],
+  options?: StalePendingOptions,
 ): Promise<string[] | null> {
   if (!thread.pendingRequestCount || !Number.isSafeInteger(thread.pendingRequestCount)
     || thread.pendingRequestCount < 0) {
     return null
   }
-  if (!isTerminalWriterHeader(thread, writer) || hasCurrentRunPendingItem(items, writer.lastRunId!)) {
+  const terminalBefore = isTerminalWriterHeader(thread, writer)
+  const activeBefore = Boolean(options?.allowActiveRun && isActiveWriterHeader(thread, writer))
+  if ((!terminalBefore && !activeBefore) || hasCurrentRunPendingItem(items, writer.lastRunId!)) {
     return null
   }
   const listed = await client.pendingQuestions(writer.sessionId!).catch(() => null)
@@ -106,7 +127,12 @@ export async function readProvenStalePendingIds(
   if (unique.length !== thread.pendingRequestCount) return null
   // Re-read the header after listing so a turn or request that arrived mid-call fails closed.
   const after = await client.read(writer.sessionId!, { limit: 1 }, 50).catch(() => null)
-  if (!after || !isTerminalWriterHeader(after.thread, writer)
+  const afterHeaderOk = Boolean(
+    after
+    && (isTerminalWriterHeader(after.thread, writer)
+      || (activeBefore && isActiveWriterHeader(after.thread, writer))),
+  )
+  if (!after || !afterHeaderOk
     || after.thread.pendingRequestCount !== thread.pendingRequestCount
     || hasCurrentRunPendingItem(after.items, writer.lastRunId!)) {
     return null
@@ -120,8 +146,9 @@ export async function clearProvenStalePending<T extends ThreadHeader>(
   writer: StalePendingWriter,
   thread: T,
   items?: readonly Pick<ThreadItem, 'runId' | 'type' | 'status'>[],
+  options?: StalePendingOptions,
 ): Promise<T> {
-  const stale = await readProvenStalePendingIds(db, client, writer, thread, items)
+  const stale = await readProvenStalePendingIds(db, client, writer, thread, items, options)
   return stale ? { ...thread, pendingRequestCount: 0 } : thread
 }
 
@@ -130,7 +157,8 @@ export async function clearProvenStalePendingPage(
   client: StalePendingClient,
   writer: StalePendingWriter,
   page: Page,
+  options?: StalePendingOptions,
 ): Promise<Page> {
-  const thread = await clearProvenStalePending(db, client, writer, page.thread, page.items)
+  const thread = await clearProvenStalePending(db, client, writer, page.thread, page.items, options)
   return thread === page.thread ? page : { ...page, thread }
 }
