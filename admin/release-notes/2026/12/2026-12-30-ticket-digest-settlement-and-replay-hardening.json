@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Harden ticket digest replay metrics, surface closed-session settlement state, and reserve launch suffix headroom",
+  "changes": [
+    "Ticket work digests exclude unavailable usage rows alongside not_started rows so a single unmeasured run does not suppress cache-replay visibility, omit stale conflict and check timestamps when the primary PR writer is retired, and surface settled/archived flags on closed or released coding sessions.",
+    "Stock ticket writer launch enrichment reserves headroom for the platform launch suffix so added docs and corrections do not push valid briefs past the 19,700-character limit."
+  ]
+}

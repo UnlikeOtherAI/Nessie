@@ -75,6 +75,8 @@ export type TicketWorkDigest = {
     pendingTurn: boolean
     released: boolean
     withdrawn?: boolean
+    settled?: boolean
+    archived?: boolean
     openQuestions: number
     snoozedUntil?: string | null
     usage?: SessionUsageDigest | null
@@ -248,7 +250,7 @@ export const loadTicketWorkDigest = async (
       ? db.devRunUsage.aggregate({
           where: {
             taskId: input.taskId,
-            coverage: { not: 'not_started' },
+            coverage: { notIn: ['not_started', 'unavailable'] },
             ...(Object.keys(usageThreadScope).length > 0 ? { thread: usageThreadScope } : {}),
           },
           _count: { _all: true, inputTokens: true, cacheReadTokens: true },
@@ -295,7 +297,7 @@ export const loadTicketWorkDigest = async (
         by: ['usageThreadId'],
         where: {
           taskId: input.taskId,
-          coverage: { not: 'not_started' },
+          coverage: { notIn: ['not_started', 'unavailable'] },
           usageThreadId: { in: usageThreadIds },
           ...(Object.keys(usageThreadScope).length > 0 ? { thread: usageThreadScope } : {}),
         },
@@ -393,9 +395,11 @@ export const loadTicketWorkDigest = async (
     const usage = link?.environmentId && row.sessionId
       ? (sessionUsageByKey.get(`${link.environmentId}\0${row.sessionId}`) ?? null)
       : null
+    const linkState = link?.state ?? (row.releasedAt ? 'released' : row.withdrawnAt ? 'withdrawn' : 'unknown')
+    const showSettlement = Boolean(row.releasedAt || linkState === 'closed')
     return {
       sessionId: row.id,
-      state: link?.state ?? (row.releasedAt ? 'released' : row.withdrawnAt ? 'withdrawn' : 'unknown'),
+      state: linkState,
       branch: row.branch,
       model: extractModel(row.intent, row.configured),
       prNumber: row.prNumber,
@@ -405,6 +409,8 @@ export const loadTicketWorkDigest = async (
       pendingTurn: Boolean(row.pendingTurn),
       released: Boolean(row.releasedAt),
       ...(row.withdrawnAt ? { withdrawn: true } : {}),
+      ...(showSettlement && typeof organized?.settled === 'boolean' ? { settled: organized.settled } : {}),
+      ...(showSettlement && typeof organized?.archived === 'boolean' ? { archived: organized.archived } : {}),
       openQuestions: row.coordination.length,
       snoozedUntil,
       ...(usage ? { usage } : {}),
@@ -413,6 +419,7 @@ export const loadTicketWorkDigest = async (
 
   const primaryFb = primaryPrRow ? parseFeedbackSnapshot(primaryPrRow.feedbackState) : null
   const primaryHasFb = Boolean(primaryFb && (primaryFb.state || primaryFb.head || primaryFb.conflicts))
+  const primaryLive = Boolean(primaryPrRow && !primaryPrRow.releasedAt && !primaryPrRow.withdrawnAt)
   const prState = workPrState ?? primaryFb?.state ?? null
   const prOpen = (prState ?? '').toUpperCase() === 'OPEN'
   const primaryHeadMatched = !primaryPrRow?.prHead || !primaryFb?.head || primaryFb.head === primaryPrRow.prHead
@@ -420,8 +427,8 @@ export const loadTicketWorkDigest = async (
   const prFeedbackHead = primaryFb?.head && primaryPrRow?.prHead && primaryFb.head !== primaryPrRow.prHead
     ? primaryFb.head
     : null
-  const prConflicts = prOpen && primaryHeadMatched ? (primaryFb?.conflicts ?? null) : null
-  const prCheckedAt = primaryHasFb ? (primaryPrRow?.feedbackCheckedAt ?? null) : null
+  const prConflicts = primaryLive && prOpen && primaryHeadMatched ? (primaryFb?.conflicts ?? null) : null
+  const prCheckedAt = primaryLive && primaryHasFb ? (primaryPrRow?.feedbackCheckedAt ?? null) : null
   const parsedChecks = parseCheckCounts(workRow?.lastChecks)
   const prStatus = prState || parsedChecks || prConflicts
     ? {

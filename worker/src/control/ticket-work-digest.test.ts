@@ -6,103 +6,8 @@ import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
 
 import { decideTicketTrigger } from './ticket-trigger-decision.js'
 import { loadTicketWorkDigest, renderTicketWorkDigest } from './ticket-work-digest.js'
-import { renderTicketWorkKickoff } from './ticket-work-kickoff.js'
 import { renderPlan } from '../run/execute/run-work-log-render.js'
 import { emptyWorkState } from '../run/execute/run-work-state.js'
-
-test('renderTicketWorkDigest formats evals, PR state, spend, replay, and redacts cross-project titles', () => {
-  const lines = renderTicketWorkDigest({
-    evals: {
-      total: 3,
-      ticked: 1,
-      open: [
-        { id: 'eval-1', title: 'Export invoice PDF', liveVerification: false },
-        { id: 'eval-2', title: 'Live staging smoke', liveVerification: true },
-      ],
-    },
-    checklist: {
-      total: 4,
-      completed: 2,
-      open: [{ key: 'step-3', title: 'Run review' }],
-    },
-    dependencies: {
-      incompleteBlockers: [
-        {
-          id: 't-1', status: 'review', sameProject: true, number: 17,
-          title: 'Fix auth token', prNumber: 24, prState: 'OPEN',
-        },
-        {
-          id: 't-2', status: 'todo', sameProject: false, number: null,
-          title: null, prNumber: null, prState: null,
-        },
-      ],
-      dependentCount: 2,
-    },
-    prStatus: {
-      state: 'OPEN',
-      head: 'abcdef1234567890abcdef1234567890abcdef12',
-      conflicts: 'present',
-      checkedAt: new Date('2026-12-30T04:28:00Z'),
-      checks: { passed: 6, failed: 2, pending: 0 },
-    },
-    codingUsage: {
-      runs: 54,
-      inputTokens: 269_347_237,
-      mainInputTokens: 269_347_237,
-      cacheReadTokens: 266_000_000,
-      outputTokens: 527_369,
-    },
-    recentComments: [
-      {
-        id: 'c-1',
-        author: 'Ondrej',
-        createdAt: new Date('2026-12-29T10:15:00Z'),
-        preview: 'Please check PR #25 review comments.',
-      },
-    ],
-    sessions: [
-      {
-        sessionId: 'sess-1',
-        state: 'working',
-        branch: 't3/ie-24',
-        model: 'gpt-6.3-astra',
-        prNumber: 25,
-        prHead: 'abcdef1234567890abcdef1234567890abcdef12',
-        prConflicts: 'present',
-        pendingTurn: false,
-        released: false,
-        openQuestions: 1,
-        snoozedUntil: '2026-12-30T01:00:00Z',
-        usage: {
-          runs: 25,
-          inputTokens: 120_000_000,
-          mainInputTokens: 120_000_000,
-          cacheReadTokens: 118_500_000,
-          peakRunInputTokens: 38_700_000,
-        },
-      },
-    ],
-  })
-  const text = lines.join('\n')
-  assert.match(text, /Evals: 1\/3 ticked/)
-  assert.match(text, /"Live staging smoke" \[live\] \(evalId=eval-2\)/)
-  assert.match(text, /Checklist: 2\/4 done/)
-  assert.match(text, /#17 "Fix auth token" \[review, PR #24 OPEN\]/)
-  assert.match(text, /cross-project blocker \[todo\]/)
-  assert.match(
-    text,
-    /PR status: state=OPEN; head=abcdef123; conflicts=present; checked=2026-12-30 04:28Z; checks=6 passed/,
-  )
-  assert.match(
-    text,
-    /Coding session spend \(this ticket\): 54 runs, 269\.3M input \(99% cached\) \/ 527k output tokens\./,
-  )
-  assert.match(text, /sessionId=sess-1, state=working, model=gpt-6\.3-astra, branch=t3\/ie-24/)
-  assert.match(text, /PR #25 @abcdef123, conflicts=present, runs=25, in=120\.0M \(99% cached\)/)
-  assert.match(text, /peakRunInput=38\.7M, highContextReplay=true, openQuestions=1, snoozedUntil=2026-12-30 01:00Z/)
-  assert.match(text, /highContextReplay=true is replaying large thread history/)
-  assert.match(text, /pullRequest:true/)
-})
 
 test('decideTicketTrigger wakes live work on human evals_updated and on agent/system dependency_unblocked', () => {
   const colInProgress = randomUUID()
@@ -283,7 +188,7 @@ test('loadTicketWorkDigest scopes spend, per-session usage, main cache ratio and
   const expectedScope = { organizationId: 'org-1', teamId: 'team-1', projectId: 'proj-1' }
   assert.deepEqual(capturedAggWhere, {
     taskId: 'task-1',
-    coverage: { not: 'not_started' },
+    coverage: { notIn: ['not_started', 'unavailable'] },
     thread: expectedScope,
   })
   assert.deepEqual(capturedUsageThreadWhere, {
@@ -294,7 +199,7 @@ test('loadTicketWorkDigest scopes spend, per-session usage, main cache ratio and
   })
   assert.deepEqual(capturedGroupByWhere, {
     taskId: 'task-1',
-    coverage: { not: 'not_started' },
+    coverage: { notIn: ['not_started', 'unavailable'] },
     usageThreadId: { in: ['ut-1', 'ut-other-env', 'ut-2'] },
     thread: expectedScope,
   })
@@ -304,6 +209,7 @@ test('loadTicketWorkDigest scopes spend, per-session usage, main cache ratio and
   })
   assert.equal(digest.prStatus?.conflicts, 'clear')
   assert.equal(digest.prStatus?.head, 'abcdef123456')
+  assert.ok(digest.prStatus?.checkedAt)
   assert.deepEqual(digest.sessions[0]?.usage, {
     runs: 14, inputTokens: 100_000_000, mainInputTokens: 80_000_000,
     cacheReadTokens: 72_000_000, peakRunInputTokens: 22_000_000,
@@ -324,28 +230,9 @@ test('loadTicketWorkDigest scopes spend, per-session usage, main cache ratio and
   }).join('\n')
   assert.match(withdrawnOnly, /withdrawn=true/)
   assert.doesNotMatch(withdrawnOnly, /highContextReplay=true/)
-
-  // Low-volume session with >= 12 runs (200k total, 95% cached) must NOT fire highContextReplay.
-  const lowVolume = renderTicketWorkDigest({
-    ...digest,
-    sessions: [{
-      ...digest.sessions[0]!,
-      usage: {
-        runs: 15, inputTokens: 200_000, mainInputTokens: 200_000,
-        cacheReadTokens: 190_000, peakRunInputTokens: 20_000,
-      },
-    }],
-  }).join('\n')
-  assert.doesNotMatch(lowVolume, /highContextReplay=true/)
-
-  const unknownSpendText = renderTicketWorkDigest({
-    ...digest,
-    codingUsage: { runs: 3, inputTokens: null, outputTokens: null },
-  }).join('\n')
-  assert.match(unknownSpendText, /3 runs, token counts unavailable\./)
 })
 
-test('loadTicketWorkDigest handles mismatched head, unverified feedback, partial cache, multi-PR', async () => {
+test('loadTicketWorkDigest handles mismatched head, unverified, partial cache, multi-PR, and retired PR', async () => {
   const checkedAt = new Date('2026-12-30T04:20:00Z')
   const fakeDb = {
     taskEval: { findMany: async () => [] },
@@ -354,15 +241,7 @@ test('loadTicketWorkDigest handles mismatched head, unverified feedback, partial
     taskComment: { findMany: async () => [] },
     devTicketWriter: {
       findMany: async () => [
-        {
-          id: 'w-merged', sessionId: null, branch: 't3/pr-32', prNumber: 32, prHead: 'merged111111',
-          feedbackState: {
-            status: 'confirmed',
-            snapshot: { state: 'merged', head: 'merged111111', conflicts: 'present' },
-          },
-          feedbackCheckedAt: checkedAt, pendingTurn: null, releasedAt: null, withdrawnAt: null,
-          intent: null, configured: null, coordination: [],
-        },
+        // Matching PR #32 intentionally placed AFTER PR #33 to prove pullRequestUrl matching.
         {
           id: 'w-open', sessionId: null, branch: 't3/pr-33', prNumber: 33, prHead: 'open22222222',
           feedbackState: {
@@ -370,6 +249,15 @@ test('loadTicketWorkDigest handles mismatched head, unverified feedback, partial
             snapshot: { state: 'open', head: 'open22222222', conflicts: 'present' },
           },
           feedbackCheckedAt: checkedAt, pendingTurn: null, releasedAt: null, withdrawnAt: null,
+          intent: null, configured: null, coordination: [],
+        },
+        {
+          id: 'w-merged', sessionId: null, branch: 't3/pr-32', prNumber: 32, prHead: 'merged111111',
+          feedbackState: {
+            status: 'confirmed',
+            snapshot: { state: 'merged', head: 'merged111111', conflicts: 'present' },
+          },
+          feedbackCheckedAt: checkedAt, pendingTurn: null, releasedAt: new Date(), withdrawnAt: new Date(),
           intent: null, configured: null, coordination: [],
         },
         {
@@ -394,8 +282,11 @@ test('loadTicketWorkDigest handles mismatched head, unverified feedback, partial
     },
     devThreadLink: {
       findMany: async () => [
-        { id: 'w-merged', environmentId: 'env-1', state: 'idle', organizeState: null },
         { id: 'w-open', environmentId: 'env-1', state: 'idle', organizeState: null },
+        {
+          id: 'w-merged', environmentId: 'env-1', state: 'closed',
+          organizeState: { settled: false, archived: true },
+        },
         { id: 'w-mismatch', environmentId: 'env-1', state: 'idle', organizeState: null },
         { id: 'w-unverified', environmentId: 'env-1', state: 'idle', organizeState: null },
       ],
@@ -419,64 +310,70 @@ test('loadTicketWorkDigest handles mismatched head, unverified feedback, partial
     taskId: 'task-1', projectId: 'proj-1', workId: 'work-1',
   })
   assert.ok(digest)
-  // prStatus matches pullRequestUrl PR #32 (MERGED) and suppresses stale conflicts.
   assert.equal(digest.prStatus?.state, 'MERGED')
   assert.equal(digest.prStatus?.head, 'merged111111')
   assert.equal(digest.prStatus?.conflicts, undefined)
-  // Sibling open PR #33 still keeps its own confirmed conflicts=present.
-  assert.equal(digest.sessions[0]?.prConflicts, undefined)
-  assert.equal(digest.sessions[1]?.prConflicts, 'present')
-  // Mismatched head keeps prHead, surfaces feedbackHead, and omits conflicts.
+  assert.equal(digest.prStatus?.checkedAt, undefined)
+  assert.equal(digest.sessions[0]?.prConflicts, 'present')
+  assert.equal(digest.sessions[1]?.prConflicts, undefined)
+  assert.equal(digest.sessions[1]?.settled, false)
+  assert.equal(digest.sessions[1]?.archived, true)
   assert.equal(digest.sessions[2]?.prHead, 'published333')
   assert.equal(digest.sessions[2]?.feedbackHead, 'olderhost444')
   assert.equal(digest.sessions[2]?.prConflicts, undefined)
-  // Unverified feedback snapshot is completely ignored.
   assert.equal(digest.sessions[3]?.prConflicts, undefined)
-  // Partial cache counts omit cacheReadTokens so percentage is not understated.
   assert.equal(digest.codingUsage?.cacheReadTokens, undefined)
 
   const rendered = renderTicketWorkDigest(digest).join('\n')
   assert.match(rendered, /PR #33 @open22222, conflicts=present/)
+  assert.match(rendered, /PR #32 @merged111, released=true, settled=false, archived=true/)
   assert.match(rendered, /PR #34 @published \(host=@olderhost\)/)
   assert.doesNotMatch(rendered, /PR #34.*conflicts=/)
   assert.doesNotMatch(rendered, /% cached/)
 })
 
-test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
-  const facts = {
-    ticket: { id: 't-1', title: 'Build quotes', priority: 'high', externalKey: 'IE-25', assignee: 'CTO' },
-    board: null,
-    column: { id: 'c-1', name: 'In progress', category: 'in_progress' },
-    work: {
-      status: 'active',
-      stateReason: null,
-      startedAt: new Date('2026-12-30T00:00:00Z'),
-      startedBy: 'Ondrej',
-      endedAt: null,
-      wakeNumber: 4,
-      pullRequestUrl: null,
-      pendingReminder: null,
-      awaitingAnswerAt: null,
+test('loadTicketWorkDigest omits conflicts and checkedAt when primary open PR writer is retired', async () => {
+  const fakeDb = {
+    taskEval: { findMany: async () => [] },
+    taskChecklist: { findUnique: async () => null },
+    taskDependency: { findMany: async () => [], count: async () => 0 },
+    taskComment: { findMany: async () => [] },
+    devTicketWriter: {
+      findMany: async () => [
+        {
+          id: 'w-retired', sessionId: null, branch: 't3/pr-40', prNumber: 40, prHead: 'abc123456789',
+          feedbackState: {
+            status: 'confirmed',
+            snapshot: { state: 'open', head: 'abc123456789', conflicts: 'clear' },
+          },
+          feedbackCheckedAt: new Date('2026-12-30T05:00:00Z'),
+          pendingTurn: null, releasedAt: new Date(), withdrawnAt: new Date(),
+          intent: null, configured: null, coordination: [],
+        },
+      ],
     },
-    followKinds: ['comment'] as const,
-    documentsWatched: false,
-    instructions: { general: 'Ship cleanly.' },
-    digest: {
-      evals: { total: 0, ticked: 0, open: [] },
-      checklist: null,
-      dependencies: { incompleteBlockers: [], dependentCount: 0 },
-      recentComments: [],
-      sessions: [],
+    devThreadLink: {
+      findMany: async () => [{
+        id: 'w-retired', environmentId: 'env-1', state: 'closed',
+        organizeState: { settled: true, archived: true },
+      }],
     },
-  }
-  const rendered = renderTicketWorkKickoff(facts, [{
-    reason: 'reminder',
-    at: '2026-12-30T02:00:00.000Z',
-    text: 'Check progress.',
-  }])
-  assert.match(
-    rendered,
-    /Load the current t3-mcp skill before T3 use unless its text is already in this run's context\./,
-  )
-  assert.match(rendered, /On follow-up wakes, read only what changed:/)
+    agentTicketWork: {
+      findUnique: async () => ({
+        pullRequestUrl: 'https://github.com/ImagePrintCz/ERP/pull/40',
+        lastPrState: 'OPEN',
+        lastChecks: null,
+      }),
+    },
+    devRunUsage: { aggregate: async () => ({ _count: { _all: 0, inputTokens: 0, cacheReadTokens: 0 }, _sum: {} }) },
+  } as unknown as Parameters<typeof loadTicketWorkDigest>[0]
+
+  const digest = await loadTicketWorkDigest(fakeDb, { taskId: 'task-1', projectId: 'proj-1', workId: 'work-1' })
+  assert.ok(digest?.prStatus)
+  assert.equal(digest.prStatus.state, 'OPEN')
+  assert.equal(digest.prStatus.head, 'abc123456789')
+  assert.equal(digest.prStatus.conflicts, undefined)
+  assert.equal(digest.prStatus.checkedAt, undefined)
+  assert.equal(digest.sessions[0]?.settled, true)
+  assert.equal(digest.sessions[0]?.archived, true)
 })

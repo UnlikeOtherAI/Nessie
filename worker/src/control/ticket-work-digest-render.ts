@@ -135,6 +135,8 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
         ...(s.pendingTurn ? ['pendingTurn=true'] : []),
         ...(s.released ? ['released=true'] : []),
         ...(s.withdrawn && !s.released ? ['withdrawn=true'] : []),
+        ...(typeof s.settled === 'boolean' ? [`settled=${s.settled}`] : []),
+        ...(s.archived ? ['archived=true'] : []),
         ...(s.openQuestions > 0 ? [`openQuestions=${s.openQuestions}`] : []),
         ...(s.snoozedUntil ? [`snoozedUntil=${shortTime(new Date(s.snoozedUntil))}`] : []),
       ]
