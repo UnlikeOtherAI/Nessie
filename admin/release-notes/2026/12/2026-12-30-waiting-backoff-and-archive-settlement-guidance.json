@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Stop waiting tickets from overriding 12-hour backoff and surface archive-only settlement in digests",
+  "changes": [
+    "Ticket kickoff and settlement guidance now clarifies that formal prerequisites (dependency_unblocked) and human replies (awaitsAnswer) wake the ticket automatically, so blocked or awaiting tickets should exit silently for the 12-hour fallback instead of re-arming 60-minute check_back_in timers.",
+    "Live ticket digests now note when all sessions have confirmed release and settlement receipts (skipping redundant dev_thread_read calls on rotated grants) and surface the dev_thread_organize(action=\"settle\", retire=true) hint when a released archived session still has settled=false."
+  ]
+}

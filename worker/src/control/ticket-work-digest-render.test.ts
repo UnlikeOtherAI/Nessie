@@ -193,4 +193,96 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
     /Load the current t3-mcp skill before T3 use unless its text is already in this run's context\./,
   )
   assert.match(rendered, /On follow-up wakes, read only what changed:/)
+  assert.match(rendered, /Formal prerequisites \(dependency_unblocked\) and human replies/)
+  assert.match(rendered, /let the 12-hour check run instead of calling check_back_in\(60\)/)
+})
+
+test('renderTicketWorkDigest surfaces archive-only settlement hint and settled-read skip accurately', () => {
+  const archivedUnsettled = renderTicketWorkDigest({
+    ...emptyDigest,
+    dependencies: {
+      incompleteBlockers: [{
+        id: 't-24', status: 'review', sameProject: true, number: 24,
+        title: 'Pricing engine', prNumber: 25, prState: 'OPEN',
+      }],
+      dependentCount: 1,
+    },
+    sessions: [
+      {
+        sessionId: 'sess-settled', state: 'closed', branch: 't3/ie-17', model: 'gpt-6.3-astra',
+        prNumber: 24, prHead: 'd7f2493da', pendingTurn: false, released: true,
+        settled: true, archived: true, mergeSettledSha: 'f28b8448d', openQuestions: 0,
+      },
+      {
+        sessionId: 'sess-archived-old', state: 'closed', branch: 't3/ie-17', model: 'gpt-6.3-astra',
+        prNumber: 24, prHead: 'd7f2493da', pendingTurn: false, released: true,
+        settled: false, archived: true, openQuestions: 0,
+      },
+    ],
+  }).join('\n')
+
+  assert.match(archivedUnsettled, /dependency_unblocked wakes you automatically when all prerequisites finish/)
+  assert.match(archivedUnsettled, /archive-only settlement via dev_thread_organize \(action="settle", retire=true\)/)
+  assert.match(archivedUnsettled, /Skip redundant dev_thread_read calls/)
+
+  const allConfirmed = renderTicketWorkDigest({
+    ...emptyDigest,
+    prStatus: { state: 'MERGED', head: '30577f7', checks: null },
+    sessions: [{
+      sessionId: 'sess-done', state: 'closed', branch: 't3/ie-18', model: 'claude-opus-5-6',
+      prNumber: 19, prHead: '30577f7', pendingTurn: false, released: true,
+      settled: true, archived: true, mergeSettledSha: 'd27c713ce',
+      importSettlement: 'confirmed', importSettledSha: 'd27c713ce', openQuestions: 0,
+    }],
+  }).join('\n')
+
+  assert.match(allConfirmed, /Skip redundant dev_thread_read calls/)
+  assert.doesNotMatch(allConfirmed, /archive-only settlement via dev_thread_organize/)
+
+  const mergedWithoutReceipt = renderTicketWorkDigest({
+    ...emptyDigest,
+    prStatus: { state: 'MERGED', head: '30577f7', checks: null },
+    sessions: [{
+      sessionId: 'sess-no-merge-receipt', state: 'closed', branch: 't3/ie-18', model: 'claude-opus-5-6',
+      prNumber: 19, prHead: '30577f7', pendingTurn: false, released: true,
+      settled: true, archived: true, openQuestions: 0,
+    }],
+  }).join('\n')
+
+  assert.doesNotMatch(mergedWithoutReceipt, /Skip redundant dev_thread_read calls/)
+
+  const pendingImport = renderTicketWorkDigest({
+    ...emptyDigest,
+    prStatus: { state: 'MERGED', head: '30577f7', checks: null },
+    sessions: [{
+      sessionId: 'sess-pending-imp', state: 'closed', branch: 't3/ie-18', model: 'claude-opus-5-6',
+      prNumber: 19, prHead: '30577f7', pendingTurn: false, released: true,
+      settled: true, archived: true, mergeSettledSha: 'd27c713ce',
+      importSettlement: 'pending', openQuestions: 0,
+    }],
+  }).join('\n')
+
+  assert.doesNotMatch(pendingImport, /Skip redundant dev_thread_read calls/)
+})
+
+test('renderTicketWorkKickoff tells waiting open-question tickets not to poll with check_back_in', () => {
+  const rendered = renderTicketWorkKickoff({
+    ticket: { id: 't-17', title: 'Stock closing', priority: 'high', externalKey: 'IE-17', assignee: 'CTO' },
+    board: null,
+    column: { id: 'c-rev', name: 'Review', category: 'review' },
+    work: {
+      status: 'active', stateReason: null, startedAt: new Date('2026-12-30T00:00:00Z'),
+      startedBy: 'Ondrej', endedAt: null, wakeNumber: 5, pullRequestUrl: null,
+      pendingReminder: null, awaitingAnswerAt: new Date('2026-12-30T06:50:00Z'),
+    },
+    followKinds: ['comment'] as const,
+    documentsWatched: false,
+    instructions: { general: 'Ship cleanly.' },
+    digest: emptyDigest,
+  }, [{
+    reason: 'reminder', at: '2026-12-30T09:50:00.000Z', text: 'Check progress.',
+  }])
+
+  assert.match(rendered, /Open question: your comment at 2026-12-30 06:50 UTC/)
+  assert.match(rendered, /do not call check_back_in just to poll for the reply/)
 })

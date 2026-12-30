@@ -71,7 +71,12 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
           return `${b.number ? `#${b.number} ` : ''}${JSON.stringify(b.title ?? b.id)} [${b.status}${prPart}]`
         }).join('; ')
       : 'none'
-    lines.push(`Dependencies: blockers=${blockers}; waiting dependents=${digest.dependencies.dependentCount}.`)
+    const wakeNote = digest.dependencies.incompleteBlockers.length > 0
+      ? ' (dependency_unblocked wakes you automatically when all prerequisites finish)'
+      : ''
+    lines.push(
+      `Dependencies: blockers=${blockers}; waiting dependents=${digest.dependencies.dependentCount}${wakeNote}.`,
+    )
   }
 
   if (digest.prStatus) {
@@ -107,9 +112,11 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
   if (digest.sessions.length > 0) {
     lines.push('Coding sessions (newest first):')
     let anyHighReplay = false
+    let anyArchivedUnsettled = false
     for (const s of digest.sessions) {
       const highReplay = isLiveHighContextReplay(s)
       if (highReplay) anyHighReplay = true
+      if (s.released && s.archived && s.settled === false) anyArchivedUnsettled = true
       const usageParts: string[] = []
       if (s.usage && s.usage.runs > 0) {
         const unmeasured = s.usage.unmeasuredRuns && s.usage.unmeasuredRuns > 0
@@ -158,6 +165,10 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
         + 'rework or verification remains and its branch is cleanly pushed, consider retiring it and handing off '
         + 'remaining work to a fresh session on the same branch/PR.')
     }
+    if (anyArchivedUnsettled) {
+      lines.push('Note: a released archived session with settled=false may be eligible for archive-only settlement '
+        + 'via dev_thread_organize (action="settle", retire=true) once no open question or hold blocks retirement.')
+    }
   }
 
   if (digest.recentComments.length > 0) {
@@ -167,8 +178,15 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
     }
   }
 
+  const hasConfirmedSettledSession = digest.sessions.some((s) =>
+    s.released && s.settled === true && s.importSettlement !== 'pending'
+    && (digest.prStatus?.state !== 'MERGED' || Boolean(s.mergeSettledSha)))
+  const settledSkip = hasConfirmedSettledSession
+    ? ' Skip redundant dev_thread_read calls for sessions whose release and settlement receipts are already confirmed'
+      + ' above.'
+    : ''
   lines.push('Skip redundant ticket_read, ticket_evals_read, ticket_checklist_read, and ticket_comment_list calls '
-    + 'when this snapshot already answers your question. Use dev_thread_read with pullRequest:true only when you need '
-    + 'full PR review comments/check logs or when the PR snapshot above is missing or stale.')
+    + `when this snapshot already answers your question.${settledSkip} Use dev_thread_read with pullRequest:true only `
+    + 'when you need full PR review comments/check logs or when the PR snapshot above is missing or stale.')
   return lines
 }
