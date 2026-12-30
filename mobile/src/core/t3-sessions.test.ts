@@ -145,12 +145,13 @@ test('the computer picker reuses Sessions order and routes without edit actions'
 test('refreshing a computer keeps its offline list and replaces it only with its own newer sessions', async () => {
   const ask = screenOf(new DrawingService())
   const current = '/dev/t3/main/proof'
-  const machine = { executorId: 'studio', label: 'Studio Mac', enabled: true }
+  const studio = { executorId: 'studio', label: 'Studio Mac', enabled: true }
   const listed = { id: 'proof', title: 'Read the proof', updatedAt: '2026-12-23T08:19:41Z' }
   type Choices = { rows: { title: string; selected: boolean; commands: { id: string }[] }[] }
   const list = async (available: boolean, title: string | null) => {
     const snapshot = title === null ? null : { environmentId: 'remote', rows: [{ ...listed, title }] }
-    return (await ask<Choices>({ kind: 'sessions', current, machine: { ...machine, available, snapshot } }))?.rows
+    const machine = { ...studio, available, snapshot }
+    return (await ask<Choices>({ kind: 'sessions', current, machine }))?.rows
   }
   const offline = await list(false, listed.title)
   assert.equal(offline?.[0]?.selected, false)
