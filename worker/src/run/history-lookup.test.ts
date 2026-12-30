@@ -50,7 +50,7 @@ const makeContext = (script: InferenceResult[], overrides: Partial<HistoryLookup
   const context: HistoryLookupContext = {
     authorizeSubAgentTool: async (toolName, args) => {
       authorized.push({ args, toolName })
-      return { decision: 'allow', toolActorContext: {} as ToolActorContext }
+      return { decision: 'allow', executionArgs: args, toolActorContext: {} as ToolActorContext }
     },
     channelId: CHANNEL_ID,
     definitions: readDefinitions,

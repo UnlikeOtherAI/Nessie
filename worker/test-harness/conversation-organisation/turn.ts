@@ -57,7 +57,8 @@ export type TurnResult = {
 export const evaluationDispatch = (catalog: ToolCatalog, entry: OrganisationCase, calls: Call[]) => {
   const receipt = createReceipts(entry)
   return createCatalogDispatch({
-    authorize: async () => ({ decision: 'allow' as const, toolActorContext: {} as ToolActorContext }),
+    authorize: async (_name, args) =>
+      ({ decision: 'allow' as const, executionArgs: args, toolActorContext: {} as ToolActorContext }),
     catalog,
     canonical: (name, args) => ({ name, args }),
     dispatchArgs: (_name, args) => args,

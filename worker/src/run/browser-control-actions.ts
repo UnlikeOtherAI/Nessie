@@ -15,12 +15,16 @@ export const commonBrowserRequest = (args: Record<string, unknown>): BrowserCont
   return parsed.success ? parsed.data : null
 }
 
-export const commonBrowserWrites = (args: Record<string, unknown>): boolean => {
+/** Only known observations can skip action review. Unrecognised requests fail closed. */
+export const commonBrowserWriteOperation = (args: Record<string, unknown>): 'browser.open' | 'browser.act' | null => {
   const request = commonBrowserRequest(args)
-  // Invalid input is refused by dispatch; treat it as a write at disclosure admission.
-  if (!request) return true
-  return ['tabs.new', 'tab.goto', 'tab.click', 'tab.type', 'page.press', 'page.scroll'].includes(request.method)
+  if (request && ['capabilities', 'documentation', 'tabs.list', 'tab.snapshot', 'tab.screenshot']
+    .includes(request.method)) return null
+  return request?.method === 'tabs.new' ? 'browser.open' : 'browser.act'
 }
+
+export const commonBrowserWrites = (args: Record<string, unknown>): boolean =>
+  commonBrowserWriteOperation(args) !== null
 
 /** Shared operations retain the executor's closed grammar and bounds. */
 export const commonBrowserAction = (

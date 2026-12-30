@@ -15,6 +15,9 @@ import {
   type PolicyRuleRow,
   verifyToolApprovalProof,
 } from '@nessie/team-admin'
+import { commonBrowserWriteOperation } from '../browser-control-actions.js'
+import { EXECUTOR_BROWSER_CONTROL_TOOL_NAME } from '../executor-browser-control.js'
+import { executorToolName } from '../executor-tool-descriptors.js'
 import { hashJsonValue, summarizeToolInput } from '../tool-util.js'
 import type { ToolDenialReason } from '../tool-policy.js'
 import type { RunContext } from './types.js'
@@ -128,18 +131,21 @@ export const evaluateToolInvokePolicy = async (
   toolName: string,
   args: Record<string, unknown>,
 ): Promise<ToolPolicyEvaluation> => {
-  const chain = buildScopeChain(actorContext, {
+  const scopeFor = (toolId: string) => buildScopeChain(actorContext, {
     agentId: context.agent.id,
     channelId: context.channel.id,
-    toolId: toolName,
+    toolId,
   })
+  const chain = scopeFor(toolName)
+  const operation = toolName === EXECUTOR_BROWSER_CONTROL_TOOL_NAME ? commonBrowserWriteOperation(args) : null
+  const underlying = operation ? scopeFor(executorToolName(operation)) : null
 
   const rules = (await prisma.policyRule.findMany({
     where: {
       action: 'invoke',
       organizationId: context.channel.organizationId,
       resourceType: 'tool',
-      scopeId: { in: chain.scopeIds },
+      scopeId: { in: underlying ? [...new Set([...chain.scopeIds, ...underlying.scopeIds])] : chain.scopeIds },
     },
     include: { bindings: true },
     orderBy: [{ priority: 'asc' }],
@@ -157,10 +163,18 @@ export const evaluateToolInvokePolicy = async (
     toolName,
   }
   const verifiedApproval = await verifyToolApprovalProof(prisma, approvalProofInput)
-  const decision = resolveDecision(policyRules, chain, {
-    approvalSatisfied: verifiedApproval !== null,
-    defaultVerdict: 'allow',
-  })
+  // Evaluate each name separately so an allow on one cannot erase review on the other.
+  // The one proof remains bound to the actual proxy name and its entire request.
+  const evaluate = (scope: typeof chain) => resolveDecision(
+    underlying ? policyRules.filter(rule => scope.scopeIds.includes(rule.scopeId)) : policyRules,
+    scope, { approvalSatisfied: verifiedApproval !== null, defaultVerdict: 'allow' },
+  )
+  let decision = evaluate(chain)
+  if (underlying) {
+    const native = evaluate(underlying)
+    if (!native.allowed && (decision.allowed || native.reasonCode === 'EXPLICIT_DENY')) decision = native
+    else if (decision.allowed && native.allowed && native.reviewMode === 'auto') decision = native
+  }
 
   if (decision.allowed) {
     return {

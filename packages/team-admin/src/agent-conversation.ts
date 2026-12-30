@@ -100,7 +100,7 @@ export const resolveAgentConversation = async (
   },
 ): Promise<AgentConversationTarget | null> => {
   const agent = await prisma.agent.findFirst({
-    where: { id: input.agentId, organizationId: input.organizationId },
+    where: { id: input.agentId, organizationId: input.organizationId, teamId: input.teamId, deletedAt: null },
     select: {
       id: true,
       name: true,

@@ -67,8 +67,7 @@ export const createInlineWorkerExecutor = (input: {
   createWorkerContext?: (workerKey: string) => Promise<NonNullable<DelegateExecuteContext['workerContext']>>
 }) => {
   const definitions = input.definitions.filter((tool) => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.id))
-  const mcpNames = new Set([...input.mcpToolset.entries.map((entry) => entry.exposedName),
-    ...(input.executorToolset?.handledNames ?? [])])
+  const mcpExposedNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
   const catalogInput = {
     codingSessions: input.executorToolset?.t3Tools?.catalog,
     builtins: definitions, mcpToolset: input.mcpToolset,
@@ -99,12 +98,12 @@ export const createInlineWorkerExecutor = (input: {
     recordMcpLoadedSources: input.recordMcpLoadedSources,
     onToolStep: input.onToolStep,
     runInference: input.inference.runWorker,
-    authorizeSubAgentTool: input.authorize(mcpNames),
+    authorizeSubAgentTool: input.authorize(mcpExposedNames),
     executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved,
-      signal, expiresBy, hostedEmailSend) =>
+      signal, expiresBy, hostedEmailSend, ticketPublicationReceipt) =>
       input.builtin.execute(tool, values, actor, tool === 'system_tool_feedback' ? `${outerCallId}:${id}` : id, {
-          gmailDraftSendApproved, signal, expiresBy, hostedEmailSend,
-        }),
+        gmailDraftSendApproved, signal, expiresBy, hostedEmailSend, ticketPublicationReceipt,
+      }),
     builtinNames: new Set(definitions.map((definition) => definition.id)),
   })
   const outer = (result: WorkerOutcome): AgenticToolResult => ({

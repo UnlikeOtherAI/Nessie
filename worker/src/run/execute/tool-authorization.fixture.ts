@@ -237,6 +237,7 @@ export const runLoop = async (input: {
   firstPartyWriteMcpNames?: readonly string[]
   advertisingWriteNames?: readonly string[]
   advertisingContinuation?: { approval: Record<string, unknown>; args: Record<string, unknown> }
+  continuationApproval?: Record<string, unknown>
   readAdvertisingReview?: (args: Record<string, unknown>, toolCallId: string) => Promise<Record<string, unknown> | null>
   verifyAdvertisingReceipt?: (args: Record<string, unknown>, toolCallId: string) => Promise<boolean>
   specialistAssignment?: boolean
@@ -265,12 +266,12 @@ export const runLoop = async (input: {
     requester.actionContext.effectiveUserId = parseUserId(USER_ID)
   }
   const continued = input.advertisingContinuation
-  if (continued) {
+  const approval = continued?.approval ?? input.continuationApproval
+  if (approval) {
     const parent = 'e1111111-1111-4111-8111-111111111111'
-    fake.approvalRequests.push({ ...continued.approval, runId: parent, proofConsumedAt: null, status: 'approved' })
+    fake.approvalRequests.push({ ...approval, runId: parent, proofConsumedAt: null, status: 'approved' })
     await fake.prisma.run.update({ where: { id: RUN_ID }, data: { continuationOfRunId: parent } })
-    requester.approval = { approvalId: String(continued.approval.id),
-      approvalProof: String(continued.approval.continuationToken) }
+    requester.approval = { approvalId: String(approval.id), approvalProof: String(approval.continuationToken) }
   }
   const wsEvents: PublishedWsEvent[] = []
   if (input.restricted) {

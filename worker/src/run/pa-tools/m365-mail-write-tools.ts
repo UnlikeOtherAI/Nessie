@@ -1,4 +1,4 @@
-import { ConnectedMailOrganiseInputSchema, EmailAttachmentIdsSchema } from '@nessie/schemas'
+import { ConnectedMailOrganiseInputSchema } from '@nessie/schemas'
 import {
   attachMicrosoftDraftMessage,
   composeMicrosoftDraftForUser,
@@ -15,14 +15,10 @@ import { hasConsumedM365SendApproval } from '../execute/m365-send-approval.js'
 import { publishMessageCreated } from '../execute/realtime.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { resolveRunTeamId } from './access.js'
-import {
-  DocumentIdsInputSchema,
-  ForwardedAttachmentsInputSchema,
-  loadRunMailSendFiles,
-  renderRichAgentMailBody,
-} from './email-attachments.js'
+import { loadRunMailSendFiles, renderRichAgentMailBody } from './email-attachments.js'
 import { prepareMailPresentation, recordPrivateMailRead } from './mail-presentation-access.js'
 import { mailPresentationReference } from './mail-presentation-reference.js'
+import { M365DirectSendSchema, M365SendSchema } from './m365-send-input.js'
 import {
   AccountOnlySchema,
   deterministicKey,
@@ -41,41 +37,11 @@ const OrganiseSchema = AccountOnlySchema.extend({
   trash: z.boolean().optional(),
 }).strict()
 
-const ComposeSchema = AccountOnlySchema.extend({
-  attachmentIds: EmailAttachmentIdsSchema.optional(),
-  bcc: z.array(z.string()).max(50).optional(),
+const ComposeSchema = M365DirectSendSchema.extend({
   body: z.string().min(1).max(100_000),
-  cc: z.array(z.string()).max(50).optional(),
-  documentIds: DocumentIdsInputSchema.optional(),
   draftId: z.string().uuid().optional(),
-  format: z.enum(['plain', 'rich']).optional(),
-  forwardedAttachments: ForwardedAttachmentsInputSchema.optional(),
-  inReplyTo: z.string().min(1).max(1_000).optional(),
   references: z.array(z.string().min(1).max(1_000)).max(50).optional(),
-  replyToThreadId: z.string().min(1).max(500).optional(),
-  subject: z.string().max(500),
-  to: z.array(z.string()).min(1).max(50),
 }).strict()
-
-const SendSchema = AccountOnlySchema.extend({
-  attachmentIds: EmailAttachmentIdsSchema.optional(),
-  bcc: z.array(z.string()).max(50).optional(),
-  body: z.string().max(100_000).optional(),
-  cc: z.array(z.string()).max(50).optional(),
-  documentIds: DocumentIdsInputSchema.optional(),
-  draftId: z.string().uuid().optional(),
-  expectedFingerprint: z.string().min(1).max(200).optional(),
-  format: z.enum(['plain', 'rich']).optional(),
-  forwardedAttachments: ForwardedAttachmentsInputSchema.optional(),
-  inReplyTo: z.string().min(1).max(1_000).optional(),
-  replyToThreadId: z.string().min(1).max(500).optional(),
-  subject: z.string().max(500).optional(),
-  to: z.array(z.string()).min(1).max(50).optional(),
-}).strict().superRefine((input, ctx) => {
-  if (!input.draftId && (!input.to?.length || input.subject === undefined || input.body === undefined)) {
-    ctx.addIssue({ code: 'custom', message: 'Provide either draftId or to, subject, and body.' })
-  }
-})
 
 const postMicrosoftDraftDoorway = async (
   context: BuiltinToolRuntimeContext,
@@ -241,13 +207,9 @@ export const runM365SendTool = async (
   input: Record<string, unknown>,
   deps: M365MailDependencies = {},
 ): Promise<ToolExecutionResult> => {
-  const args = SendSchema.parse(input)
+  const args = M365SendSchema.parse(input)
   const { accountId, userId } = await resolveM365AccountForAgent(context, 'mail.send', args.accountId)
-  const consumed = await hasConsumedM365SendApproval(context, {
-    connectionId: accountId,
-    draftId: args.draftId,
-    expectedFingerprint: args.expectedFingerprint,
-  }, userId)
+  const consumed = await hasConsumedM365SendApproval(context, { connectionId: accountId, args }, userId)
   if (!consumed) {
     throw new Error('Explicit human approval is required before sending this Microsoft 365 email.')
   }

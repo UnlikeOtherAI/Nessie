@@ -4,10 +4,7 @@ import { runRootBudgetedTool } from './root-tool-admission.js'
 import type { RunExecutionAgentLoopInput } from './agent-loop-contract.js'
 import { CONTEXT_VIEW_TOOL, contextViewDescriptor, createRunContextController } from './context-controller.js'
 import { retainRunToolEvidence } from './context-tool-evidence.js'
-import {
-  BUILTIN_TOOL_DEFINITIONS,
-  TOOL_CATALOG_NAME,
-} from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, TOOL_CATALOG_NAME } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { runAgenticLoop, type LoopResult } from '../agentic-loop.js'
 import { reviewDiscovery } from './discovery-review.js'
@@ -121,16 +118,11 @@ export const runExecutionAgentLoop = async (
   const mcpExposedNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
   const mcpView = { handledNames: mcpExposedNames, dispatch: input.mcpToolset.dispatch }
   const builtinMetaNames = [TOOL_CATALOG_NAME, CONTEXT_VIEW_TOOL]
-  const unregisteredToolNames = new Set([
-    ...mcpExposedNames,
-    ...input.executorToolset.handledNames,
-    ...builtinMetaNames,
-  ])
+  const unregisteredToolNames = new Set([...mcpExposedNames, ...input.executorToolset.handledNames, ...builtinMetaNames])
   // Executor access is already authorized by its binding and reviewed policy.
   // Private chat context must not impose a second veto on that machine access.
   const externalContentToolNames = mcpExposedNames
   const mainToolDefs = catalog.snapshot().descriptors
-
 
   const builtinToolExecutor = createBuiltinToolExecutor({
     devCodingToolset: input.executorToolset,
@@ -170,6 +162,11 @@ export const runExecutionAgentLoop = async (
     toolSchemaTokens: catalog.snapshot().schemaTokens,
   })
 
+  const reviewProposedAction = async (reviewInput: Parameters<typeof reviewProposedToolAction>[1]) => {
+    const reviewed = await reviewProposedToolAction(input.inference.runUtility, reviewInput)
+    input.invocationSink.push(...reviewed.invocations)
+    return reviewed
+  }
   const authorizeMainTool = async (
     toolName: string,
     args: Record<string, unknown>,
@@ -254,19 +251,12 @@ export const runExecutionAgentLoop = async (
         },
         toolPolicy: input.toolPolicy,
       },
-      {
-        deepWaterHandoffGuard: input.deepWaterHandoffGuard,
-        reviewProposedAction: async (reviewInput) => {
-          const reviewed = await reviewProposedToolAction(input.inference.runUtility, reviewInput)
-          input.invocationSink.push(...reviewed.invocations)
-          return reviewed
-        },
-      },
+      { deepWaterHandoffGuard: input.deepWaterHandoffGuard, reviewProposedAction },
     )
   }
 
   const authorizeSubAgentTool = createSubAgentToolAuthorizer(
-    deps.prisma, payload.actorContext, context, input, builtinMetaNames,
+    deps.prisma, payload.actorContext, context, input, builtinMetaNames, reviewProposedAction,
   )
 
   const executeInlineWorker = createInlineWorkerExecutor({

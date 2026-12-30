@@ -18,7 +18,9 @@ import {
 } from '@nessie/team-admin'
 
 import { createRequestHelpers } from '../src/lib/request-helpers.js'
-import { findOrCreateDmChannel, findOrCreatePrivateConversationChannel } from '../src/services/channel-dms.js'
+import {
+  findOrCreateAgentDmChannel, findOrCreateDmChannel, findOrCreatePrivateConversationChannel,
+} from '../src/services/channel-dms.js'
 import { listChannelsForUser } from '../src/services/channels.js'
 import { findThreadForUser } from '../src/services/message-read-state.js'
 import { ensurePersonalAssistantBootstrap } from '../src/services/personal-assistant.js'
@@ -72,6 +74,31 @@ const seed = async (prisma: PrismaClient) => {
     },
   }
 }
+
+runDatabaseTest('one-person and mixed DMs require an active shared agent in the selected team', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const agent = await prisma.agent.create({
+    data: { name: 'Triage', organizationId: s.organizationId, teamId: s.teamAId, visibility: 'team' },
+  })
+  const open = async (teamId: string) => {
+    const input = { organizationId: s.organizationId, teamId, currentUserId: s.adminId }
+    const direct = await findOrCreateAgentDmChannel(prisma, { ...input, agentId: agent.id })
+    const group = await findOrCreatePrivateConversationChannel(prisma, {
+      ...input, agentIds: [agent.id], userIds: [s.otherId],
+    })
+    return [direct, group]
+  }
+  const bindings = () => prisma.agentBinding.count({ where: { agentId: agent.id } })
+  assert.deepEqual(await open(s.teamBId), [null, null])
+  assert.equal(await bindings(), 0)
+  const [direct, group] = await open(s.teamAId)
+  assert.ok(direct && group)
+  assert.equal(await bindings(), 2)
+  await prisma.agent.update({ where: { id: agent.id }, data: { deletedAt: new Date() } })
+  assert.deepEqual(await open(s.teamAId), [null, null], 'even existing DMs must recheck the agent')
+})
 
 runDatabaseTest('every home, DM and shared room started in Team A is absent from Team B, which gets its own', async (t) => {
   const prisma = new PrismaClient()

@@ -19,6 +19,10 @@ fetches or assertions that any rejection occurred.
 
 Current callers: MCP OAuth exchange/refresh/discovery/registration, the MCP
 SDK HTTP+SSE transports, FCM `token_uri`, `web_fetch` and `http_fetch`.
+`http_fetch` follows at most one redirect. It refuses HTTPS downgrades, drops
+all caller headers on an origin change and keeps requests with bodies on
+the original origin. The response limit defaults to 5 MiB and tops out at 10 MiB.
+
 Inference provider `baseUrl` is validated at write time as well as use time.
 A chat request to Ledger or a fixed vendor host travels on `inferenceTransport`
 (`packages/runtime/src/inference/inference-transport.ts`): undici's own fetch

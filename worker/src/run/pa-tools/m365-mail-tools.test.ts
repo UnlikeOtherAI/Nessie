@@ -4,11 +4,15 @@ import test from 'node:test'
 import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
 import type { FetchLike } from '@nessie/comms-microsoft'
 import type { KnowledgeProvider, KnowledgeSpaceRecord } from '@nessie/knowledge'
-import type { FileService } from '@nessie/runtime'
+import { hashJsonValue, type FileService } from '@nessie/runtime'
 import { parseOrganizationId } from '@nessie/schemas'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import { createConsumedSourceSink } from '../execute/disclosure-basis.js'
+import {
+  freezeM365SendApproval, hasConsumedM365SendApproval, M365ApprovalResumeError, resolveFrozenM365SendApproval,
+} from '../execute/m365-send-approval.js'
+import { runContext } from '../execute/tool-run-context.fixture.js'
 import { prepareLocalFixtureActor } from '../local-human-authority.fixture.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { CONFIRM_SHARED_SPACE_ERROR } from './mail-attachment-save.js'
@@ -48,6 +52,8 @@ const makeContext = async (options: {
   agentGranted?: boolean
   scopes?: string[]
   approval?: { approvalId: string; approvalProof: string }
+  approvedArgs?: Record<string, unknown>
+  consumed?: boolean
 } = {}) => {
   const sink = createConsumedSourceSink()
   const scopes = options.scopes ?? ['Mail.Read', 'Mail.ReadWrite', 'Mail.Send']
@@ -83,8 +89,17 @@ const makeContext = async (options: {
     guestSetup: { count: async () => 0 },
     teamMember: { findMany: async () => [{ teamId: TEAM }],
       findFirst: async () => ({ id: TEAM, role: 'member' }), findUnique: async () => ({ id: TEAM, role: 'member' }) },
-    approvalRequest: { findFirst: async () => null },
-    run: { findUnique: async () => null },
+    approvalRequest: {
+      findFirst: async ({ where }: { where: Record<string, unknown> }) => {
+        if (!options.approval || !options.approvedArgs) return null
+        const argsHash = hashJsonValue(options.approvedArgs)
+        if (where.argsHash !== undefined && where.argsHash !== argsHash) return null
+        if (where.id !== options.approval.approvalId || where.continuationToken !== options.approval.approvalProof
+          || where.toolName !== 'm365_send' || (where.proofConsumedAt !== null) !== Boolean(options.consumed)) return null
+        return { id: where.id, argsHash, runId: 'original', resumeState: { args: options.approvedArgs } }
+      },
+    },
+    run: { findUnique: async () => ({ continuationOfRunId: 'original' }) },
     commsConnection: {
       findFirst: async ({ where }: { where: Record<string, unknown> }) => {
         if ('mailboxAgentAccess' in where) {
@@ -372,3 +387,55 @@ test('m365_send refuses execution without a consumed approval proof', () =>
       /Explicit human approval is required/i,
     )
   }))
+
+test('a direct Microsoft approval pins the selected mailbox and every send field at resume and execution', async () => {
+  const approval = { approvalId: 'approval-1', approvalProof: 'fixture' }
+  const forwarded = {
+    source: 'microsoft' as const, accountId: CONNECTION, threadId: 'thread', messageId: 'message', attachmentIndex: 0,
+  }
+  const message = {
+    to: ['one@example.test'], cc: ['two@example.test'], bcc: ['three@example.test'],
+    subject: 'Status', body: 'Reviewed body', format: 'plain' as const,
+    attachmentIds: [SPACE], documentIds: [PROJECT], forwardedAttachments: [forwarded],
+    inReplyTo: 'original', replyToThreadId: 'thread',
+  }
+  const args = { accountId: CONNECTION, ...message }
+  const run = runContext()
+  run.agent.id = AGENT
+  run.channel.organizationId = ORGANIZATION
+  run.channel.owningTeamId = TEAM
+  const { context: initial } = await makeContext()
+  const frozen = await freezeM365SendApproval(initial.prisma, run, initial.actorContext, message)
+  assert.deepEqual(frozen.args, { mode: 'direct', ...args })
+
+  const { context } = await makeContext({ approval, approvedArgs: frozen.args })
+  const { context: consumed } = await makeContext({ approval, approvedArgs: frozen.args, consumed: true })
+  const resume = (input: Record<string, unknown>) =>
+    resolveFrozenM365SendApproval(context.prisma, run, context.actorContext, input)
+  assert.deepEqual((await resume(message))?.executionArgs, args)
+  assert.deepEqual((await resume(args))?.authorizationArgs, frozen.args)
+  assert.ok(await hasConsumedM365SendApproval(consumed, { connectionId: CONNECTION, args }, USER))
+  assert.equal(await hasConsumedM365SendApproval(consumed, { connectionId: SPACE, args }, USER), false)
+
+  for (const change of [
+    { accountId: SPACE }, { to: ['other@example.test'] }, { cc: [] }, { bcc: [] },
+    { subject: 'Revised' }, { body: 'Different' }, { format: 'rich' },
+    { attachmentIds: [] }, { documentIds: [] }, { forwardedAttachments: [{ ...forwarded, attachmentIndex: 1 }] },
+    { inReplyTo: 'different' }, { replyToThreadId: 'different' }, { draftId: PROJECT },
+  ]) {
+    const changed = { ...args, ...change }
+    await assert.rejects(resume(changed), M365ApprovalResumeError)
+    await assert.rejects(runM365SendTool(consumed, changed), /Explicit human approval is required/)
+  }
+  await assert.rejects(resume({ ...args, bodyFormat: 'html' }), M365ApprovalResumeError)
+  await assert.rejects(resume({ ...args, body: undefined }), M365ApprovalResumeError)
+  const { context: switched } = await makeContext({ approval, approvedArgs: { ...frozen.args, accountId: SPACE } })
+  await assert.rejects(resolveFrozenM365SendApproval(switched.prisma, run, switched.actorContext, message),
+    M365ApprovalResumeError)
+  const { context: legacy } = await makeContext({ approval, approvedArgs: { mode: 'direct', ...message } })
+  await assert.rejects(resolveFrozenM365SendApproval(legacy.prisma, run, legacy.actorContext, args),
+    M365ApprovalResumeError)
+  const { context: unavailable } = await makeContext({ approval, approvedArgs: frozen.args, scopes: [] })
+  await assert.rejects(resolveFrozenM365SendApproval(unavailable.prisma, run, unavailable.actorContext, message),
+    M365ApprovalResumeError)
+})

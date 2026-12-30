@@ -12,7 +12,7 @@ export type ToolActorContext = AuthorizedActionContext
 export type ToolAuthorizationDecision =
   | {
       decision: 'allow'
-      executionArgs?: Record<string, unknown>
+      executionArgs: Record<string, unknown>
       approvedAdvertisingWrite?: true
       hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
       gmailDraftSendApproved?: true

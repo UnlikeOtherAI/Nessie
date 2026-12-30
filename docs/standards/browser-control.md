@@ -18,6 +18,12 @@ owns executor admission, while the same chat discovers
 `executor_browser_control` under Local computers. No second human browser
 console is introduced.
 
+For `executor_browser_control`, the worker enforces the stricter of the proxy
+policy and the underlying operation's policy. `tabs.new` uses
+`executor_browser_open`. Other actions use `executor_browser_act`. Only
+`capabilities`, `documentation`, `tabs.list`, `tab.snapshot` and
+`tab.screenshot` count as observations for automated review.
+
 Cloud control supports owned tabs (`tabs.list/new/select/close`), bounded page
 snapshots and viewport PNG screenshots, observed-element clicks and appended typing, navigation, the native
 closed key list and vertical scrolling. An agent's key press and a person's

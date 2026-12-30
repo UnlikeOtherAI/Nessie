@@ -60,6 +60,8 @@ Cross-links:
   the updated draft for approval,
 - graceful API shutdown stops maintenance timers and awaits their active bodies before closing the database pool,
 - resumption after approval must not duplicate side effects (idempotency via continuation token),
+- inline workers dispatch the arguments and receipts returned by the authorizer. They cannot spend the parent run's approval. Delegated MCP and executor actions use the same automated reviewer as the parent, and inline workers stop if a person must decide,
+- direct Microsoft 365 sends bind the selected mailbox, recipients, content, format, reply metadata and attachments to the approval. The worker checks the exact payload on resume and again before sending. Older direct approvals without a pinned mailbox require fresh approval,
 - a resumed call carrying a verified approval for its exact tool and arguments is not sent to automated review again, whatever the agent's `reviewMode`: the person's answer is the decision (`worker/src/run/execute/tool-authorization.ts`); a proof for other arguments verifies nothing and leaves the call to its ordinary gates,
 - rejection terminates the gated action and transitions the task/run to failed with reason,
 - the `waiting_approval` agent status from Phase 1 is now wired to real approval requests.

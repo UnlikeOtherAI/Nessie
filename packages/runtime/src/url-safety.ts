@@ -213,7 +213,11 @@ export const pinnedConnect = async (
  * executor transport across the initial request and every redirect hop.
  */
 export const safeFetch = async (
-  url: string | URL | Request, init?: RequestInit, options?: SafeFetchOptions,
+  url: string | URL | Request, init?: RequestInit, options?: SafeFetchOptions & {
+    refuseDowngrade?: boolean
+    /** Caller-defined header names can carry credentials unknown to the shared policy. */
+    stripHeadersOnCrossOrigin?: boolean
+  },
 ): Promise<Response> => {
   const started = performance.now()
   let response: Response | undefined
@@ -264,6 +268,12 @@ export const safeFetch = async (
           viaUrl: hopUrl,
         })
         if (decision.type === 'follow') {
+          if (options?.refuseDowngrade && hopUrl.protocol === 'https:' && decision.hop.url.protocol === 'http:') {
+            throw new UrlSafetyError('Refusing HTTPS to HTTP redirect.')
+          }
+          if (options?.stripHeadersOnCrossOrigin && hopUrl.origin !== decision.hop.url.origin) {
+            decision.hop.headers.clear()
+          }
           hopState = decision.hop
           continue
         }

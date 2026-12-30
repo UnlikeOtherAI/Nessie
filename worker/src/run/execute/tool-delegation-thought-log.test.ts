@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { hashJsonValue } from '@nessie/runtime'
 
 import { finalTurn, runLoop, toolCallTurn } from './tool-authorization.fixture.js'
+import { ORG_ID } from './tool-run-context.fixture.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
 import {
   approvalRule,
@@ -40,6 +42,27 @@ test('delegated builtin: an approval-required allow intercepts the nested call',
   })
   const parsed = delegatedDeniedOutput(harness, 'kb_search')
   assert.equal(parsed['reason'], 'approval_required')
+})
+
+test('only the parent may consume its exact continuation approval', async () => {
+  const args = { content: 'Reviewed update' }
+  const toolName = 'mcp_publish'
+  const call = {
+    continuationApproval: { id: 'approval-1', continuationToken: 'fixture', action: 'tool.invoke',
+      organizationId: ORG_ID, argsHash: hashJsonValue(args), toolName },
+    mcpTools: { [toolName]: { inputSummary: 'publish', output: 'published', success: true } },
+    rules: [approvalRule(toolName)],
+  }
+  const delegated = await runLoop({
+    ...call, toolName: 'delegate', toolArgs: { task: 'Publish the update.' },
+    subAgentTurns: [toolCallTurn(toolName, args), finalTurn()],
+  })
+  assert.equal(delegatedDeniedOutput(delegated, toolName).reason, 'approval_required')
+  assert.deepEqual(delegated.dispatchedMcp, [])
+  assert.equal(delegated.fake.approvalRequests[0]?.proofConsumedAt, null)
+  const main = await runLoop({ ...call, toolName, toolArgs: args })
+  assert.deepEqual(main.dispatchedMcp, [toolName])
+  assert.ok(main.fake.approvalRequests[0]?.proofConsumedAt instanceof Date)
 })
 
 test('delegated MCP: a policy deny intercepts the nested call before dispatch', async () => {

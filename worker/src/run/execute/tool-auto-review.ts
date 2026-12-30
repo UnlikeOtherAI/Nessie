@@ -41,6 +41,7 @@ export const runAuthorizedAutoReview = async (
     hooks, policyDecision, prisma, toolActorContext, toolCallId, toolName,
   } = input
   const surface = reviewableToolSurface(toolName, {
+    args,
     executorToolNames: auth.executorToolNames,
     mcpToolNames: auth.mcpToolNames,
   })

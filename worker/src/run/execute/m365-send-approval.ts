@@ -1,7 +1,9 @@
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import {
+  CommsCredentialCoordinatorError,
   getMicrosoftDraftForUser,
   MicrosoftDraftError,
+  selectUserMicrosoftConnection,
   verifyToolApprovalProof,
 } from '@nessie/team-admin'
 import type { PrismaClient } from '@prisma/client'
@@ -9,6 +11,7 @@ import { z } from 'zod'
 
 import { resolveWorkerAtRestKeyRing } from '../../at-rest-key-ring.js'
 import { effectiveUserIdOfActor, resolveRunTeamId } from '../pa-tools/access.js'
+import { M365DirectSendSchema, type M365SendInput } from '../pa-tools/m365-send-input.js'
 import type { BuiltinToolRuntimeContext } from '../tool-types.js'
 import { hashJsonValue } from '../tool-util.js'
 import { sourcesBeyondOutsideRecipient } from './disclosure-basis.js'
@@ -28,21 +31,10 @@ const FrozenDraftSendSchema = z.object({
   }).strict(),
 }).strict()
 
-const FrozenDirectSendSchema = z.object({
+const FrozenDirectSendSchema = M365DirectSendSchema.extend({
   mode: z.literal('direct'),
-  accountId: z.string().uuid().optional(),
-  attachmentIds: z.array(z.string()).optional(),
-  documentIds: z.array(z.string()).optional(),
-  forwardedAttachments: z.array(z.unknown()).optional(),
-  bcc: z.array(z.string()).optional(),
-  body: z.string(),
-  cc: z.array(z.string()).optional(),
-  format: z.enum(['plain', 'rich']).optional(),
-  inReplyTo: z.string().optional(),
-  replyToThreadId: z.string().optional(),
-  subject: z.string(),
-  to: z.array(z.string()).min(1),
-}).passthrough()
+  accountId: z.string().uuid(),
+}).strict()
 
 export const FrozenM365SendArgsSchema = z.discriminatedUnion('mode', [
   FrozenDraftSendSchema,
@@ -82,6 +74,27 @@ const hasTwoKeyMicrosoftAccess = async (
   },
   select: { id: true },
 }))
+
+/** Pin an implicit mailbox too. The only eligible account can change while the card is pending. */
+const directSendArgs = async (
+  prisma: PrismaClient, context: RunContext, actorContext: AuthorizedActionContext,
+  userId: string, args: Record<string, unknown>,
+) => {
+  const parsed = M365DirectSendSchema.safeParse(args)
+  if (!parsed.success) throw new M365ApprovalResumeError()
+  try {
+    const accountId = parsed.data.accountId ?? (await selectUserMicrosoftConnection(prisma, {
+      capabilityId: 'mail.send',
+      organizationId: context.channel.organizationId,
+      teamId: resolveRunTeamId({ actorContext, channel: context.channel }),
+      userId,
+    })).id
+    return { ...parsed.data, accountId, mode: 'direct' as const }
+  } catch (error) {
+    if (error instanceof CommsCredentialCoordinatorError) throw new M365ApprovalResumeError()
+    throw error
+  }
+}
 
 /** Freeze a Microsoft 365 draft or direct compose payload at the approval boundary. */
 export const freezeM365SendApproval = async (
@@ -133,10 +146,8 @@ export const freezeM365SendApproval = async (
     }
   }
 
-  const parsedDirect = FrozenDirectSendSchema.safeParse({ mode: 'direct', ...args })
-  if (!parsedDirect.success) throw new M365ApprovalResumeError()
   return {
-    args: parsedDirect.data,
+    args: await directSendArgs(prisma, context, actorContext, userId, args),
     contextExtra: { externalDisclosureSources: externalDisclosureSources(context, userId) },
   }
 }
@@ -183,6 +194,9 @@ export const resolveFrozenM365SendApproval = async (
     ) {
       throw new M365ApprovalResumeError()
     }
+  } else {
+    const requested = await directSendArgs(prisma, context, actorContext, userId, args)
+    if (hashJsonValue(requested) !== hashJsonValue(value)) throw new M365ApprovalResumeError()
   }
   const verified = await verifyToolApprovalProof(prisma, {
     approvalId: approval.approvalId,
@@ -213,7 +227,7 @@ export const resolveFrozenM365SendApproval = async (
 
 export const hasConsumedM365SendApproval = async (
   context: BuiltinToolRuntimeContext,
-  input: { connectionId: string; draftId?: string; expectedFingerprint?: string },
+  input: { connectionId: string; args: M365SendInput },
   ownerUserId: string,
 ): Promise<boolean> => {
   const proof = context.actorContext.approval
@@ -238,12 +252,14 @@ export const hasConsumedM365SendApproval = async (
   const value = frozen.data.args
   if (hashJsonValue(value) !== row.argsHash) return false
   if (value.mode === 'draft') {
-    if (value.connectionId !== input.connectionId || value.draftId !== input.draftId
-      || (input.expectedFingerprint && value.expectedFingerprint !== input.expectedFingerprint)) {
+    if (value.connectionId !== input.connectionId || value.draftId !== input.args.draftId
+      || value.expectedFingerprint !== input.args.expectedFingerprint) {
       return false
     }
-  } else if (value.accountId && value.accountId !== input.connectionId) {
-    return false
+  } else {
+    const direct = FrozenDirectSendSchema.safeParse({ mode: 'direct', ...input.args })
+    if (!direct.success || direct.data.accountId !== input.connectionId
+      || hashJsonValue(direct.data) !== row.argsHash) return false
   }
   const run = await context.prisma.run.findUnique({
     where: { id: context.run.id },

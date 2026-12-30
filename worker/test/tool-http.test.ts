@@ -37,8 +37,7 @@ test('runHttpTool injects bearer auth and forwards JSON body', async () => {
   assert.equal(calls.length, 1)
   const call = calls[0]!
   assert.equal(call.init.method, 'POST')
-  const headers = call.init.headers as Record<string, string>
-  assert.equal(headers.Authorization, 'Bearer sek')
+  assert.equal(new Headers(call.init.headers).get('Authorization'), 'Bearer sek')
   assert.equal(call.init.body, JSON.stringify({ hello: 'world' }))
 })
 
@@ -54,8 +53,7 @@ test('runHttpTool injects apiKey auth with custom header and prefix', async () =
     secret: 'abc',
     fetchImpl,
   })
-  const headers = calls[0]!.init.headers as Record<string, string>
-  assert.equal(headers['X-Custom'], 'Key abc')
+  assert.equal(new Headers(calls[0]!.init.headers).get('X-Custom'), 'Key abc')
 })
 
 test('runHttpTool skips auth header when no secret is provided', async () => {
@@ -70,8 +68,7 @@ test('runHttpTool skips auth header when no secret is provided', async () => {
     secret: null,
     fetchImpl,
   })
-  const headers = calls[0]!.init.headers as Record<string, string>
-  assert.equal(headers['X-API-Key'], undefined)
+  assert.equal(new Headers(calls[0]!.init.headers).has('X-API-Key'), false)
 })
 
 test('runHttpTool omits body for GET requests even when args are provided', async () => {
