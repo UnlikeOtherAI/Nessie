@@ -4,6 +4,7 @@ import { matchesArchiveDelivery, matchesRotatedArchiveDelivery, ticketLaunchGran
 import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
 import { reconciliationWork } from '../control/ticket-work-eligibility.js'
 import { sameRepository } from './dev-ticket-import.js'
+import { writerPullRequestUrl } from './repository-feedback-changes.js'
 import { digest } from './dev-ticket-workspace.js'
 import { endedWriter, isShutdownArchivedBeforeObservation, readWriter, type TicketWriter,
   WriterWithdrawn } from './dev-ticket-writer.js'
@@ -175,17 +176,19 @@ export async function rotatedMergedReadAuthority(
   if (!rotated) throw denied()
   const work = await reconciliationWork(db, writer)
   if (!work?.triggerId) throw denied()
-  const [proof] = await db.$queryRaw<{ triggerId: string; launchRevision: string; createdAt: Date }[]>`
-    SELECT w.trigger_id AS "triggerId", q.launch_revision AS "launchRevision", d.created_at AS "createdAt"
+  const [proof] = await db.$queryRaw<{
+    triggerId: string; launchRevision: string; createdAt: Date; pullRequestUrl: string | null; confirmedMerged: boolean
+  }[]>`
+    SELECT w.trigger_id AS "triggerId", q.launch_revision AS "launchRevision", d.created_at AS "createdAt",
+      w.pull_request_url AS "pullRequestUrl",
+      (d.feedback_state->>'status' = 'confirmed'
+        AND upper(COALESCE(d.feedback_state#>>'{snapshot,state}', '')) = 'MERGED') AS "confirmedMerged"
     FROM dev_ticket_writers d
     JOIN agent_ticket_work w ON w.id = d.work_id AND w.agent_id = d.agent_id AND w.task_id = d.task_id
       AND w.project_id = d.project_id AND w.organization_id = d.organization_id AND w.status = 'active'
       AND w.trigger_id = ${work.triggerId}::uuid
       AND w.ended_at IS NULL AND w.delivery_receipt->>'hold' IS NULL AND w.delivery_receipt->>'deliveryPolicy' IS NULL
       AND upper(COALESCE(w.last_pr_state, '')) = 'MERGED'
-      AND (w.pull_request_url ~ ('/' || d.pr_number::text || '([/?#]|$)')
-        OR (d.feedback_state->>'status' = 'confirmed'
-          AND upper(COALESCE(d.feedback_state#>>'{snapshot,state}', '')) = 'MERGED'))
     JOIN runs r ON r.id = ${link.runId}::uuid AND r.ticket_work_id = w.id AND r.agent_id = w.agent_id
       AND r.trigger_id = w.trigger_id AND r.thread_id = w.thread_id
     JOIN agent_trigger_deliveries q ON q.id = r.trigger_delivery_id AND q.trigger_id = w.trigger_id
@@ -197,10 +200,12 @@ export async function rotatedMergedReadAuthority(
         SELECT 1 FROM dev_ticket_writers later
         WHERE later.work_id = d.work_id AND later.created_at > d.created_at AND later.id <> d.id
           AND later.source = 't3' AND later.work_unit_id IS NULL
-          AND later.session_id IS NOT NULL AND later.last_run_id IS NOT NULL
       )
     LIMIT 1`
-  if (!proof || !await matchesRotatedArchiveDelivery(db, writer, writer.intent.instanceId, proof)) throw denied()
+  const urlMatches = Boolean(proof?.pullRequestUrl
+    && proof.pullRequestUrl.toLowerCase() === writerPullRequestUrl(writer).toLowerCase())
+  if (!proof || (!urlMatches && !proof.confirmedMerged)
+    || !await matchesRotatedArchiveDelivery(db, writer, writer.intent.instanceId, proof)) throw denied()
   return { writer, link, archiveOnly: true, awaitingAnswer: !!work.awaitingAnswerAt }
 }
 
@@ -215,7 +220,12 @@ export async function authorizeEndedMergedHostRead(
     return { allowGrantRotation: false }
   } catch (error) {
     if (!(error instanceof WriterWithdrawn)) throw error
-    await rotatedMergedReadAuthority(db, writer, link)
-    return { allowGrantRotation: true }
+    try {
+      await rotatedMergedReadAuthority(db, writer, link)
+      return { allowGrantRotation: true }
+    } catch (fallbackError) {
+      if (fallbackError instanceof WriterWithdrawn) throw error
+      throw fallbackError
+    }
   }
 }

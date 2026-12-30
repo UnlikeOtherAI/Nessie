@@ -69,7 +69,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   let followUpMerged = false
   let openBranch = false
   let onBranch: (() => void) | undefined
-  let verified = false
+  let verified = false, markerOverride: string | null = null
   let onBase = true
   const updatedAt = new Date().toISOString()
   const host: Request = async (path, post) => {
@@ -101,9 +101,9 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     const number = Number(rest.slice('/pulls/'.length))
     assert.ok([20, 23, 24].includes(number))
     const merged = number !== 24 || followUpMerged
-    return { number, html_url: url(number), user: { login }, body: verified ? pullRequestMarker(writer) : 'no marker',
-      state: merged ? 'closed' : 'open', merged, merge_commit_sha: merged ? head : null,
-      base: { repo, ref: 'main', sha: tip },
+    const body = markerOverride ?? (verified ? pullRequestMarker(writer) : 'no marker')
+    return { number, html_url: url(number), user: { login }, body, state: merged ? 'closed' : 'open', merged,
+      merge_commit_sha: merged ? head : null, base: { repo, ref: 'main', sha: tip },
       head: { repo, ref: writer.branch, sha: number !== 24 ? head : merged ? final : later },
       updated_at: updatedAt }
   }
@@ -219,7 +219,8 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     return
   }
   const old = { url: 'https://github.com/acme/app/pull/20', state: 'open' }
-  await checkRetiredSessions(ctx, writer, a, source, tool, routes, value => { openBranch = value }, link, b)
+  await checkRetiredSessions(ctx, writer, a, source, tool, routes, value => { openBranch = value }, link, b,
+    value => { markerOverride = value })
   assert.equal(source.settled, false)
   source.pullRequests = [link(20), old]
   await assert.rejects(claim(), /ownership/)

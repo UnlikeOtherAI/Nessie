@@ -16,7 +16,7 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   a: ReturnType<typeof createMockHost>, source: MockThread,
   tool: (name: string, args: object, routes?: WorkspaceReader) => Promise<unknown>,
   routes: WorkspaceReader, openBranch: (open: boolean) => void, link: (n: number) => { url: string },
-  b: ReturnType<typeof createMockHost>) {
+  b: ReturnType<typeof createMockHost>, setMarker: (value: string | null) => void) {
   const db = ctx.prisma
   const { organizationId, projectId, taskId, teamId, agentId, workId, id: sessionId } = writer
   const { environmentId } = writer.intent
@@ -89,7 +89,7 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   assert.equal((await oldStatus())?.settled, true)
   assert.doesNotMatch(await oldCheck(), /archived without settlement/)
   await checkLegacyRetirement(ctx, writer, writerAt, retiredId, a, source, tool, routes, openBranch)
-  await checkTransferredArchiveRetirement(ctx, writer, writerAt, a, b, source, tool, routes, openBranch)
+  await checkTransferredArchiveRetirement(ctx, writer, writerAt, a, b, source, tool, routes, openBranch, setMarker)
 }
 
 async function checkLegacyRetirement(ctx: BuiltinToolRuntimeContext, writer: TicketWriter, writerAt: Date,

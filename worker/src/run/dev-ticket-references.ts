@@ -114,6 +114,7 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
           notice: (mergedReadOnly
             ? 'Merged session from an earlier trigger revision. No transcript access; '
               + 'GitHub mergedEvidence and pullRequest verification remain available.'
+              + (observed?.settled ? '' : ' Ask the owner to settle it in T3 Code if still unsettled.')
             : archive?.awaitingAnswer
               ? 'Earlier archived session. Await the open answer before requesting settlement.'
               : 'Archived session. No transcript access. Verify the replacement and any holds before settlement.')

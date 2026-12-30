@@ -50,12 +50,14 @@ settlement receipts, both `dev_thread_read({ references: true })` and settlement
 
 ## Verifying merged sessions after a trigger-authority rotation
 
-When a released, withdrawn ticket writer already landed its PR (`lastPrState = 'MERGED'` matching
-the writer's PR or confirmed merged feedback, with no later ticket writer superseding it) and the
-trigger's launch authority later rotates, the session remains visible as read-only (`statusOnly`,
+When a released, withdrawn ticket writer already landed its PR (`lastPrState = 'MERGED'` with
+either an exact `writerPullRequestUrl` match or confirmed merged feedback on that writer, and no
+later non-unit ticket writer row — including a reservation — superseding it) and the trigger's
+launch authority later rotates, the session remains visible as read-only (`statusOnly`,
 `archiveOnly`) in `dev_thread_read({ references: true })` and supports GitHub-only read verification
 (`mergedEvidence: true`, `pullRequest: true`, and read-only `dev_thread_publish` with `merged: true`)
 as long as the assignment stays active (`in_progress`/`review`, no hold or delivery policy), the
 delivered launch run is proven on the prior trigger revision, and the Computer's live descriptor grant
 has not changed since launch. T3 transcript reads, `imports: true`, `transfers: true`, and all T3
-organize or mutation tools remain refused.
+organize or mutation tools remain refused (if still unsettled, the notice tells the agent to ask the
+owner to settle it in T3 Code).
