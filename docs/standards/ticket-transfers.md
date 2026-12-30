@@ -30,11 +30,13 @@ the live grant, the ticket assignment, goal pauses and pending delivery decision
 For each action reserve the exact step before dispatch. Recheck the source and destination under
 lock. Temporarily unarchive an archived source to settle it, then restore the archive. Leave a
 visible source visible. Read back the result before recording confirmation. After an ambiguous
-reply, continue only from a proven later step; if the immediate re-read still shows the same
-unconfirmed step, report an unconfirmed T3 change (keeping the one-shot reservation intact)
-instead of falsely claiming a human reversal. Never repeat the same action or undo a reopening.
-T3 organize calls allow 15 seconds per single action (6 seconds per group-move step) and 8 seconds
-for pre/post-change reads so busy hosts do not abort mid-commit inside the 30-second lock window.
+reply or post-dispatch transaction timeout, continue only from a proven later step; if the
+immediate re-read still shows the same unconfirmed step, report an unconfirmed T3 change (keeping
+the one-shot reservation intact) instead of falsely claiming a human reversal. Never repeat the
+same action or undo a reopening. T3 organize calls allow 15 seconds per single action (6 seconds
+per group-move step) and pre/post-change reads in organize paths allow 8 seconds (transfer source
+verification reads stay 4 seconds, with the transfer dispatch lock window scaled to the source
+count) so busy hosts do not abort mid-commit inside their lock transactions.
 
 ## Settling archived predecessors after a verified PR transfer
 

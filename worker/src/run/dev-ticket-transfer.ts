@@ -13,7 +13,7 @@ import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 type Tx = Prisma.TransactionClient
 type Attempt = NonNullable<TransferCandidate['saved']>
-const options = { timeout: 30_000 }
+const txOptions = (count: number) => ({ timeout: Math.min(120_000, 30_000 + Math.max(0, count - 1) * 10_000) })
 const needsDecision = 'Read transfers:true again. A prior step may have been reversed. Do not repeat it.'
 
 type UnconfirmedStep = { requestKey: string; step: RetirementStep }
@@ -131,7 +131,7 @@ export async function settleTransfer(ctx: BuiltinToolRuntimeContext, deps: Disco
         })
         return { sessionId: writer.id, action: 'settle', transferRef: fresh.transferRef,
           settled: true, archived: fresh.page.thread.archived, confirmedAt }
-      }, options)
+      }, txOptions(sources.length))
     }
     if (i === retirementSteps.length) throw transferChanged()
     const reserved = { id: randomUUID(), key: c.key, step, restoreArchive, sha: c.target.sha }
@@ -139,14 +139,14 @@ export async function settleTransfer(ctx: BuiltinToolRuntimeContext, deps: Disco
       const fresh = await locked(tx, ctx, deps, c, sources)
       if (fresh.saved?.id !== c.saved?.id) throw transferChanged()
       await save(tx, fresh, reserved)
-    }, options)
+    }, txOptions(sources.length))
     const outcome = await dispatchRetirement(db, step, async tx => {
       const fresh = await locked(tx, ctx, deps, c, sources)
       if (fresh.saved?.id !== reserved.id) throw transferChanged()
       const { threadId, projectId } = fresh.page.thread
       return { client: fresh.client, page: fresh.page,
         link: { ...fresh.link, threadId, remoteProjectId: projectId } }
-    }, () => save(db, { ...c, saved: reserved }, c.saved))
+    }, () => save(db, { ...c, saved: reserved }, c.saved), txOptions(sources.length).timeout)
     unconfirmed = outcome === 'unknown' ? { requestKey: c.requestKey, step } : undefined
   }
   throw transferChanged()

@@ -3,7 +3,7 @@
   "audience": "internal",
   "title": "Prevent premature T3 organize timeouts and false reversal errors during retirement",
   "changes": [
-    "Raise DevT3Client organizeThread timeouts to 15s (6s per group-move step) and pre/post-change read timeouts to 8s (with a 15s readT3AfterChange transaction window) so busy T3 hosts do not abort unarchive, settle, or archive commands mid-commit.",
-    "Report an unconfirmed T3 change instead of falsely claiming a human reversal when a retirement step returns an ambiguous unknown reply and the immediate re-read has not yet advanced, while preserving the one-shot reservation."
+    "Raise DevT3Client organizeThread timeouts to 15s (6s per group-move step), pre/post-change organize read timeouts to 8s, and lock transaction windows on project-group join, settled-move rebind, and multi-source transfer retirement so busy T3 hosts do not abort mid-commit or expire lock transactions.",
+    "Report an unconfirmed T3 change instead of falsely claiming a human reversal when a retirement step returns an ambiguous unknown reply or post-dispatch transaction expiry and the immediate re-read has not yet advanced, while preserving the one-shot reservation."
   ]
 }

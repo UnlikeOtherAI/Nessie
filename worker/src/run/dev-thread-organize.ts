@@ -171,7 +171,7 @@ export async function runDevThreadOrganize(name: string, raw: unknown, ctx: Buil
     // Asking for a group with the project's name means the project's group, not a second one that looks the same.
     ...(requested.action === 'create_group' ? [await projectT3Group(tx, link)] : [])])
     return { placed: {}, input, failure: await applyDevT3Organize(client, input, page, policy.link) }
-  }, { timeout: 30_000 })
+  }, { timeout: project ? 50_000 : 30_000 })
   if (!input) return { sessionId, action: 'project' as const, ...placed }
   // T3 Code lists the group tool also to a connection that may not use it, or not on this thread.
   if (project && failure && groupsUnavailable(failure)) return unavailable(failure)

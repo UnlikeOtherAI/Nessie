@@ -188,7 +188,7 @@ export async function rebindTicketSession(
       await target.recordSettledMove(tx, freshWriter, freshLink)
     }
     return { writer: freshWriter, link: freshLink }
-  }, { timeout: 30_000 })
+  }, { timeout: target.recordSettledMove ? 45_000 : 30_000 })
 }
 
 export type HandedOffResult = {
