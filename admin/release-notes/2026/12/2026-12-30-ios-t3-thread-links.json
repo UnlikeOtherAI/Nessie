@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Follow a coding agent into another thread",
+  "changes": [
+    "Tap the agent count in a coding session to see who is working. Tap a name to open the thread, then go Back to your draft.",
+    "Tap a tool call to read its output. The arrow beside a thread read opens the linked conversation.",
+    "Choose Computers from the + menu to open a session on another computer. The model picker uses that computer’s T3 Code favourites when it shares its model catalogue."
+  ]
+}

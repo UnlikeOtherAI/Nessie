@@ -1,10 +1,10 @@
 import {
-  absoluteFilePathMatches, extractInlineCodeSpans, extractMarkdownLinkHrefs, inlineCodeFileLinkRegexFor,
-  isInlineCodeFileLink, resolveMarkdownLinkPresentation, safeDecodeURIComponent,
+  absoluteFilePathMatches, bareThreadLinks, extractInlineCodeSpans, extractMarkdownLinkHrefs,
+  inlineCodeFileLinkRegexFor, isInlineCodeFileLink, resolveMarkdownLinkPresentation, safeDecodeURIComponent,
 } from '../upstream/t3.js'
 
-/** A file named in a message, drawn as its icon and a short name. `bare` stands in the text without a link or code. */
-export type PathChip = { readonly label: string; readonly icon: string; readonly bare?: true }
+/** Files become chips. A bare thread URL carries its own link instead, only inside a plain text run. */
+export type PathChip = { readonly label: string; readonly icon: string; readonly bare?: true; readonly thread?: true }
 /** Keyed by the link's address without its escapes, or by the code or the words that name the file. */
 export type Paths = Readonly<Record<string, PathChip>>
 
@@ -28,6 +28,9 @@ export const pathsIn = (markdown: string): Named => {
   // A link's own address is not words in the text.
   for (const { href, path } of absoluteFilePathMatches(markdown)) {
     if (!found.has(safeDecodeURIComponent(path))) add(path, href, true)
+  }
+  for (const href of bareThreadLinks(markdown)) {
+    found.set(href, { label: href, icon: 'message', bare: true, thread: true })
   }
   return found.size ? { paths: Object.fromEntries(found) } : {}
 }

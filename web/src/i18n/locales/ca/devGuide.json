@@ -9,7 +9,6 @@
       "A Dev, obriu Treball i trieu Fluxos de treball. Comenceu amb una plantilla o un llenç buit. Toqueu un pas per editar-lo. Deseu l’esborrany i publiqueu una versió. Editeu el pla del tiquet a les dependències.",
       "Obre <strong>Dev</strong> a la barra lateral principal, sota <strong>Projects</strong> (Projectes). S’obre a <strong>Work</strong> (Feina).",
       "El menú de Dev té set pàgines, <strong>Work</strong>, <strong>Machines</strong>, <strong>Sessions</strong>, <strong>Builderella</strong>, <strong>Failing CI</strong>, <strong>DeepTest</strong> i <strong>Preferències de models</strong>, i després <strong>Et necessita</strong> i <strong>Tickets en curs</strong>, amb una fila per ticket. Les teves sessions de T3 Code són sota <strong>T3 Sessions</strong>; prem-la per obrir o tancar la llista.",
-      "A iOS i Android, obre Dev i toca <strong>Sessions</strong>, sota <strong>Machines</strong>. La llista i cada sessió es veuen com a T3 Code. Cerca o filtra per ordinador o projecte, i llisca una fila o mantén-la premuda per organitzar-la. Dins d’una sessió, la feina acabada es plega en una línia i les crides a eines queden amagades fins que les toques. Toca el model sota el missatge per canviar-lo, marcar preferits o ajustar-ne les opcions. Els preferits i les opcions necessiten l’última versió de Nessie Computer. Mentre l’agent treballa, Envia el reorienta. Mantén premut Envia per posar el missatge a la cua del torn següent.",
       "La pàgina d’una màquina s’obre des de la seva fila a <strong>Machines</strong>. Té les pestanyes <strong>Monitor</strong> (Monitoratge), <strong>Computer sessions</strong> (Sessions d’ordinadors) i <strong>Availability</strong> (Disponibilitat), i <strong>Pause all work</strong> (Posa en pausa tota la feina) a dalt. <strong>Monitor</strong> mostra en un gràfic l’ús del processador i de la gràfica durant els últims 60 segons; a les aplicacions per a telèfon i tauleta, toca el gràfic per llegir un moment concret.",
       "Si no funciona l’enllaç a un ordinador, torneu a la llista de màquines i seleccioneu-lo des d’allà."
     ]
@@ -21,6 +20,12 @@
       "Un agent treballa els tiquets, per exemple un agent CTO amb un flux de treball de tiquets. <development>Desenvolupament</development> explica com configurar-lo.",
       "Perquè els agents treballin a través de T3 Code, cada desenvolupador connecta el seu propi T3 Code. Consulta <connect>Connecta T3 Code</connect> més avall."
     ]
+  },
+  "sessions": {
+    "title": "Sessions de T3 Code",
+    "read": "A iOS i Android, obre Dev i toca <strong>Sessions</strong>, sota <strong>Machines</strong>. La llista i cada sessió es veuen com a T3 Code. Cerca o filtra per ordinador o projecte, i llisca una fila o mantén-la premuda per organitzar-la. Dins d’una sessió, la feina acabada es plega en una línia i les crides a eines queden amagades fins que les toques. Toca el model sota el missatge per canviar-lo, marcar preferits o ajustar-ne les opcions. Els preferits i les opcions necessiten l’última versió de Nessie Computer. Mentre l’agent treballa, Envia el reorienta. Mantén premut Envia per posar el missatge a la cua del torn següent.",
+    "follow": "Toca el nombre d’agents i tria un fil. La fletxa al costat d’una crida a una eina obre el fil que ha llegit l’eina. Amb Enrere tornes a l’esborrany. Per obrir una sessió en un altre ordinador, toca + i tria Ordinadors. Els models preferits se sincronitzen amb T3 Code a l’ordinador on s’executa la sessió.",
+    "latest": "Desplaça’t cap amunt per veure missatges anteriors. Per tornar a l’última resposta, toca la fletxa avall."
   },
   "t3": {
     "title": "Què és T3 Code",
@@ -58,7 +63,7 @@
       "Si una sessió t’espera, un avís a dalt ho diu. En una sessió de T3 Code, prem <strong>Answer in T3 Code</strong> (Respon a T3 Code) i respon-hi allà. En una sessió de Nessie Computer, prem <strong>Answer it</strong> (Respon) per respondre a la seva pàgina de Dev.",
       "A <strong>Working on it</strong>, cada fila és una sessió de programació: una <strong>Main session</strong> (Sessió principal), una <strong>Review session</strong> (Sessió de revisió) o una <strong>Helper session</strong> (Sessió auxiliar), amb l’estat, la màquina i el model.",
       "Obre una sessió de T3 Code per llegir què ha fet: les teves instruccions, els missatges de l’agent i cada eina que ha executat, amb <strong>Show output</strong> (Mostra la sortida) per al resultat. Desplaceu-vos cap amunt a la sessió de T3 Code per carregar automàticament els missatges anteriors.",
-      "Per respondre a la sessió o canviar-ne el rumb, prem <strong>Open in T3 Code</strong>.",
+      "Per respondre a la sessió o canviar-ne el rumb, prem <strong>Open in T3 Code</strong>. A iOS i Android també pots obrir la sessió des del registre del tiquet si hi tens accés en aquell ordinador.",
       "<strong>Tokens used</strong> (Tokens utilitzats) mostra què ha llegit i escrit cada model a les sessions de T3 Code d’aquest tiquet, i quantes execucions han fallat o s’han reiniciat. «At least» (almenys) vol dir que una part de l’ús no s’ha comunicat. Per tenir xifres cal un Nessie Computer actualitzat a la màquina que executa T3 Code. La secció separa els <strong>agents de Nessie</strong> (indicant què factura Nessie respecte a subscripcions personals o equips locals) dels <strong>entorns externs de programació</strong> (sessions de T3 Code i els seus subagents delegats, per proveïdor i model, no facturats per Nessie).",
       "<strong>What happened</strong> (Què ha passat), a baix, llista els esdeveniments del tiquet, els més nous primer. <strong>Open ticket</strong> (Obre el tiquet) i <strong>Open work conversation</strong> (Obre la conversa de feina), a dalt, et porten al tiquet al seu tauler i a la conversa de l’agent sobre ell."
     ],

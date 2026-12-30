@@ -9,7 +9,6 @@
       "Te Dev, hapni Punën dhe zgjidhni Rrjedhat e punës. Nisni me një shabllon ose kanavacë bosh. Prekni një hap për ta ndryshuar. Ruani draftin dhe publikoni një version. Ndryshoni planin e kërkesës te varësitë e saj.",
       "Hapni <strong>Dev</strong> në shiritin kryesor anësor, poshtë <strong>Projektet</strong>. Hapet te <strong>Puna</strong>.",
       "Menyja e Dev ka shtatë faqe: <strong>Puna</strong>, <strong>Makinat</strong>, <strong>Seancat</strong>, <strong>Builderella</strong>, <strong>CI që dështon</strong>, <strong>DeepTest</strong> dhe <strong>Preferencat e modeleve</strong>. Më pas vijnë <strong>Ka nevojë për ju</strong> dhe <strong>Tiketa në punë</strong>, me një rresht për çdo tiketë. Seancat tuaja të T3 Code janë nën <strong>T3 Sessions</strong>; shtypeni për të hapur ose mbyllur listën.",
-      "Në iOS dhe Android, hap Dev dhe prek <strong>Seancat</strong>, poshtë <strong>Makinat</strong>. Lista dhe çdo seancë duken si në T3 Code. Kërko ose filtro sipas kompjuterit apo projektit, dhe rrëshqit një rresht ose mbaje shtypur për ta organizuar. Brenda një seance, puna e përfunduar paloset në një rresht dhe thirrjet e mjeteve mbeten të fshehura derisa t’i prekësh. Prek modelin poshtë mesazhit për ta ndryshuar, për të shënuar të preferuarat ose për të caktuar opsionet e tij. Të preferuarat dhe opsionet kërkojnë versionin më të ri të Nessie Computer. Ndërsa agjenti punon, Dërgo e drejton. Mbaj shtypur Dërgo për ta vënë mesazhin në radhë për turnin tjetër.",
       "Faqja e një makine hapet nga rreshti i saj te <strong>Makinat</strong>. Ka skedat <strong>Monitorimi</strong>, <strong>Seancat e kompjuterit</strong> dhe <strong>Disponueshmëria</strong>, si dhe <strong>Pauzo gjithë punën</strong> në krye. <strong>Monitorimi</strong> tregon në grafik përdorimin e procesorit dhe të kartës grafike gjatë 60 sekondave të fundit; në aplikacionet për telefon e tablet, prekni grafikun për të lexuar një çast të caktuar.",
       "Nëse lidhja për një kompjuter nuk funksionon, kthehuni te lista e makinerive dhe zgjidhni kompjuterin atje."
     ]
@@ -21,6 +20,12 @@
       "Një agjent punon bileta, për shembull një agjent CTO me rrjedhë pune për biletat. <development>Zhvillimi</development> shpjegon si ta konfiguroni.",
       "Që agjentët të punojnë përmes T3 Code, çdo zhvillues lidh T3 Code-in e vet. Shihni <connect>Lidhni T3 Code</connect> më poshtë."
     ]
+  },
+  "sessions": {
+    "title": "Sesionet e T3 Code",
+    "read": "Në iOS dhe Android, hap Dev dhe prek <strong>Seancat</strong>, poshtë <strong>Makinat</strong>. Lista dhe çdo seancë duken si në T3 Code. Kërko ose filtro sipas kompjuterit apo projektit, dhe rrëshqit një rresht ose mbaje shtypur për ta organizuar. Brenda një seance, puna e përfunduar paloset në një rresht dhe thirrjet e mjeteve mbeten të fshehura derisa t’i prekësh. Prek modelin poshtë mesazhit për ta ndryshuar, për të shënuar të preferuarat ose për të caktuar opsionet e tij. Të preferuarat dhe opsionet kërkojnë versionin më të ri të Nessie Computer. Ndërsa agjenti punon, Dërgo e drejton. Mbaj shtypur Dërgo për ta vënë mesazhin në radhë për turnin tjetër.",
+    "follow": "Prekni numrin e agjentëve dhe zgjidhni një bisedë. Shigjeta pranë thirrjes së një mjeti hap bisedën që lexoi mjeti. Me butonin Prapa ktheheni te drafti. Për të hapur një sesion në një kompjuter tjetër, prekni + dhe zgjidhni Kompjuterët. Modelet e preferuara sinkronizohen me T3 Code në kompjuterin ku po zhvillohet sesioni.",
+    "latest": "Lëvizni lart për të lexuar mesazhet e mëparshme. Prekni shigjetën poshtë për t’u kthyer te përgjigjja më e fundit."
   },
   "t3": {
     "title": "Çfarë është T3 Code",
@@ -58,7 +63,7 @@
       "Nëse një seancë po ju pret, një njoftim në krye e thotë këtë. Për një seancë T3 Code, shtypni <strong>Përgjigju në T3 Code</strong> dhe përgjigjuni aty. Për një seancë Nessie Computer, shtypni <strong>Përgjigju</strong> për t’iu përgjigjur në faqen e saj te Dev.",
       "Te <strong>Punojnë me të</strong>, çdo rresht është një seancë kodimi: <strong>Seanca kryesore</strong>, <strong>Seanca e rishikimit</strong> ose <strong>Seanca ndihmëse</strong>, me gjendjen, makinën dhe modelin.",
       "Hapni një seancë T3 Code për të lexuar çfarë bëri: udhëzimet tuaja, mesazhet e agjentit dhe çdo mjet që ekzekutoi, me <strong>Shfaq daljen</strong> për rezultatin. Lëvizni lart në një sesion të T3 Code që mesazhet më të vjetra të ngarkohen automatikisht.",
-      "Për t’iu përgjigjur seancës ose për t’i ndryshuar drejtimin, shtypni <strong>Hap në T3 Code</strong>.",
+      "Për t’iu përgjigjur seancës ose për t’i ndryshuar drejtimin, shtypni <strong>Hap në T3 Code</strong>. Në iOS dhe Android mund ta hapni sesionin edhe drejtpërdrejt nga regjistri i kërkesës, nëse keni qasje në atë sesion në atë kompjuter.",
       "<strong>Tokenët e përdorur</strong> tregon çfarë lexoi dhe shkroi çdo model në seancat T3 Code të kësaj bilete dhe sa ekzekutime dështuan ose u rinisën. “Të paktën” do të thotë se një pjesë e përdorimit nuk u raportua. Për shifrat duhet një Nessie Computer i përditësuar në makinën ku punon T3 Code. Ndan <strong>agjentët e Nessie</strong> (duke shënuar çfarë faturon Nessie kundrejt abonimeve personale ose kompjuterëve lokalë) nga <strong>mjetet e jashtme të kodimit</strong> (sesionet T3 Code dhe nënagjentët e tyre të deleguar, sipas ofruesit dhe modelit, të pafaturuara nga Nessie).",
       "<strong>Çfarë ndodhi</strong> në fund rendit ngjarjet e biletës, më të rejat të parat. <strong>Hap biletën</strong> dhe <strong>Hap bisedën e punës</strong> në krye ju çojnë te bileta në tabelën e saj dhe te biseda e agjentit për të."
     ],

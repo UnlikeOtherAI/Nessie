@@ -49,14 +49,14 @@ import java.text.DateFormat
 
 /** One line of a session. There is one view for each kind of row T3's rules name. */
 @Composable
-internal fun T3RowView(row: T3Row, labels: T3Labels, model: T3SessionModel, openThread: (String) -> Unit) {
+internal fun T3RowView(row: T3Row, labels: T3Labels, model: T3SessionModel) {
     when (row.kind) {
         "user" -> T3UserMessage(row, labels, model)
-        "agent" -> T3AgentMessage(row, labels, model, openThread)
+        "agent" -> T3AgentMessage(row, labels, model)
         "assistant" -> T3Reply(row, labels, model)
         "fold" -> T3Fold(row, model)
         "tools" -> T3ToolGroup(row, model)
-        "list" -> T3WorkList(row, model, openThread)
+        "list" -> T3WorkList(row, model)
         "work" -> T3WorkRow(row, row.id, model)
         "plan" -> Column(Modifier.padding(vertical = 8.dp).fillMaxWidth()
             .background(T3Ink.Card.color, RoundedCornerShape(16.dp))
@@ -202,7 +202,8 @@ internal fun T3CopyButton(text: String, labels: T3Labels) {
 
 /** Another agent's message, or a scheduled one: closed to one line until it is pressed. */
 @Composable
-private fun T3AgentMessage(row: T3Row, labels: T3Labels, model: T3SessionModel, openThread: (String) -> Unit) {
+private fun T3AgentMessage(row: T3Row, labels: T3Labels, model: T3SessionModel) {
+    val openThread = LocalT3Navigation.current.open
     var open by rememberSaveable(row.id) { mutableStateOf(false) }
     Column(Modifier.padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp))
         .background(T3Ink.Bubble.color)) {

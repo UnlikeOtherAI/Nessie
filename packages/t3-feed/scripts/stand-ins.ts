@@ -95,8 +95,8 @@ export const mSource = (message: unknown): string => fill(message)
 /* Schema packages: ids are plain strings and dates stay the ISO text that arrived. */
 const plain = { make: <T>(value: T): T => value, makeUnsafe: <T>(value: T): T => value }
 export const RunId = plain
-export const ThreadId = plain
-export const EnvironmentId = plain
+export const ThreadId = { ...plain }
+export const EnvironmentId = { ...plain }
 export const MessageId = plain
 export const TurnItemId = plain
 export const ProviderInstanceId = plain
@@ -107,8 +107,12 @@ export const defaultInstanceIdForDriver = (driver: string): string => driver
 export const formatIso = (value: unknown): string => String(value)
 export const makeUnsafe = <T>(value: T): T => value
 export const isLessThan = (left: unknown, right: unknown): boolean => toEpochMillis(left) < toEpochMillis(right)
-/** Nothing is decoded here: a value kept in an older shape is shown as it arrived. */
-export const decodeUnknownOption = () => (): { _tag: 'None' } => ({ _tag: 'None' })
+/** Only the two TrimmedNonEmptyString ids in a T3 link are decoded. Other schemas stay on the computer. */
+type Decoded = { _tag: 'None' } | { _tag: 'Some'; value: string }
+export const decodeUnknownOption = (schema: unknown) => (value: unknown): Decoded =>
+  (schema === ThreadId || schema === EnvironmentId) && typeof value === 'string' && value && value === value.trim()
+    ? { _tag: 'Some', value } : { _tag: 'None' }
+export const getOrNull = (option: Decoded): string | null => option._tag === 'Some' ? option.value : null
 export const isNone = (option: { _tag: string }): boolean => option._tag === 'None'
 export const toEpochMillis = (value: unknown): number => Date.parse(String(value))
 export const isObject = (value: unknown): boolean =>

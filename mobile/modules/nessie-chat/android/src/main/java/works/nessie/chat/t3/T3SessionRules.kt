@@ -52,7 +52,7 @@ private suspend fun T3SessionModel.drawOnce() {
         val rows = withContext(Dispatchers.Default) { devExpandedRows(data, opened) }
         val (content, models) = withContext(Dispatchers.Default) {
             cardJson("items" to JSONArray(rows), "runs" to JSONArray(data.rows("runs")),
-                "messages" to JSONArray(data.rows("messages"))).toString() to
+                "messages" to JSONArray(data.rows("messages")), "environmentId" to data.text("environmentId")).toString() to
                 cardJson("catalog" to data.optJSONObject("catalog"),
                     "providers" to JSONArray(data.rows("providers"))).toString()
         }
@@ -67,8 +67,9 @@ private suspend fun T3SessionModel.drawOnce() {
             ?: ask("rows", fields, written = mapOf("detail" to content, "models" to models), read = read)
         if (answer == null || epoch != accessEpoch) return
         drawnDetail = content
+        if (drawnModels != models) catalogVersion++
         drawnModels = models
-        items = rows.associateBy { it.text("sourceItemId") }
+        items = rows.associateBy(::devItemKey)
         if (drawing == answer) keeper.release() else {
             keeper.show(answer.rows)
             drawing = answer
@@ -79,6 +80,7 @@ private suspend fun T3SessionModel.drawOnce() {
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (_: DrawingFailure) {
+        if (epoch != accessEpoch) return
         drawnDetail = ""
         drawnModels = ""
         if (drawing == null) drawFailed = true
@@ -91,15 +93,28 @@ internal suspend fun T3SessionModel.picker(rail: String?, query: String, toggled
         put("toggled", JSONArray(toggled.sorted()))
         if (rail != null) put("rail", rail)
     }
-    ask("picker", more = more) { (it as? JSONObject)?.let(::T3Picker) }
+    if (!canSend) return@quietly null
+    val read = { value: Any -> (value as? JSONObject)?.let(::T3Picker) }
+    ask("picker", more = more, read = read) ?: run {
+        // The first tap on a cached screen can arrive before the first draw in a new JavaScript session.
+        val data = detail?.takeIf { canSend } ?: return@quietly null
+        val models = cardJson("catalog" to data.optJSONObject("catalog"), "providers" to JSONArray(data.rows("providers")))
+        ask("picker", mapOf("models" to models), more, read = read)
+    }
 }
 
 internal suspend fun T3SessionModel.pick(key: String) {
-    quietly { ask("pick", mapOf("key" to key)) { it as? JSONObject } }?.let(::take)
+    if (!canSend) return
+    val epoch = accessEpoch
+    val choice = quietly { ask("pick", mapOf("key" to key)) { it as? JSONObject } } ?: return
+    if (canSend && epoch == accessEpoch) take(choice)
 }
 
 internal suspend fun T3SessionModel.setOption(id: String, value: Any) {
-    quietly { ask("option", mapOf("id" to id, "value" to value)) { it as? JSONObject } }?.let(::take)
+    if (!canSend) return
+    val epoch = accessEpoch
+    val choice = quietly { ask("option", mapOf("id" to id, "value" to value)) { it as? JSONObject } } ?: return
+    if (canSend && epoch == accessEpoch) take(choice)
 }
 
 /** T3 gives the session another model of the same account at once. Another account waits for the next message. */
@@ -112,22 +127,34 @@ private fun T3SessionModel.take(choice: JSONObject) {
     val body = cardJson("provider" to chosen.instance, "model" to chosen.model)
     if (chosen.options.isNotEmpty()) body.put("options", chosen.optionList)
     // A choice that could not be saved stays here and goes with the next message.
+    val epoch = accessEpoch
     scope.launch {
+        if (!canSend || epoch != accessEpoch) return@launch
         val saved = quietly { session.exchange("$path/model", "PUT", body).obj("data") }
-        if (saved?.optBoolean("saved") == true) actions.refresh()
+        if (saved?.optBoolean("saved") == true && epoch == accessEpoch) actions.refresh()
     }
 }
 
 internal fun T3SessionModel.star(key: String) {
+    if (!canSend || key in savingStars) return
+    savingStars = savingStars + key
+    val epoch = accessEpoch
     scope.launch {
-        val changes = quietly { ask("star", mapOf("key" to key)) { it as? JSONArray } }?.rows().orEmpty()
-        val first = changes.firstOrNull() ?: return@launch
-        stars = stars + (key to first.optBoolean("favorite"))
-        val saved = quietly { session.post("$path/favorites", cardJson("changes" to JSONArray(changes))) }
-        if (saved?.optBoolean("saved") == true) actions.refresh()
-        else {
-            stars = stars - key
-            trouble = session.dev("t3Session.errors.favoriteFailed")
+        try {
+            val changes = quietly { ask("star", mapOf("key" to key)) { it as? JSONArray } }?.rows().orEmpty()
+            val first = changes.firstOrNull() ?: return@launch
+            if (!canSend || epoch != accessEpoch) return@launch
+            if (trouble == session.dev("t3Session.errors.favoriteFailed")) trouble = null
+            stars = stars + (key to first.optBoolean("favorite"))
+            val saved = quietly { session.post("$path/favorites", cardJson("changes" to JSONArray(changes))) }
+            if (epoch != accessEpoch) return@launch
+            if (saved?.optBoolean("saved") == true) actions.refresh()
+            else {
+                stars = stars - key
+                trouble = session.dev("t3Session.errors.favoriteFailed")
+            }
+        } finally {
+            if (epoch == accessEpoch) savingStars = savingStars - key
         }
     }
 }

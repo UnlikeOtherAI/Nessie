@@ -31,7 +31,7 @@ internal fun T3Code(language: String, text: String) {
         .border(0.5.dp, T3Ink.Border.color, shape).horizontalScroll(rememberScrollState()).padding(12.dp)) {
         SelectionContainer {
             BasicText(words, softWrap = false,
-                style = t3Style(14.4.sp, 21.sp, mono = true).copy(color = T3Ink.Foreground.color))
+                style = t3Style(13.sp, 19.sp, mono = true).copy(color = T3Ink.Foreground.color))
         }
     }
 }

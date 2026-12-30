@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -59,26 +61,31 @@ internal fun T3Fold(row: T3Row, model: T3SessionModel) {
     val look = Modifier.padding(bottom = 4.dp).fillMaxWidth().drawBehind {
         drawLine(edge, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
     }
-    val line = @Composable {
-        Row(Modifier.fillMaxWidth().heightIn(min = if (opens && agents.isEmpty()) 38.5.dp else 44.dp)
-            .padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            val since = row["since"]
-            if (since.isNotEmpty()) T3Working(since, row.label, model)
-            else T3Text(row.label, weight = FontWeight.Medium, ink = T3Ink.Muted, maxLines = 1, digits = true)
-            if (row.run in model.loadingRuns) T3Spinner(13.dp)
-            else if (opens) T3Chevron(row.open, 15.dp, sideways = true)
-            Box(Modifier.weight(1f))
-            if (agents.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically) {
+    val showAgents = LocalT3Navigation.current.agents
+    Row(look.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        val line = @Composable {
+            Row(Modifier.fillMaxWidth().heightIn(min = if (opens && agents.isEmpty()) 38.5.dp else 44.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                val since = row["since"]
+                if (since.isNotEmpty()) T3Working(since, row.label, model)
+                else T3Text(row.label, weight = FontWeight.Medium, ink = T3Ink.Muted, maxLines = 1, digits = true)
+                if (row.run in model.loadingRuns) T3Spinner(13.dp)
+                else if (opens) T3Chevron(row.open, 15.dp, sideways = true)
+            }
+        }
+        if (opens) {
+            NessiePressable({ model.toggle(row.run, row.id, if (row.open) emptyList() else row.loads) },
+                Modifier.weight(1f), NessieFeedback.Fade, isSelected = row.open) { line() }
+        } else Box(Modifier.weight(1f)) { line() }
+        if (agents.isNotEmpty()) NessiePressable(showAgents, Modifier.heightIn(min = 44.dp), NessieFeedback.Fade,
+            contentAlignment = Alignment.Center) {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 T3Text(agents, weight = FontWeight.Medium, ink = T3Ink.Muted, maxLines = 1, digits = true)
                 T3Chevron(false, 11.dp, sideways = true)
             }
         }
     }
-    if (!opens) return Box(look) { line() }
-    NessiePressable({ model.toggle(row.run, row.id, if (row.open) emptyList() else row.loads) }, look,
-        NessieFeedback.Fade, isSelected = row.open) { line() }
 }
 
 @Composable
@@ -146,7 +153,10 @@ private fun T3WorkLine(row: T3Row, chevron: Boolean?, slot: Boolean = true) {
         Row(Modifier.weight(1f).t3Shimmer(row.live && chevron != true),
             horizontalArrangement = Arrangement.spacedBy(5.25.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.alpha(if (row.failed && row.tone.isEmpty()) 0.4f else 1f)) { T3RowSymbol(row.icon, ink) }
-            T3Text(row.label, Modifier.weight(1f), ink = if (row.tone.isEmpty()) T3Ink.Muted else ink, maxLines = 1,
+            val wrap = row.yes("notification") || (chevron == true && row.yes("retry"))
+            val label = if (chevron == true) row["expandedLabel"].ifEmpty { row.label } else row.label
+            T3Text(label, Modifier.weight(1f), ink = if (row.tone.isEmpty()) T3Ink.Muted else ink,
+                maxLines = if (wrap) Int.MAX_VALUE else 1,
                 weight = if (row.tone.isEmpty()) FontWeight.Normal else FontWeight.Medium)
         }
         if (slot) Box(Modifier.width(14.dp), contentAlignment = Alignment.Center) { chevron?.let { T3Chevron(it) } }
@@ -157,20 +167,36 @@ private fun T3WorkLine(row: T3Row, chevron: Boolean?, slot: Boolean = true) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun T3WorkRow(row: T3Row, keeps: String, model: T3SessionModel) {
-    if (!row.yes("opens")) {
-        val failure = row.text.isNotEmpty() || (row.tone.isNotEmpty() && row.at.isNotEmpty())
-        if (failure) T3ErrorLine(row, model.session.copy) else T3WorkLine(row, null)
+    val openThread = LocalT3Navigation.current.open
+    if (row.yes("notification") && row.thread.isNotEmpty()) {
+        NessiePressable({ openThread(row.thread) }, Modifier.fillMaxWidth(), NessieFeedback.Fade) {
+            T3WorkLine(row, null)
+        }
+        return
+    }
+    if (row.text.isNotEmpty() || (row.tone.isNotEmpty() && row.at.isNotEmpty())) {
+        T3ErrorLine(row, model.session.copy)
         return
     }
     val clipboard = LocalClipboardManager.current
     var open by rememberSaveable(row.id) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth()) {
-        Box(Modifier.combinedClickable(role = Role.Button, onLongClickLabel = model.session.dev("t3Session.copy"),
-            onLongClick = { clipboard.setText(AnnotatedString(row.label)) }) {
-            model.keep(keeps)
-            open = !open
-        }) { T3WorkLine(row, open) }
-        if (open) T3WorkMore(row, keeps, model)
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(1.dp), Alignment.CenterVertically) {
+            if (row.yes("opens")) {
+                Box(Modifier.weight(1f).combinedClickable(role = Role.Button,
+                    onLongClickLabel = model.session.dev("t3Session.copy"),
+                    onLongClick = { clipboard.setText(AnnotatedString(row.label)) }) {
+                    model.keep(keeps)
+                    open = !open
+                }) { T3WorkLine(row, open) }
+            } else Box(Modifier.weight(1f)) { T3WorkLine(row, null) }
+            if (row.thread.isNotEmpty()) NessiePressable({ openThread(row.thread) },
+                Modifier.size(24.5.dp, 28.dp), NessieFeedback.Fade, label = model.drawing?.labels?.thread,
+                contentAlignment = Alignment.Center) {
+                T3Symbol(T3Glyph.ArrowUpRight, 12.dp)
+            }
+        }
+        if (open && row.yes("opens")) T3WorkMore(row, keeps, model)
     }
 }
 
@@ -257,7 +283,8 @@ private fun T3WorkBody(detail: T3WorkDetail, session: PageSession) {
 
 /** An agent this session started, with how it stands. Its own session opens from here. */
 @Composable
-internal fun T3Subagent(row: T3Row, openThread: (String) -> Unit) {
+internal fun T3Subagent(row: T3Row, inSheet: Boolean = false) {
+    val openThread = LocalT3Navigation.current.open
     val ink = when (row.tone) {
         "working" -> T3Ink.Sky
         "completed" -> T3Ink.Emerald
@@ -266,7 +293,7 @@ internal fun T3Subagent(row: T3Row, openThread: (String) -> Unit) {
     }
     NessiePressable({ openThread(row.thread) }, Modifier.fillMaxWidth(), NessieFeedback.Fade,
         enabled = row.thread.isNotEmpty()) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 28.dp).padding(horizontal = 1.75.dp),
+        if (inSheet) T3AgentCard(row, ink) else Row(Modifier.fillMaxWidth().heightIn(min = 28.dp).padding(horizontal = 1.75.dp),
             horizontalArrangement = Arrangement.spacedBy(5.25.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(21.dp), contentAlignment = Alignment.Center) {
                 T3ProviderIcon(T3Mark(row["driver"]))
@@ -277,6 +304,38 @@ internal fun T3Subagent(row: T3Row, openThread: (String) -> Unit) {
             T3Text(row["status"], size = T3Size.Small, ink = T3Ink.Muted, maxLines = 1)
             Box(Modifier.size(7.dp).background(ink.color, CircleShape))
         }
+    }
+}
+
+@Composable
+internal fun T3Agents(model: T3SessionModel) {
+    LazyColumn(Modifier.fillMaxWidth()) {
+        items(model.drawing?.agentRows.orEmpty(), key = { it.id }) { row ->
+            T3Subagent(row, inSheet = true)
+        }
+    }
+}
+
+@Composable
+private fun T3AgentCard(row: T3Row, ink: T3Ink) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 17.5.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.padding(top = 3.dp).size(16.dp).background(ink.color.copy(alpha = 0.12f), CircleShape),
+            contentAlignment = Alignment.Center) {
+            Box(Modifier.size(8.dp).background(ink.color, CircleShape))
+        }
+        Column(Modifier.weight(1f), Arrangement.spacedBy(4.dp)) {
+            T3Text(row.label, size = T3Size.Body, weight = FontWeight.Medium, maxLines = 2)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                T3Text(row["status"], size = T3Size.Small, weight = FontWeight.Medium, ink = ink, maxLines = 1)
+                if (row["elapsed"].isNotEmpty()) T3Text(row["elapsed"], size = T3Size.Small, ink = T3Ink.Muted,
+                    maxLines = 1, digits = true)
+                if (row["machine"].isNotEmpty()) T3Text(row["machine"], size = T3Size.Small, ink = T3Ink.Muted,
+                    maxLines = 1)
+            }
+            if (row["summary"].isNotEmpty()) T3Text(row["summary"], size = T3Size.Small, ink = T3Ink.Muted,
+                maxLines = 3)
+        }
+        if (row.thread.isNotEmpty()) Box(Modifier.padding(top = 5.dp)) { T3Chevron(false, sideways = true) }
     }
 }
 

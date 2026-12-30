@@ -38,7 +38,7 @@ test('two asks at once open one session', async () => {
   assert.ok(await ask({ kind: 'picker' }))
 })
 
-test('a sent message shows until the computer reports it, above a coming handoff', async () => {
+test('a sent message shows once and changing the draft model never invents a handoff', async () => {
   const ask = screenOf(new DrawingService())
   const sent = [
     { id: 'message-1', text: 'Fix the login page', at: '' },
@@ -47,7 +47,10 @@ test('a sent message shows until the computer reports it, above a coming handoff
   const drawn = await ask<T3SessionDrawing>({
     ...rows, detail, models, sent, request: { ...request, selection: { instanceId: 'codex', model: 'gpt-6.3-astra' } },
   })
-  assert.deepEqual(drawn?.rows.slice(-2).map(({ id }) => id), ['nessie-2', 'handoff-pending'])
+  assert.deepEqual(drawn?.rows.slice(-2).map(({ kind }) => kind), ['thinking', 'user'])
+  assert.equal(drawn?.rows.at(-1)?.id, 'nessie-2')
+  assert.equal(drawn?.rows.filter(row => row.id === 'nessie-2').length, 1)
+  assert.equal(drawn?.agentRows[0]?.kind, 'subagent')
 })
 
 test('a session that only has messages is drawn from them', async () => {
@@ -60,6 +63,21 @@ test('a session that only has messages is drawn from them', async () => {
   })
   assert.deepEqual(drawn?.rows.map(({ kind }) => kind), ['user', 'assistant', 'assistant', 'work'])
   assert.deepEqual(drawn?.rows.flatMap((row) => row.kind === 'assistant' ? [row.done] : []), [false, true])
+})
+
+test('bare thread links stay openable on older computers and while a sent message awaits its receipt', async () => {
+  const link = 'https://app.t3.codes/threads/studio/child'
+  const ask = screenOf(new DrawingService())
+  const sent = [{ id: 'out', text: `Read ${link}.`, at: '' }]
+  const messages = [{ id: 'in', kind: 'assistant', text: `Ready at ${link}.`, at: null }]
+  const drawn = await ask<T3SessionDrawing>({
+    ...rows, sent, detail: { items: [], runs: [], messages }, models: { providers: [] },
+  })
+  assert.ok(drawn && drawn.rows.length === 2)
+  for (const row of drawn.rows) {
+    assert.ok(row.kind === 'user' || row.kind === 'assistant')
+    assert.equal(row.paths?.[link]?.thread, true)
+  }
 })
 
 test('a model of the same account is saved at once, one of another account waits for a message', async () => {
@@ -82,6 +100,61 @@ test('a computer without a catalogue is never asked to save a model on its own',
     { provider: 'claude-work', models: ['claude-opus-5-6', 'claude-sonnet-5-6'] },
   ] } })
   assert.equal((await ask<T3SessionChoice>({ kind: 'pick', key: 'claude-work:claude-sonnet-5-6' }))?.save, false)
+})
+
+test('a catalogue can arrive before the log and never lends its favourites to another computer', async () => {
+  const service = new DrawingService()
+  const first = screenOf(service, 'studio')
+  const other = screenOf(service, 'laptop')
+  const favorites = [{ provider: 'codex', model: 'gpt-6.3-astra' }]
+  const laptop = { ...models, catalog: { ...models.catalog, settings: { ...models.catalog.settings, favorites } } }
+  const starred = (picker: ModelPicker | null) => picker?.rows.flatMap(row => row.kind === 'model' ? [row.key] : [])
+  assert.deepEqual(starred(await first({ kind: 'picker', models })), ['claude-work:claude-opus-5-6'])
+  assert.deepEqual(starred(await other({ kind: 'picker', models: laptop })), ['codex:gpt-6.3-astra'])
+  assert.deepEqual(await first({ kind: 'star', key: 'codex:gpt-6.3-astra' }), [{ ...favorites[0], favorite: true }])
+  assert.deepEqual(await other({ kind: 'star', key: 'codex:gpt-6.3-astra' }), [{ ...favorites[0], favorite: false }])
+  await first({ ...rows, detail, models: laptop })
+  assert.deepEqual(starred(await first({ kind: 'picker' })), ['codex:gpt-6.3-astra'])
+  await service.run({ action: 'leave', screen: 'studio' })
+  assert.equal(await first({ kind: 'picker' }), null)
+  assert.deepEqual(starred(await first({ kind: 'picker', models })), ['claude-work:claude-opus-5-6'])
+  assert.deepEqual(starred(await other({ kind: 'picker' })), ['codex:gpt-6.3-astra'])
+})
+
+test('the computer picker reuses Sessions order and routes without edit actions', async () => {
+  const ask = screenOf(new DrawingService())
+  const row = { updatedAt: '2026-12-20T11:22:33Z', canOrganize: true, title: 'Fix the cart', projectTitle: 'Store' }
+  const machine = { executorId: 'desk', label: 'Studio Mac', enabled: true, available: true, snapshot: {
+    environmentId: 'home', rows: [
+      { ...row, id: 'previous', archived: true }, { ...row, id: 'live', running: true },
+      { ...row, id: 'here', pinned: true }, { ...row, id: 'a/b' },
+    ],
+  } }
+  const current = '/dev/t3/desk/here'
+  type Choices = { rows: { selected: boolean; commands: { id: string }[]; context?: unknown }[] }
+  const choices = await ask<Choices>({ kind: 'sessions', machine, current })
+  assert.deepEqual(choices?.rows.map(row => row.commands[0]?.id), [
+    'open:' + current, 'open:/dev/t3/desk/a%2Fb', 'open:/dev/t3/desk/live', 'open:/dev/t3/desk/previous',
+  ])
+  assert.deepEqual(choices?.rows.map(row => row.selected), [true, false, false, false])
+  assert.ok(choices?.rows.every(row => !row.context))
+  const hidden = await ask<Choices>({ kind: 'sessions', current, machine: { ...machine, serviceOnly: true } })
+  assert.deepEqual(hidden?.rows, [])
+})
+
+test('a ticket needs its own computer and a newly opened local child can precede the next snapshot', async () => {
+  const ask = screenOf(new DrawingService())
+  const href = 'https://app.t3.codes/threads/home/basket'
+  const origin = { executorId: 'desk', threadId: 'parent', environmentId: 'home' }
+  const snapshot = { environmentId: 'home', rows: [{ id: 'basket' }] }
+  const machines = [{ executorId: 'desk', enabled: true, snapshot }]
+  const expected = { ...origin, threadId: 'basket' }
+  assert.deepEqual(await ask({ kind: 'destination', href, origin }), expected)
+  assert.equal(await ask({ kind: 'destination', href }), null)
+  assert.equal(await ask({ kind: 'destination', href, machines, executorId: 'laptop' }), null)
+  assert.deepEqual(await ask({ kind: 'destination', href, machines, executorId: 'desk' }), expected)
+  assert.equal(await ask({ kind: 'destination', href: 't3-thread://v1/basket', origin }), null)
+  assert.deepEqual(await ask({ kind: 'destination', href: 't3-thread://v1/basket', origin, machines }), expected)
 })
 
 test('the clock says a minute of seconds at once', async () => {

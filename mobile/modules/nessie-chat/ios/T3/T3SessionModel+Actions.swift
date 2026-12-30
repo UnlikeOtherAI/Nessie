@@ -57,14 +57,6 @@ extension T3SessionModel {
     withAnimation(.easeInOut(duration: 0.18)) { unfolded.formSymmetricDifference([row]) }
   }
 
-  /// Opens the last finished turn that agents worked in, and says which row it is. While they work there is none.
-  func openAgents() -> String? {
-    guard let fold = drawing?.rows.last(where: { $0.kind == "fold" && $0.agents != nil }), let run = fold.run
-    else { return nil }
-    if !open.contains(run) { toggle(run, loads: fold.loads ?? []) }
-    return fold.id
-  }
-
   func hold() {
     holds = true
     Task { @MainActor in
@@ -75,11 +67,13 @@ extension T3SessionModel {
 
   private func load(_ summaries: [String], for run: String) {
     guard currentRead, loadingRuns.insert(run).inserted else { return }
+    let epoch = accessEpoch
     Task { @MainActor in
-      defer { loadingRuns.remove(run) }
+      defer { if epoch == accessEpoch { loadingRuns.remove(run) } }
       do {
-        for id in summaries { try await load(summary: id) }
+        for id in summaries { try await load(summary: id, epoch: epoch) }
       } catch {
+        guard epoch == accessEpoch else { return }
         open.remove(run)
         errorKey = "detail.historyFailed"
         draw()
@@ -87,10 +81,10 @@ extension T3SessionModel {
     }
   }
 
-  private func load(summary id: String) async throws {
+  private func load(summary id: String, epoch: Int) async throws {
     // A long run comes in pages.
     for _ in 0..<40 {
-      guard let row = detail["items"].items.first(where: { $0["sourceItemId"].text == id }) else { return }
+      guard epoch == accessEpoch, let row = detail["items"].items.first(where: { $0.devItemKey == id }) else { return }
       let cursor = DevExpanded.workCursor(row, detail["expandedItems"][row.devItemKey])
       guard !cursor.isEmpty else { return }
       try await expand(row, cursor: cursor)
@@ -122,8 +116,9 @@ extension T3SessionModel {
 
   /// Reads what an opened call shows. False when there is nothing to show for it.
   func read(_ row: T3Row, _ item: ChatValue) async -> Bool {
+    let epoch = accessEpoch
     do {
-      if let answer = try await work(item) { details[row.id] = answer }
+      if let answer = try await work(item), epoch == accessEpoch, !Task.isCancelled { details[row.id] = answer }
     } catch { if Task.isCancelled { return true } }
     return details[row.id] != nil
   }

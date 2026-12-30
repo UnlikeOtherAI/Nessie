@@ -45,7 +45,11 @@ import SwiftUI
   var pickedMode = ""
   /// Stars pressed here that the computer has not confirmed.
   var stars: [String: ChatValue] = [:]
+  var savingStars: Set<String> = []
+  /// Only changes after JavaScript has accepted the new catalogue.
+  var catalogVersion = 0
 
+  @ObservationIgnored var linkTask: Task<Void, Never>?
   @ObservationIgnored var anchor = DevHistoryAnchor()
   @ObservationIgnored var drawnDetail: ChatValue = .null
   @ObservationIgnored var drawnModels: ChatValue = .null
@@ -166,13 +170,14 @@ import SwiftUI
 
   private func take(_ data: ChatValue) {
     if data["environmentId"] != detail["environmentId"] {
-      accessEpoch += 1
-      sent = []
-      anchor = DevHistoryAnchor()
+      resetEnvironment()
     } else if data["historyGaps"].items.count > detail["historyGaps"].items.count {
       anchor.capture()
     }
-    if data["catalogKey"] != detail["catalogKey"] { stars = [:] }
+    // A read may race a write to another star. Keep every edit whose own receipt is still outstanding.
+    if data["bridgeError"].text.isEmpty {
+      stars = stars.filter { savingStars.contains($0.key) }
+    }
     if picked != .null, picked == data["thread"]["modelSelection"] { picked = .null }
     if pickedMode == data["thread"]["runtimeMode"].text { pickedMode = "" }
     detail = data
@@ -180,23 +185,38 @@ import SwiftUI
     draw()
   }
 
-  func withdraw() {
+  private func resetEnvironment() {
     accessEpoch += 1
-    detail = .null
+    linkTask?.cancel()
     drawing = nil
     drawnDetail = .null
+    drawnModels = .null
+    drawnCursor = ""
     items = [:]
     details = [:]
+    open = []
+    long = []
+    unfolded = []
+    loadingRuns = []
     sent = []
     picked = .null
     pickedMode = ""
+    savingStars = []
+    stars = [:]
     errorKey = nil
     anchor = DevHistoryAnchor()
-    failed = true
     T3DrawingCache.shared[Self.key(api, path)] = nil
   }
 
+  func withdraw() {
+    resetEnvironment()
+    DrawingReader.leave(screen)
+    detail = .null
+    failed = true
+  }
+
   func leave() {
+    linkTask?.cancel()
     draft.flush()
     DrawingReader.leave(screen)
     // The rules drop what they hold with the screen, so a return sends everything again.

@@ -9,7 +9,6 @@
       "Åpne Arbeid under Dev og velg Arbeidsflyter. Start med en mal eller et tomt lerret. Trykk på et trinn for å redigere det. Lagre utkastet og publiser en versjon. Rediger planen for saken under avhengighetene.",
       "Åpne <strong>Dev</strong> i hovedsidemenyen, under <strong>Prosjekter</strong>. Den åpnes på <strong>Arbeid</strong>.",
       "Dev-menyen har sju sider, <strong>Arbeid</strong>, <strong>Maskiner</strong>, <strong>Økter</strong>, <strong>Builderella</strong>, <strong>Feilende CI</strong>, <strong>DeepTest</strong> og <strong>Modellpreferanser</strong>, deretter <strong>Trenger deg</strong> og <strong>Oppgaver under arbeid</strong> med én rad per oppgave. Dine T3 Code-økter ligger under <strong>T3 Sessions</strong> etter dem. Trykk på den for å åpne eller lukke listen.",
-      "Åpne Dev på iOS eller Android, og trykk på <strong>Økter</strong> under <strong>Maskiner</strong>. Listen og hver økt ser ut som i T3 Code. Søk, eller filtrer etter datamaskin eller prosjekt, og sveip eller hold på en rad for å organisere den. I en økt foldes ferdig arbeid sammen til én linje, og verktøykall er skjult til du trykker på dem. Trykk på modellen under meldingen for å bytte den, merke favoritter eller stille inn valgene. Favoritter og valg krever nyeste Nessie Computer. Mens agenten arbeider, styrer Send den. Hold på Send for å legge meldingen i kø til neste runde.",
       "En maskins egen side åpnes fra raden i <strong>Maskiner</strong>. Den har fanene <strong>Overvåking</strong>, <strong>Datamaskinøkter</strong> og <strong>Tilgjengelighet</strong>, og <strong>Sett alt arbeid på pause</strong> øverst. <strong>Overvåking</strong> viser en graf over bruken av prosessor og grafikk de siste 60 sekundene; i telefon- og nettbrettappene kan du ta på grafen for å lese av et bestemt tidspunkt.",
       "Hvis en lenke til en datamaskin ikke virker, går du tilbake til listen over maskiner og velger den der."
     ]
@@ -21,6 +20,12 @@
       "En agent jobber med saker, for eksempel en CTO-agent med en arbeidsflyt for saker. <development>Utvikling</development> forklarer hvordan du setter opp en.",
       "For at agenter skal jobbe gjennom T3 Code, kobler hver utvikler til sin egen T3 Code. Se <connect>Koble til T3 Code</connect> nedenfor."
     ]
+  },
+  "sessions": {
+    "title": "Økter i T3 Code",
+    "read": "Åpne Dev på iOS eller Android, og trykk på <strong>Økter</strong> under <strong>Maskiner</strong>. Listen og hver økt ser ut som i T3 Code. Søk, eller filtrer etter datamaskin eller prosjekt, og sveip eller hold på en rad for å organisere den. I en økt foldes ferdig arbeid sammen til én linje, og verktøykall er skjult til du trykker på dem. Trykk på modellen under meldingen for å bytte den, merke favoritter eller stille inn valgene. Favoritter og valg krever nyeste Nessie Computer. Mens agenten arbeider, styrer Send den. Hold på Send for å legge meldingen i kø til neste runde.",
+    "follow": "Trykk på antallet agenter og velg en tråd. Pilen ved et verktøykall åpner tråden som verktøyet leste. Tilbake tar deg til utkastet igjen. Trykk på + og velg Datamaskiner for å åpne en økt på en annen datamaskin. Favorittmodellene dine synkroniseres med T3 Code på datamaskinen som kjører økten.",
+    "latest": "Rull opp for å lese tidligere meldinger. Trykk på pil ned for å gå tilbake til det nyeste svaret."
   },
   "t3": {
     "title": "Hva T3 Code er",
@@ -58,7 +63,7 @@
       "Hvis en økt venter på deg, står det i et varsel øverst. For en T3 Code-økt trykker du på <strong>Svar i T3 Code</strong> og svarer der. For en Nessie Computer-økt trykker du på <strong>Svar på den</strong> for å svare på siden i Dev.",
       "Under <strong>Jobber med den</strong> er hver rad én kodeøkt: en <strong>Hovedøkt</strong>, en <strong>Gjennomgangsøkt</strong> eller en <strong>Hjelpeøkt</strong>, med tilstand, maskin og modell.",
       "Åpne en T3 Code-økt for å lese hva den gjorde: instruksjonene dine, agentens meldinger og hvert verktøy den kjørte, med <strong>Vis utdata</strong> for resultatet. Rull opp i en T3 Code-økt for å laste inn eldre meldinger automatisk.",
-      "Vil du svare økten eller endre kursen, trykker du på <strong>Åpne i T3 Code</strong>.",
+      "Vil du svare økten eller endre kursen, trykker du på <strong>Åpne i T3 Code</strong>. På iOS og Android kan du også åpne økten direkte fra saksloggen hvis du har tilgang til den på den datamaskinen.",
       "<strong>Brukte tokener</strong> viser hva hver modell leste og skrev i T3 Code-øktene for denne saken, og hvor mange kjøringer som mislyktes eller startet på nytt. «Minst» betyr at en del av bruken ikke ble rapportert. Tallene krever en oppdatert Nessie Computer på maskinen som kjører T3 Code. Den skiller mellom <strong>Nessie-agenter</strong> (som viser hva Nessie fakturerer kontra personlige abonnementer eller lokale datamaskiner) og <strong>eksterne kodeverktøy</strong> (T3 Code-økter og delegerte underagenter, per leverandør og modell, ikke fakturert av Nessie).",
       "<strong>Hva som har skjedd</strong> nederst lister sakens hendelser, nyeste først. <strong>Åpne saken</strong> og <strong>Åpne arbeidssamtalen</strong> øverst tar deg til saken på tavlen og til agentens samtale om den."
     ],

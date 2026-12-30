@@ -62,6 +62,48 @@ export const exampleSession = (): SessionInput => {
   }
 }
 
+/** The same ordered work appears in the installed app and in the feed tests. */
+export const linkedWork = (after: readonly Row[], otherEnvironment: string): Row[] => {
+  const last = after.at(-1)!
+  const rows: Row[] = []
+  const add = (type: string, values: Record<string, unknown>) => {
+    const position = after.length + rows.length + 1
+    const id = 'linked-' + position
+    const { threadId, runId, nodeId, providerThreadId, providerTurnId } = last.item
+    rows.push({
+      position, sourceItemId: id, sourceThreadId: last.sourceThreadId, visibility: 'local',
+      item: {
+        id, type, threadId, runId, nodeId, providerThreadId, providerTurnId, ordinal: position, title: null,
+        status: 'completed', startedAt: at(13, rows.length), completedAt: at(13, rows.length + 1),
+        updatedAt: at(13, rows.length + 1), nativeItemRef: null, parentItemId: null, ...values,
+      },
+    })
+  }
+  const proof = `https://app.t3.codes/threads/${otherEnvironment}/proof-review`
+  add('reasoning', { text: 'Checking the order of discount and tax in the cart.' })
+  add('reasoning', { text: 'The printed receipt should match the total shown at checkout.' })
+  add('dynamic_tool', {
+    toolName: 't3_thread_read', input: { args: { threadId: 'proof-review' } },
+    output: { thread: { threadId: 'proof-review', title: 'Review the print proof', link: `[Print proof](${proof})` } },
+  })
+  add('notification', {
+    source: { kind: 'subagent', childThreadId: 'basket' }, outcome: 'completed',
+    summary: 'The cart review is ready. Both the printed receipt and the checkout show the discounted total.',
+  })
+  add('subagent', {
+    subagentId: 'receipt', origin: 'app_owned', driver: 'codex', providerInstanceId: 'codex',
+    title: 'Review the print proof', prompt: 'Compare the printed receipt with the checkout total.',
+    childThreadId: null,
+    remoteChild: { environmentId: otherEnvironment, threadId: 'proof-review', label: 'Studio Mac' },
+    status: 'running', completedAt: null, progress: 'Checking the receipt.', result: null,
+  })
+  add('assistant_message', {
+    messageId: 'linked-message', phase: 'commentary', streaming: false,
+    text: `The [cart review](t3-thread://v1/basket) is ready. I’m checking the [print proof](${proof}) now.`,
+  })
+  return rows
+}
+
 const effort = [{
   id: 'effort', label: 'Reasoning', type: 'select', currentValue: 'high',
   options: [{ id: 'high', label: 'High', isDefault: true }, { id: 'xhigh', label: 'Extra High' }],

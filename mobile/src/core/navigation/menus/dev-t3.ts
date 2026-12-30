@@ -6,7 +6,7 @@ import {
 } from '../../../../../admin/src/lib/recent-t3-sessions'
 import { knownT3ThreadGroups, t3NeedsYou, t3OpenGroups } from '../../../../../admin/src/lib/t3-thread-groups'
 import { pathnameOf } from '../address'
-import { counted, fill } from '../copy'
+import { counted, fill, navigationCopy } from '../copy'
 import type { MenuIcon } from '../menu-icons'
 import {
   actCommand, menuFold, menuRow, openCommand, type MenuAction, type MenuEntry, type MenuInput, type MenuRead,
@@ -43,7 +43,9 @@ const keyOf = (session: T3DisplaySession): string => `${session.executorId}/${se
 const addressOf = (session: T3DisplaySession): string =>
   `/dev/t3/${encodeURIComponent(session.executorId)}/${encodeURIComponent(session.id)}`
 
-const statusLabel = (session: T3DisplaySession, slim: boolean, input: MenuInput, now: number) => {
+type RowWords = Pick<MenuInput, 'locale' | 'copy'>
+
+const statusLabel = (session: T3DisplaySession, slim: boolean, input: RowWords, now: number) => {
   const words = input.copy.dev.t3
   if (session.snoozedUntil && Date.parse(session.snoozedUntil) > now) {
     const until = fill(words.until, { when: formatLocalWake(session.snoozedUntil, input.locale, now) })
@@ -140,8 +142,15 @@ const sharedBy = (rows: readonly T3DisplaySession[]): Shared => {
 const sessionRow = (
   session: T3DisplaySession, { input, groups, now }: Drawing, slim = false, shared?: Shared,
 ): MenuEntry => {
-  const words = input.copy.dev
   const actions = rowActions(session, groups, input, now)
+  const row = threadRow(session, input, now, slim, shared)
+  return actions.length ? { ...row, context: actions } : row
+}
+
+const threadRow = (
+  session: T3DisplaySession, input: RowWords, now: number, slim = false, shared?: Shared,
+): MenuEntry => {
+  const words = input.copy.dev
   // T3's row in a group says how the session stands, not when it last moved.
   const accessories: NonNullable<MenuEntry['accessories']> = statusLabel(session, slim, input, now)
     .filter(({ icon }) => !shared || icon !== 'clock')
@@ -164,8 +173,19 @@ const sessionRow = (
     }),
     emphasized: t3NeedsYou(session), tone: session.status,
     ...(shared?.project ? {} : { glyph, color }),
-    ...(actions.length ? { context: actions } : {}),
   }
+}
+
+/** The same rows as Sessions. A picker can only open a session, so it has no swipe or long-press actions. */
+export const t3SessionChoices = (machine: unknown, locale: MenuInput['locale'], current: string) => {
+  const lists = t3ListsIn([machine])
+  const now = Date.now()
+  const { active, working, snoozed, settled, archived } = partitionT3Sessions(lists, now)
+  const copy = navigationCopy(locale)
+  const rows = [...active, ...working, ...snoozed, ...settled, ...archived].map(session => ({
+    ...threadRow(session, { copy, locale }, now), selected: addressOf(session) === current,
+  }))
+  return { rows, empty: copy.dev.t3[t3EmptyReason(lists)], noMatches: copy.dev.t3.noMatches }
 }
 
 const waitingIn = (rows: readonly T3DisplaySession[], input: MenuInput) => {

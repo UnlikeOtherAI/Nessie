@@ -115,7 +115,7 @@ struct T3RowSymbol: View {
       if let mark = Self.marks[icon] {
         NessieBrandMark(mark, points: 14, tint: look[ink])
       } else {
-        T3Symbol(Self.symbols[icon] ?? "wrench", 14).foregroundStyle(look[ink])
+        T3Symbol(Self.symbols[icon] ?? "wrench", 14, .medium).foregroundStyle(look[ink])
       }
     }
     .frame(width: 21, height: 21).accessibilityHidden(true)

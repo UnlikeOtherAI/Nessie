@@ -14,12 +14,14 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -56,24 +58,37 @@ internal fun T3SessionScreen(session: PageSession, machine: String, thread: Stri
     DisposableEffect(model) { onDispose { model.leave() } }
     val interval = if (model.failed) 5_000L else if (model.retries || model.run != null) 3_500L else 30_000L
     RefreshVisiblePage(session, read.loading || model.busy, interval, actions::refresh)
-    var drawer by remember(model) { mutableStateOf("") }
-    var choosesModel by remember(model) { mutableStateOf(false) }
+    val environment = model.detail?.text("environmentId")
+    var drawer by remember(model, environment) { mutableStateOf("") }
+    var choosesModel by remember(model, environment, model.canSend) { mutableStateOf(false) }
     val openDrawer = { kind: String -> drawer = kind }
+    val destinations = remember(model, environment) {
+        T3Navigation(
+            open = { href -> drawer = ""; model.followThread(href) },
+            agents = { drawer = "agents" },
+        )
+    }
     T3Surface {
-        Column(Modifier.fillMaxSize().background(T3Ink.Screen.color).imePadding()) {
-            T3SessionBar(model, openDrawer)
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                val drawing = model.drawing
-                if (drawing == null) T3Waiting(model) else {
-                    T3History(model, drawing) { session.open("/dev/t3/${segment(machine)}/${segment(it)}") }
-                    T3ToEnd(model, drawing, Modifier.align(Alignment.BottomCenter))
-                }
-            }
-            if (model.detail != null) T3Foot(model, { choosesModel = true }, openDrawer)
+        CompositionLocalProvider(LocalT3Navigation provides destinations) {
+            T3Console(model, openDrawer, { choosesModel = true })
+            if (choosesModel && model.canSend) T3ModelPicker(model) { choosesModel = false }
+            if (drawer.isNotEmpty() && model.detail != null) T3SessionSheet(model, drawer) { drawer = "" }
         }
-        if (choosesModel) T3ModelPicker(model) { choosesModel = false }
-        // Access that ended takes what the sheet shows with it.
-        if (drawer.isNotEmpty() && model.detail != null) T3SessionSheet(model, drawer) { drawer = "" }
+    }
+}
+
+@Composable
+private fun T3Console(model: T3SessionModel, openDrawer: (String) -> Unit, openModels: () -> Unit) {
+    Column(Modifier.fillMaxSize().background(T3Ink.Screen.color).imePadding()) {
+        T3SessionBar(model, openDrawer)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            val drawing = model.drawing
+            if (drawing == null) T3Waiting(model) else {
+                key(model, model.detail?.text("environmentId")) { T3History(model, drawing) }
+                T3ToEnd(model, drawing, Modifier.align(Alignment.BottomCenter))
+            }
+        }
+        if (model.detail != null) T3Foot(model, openModels, openDrawer)
     }
 }
 
@@ -127,8 +142,8 @@ private fun T3ToEnd(model: T3SessionModel, drawing: T3Drawing, modifier: Modifie
         derivedStateOf { state.firstVisibleItemIndex > 1 || state.firstVisibleItemScrollOffset > far }
     }
     val scope = rememberCoroutineScope()
-    T3FloatingStatus(drawing.agents, above, drawing.labels.end, modifier.padding(bottom = 4.dp),
-        toAgents = model::showAgents) { scope.launch { state.animateScrollToItem(0) } }
+    T3FloatingStatus(drawing.agents, above, drawing.labels, modifier.padding(bottom = 4.dp),
+        toAgents = LocalT3Navigation.current.agents) { scope.launch { state.animateScrollToItem(0) } }
 }
 
 @Composable

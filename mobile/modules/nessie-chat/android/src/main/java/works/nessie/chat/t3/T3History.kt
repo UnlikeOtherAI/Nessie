@@ -94,7 +94,7 @@ private class T3LoadAhead(private val model: T3SessionModel, private val density
  * from the last to the first, and a head.
  */
 @Composable
-internal fun T3History(model: T3SessionModel, drawing: T3Drawing, openThread: (String) -> Unit) {
+internal fun T3History(model: T3SessionModel, drawing: T3Drawing) {
     val density = LocalDensity.current.density
     val ahead = remember(model, density) { T3LoadAhead(model, density) }
     LaunchedEffect(model.drawnCursor) {
@@ -107,7 +107,7 @@ internal fun T3History(model: T3SessionModel, drawing: T3Drawing, openThread: (S
         item("t3-foot") { Spacer(Modifier.height(12.dp)) }
         items(rows, key = { it.id }, contentType = { it["kind"] }) { row ->
             Box(Modifier.widthIn(max = 760.dp).fillMaxWidth().padding(horizontal = 16.dp)) {
-                T3RowView(row, drawing.labels, model, openThread)
+                T3RowView(row, drawing.labels, model)
             }
         }
         item("t3-head") {

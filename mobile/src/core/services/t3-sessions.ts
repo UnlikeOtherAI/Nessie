@@ -1,14 +1,17 @@
 import {
-  Changes, FileTree, Session, wordsFor, type Catalog, type ChangedFile, type FavoriteChange, type FileEntry,
-  type FileLine, type ModelButton, type ModelPicker, type ModelRequest, type OlderProvider, type SessionInput,
-  type SessionLabels, type SessionRow, type SessionRun, type WorkDetail, type Words,
+  Changes, FileTree, Session, pathsIn, threadDestination, wordsFor, type Catalog, type ChangedFile, type FavoriteChange,
+  type FileEntry, type FileLine, type ModelButton, type ModelPicker, type ModelRequest, type OlderProvider,
+  type SessionInput, type SessionLabels, type SessionRow, type SessionRun, type ThreadMachine, type ThreadOrigin,
+  type WorkDetail, type Words,
 } from '@nessie/t3-feed'
+import { languageFromInterface } from '../../../../admin/src/i18n/languages'
+import { t3SessionChoices } from '../navigation/menus/dev-t3'
 
 type Message = { id: string; kind: string; text: string; at: string | null }
 /** A message sent from this phone that the computer has not reported back yet. */
 type Sent = { id: string; text: string; at: string; note?: string }
 /** What the phone has of a session: its merged history and the runs. */
-type Detail = { items: SessionInput['items']; runs: SessionRun[]; messages: Message[] }
+type Detail = { environmentId?: string; items: SessionInput['items']; runs: SessionRun[]; messages: Message[] }
 type Models = { catalog?: Catalog | null; providers: OlderProvider[] }
 
 export type T3SessionAsk = { locale: string; request: ModelRequest } & (
@@ -16,7 +19,9 @@ export type T3SessionAsk = { locale: string; request: ModelRequest } & (
   | { kind: 'rows'; detail?: Detail; models?: Models; open: string[]; sent: Sent[] }
   | { kind: 'work'; item: Parameters<Session['detail']>[0] }
   | { kind: 'working'; since: string }
-  | { kind: 'picker' }
+  | { kind: 'destination'; href: string; machines?: ThreadMachine[]; origin?: ThreadOrigin; executorId?: string }
+  | { kind: 'sessions'; machine: ThreadMachine; current: string }
+  | { kind: 'picker'; models?: Models }
   | { kind: 'pick'; key: string }
   | { kind: 'option'; id: string; value: string | boolean }
   | { kind: 'star'; key: string }
@@ -26,6 +31,7 @@ export type T3SessionAsk = { locale: string; request: ModelRequest } & (
 )
 export type T3SessionDrawing = {
   rows: SessionRow[]
+  agentRows: readonly SessionRow[]
   button: ModelButton
   labels: SessionLabels
   workingSince?: string
@@ -38,7 +44,7 @@ export type T3SessionChoice = { selection: ModelRequest['selection']; runtimeMod
 const SECONDS = 60
 
 const plain = ({ id, kind, text, at }: Message, last: boolean): SessionRow => {
-  const base = { id, text, at: at ?? '' }
+  const base = { id, text, at: at ?? '', ...pathsIn(text) }
   if (kind === 'user') return { kind: 'user', ...base, grouped: false }
   if (kind === 'assistant') return { kind: 'assistant', ...base, done: last }
   return { kind: 'work', id, item: '', label: text, icon: 'message', failed: false, live: false, opens: false }
@@ -58,6 +64,10 @@ class OpenSession {
       case 'rows': return this.rows(ask)
       case 'work': return this.session.detail(ask.item) satisfies WorkDetail
       case 'working': return this.working(ask.since)
+      case 'sessions': {
+        const locale = languageFromInterface([ask.locale]) ?? 'en-GB'
+        return t3SessionChoices(ask.machine, locale, ask.current)
+      }
       case 'files': {
         if (ask.entries) this.files = new FileTree(ask.entries)
         return this.files && this.files.lines(new Set(ask.open), ask.find) satisfies FileLine[]
@@ -66,7 +76,9 @@ class OpenSession {
         if (ask.diff !== undefined) this.changes = new Changes(ask.diff)
         return this.changes && this.changes.list(ask.open, this.words) satisfies ChangedFile[]
       }
-      case 'picker': return this.models && this.modelsFor(request).picker() satisfies ModelPicker
+      case 'picker':
+        this.models = ask.models ?? this.models
+        return this.models && this.modelsFor(request).picker() satisfies ModelPicker
       case 'star': return this.models && this.modelsFor(request).star(ask.key) satisfies readonly FavoriteChange[]
       case 'pick': {
         if (!this.models) return null
@@ -98,17 +110,16 @@ class OpenSession {
     this.detail = detail ?? this.detail
     this.models = models ?? this.models
     if (!this.detail || !this.models) return null
-    const { items, messages, runs } = this.detail
-    const view = this.session.view({ ...this.models, items, runs, open, selection: request.selection })
+    const { items, messages, runs, environmentId } = this.detail
+    const view = this.session.view({ ...this.models, environmentId, items, runs, open })
     const rows = items.length ? [...view.rows] : messages.map((message, index) => (
       plain(message, messages[index + 1]?.kind !== 'assistant')))
     const known = new Set([
       ...messages.map(({ id }) => id), ...items.flatMap(({ item }) => [item.id, String(item['messageId'] ?? '')]),
     ])
     const waiting = sent.filter(({ id }) => !known.has(id))
-      .map((message): SessionRow => ({ kind: 'user', grouped: false, ...message }))
-    // The coming handoff stays the last thing above the composer.
-    rows.splice(rows.at(-1)?.id === 'handoff-pending' ? rows.length - 1 : rows.length, 0, ...waiting)
+      .map((message): SessionRow => ({ kind: 'user', grouped: false, ...message, ...pathsIn(message.text) }))
+    rows.push(...waiting)
     return {
       ...view, rows, button: this.modelsFor(request).button(), labels: this.session.labels(),
     } satisfies T3SessionDrawing
@@ -130,6 +141,12 @@ export class T3Sessions {
   private readonly open = new Map<string, { locale: string; session: Promise<OpenSession> }>()
 
   async run(screen: string, ask: T3SessionAsk): Promise<unknown> {
+    if (ask.kind === 'destination') {
+      // A ticket has no trusted origin. Require an advertised match on its own computer when it names one.
+      if (!ask.machines && ask.href.startsWith('t3-thread://v1/')) return null
+      const machines = ask.machines?.filter(row => !ask.executorId || row.executorId === ask.executorId) ?? []
+      return threadDestination(ask.href, machines, ask.origin)
+    }
     const { locale } = ask
     let held = this.open.get(screen)
     if (held?.locale !== locale) {

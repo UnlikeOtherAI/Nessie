@@ -7,7 +7,6 @@ struct T3RowView: View, Equatable {
   let row: T3Row
   let labels: T3Labels
   let model: T3SessionModel
-  let openThread: (String) -> Void
 
   nonisolated static func == (left: T3RowView, right: T3RowView) -> Bool {
     left.row == right.row && left.labels == right.labels && left.model === right.model
@@ -16,11 +15,11 @@ struct T3RowView: View, Equatable {
   var body: some View {
     switch row.kind {
     case "user": T3UserMessage(row: row, labels: labels, model: model)
-    case "agent": T3AgentMessage(row: row, labels: labels, model: model, openThread: openThread)
+    case "agent": T3AgentMessage(row: row, labels: labels, model: model)
     case "assistant": T3Reply(row: row, labels: labels)
     case "fold": T3Fold(row: row, model: model)
     case "tools": T3ToolGroup(row: row, model: model)
-    case "list": T3WorkList(row: row, model: model, openThread: openThread)
+    case "list": T3WorkList(row: row, model: model)
     case "work": T3WorkRow(row: row, model: model)
     case "plan":
       VStack(alignment: .leading, spacing: 8) {
@@ -215,7 +214,7 @@ private struct T3AgentMessage: View {
   let row: T3Row
   let labels: T3Labels
   let model: T3SessionModel
-  let openThread: (String) -> Void
+  @Environment(\.t3OpenThread) private var openThread
 
   var body: some View {
     let open = model.unfolded.contains(row.id)
@@ -236,7 +235,7 @@ private struct T3AgentMessage: View {
         VStack(alignment: .leading, spacing: 8) {
           T3Markdown(text: row.text ?? "", files: row.paths, ink: .bubbleInk)
           if let thread = row.thread {
-            Button { openThread(thread) } label: {
+            Button { openThread?(thread) } label: {
               Text(labels.thread).t3Text(.small, .medium, .link).frame(minHeight: 28).contentShape(Rectangle())
             }.buttonStyle(.nessieFade)
           }

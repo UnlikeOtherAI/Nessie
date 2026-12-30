@@ -9,7 +9,6 @@
       "Åbn Arbejde under Dev, og vælg Arbejdsgange. Start med en skabelon eller et tomt lærred. Tryk på et trin for at redigere det. Gem kladden, og udgiv en version. Rediger sagens plan under dens afhængigheder.",
       "Åbn <strong>Dev</strong> i hovedsidepanelet under <strong>Projekter</strong>. Den åbner på <strong>Arbejde</strong>.",
       "Dev-menuen har syv sider, <strong>Arbejde</strong>, <strong>Maskiner</strong>, <strong>Sessioner</strong>, <strong>Builderella</strong>, <strong>Fejlende CI</strong>, <strong>DeepTest</strong> og <strong>Modelpræferencer</strong>, derefter <strong>Kræver dig</strong> og <strong>Tickets i gang</strong> med én række pr. ticket. Dine T3 Code-sessioner står under <strong>T3 Sessions</strong> efter dem; tryk på den for at åbne eller lukke listen.",
-      "Åbn Dev på iOS eller Android, og tryk på <strong>Sessioner</strong> under <strong>Maskiner</strong>. Listen og hver session ser ud som i T3 Code. Søg, eller filtrer efter computer eller projekt, og stryg eller hold på en række for at organisere den. I en session foldes færdigt arbejde sammen til én linje, og værktøjskald er skjult, indtil du trykker på dem. Tryk på modellen under din besked for at skifte den, markere favoritter eller ændre dens indstillinger. Favoritter og indstillinger kræver den nyeste Nessie Computer. Mens agenten arbejder, styrer Send den. Hold på Send for at sætte beskeden i kø til næste tur.",
       "En maskines egen side åbnes fra dens række under <strong>Maskiner</strong>. Den har fanerne <strong>Overvågning</strong>, <strong>Computersessioner</strong> og <strong>Tilgængelighed</strong> og <strong>Sæt alt arbejde på pause</strong> øverst. <strong>Overvågning</strong> viser en graf over brugen af processor og grafikkort de seneste 60 sekunder; i telefon- og tabletapps kan du røre ved grafen for at aflæse et bestemt tidspunkt.",
       "Hvis et link til en computer ikke virker, skal du gå tilbage til listen over maskiner og vælge den der."
     ]
@@ -21,6 +20,12 @@
       "En agent arbejder på tickets, fx en CTO-agent med et ticket-workflow. <development>Udvikling</development> forklarer, hvordan du sætter den op.",
       "Hvis agenterne skal arbejde gennem T3 Code, forbinder hver udvikler sin egen T3 Code. Se <connect>Forbind T3 Code</connect> nedenfor."
     ]
+  },
+  "sessions": {
+    "title": "Sessioner i T3 Code",
+    "read": "Åbn Dev på iOS eller Android, og tryk på <strong>Sessioner</strong> under <strong>Maskiner</strong>. Listen og hver session ser ud som i T3 Code. Søg, eller filtrer efter computer eller projekt, og stryg eller hold på en række for at organisere den. I en session foldes færdigt arbejde sammen til én linje, og værktøjskald er skjult, indtil du trykker på dem. Tryk på modellen under din besked for at skifte den, markere favoritter eller ændre dens indstillinger. Favoritter og indstillinger kræver den nyeste Nessie Computer. Mens agenten arbejder, styrer Send den. Hold på Send for at sætte beskeden i kø til næste tur.",
+    "follow": "Tryk på antallet af agenter, og vælg en tråd. Pilen ved et værktøjskald åbner den tråd, som værktøjet har læst. Tryk på Tilbage for at vende tilbage til din kladde. Tryk på + og vælg Computere for at åbne en session på en anden computer. Dine favoritmodeller synkroniseres med T3 Code på den computer, hvor sessionen kører.",
+    "latest": "Rul op for at se tidligere beskeder. Tryk på pilen ned for at vende tilbage til det seneste svar."
   },
   "t3": {
     "title": "Hvad T3 Code er",
@@ -58,7 +63,7 @@
       "Hvis en session venter på dig, står det i en meddelelse øverst. For en T3 Code-session trykker du på <strong>Svar i T3 Code</strong> og svarer dér. For en Nessie Computer-session trykker du på <strong>Svar på den</strong> for at svare på dens side i Dev.",
       "Under <strong>Arbejder på det</strong> er hver række én kodesession: en <strong>Hovedsession</strong>, en <strong>Reviewsession</strong> eller en <strong>Hjælpesession</strong> med tilstand, maskine og model.",
       "Åbn en T3 Code-session for at læse, hvad den gjorde: dine instruktioner, agentens beskeder og hvert værktøj, den kørte, med <strong>Vis output</strong> for resultatet. Rul op i en T3 Code-session for automatisk at hente ældre beskeder.",
-      "Vil du svare sessionen eller ændre dens kurs, så tryk på <strong>Åbn i T3 Code</strong>.",
+      "Vil du svare sessionen eller ændre dens kurs, så tryk på <strong>Åbn i T3 Code</strong>. På iOS og Android kan du også åbne sessionen direkte fra sagens log, hvis du har adgang til den på computeren.",
       "<strong>Brugte tokens</strong> viser, hvad hver model læste og skrev i ticketens T3 Code-sessioner, og hvor mange kørsler der fejlede eller blev genstartet. »Mindst« betyder, at en del af forbruget ikke blev rapporteret. Tallene kræver en opdateret Nessie Computer på den maskine, der kører T3 Code. Afsnittet adskiller <strong>Nessie-agenter</strong> (med angivelse af, hvad Nessie fakturerer i forhold til personlige abonnementer eller lokale computere) fra <strong>eksterne kodeværktøjer</strong> (T3 Code-sessioner og deres delegerede underagenter efter udbyder og model, som Nessie ikke fakturerer).",
       "<strong>Hvad der skete</strong> nederst viser ticketets hændelser, nyeste først. <strong>Åbn ticket</strong> og <strong>Åbn arbejdssamtalen</strong> øverst fører til ticketet på dets tavle og til agentens samtale om det."
     ],

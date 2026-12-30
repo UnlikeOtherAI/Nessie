@@ -4,9 +4,11 @@ import {
   resolveSubagentRowPresentation, resolveUserMessageDelivery, resolveUserMessageGrouping,
   resolveUserMessageIntentBadge, resolveUserMessagePresentation, resolveWorkEntryToolPresentation,
   subagentCardElapsed, threadFeedCompactionLabels, workEntryRowLabel, type Activity, type FeedEntry, type Item,
+  type ItemRow,
 } from '../upstream/t3.js'
 import type { Named } from './paths'
 import type { Mark, Providers } from './providers'
+import { threadHref, workThread } from './threads'
 import type { Words } from './words'
 
 export type RowIcon = 'agent' | 'warning' | 'browser' | 'check' | 'command' | 'computer' | 'code' | 'edit' | 'eye'
@@ -15,6 +17,11 @@ export type RowIcon = 'agent' | 'warning' | 'browser' | 'check' | 'command' | 'c
 type End = Mark & { readonly name: string }
 /** Markdown, and the files it names. */
 type Prose = { readonly text: string } & Named
+export type AgentRow = {
+  readonly kind: 'subagent'; readonly id: string; readonly label: string; readonly status: string; readonly tone: string
+  readonly thread?: string; readonly driver: string; readonly elapsed?: string
+  readonly summary?: string; readonly machine?: string
+}
 
 /** One line of a session, ready to draw. SwiftUI and Compose each have one view per `kind`. */
 export type SessionRow = { readonly id: string } & (
@@ -34,9 +41,9 @@ export type SessionRow = { readonly id: string } & (
     readonly rows: readonly SessionRow[] }
   | { readonly kind: 'work'; readonly item: string; readonly label: string; readonly icon: RowIcon
     readonly failed: boolean; readonly live: boolean; readonly opens: boolean
-    readonly tone?: 'danger' | 'warning'; readonly text?: string; readonly at?: string }
-  | { readonly kind: 'subagent'; readonly label: string; readonly status: string; readonly tone: string
-    readonly thread?: string; readonly driver: string; readonly elapsed?: string }
+    readonly tone?: 'danger' | 'warning'; readonly text?: string; readonly at?: string
+    readonly thread?: string; readonly notification?: true; readonly retry?: true; readonly expandedLabel?: string }
+  | AgentRow
   | { readonly kind: 'more'; readonly group: string; readonly label: string }
   | { readonly kind: 'plan'; readonly item: string } & Prose
   | { readonly kind: 'divider'; readonly icon: 'compaction' | 'handoff' | 'moved' | 'failed'; readonly label: string
@@ -52,7 +59,7 @@ const GROUP_ICONS: Readonly<Record<string, RowIcon>> = {
   reasoning: 'brain', 'agent-tool': 'agent', 'tone-tool': 'zap',
 }
 const PRESENTED_ICONS: Readonly<Record<string, RowIcon>> = {
-  't3-code': 't3', browser: 'globe', device: 'device', 'pull-request': 'pull',
+  't3-code': 't3', browser: 'globe', device: 'device', 'pull-request': 'pull', brain: 'brain',
 }
 const activityIcon = (icon: string): RowIcon => ACTIVITY_ICONS[icon] ?? (icon as RowIcon)
 
@@ -60,22 +67,38 @@ const firstLine = (text: string): string => text.split(/\r?\n/).find((line) => l
 const textOf = (value: unknown): string => (typeof value === 'string' ? value : '')
 
 export type RowContext = {
+  readonly environmentId?: string
   readonly words: Words; readonly providers: Providers; readonly runs: readonly unknown[]
   /** The replies that end a response. Only those have a footer. */
   readonly answers: ReadonlySet<string>
+  readonly whole: readonly FeedEntry[]
   /** The run still at work, if any. */
   readonly activeRun: string | null
   readonly now: number
   readonly paths: (markdown: string) => Named
 }
 
-const workRow = (activity: Activity, { paths, words }: RowContext): SessionRow => {
+/** The native history store keys items by the projection, even when two threads reuse an item id. */
+const itemKey = (row: ItemRow) => row.id || `${row.sourceThreadId}:${row.sourceItemId}`
+
+/** T3's folds carry source ids. Resolve them within their run or their individual earlier-work anchor. */
+const deferredItems = (fold: Extract<FeedEntry, { type: 'run-fold' }>, whole: readonly FeedEntry[]) => {
+  const ids = new Set(fold.deferredWorkItemIds)
+  return whole.flatMap(group => {
+    if (group.type !== 'activity-group'
+      || (group.runId !== fold.runId && `deferred-work:${group.id}` !== fold.runId)) return []
+    return group.activities.flatMap(({ projectedItem: row }) =>
+      row.item['deferredWork'] && ids.has(row.sourceItemId) ? [itemKey(row)] : [])
+  })
+}
+
+const workRow = (activity: Activity, { paths, words, environmentId }: RowContext): SessionRow => {
   const { say } = words
-  const { item, sourceItemId } = activity.projectedItem
-  const base = { id: activity.id, item: sourceItemId }
-  if (item.type === 'error') {
+  const { item } = activity.projectedItem
+  const base = { id: activity.id, item: itemKey(activity.projectedItem) }
+  if (item.type === 'error' && item.status === 'failed') {
     const failure = (item['failure'] ?? {}) as { class?: string; message?: string }
-    const warning = failure.class === 'usage_limit' && item.status !== 'completed'
+    const warning = failure.class === 'usage_limit'
     return {
       kind: 'work', ...base, icon: 'warning', failed: false, live: false, opens: false,
       tone: warning ? 'warning' : 'danger', at: activity.createdAt,
@@ -89,22 +112,35 @@ const workRow = (activity: Activity, { paths, words }: RowContext): SessionRow =
   }
   const shown = resolveWorkEntryToolPresentation(activity.workEntry, undefined, say)
   const destructive = item.type !== 'system_notice' && ['alert', 'warning'].includes(activity.icon)
+  const target = workThread(item, environmentId)
+  const fixed = target?.title?.trim() || activity.groupStandIn?.label
+  const label = fixed ?? workEntryRowLabel(activity.workEntry, false, say)
+  const opens = !target?.notification && activity.canExpand
+  const expanded = opens && !fixed ? workEntryRowLabel(activity.workEntry, true, say) : label
   return {
-    kind: 'work', ...base,
-    label: activity.groupStandIn?.label ?? workEntryRowLabel(activity.workEntry, false, say),
+    kind: 'work', ...base, label, opens,
+    ...(expanded !== label ? { expandedLabel: expanded } : {}),
+    ...(target?.thread ? { thread: target.thread } : {}),
+    ...(target?.notification ? { notification: true } : {}),
+    ...(item.type === 'error' && item['retry'] ? { retry: true } : {}),
     icon: item.type === 'reasoning' ? 'brain' : PRESENTED_ICONS[shown?.icon ?? ''] ?? activityIcon(activity.icon),
-    failed: activity.status === 'failure', live: activity.live === true, opens: activity.canExpand,
+    failed: activity.status === 'failure', live: activity.live === true,
     ...(destructive ? { tone: 'danger' } : {}),
   }
 }
 
-const agentRow = ({ id, projectedItem: { item } }: Activity, { now, providers, words }: RowContext): SessionRow => {
-  const { statusLabel, title, tone } = resolveSubagentRowPresentation(item, false, words.say)
+export const agentRow = (
+  id: string, { item }: ItemRow,
+  { now, providers, words, environmentId }: Pick<RowContext, 'now' | 'providers' | 'words' | 'environmentId'>,
+): AgentRow => {
+  const { statusLabel, title, tone, detail, runsOn } = resolveSubagentRowPresentation(item, false, words.say)
   const elapsed = subagentCardElapsed([item], now, words.say, words.locale)
-  const remote = item['remoteChild'] as { threadId?: string } | undefined
-  const thread = remote ? '' : textOf(item['childThreadId'])
+  const remote = item['remoteChild'] as { threadId?: string; environmentId?: string } | undefined
+  const thread = remote ? remote.environmentId && threadHref(remote.threadId, remote.environmentId)
+    : threadHref(textOf(item['childThreadId']), environmentId)
   return {
     kind: 'subagent', id, label: title, status: statusLabel, tone,
+    ...(detail ? { summary: detail } : {}), ...(runsOn ? { machine: runsOn } : {}),
     driver: providers.end({ instanceId: textOf(item['providerInstanceId']) || textOf(item['driver']) }).driver,
     ...(thread ? { thread } : {}), ...(elapsed ? { elapsed } : {}),
   }
@@ -122,7 +158,8 @@ const spoken = (entry: FeedEntry | undefined) => (
   entry?.type === 'message' && !isCompactionCommandMessage(entry.message) ? entry.message : undefined)
 
 const messageRow = (
-  entry: Extract<FeedEntry, { type: 'message' }>, { activeRun, answers, paths, providers, words }: RowContext,
+  entry: Extract<FeedEntry, { type: 'message' }>,
+  { activeRun, answers, paths, providers, words, environmentId }: RowContext,
   previous: FeedEntry | undefined, next: FeedEntry | undefined,
 ): SessionRow => {
   const { say } = words
@@ -146,7 +183,9 @@ const messageRow = (
   }
   const { attribution, guestName, text } = resolveUserMessagePresentation(message)
   if (attribution === 'agent' || attribution === 'automation') {
-    const thread = message.linkedSender ? undefined : message.senderThreadId
+    const sender = message.linkedSender
+    const thread = sender ? sender.environmentId && threadHref(sender.threadId, sender.environmentId)
+      : threadHref(message.senderThreadId, environmentId)
     const title = message.linkedSender?.title?.trim()
       || say(attribution === 'agent' ? phrases.agent() : phrases.scheduledTask())
     return {
@@ -190,20 +229,22 @@ export const drawRows = (feed: readonly FeedEntry[], context: RowContext): Sessi
           })),
         }]
       case 'run-fold': {
-        // This row only leads to T3's list of agents, which Nessie does not have.
-        if (entry.agentsOnly) return []
+        if (entry.agentsOnly) return [{
+          kind: 'fold', id, run: '', label: '', open: false, opens: false, agents: entry.label,
+        }]
         const { active = 0, total = 0 } = entry.expanded ? {} : entry.agents ?? {}
         const agents = active ? say(phrases.activeAgents(active)) : total ? say(phrases.agents(total)) : ''
         return [{
           kind: 'fold', id, run: entry.runId ?? '', label: entry.label, open: entry.expanded,
           opens: !entry.workingSince || entry.agents !== undefined,
           ...(entry.workingSince ? { since: entry.workingSince } : {}), ...(agents ? { agents } : {}),
-          ...(entry.deferredWorkItemIds?.length ? { loads: entry.deferredWorkItemIds } : {}),
+          ...(entry.deferredWorkItemIds?.length ? { loads: deferredItems(entry, context.whole) } : {}),
         }]
       }
       case 'work-toggle': return [{
         kind: 'tools', id, group: entry.groupId, label: entry.summary, open: entry.expanded,
-        icon: entry.toolSurface ? activityIcon(entry.toolSurface) : GROUP_ICONS[entry.summaryKind] ?? 'hammer',
+        icon: PRESENTED_ICONS[entry.summaryToolIcon ?? '']
+          ?? (entry.toolSurface ? activityIcon(entry.toolSurface) : GROUP_ICONS[entry.summaryKind] ?? 'hammer'),
         failed: entry.hasFailure === true, live: entry.shimmer === true,
         ...(entry.thought ? { thought: entry.thought } : {}),
       }]
@@ -230,7 +271,8 @@ export const drawRows = (feed: readonly FeedEntry[], context: RowContext): Sessi
           }]
         }
         const rows = entry.activities.map((activity) => (
-          activity.projectedItem.item.type === 'subagent' ? agentRow(activity, context) : workRow(activity, context)))
+          activity.projectedItem.item.type === 'subagent'
+            ? agentRow(activity.id, activity.projectedItem, context) : workRow(activity, context)))
         if (item.type === 'proposed_plan') return rows
         const thoughts = entry.activities.every((activity) => activity.projectedItem.item.type === 'reasoning')
         const toggle = entry.agentToggle

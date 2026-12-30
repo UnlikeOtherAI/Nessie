@@ -9,7 +9,6 @@
       "Öppna Arbete under Dev och välj Arbetsflöden. Börja med en mall eller en tom arbetsyta. Tryck på ett steg för att redigera det. Spara utkastet och publicera en version. Redigera ärendets plan under dess beroenden.",
       "Öppna <strong>Dev</strong> i huvudsidofältet, under <strong>Projekt</strong>. Den öppnas på <strong>Arbete</strong>.",
       "Devs meny har sju sidor: <strong>Arbete</strong>, <strong>Maskiner</strong>, <strong>Sessioner</strong>, <strong>Builderella</strong>, <strong>Misslyckad CI</strong>, <strong>DeepTest</strong> och <strong>Modellinställningar</strong>. Sedan kommer <strong>Behöver dig</strong> och <strong>Ärenden som pågår</strong> med en rad per ärende. Dina T3 Code-sessioner finns under <strong>T3 Sessions</strong> efter dem. Tryck på den för att öppna eller stänga listan.",
-      "Öppna Dev på iOS eller Android och tryck på <strong>Sessioner</strong> under <strong>Maskiner</strong>. Listan och varje session ser ut som i T3 Code. Sök, eller filtrera efter dator eller projekt, och svep eller håll på en rad för att ordna den. I en session fälls färdigt arbete ihop till en rad och verktygsanrop är dolda tills du trycker på dem. Tryck på modellen under meddelandet för att byta den, märka favoriter eller ställa in dess alternativ. Favoriter och alternativ kräver senaste Nessie Computer. Medan agenten arbetar styr Skicka den. Håll på Skicka för att köa meddelandet till nästa tur.",
       "En maskins egen sida öppnas från dess rad under <strong>Maskiner</strong>. Den har flikarna <strong>Övervakning</strong>, <strong>Datorsessioner</strong> och <strong>Tillgänglighet</strong>, och <strong>Pausa allt arbete</strong> längst upp. <strong>Övervakning</strong> visar i ett diagram hur processorn och grafiken har använts de senaste 60 sekunderna; i telefon- och surfplatteapparna kan du trycka på diagrammet för att läsa av ett visst ögonblick.",
       "Om en länk till en dator inte fungerar går du tillbaka till listan över maskiner och väljer datorn där."
     ]
@@ -21,6 +20,12 @@
       "En agent arbetar med ärenden, till exempel en CTO-agent med ett ärendearbetsflöde. <development>Utveckling</development> förklarar hur du sätter upp en.",
       "För att agenter ska arbeta via T3 Code ansluter varje utvecklare sin egen T3 Code. Se <connect>Anslut T3 Code</connect> nedan."
     ]
+  },
+  "sessions": {
+    "title": "Sessioner i T3 Code",
+    "read": "Öppna Dev på iOS eller Android och tryck på <strong>Sessioner</strong> under <strong>Maskiner</strong>. Listan och varje session ser ut som i T3 Code. Sök, eller filtrera efter dator eller projekt, och svep eller håll på en rad för att ordna den. I en session fälls färdigt arbete ihop till en rad och verktygsanrop är dolda tills du trycker på dem. Tryck på modellen under meddelandet för att byta den, märka favoriter eller ställa in dess alternativ. Favoriter och alternativ kräver senaste Nessie Computer. Medan agenten arbetar styr Skicka den. Håll på Skicka för att köa meddelandet till nästa tur.",
+    "follow": "Tryck på antalet agenter och välj en tråd. Pilen bredvid ett verktygsanrop öppnar tråden som verktyget läste. Med Tillbaka kommer du tillbaka till utkastet. Tryck på + och välj Datorer för att öppna en session på en annan dator. Dina favoritmodeller synkroniseras med T3 Code på datorn där sessionen körs.",
+    "latest": "Rulla uppåt för att läsa tidigare meddelanden. Tryck på nedåtpilen för att återgå till det senaste svaret."
   },
   "t3": {
     "title": "Vad T3 Code är",
@@ -58,7 +63,7 @@
       "Om en session väntar på dig står det i ett meddelande överst. För en T3 Code-session trycker du på <strong>Svara i T3 Code</strong> och svarar där. För en Nessie Computer-session trycker du på <strong>Svara på den</strong> för att svara på dess sida i Dev.",
       "Under <strong>Arbetar med det</strong> är varje rad en kodsession: en <strong>Huvudsession</strong>, en <strong>Granskningssession</strong> eller en <strong>Hjälpsession</strong>, med läge, maskin och modell.",
       "Öppna en T3 Code-session för att läsa vad den gjorde: dina instruktioner, agentens meddelanden och varje verktyg den körde, med <strong>Visa utdata</strong> för resultatet. Rulla uppåt i en T3 Code-session för att läsa in äldre meddelanden automatiskt.",
-      "Vill du svara sessionen eller ändra dess inriktning trycker du på <strong>Öppna i T3 Code</strong>.",
+      "Vill du svara sessionen eller ändra dess inriktning trycker du på <strong>Öppna i T3 Code</strong>. På iOS och Android kan du även öppna sessionen direkt från ärendeloggen om du har åtkomst till den på den datorn.",
       "<strong>Använda tokens</strong> visar vad varje modell läste och skrev i ärendets T3 Code-sessioner och hur många körningar som misslyckades eller startades om. ”Minst” betyder att en del av användningen inte rapporterades. Siffrorna kräver en uppdaterad Nessie Computer på maskinen som kör T3 Code. Avsnittet skiljer mellan <strong>Nessie-agenter</strong> (som visar vad Nessie debiterar jämfört med personliga abonnemang eller lokala datorer) och <strong>externa kodningsverktyg</strong> (T3 Code-sessioner och deras delegerade underagenter, per leverantör och modell, som inte debiteras av Nessie).",
       "<strong>Vad som har hänt</strong> längst ned listar ärendets händelser, nyast först. <strong>Öppna ärendet</strong> och <strong>Öppna arbetskonversationen</strong> överst tar dig till ärendet på dess tavla och till agentens konversation om det."
     ],

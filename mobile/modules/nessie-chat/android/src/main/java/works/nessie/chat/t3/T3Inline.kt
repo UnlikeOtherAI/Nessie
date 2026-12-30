@@ -48,24 +48,25 @@ import java.util.concurrent.ConcurrentHashMap
  * stands in the text without a link or code around it.
  */
 @Immutable
-internal data class T3FileChip(val label: String, val icon: String, val bare: Boolean)
+internal data class T3FileChip(val label: String, val icon: String, val bare: Boolean, val thread: Boolean = false)
 
 /** The files of a text, by the link's address without its escapes or by the words that name the file. */
 internal fun JSONObject.t3Files(): Map<String, T3FileChip> {
     val paths = optJSONObject("paths") ?: return emptyMap()
     return paths.keys().asSequence().associateWith { key ->
         val file = paths.obj(key)
-        T3FileChip(file.text("label"), file.text("icon"), file.optBoolean("bare"))
+        T3FileChip(file.text("label"), file.text("icon"), file.optBoolean("bare"), file.optBoolean("thread"))
     }
 }
 
 /** What a link in a session leads to, unless it is a file. */
-internal enum class T3Link { Web, GitHub, App, None }
+internal enum class T3Link { Web, GitHub, Thread, App, None }
 
 private val computerFolders = listOf(
     "/Users/", "/home/", "/private/", "/tmp/", "/var/", "/Volumes/", "/opt/", "/etc/")
 
 internal fun t3Link(target: String): T3Link {
+    if (target.startsWith("t3-thread://") || target.startsWith("https://app.t3.codes/threads/")) return T3Link.Thread
     val external = cardExternalUrl(target)
     if (external != null) {
         val host = runCatching { URI(external).host }.getOrNull().orEmpty().lowercase()
@@ -108,10 +109,11 @@ internal fun T3Words(
     val context = LocalContext.current.applicationContext
     val inline = icons.mapValues { (_, icon) ->
         // A chip's icon is as large as its letters, five points in and a quarter of itself before the name.
-        val width: TextUnit = if (icon == null) 1.25.em else (1.25f + 5 / size).em
+        val width: TextUnit = if (icon == null || icon == THREAD_ICON) 1.25.em else (1.25f + 5 / size).em
         InlineTextContent(Placeholder(width, 1.em, PlaceholderVerticalAlign.TextCenter)) {
             Box(Modifier.fillMaxHeight(), contentAlignment = Alignment.CenterStart) {
                 if (icon == null) NessieBrandMark(NessieMarkName.Github, t3Scaled(size.dp), tint = T3Ink.Link.color)
+                else if (icon == THREAD_ICON) T3Symbol(T3Glyph.BubbleLeft, t3Scaled((size * 0.85).dp), T3Ink.Link)
                 else T3FileIcons.painter(context, icon)?.let {
                     Image(it, null, Modifier.offset(x = t3Scaled(5.dp)).size(t3Scaled(size.dp)))
                 }
@@ -123,6 +125,7 @@ internal fun T3Words(
         style = t3Style(size.sp, line.sp, weight).copy(color = ink.color, textAlign = align))
 }
 
+private const val THREAD_ICON = "t3-thread"
 private val marked = Regex("""[`*_~\[\\]|https?://""")
 
 /** Turns one paragraph's Markdown into words and the icons among them, by the place each has. */
@@ -166,7 +169,7 @@ private class T3Line(
                 textDecoration = if (run.strike) TextDecoration.LineThrough else null,
             )
             if (target != null) link(run.text.trim('`'), target) else builder.withStyle(style) {
-                val file = files[run.text].takeIf { run.code }
+                val file = files[run.text]?.takeIf { run.code && !it.thread }
                 // Bold words can hold a link or code of their own.
                 if (file != null) chip(file)
                 else if ((run.bold || run.italic || run.strike) && marked.containsMatchIn(run.text)) write(run.text)
@@ -185,7 +188,7 @@ private class T3Line(
             val next = words.findAnyOf(bare, at) ?: break
             val file = files[next.second] ?: break
             builder.append(words.substring(at, next.first))
-            chip(file)
+            if (file.thread) link(file.label, next.second) else chip(file)
             at = next.first + next.second.length
         }
         builder.append(words.substring(at))
@@ -194,9 +197,10 @@ private class T3Line(
     private fun link(label: String, target: String) {
         val link = t3Link(target)
         val file = files[Uri.decode(target)]
-        if (file != null && link != T3Link.App) return chip(file)
+        if (file != null && !file.thread && link != T3Link.App) return chip(file)
         if (link == T3Link.None) return plain(label)
         if (link == T3Link.GitHub) icon(null)
+        if (link == T3Link.Thread) icon(THREAD_ICON)
         val look = SpanStyle(T3Ink.Link.of(dark),
             textDecoration = if (link == T3Link.Web) TextDecoration.Underline else null)
         builder.withLink(LinkAnnotation.Clickable(target, TextLinkStyles(look)) { follow(target) }) { append(label) }

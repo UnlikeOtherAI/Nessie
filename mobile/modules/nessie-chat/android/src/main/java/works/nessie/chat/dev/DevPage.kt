@@ -225,6 +225,12 @@ internal fun DevLog(session: PageSession, id: String) {
     }
     val context = androidx.compose.ui.platform.LocalContext.current
     val item = read.value?.obj("session")
+    val href = item?.text("openUrl").orEmpty()
+    val machine = item?.obj("machine")?.id.orEmpty()
+    var console by remember(session.route.owner, href, machine) { mutableStateOf<String?>(null) }
+    LaunchedEffect(session.route.owner, href, machine) {
+        if (href.isNotEmpty()) console = session.t3TicketRoute(href, machine)
+    }
     var older by remember(id) { mutableStateOf(emptyList<JSONObject>()) }
     var earlier by remember(id) { mutableStateOf<String?>(null) }
     DevScreen(session, item?.text("title")?.ifBlank { null } ?: session.dev("log.title"), actions) {
@@ -237,7 +243,10 @@ internal fun DevLog(session: PageSession, id: String) {
                 if (item.obj("organize").optBoolean("canOrganize")) DevOrganizeMenu(
                     session, DevOrganizeSubject.session(item), actions, ticketScope = true, moved = actions::refresh)
             }
-            NessieNotice(session.dev("log.readOnly"))
+            val route = console
+            if (route == null || item == null) NessieNotice(session.dev("log.readOnly"))
+            else NessieButton(session.dev("ticket.openSession", "title" to item.text("title")),
+                onClick = { session.open(route) })
             val cursor = earlier ?: data.text("olderCursor")
             if (cursor.isNotEmpty()) NessieButton(session.dev("log.earlier"), enabled = actions.busy == null,
                 onClick = {

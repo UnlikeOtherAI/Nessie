@@ -3,6 +3,7 @@ import SwiftUI
 
 /// An agent's words as T3 sets them: 16-point text, code without a tile, files as chips with their own icon.
 struct T3Markdown: View {
+  @Environment(\.t3OpenThread) private var openThread
   let text: String
   var files: T3FileChips?
   var ink: T3Look.Ink = .foreground
@@ -11,7 +12,11 @@ struct T3Markdown: View {
     T3MarkdownBlocks(blocks: ChatMarkdownParser.blocks(text), files: files ?? [:], ink: ink)
       .frame(maxWidth: .infinity, alignment: .leading)
       .environment(\.openURL, OpenURLAction { url in
-        ChatMessageLinks.take(url)
+        if T3Link(url) == .thread {
+          openThread?(url.absoluteString)
+        } else {
+          ChatMessageLinks.take(url)
+        }
         return .handled
       })
   }
@@ -42,7 +47,7 @@ private struct T3MarkdownBlocks: View {
     switch block {
     case .heading(let level, let text):
       return AnyView(
-        words(text, 16 * (1.6 - CGFloat(min(6, level)) * 0.1), .bold).padding(.top, first ? 0 : 8)
+        words(text, CGFloat(max(15, 23 - 2 * level)), .bold).padding(.top, first ? 0 : 8)
           .accessibilityAddTraits(.isHeader))
     case .paragraph(let text): return AnyView(words(text))
     case .code(let language, let text): return AnyView(T3Code(language: language, text: text))

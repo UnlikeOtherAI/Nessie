@@ -5,6 +5,7 @@ import android.os.SystemClock
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CancellationException
@@ -69,9 +70,13 @@ internal class T3SessionModel(
 
     /** Stars pressed here that the computer has not confirmed. */
     var stars by mutableStateOf(emptyMap<String, Boolean>())
+    var savingStars by mutableStateOf(emptySet<String>())
+    /** Only changes after JavaScript has accepted the new catalogue. */
+    var catalogVersion by mutableIntStateOf(0)
 
     internal var extras = JSONObject()
         private set
+    internal var linkTask: kotlinx.coroutines.Job? = null
     internal var accessEpoch = 0
         private set
     internal var drawnDetail = ""
@@ -165,31 +170,48 @@ internal class T3SessionModel(
         if (data === last) return
         last = data
         if (data.text("environmentId") != detail?.text("environmentId")) {
-            accessEpoch++
-            sent = emptyList()
+            resetEnvironment()
             extras = data.obj("expandedItems")
         }
-        if (data.text("catalogKey") != detail?.text("catalogKey")) stars = emptyMap()
+        // A read may race a write to another star. Only retire edits that have their own receipt.
+        if (!missed && !read.loading) stars = stars.filterKeys { it in savingStars }
         detail = data
         if (picked == stored) picked = null
         if (pickedMode == data.obj("thread").text("runtimeMode")) pickedMode = ""
         draw()
     }
 
-    private fun withdraw() {
+    private fun resetEnvironment() {
         accessEpoch++
-        detail = null
+        linkTask?.cancel()
+        keeper.release()
         drawing = null
         drawnDetail = ""
+        drawnModels = ""
+        drawnCursor = ""
+        open = emptySet()
+        loadingRuns = emptySet()
         items = emptyMap()
+        extras = JSONObject()
         sent = emptyList()
         picked = null
         pickedMode = ""
-        failed = true
+        savingStars = emptySet()
+        stars = emptyMap()
+        trouble = null
         T3Drawings[key] = null
     }
 
+    private fun withdraw() {
+        resetEnvironment()
+        DrawingReader.leave(screen)
+        detail = null
+        last = null
+        failed = true
+    }
+
     fun leave() {
+        linkTask?.cancel()
         DrawingReader.leave(screen)
         // The rules drop what they hold with the screen, so a return sends everything again.
         drawnDetail = ""
@@ -207,15 +229,18 @@ internal class T3SessionModel(
         val cursor = data.text("historyCursor").ifEmpty { return }
         if (!currentRead) return
         val environment = data.text("environmentId")
+        val epoch = accessEpoch
         actions.submit("history", session.dev("log.loadError")) {
             try {
                 val updated = DevSnapshots.earlier(context, session, path, cursor, environment)
+                if (epoch != accessEpoch) return@submit
                 if (updated != null) {
                     last = updated
                     detail = updated
                     draw()
                 } else actions.refresh()
             } catch (failure: PageFailure) {
+                if (epoch != accessEpoch) return@submit
                 if (failure.accessLost) lost(failure)
                 throw failure
             }
@@ -232,16 +257,6 @@ internal class T3SessionModel(
         draw()
     }
 
-    /** Goes to the last finished turn that agents worked in, and opens it. While they work, that is the end. */
-    fun showAgents() {
-        val fold = drawing?.rows?.lastOrNull { it["kind"] == "fold" && it["agents"].isNotEmpty() }
-        if (fold == null) return keeper.end()
-        keeper.reveal(fold.id)
-        if (fold.run in open) drawing?.let { keeper.show(it.rows) } else {
-            toggle(fold.run, "", fold.loads)
-        }
-    }
-
     /** Keeps a row's top where it is while something opens inside it. */
     fun keep(row: String) {
         keeper.hold(row)
@@ -250,30 +265,34 @@ internal class T3SessionModel(
 
     private fun load(summaries: List<String>, run: String, row: String) {
         loadingRuns = loadingRuns + run
+        val epoch = accessEpoch
         scope.launch {
             try {
-                for (id in summaries) loadSummary(id, row)
+                for (id in summaries) loadSummary(id, row, epoch)
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: PageFailure) {
+                if (epoch != accessEpoch) return@launch
                 open = open - run
                 trouble = session.dev("detail.historyFailed")
                 draw()
             } finally {
-                loadingRuns = loadingRuns - run
+                if (epoch == accessEpoch) loadingRuns = loadingRuns - run
             }
         }
     }
 
-    private suspend fun loadSummary(id: String, fold: String) {
+    private suspend fun loadSummary(id: String, fold: String, epoch: Int) {
         // A long run comes in pages.
         repeat(40) {
-            val row = detail?.rows("items")?.firstOrNull { it.text("sourceItemId") == id } ?: return
+            if (epoch != accessEpoch) return
+            val row = detail?.rows("items")?.firstOrNull { devItemKey(it) == id } ?: return
             val first = row.obj("item").obj("deferredWork").text("cursor")
             val extra = extras.obj(devItemKey(row))
             val cursor = if (first.isNotEmpty() && first == extra.text("initial")) extra.text("next") else first
             if (cursor.isEmpty()) return
             expand(row, cursor)
+            if (epoch != accessEpoch) return
             keeper.hold(fold)
             draw()
         }
@@ -419,22 +438,11 @@ internal class T3Draft(private val store: ClientDraftStore, saved: JSONObject?) 
 internal class T3ScrollKeeper {
     val state = LazyListState()
     private var held = ""
-    private var revealed = ""
 
     fun hold(row: String) { held = row }
 
-    /** Brings a row that may be off the screen to its top. */
-    fun reveal(row: String) { revealed = row }
-
     /** Called with the coming rows, just before they are drawn. */
     fun show(rows: List<T3Row>) {
-        val found = rows.indexOfFirst { it.id == revealed }
-        revealed = ""
-        if (found >= 0) {
-            held = ""
-            // As far from the foot as the screen is high, less the row itself.
-            return state.requestScrollToItem(rows.size - found, -state.layoutInfo.viewportSize.height * 9 / 10)
-        }
         val id = held.ifEmpty { return }
         held = ""
         val row = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == id } ?: return
@@ -446,7 +454,6 @@ internal class T3ScrollKeeper {
     /** Nothing came of what was pressed, so nothing is held still for a later change. */
     fun release() {
         held = ""
-        revealed = ""
     }
 
     fun end() {

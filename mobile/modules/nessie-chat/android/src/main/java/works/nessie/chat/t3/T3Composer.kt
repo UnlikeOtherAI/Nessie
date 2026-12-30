@@ -112,7 +112,15 @@ private fun T3Plus(model: T3SessionModel, draft: T3Draft, openDrawer: (String) -
             openDrawer(kind)
         }
     }
-    T3Menu(if (model.canQueue(draft)) listOf(t3Queue(model, draft)) + drawers else drawers, session.copy("More")) {
+    val items = buildList {
+        if (model.canQueue(draft)) add(t3Queue(model, draft))
+        add(T3MenuItem(session.dev("sections.computers"), icon = NessieIconName.Computer) { openDrawer("computers") })
+        model.drawing?.takeIf { it.agentRows.isNotEmpty() }?.let {
+            add(T3MenuItem(it.labels.agentList, icon = NessieIconName.Bot) { openDrawer("agents") })
+        }
+        addAll(drawers)
+    }
+    T3Menu(items, session.copy("More")) {
         Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
             T3Symbol(T3Glyph.Plus, t3Scaled(20.dp), T3Ink.Foreground)
         }
@@ -219,13 +227,13 @@ private fun T3ComposerLayout(expanded: Boolean, modifier: Modifier, content: @Co
 /** How many agents work, above the composer, with the way back to the end of the session beside it. */
 @Composable
 internal fun T3FloatingStatus(
-    agents: String, showsEnd: Boolean, label: String, modifier: Modifier = Modifier, toAgents: () -> Unit,
+    agents: String, showsEnd: Boolean, labels: T3Labels, modifier: Modifier = Modifier, toAgents: () -> Unit,
     toEnd: () -> Unit,
 ) {
     val pill = CircleShape
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         if (agents.isNotEmpty()) NessiePressable(toAgents, Modifier.clip(pill).background(T3Ink.Card.color)
-            .border(1.dp, T3Ink.Border.color, pill), NessieFeedback.Fade) {
+            .border(1.dp, T3Ink.Border.color, pill), NessieFeedback.Fade, label = "${labels.agentList}, $agents") {
             Row(Modifier.heightIn(min = 44.dp).padding(horizontal = 14.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 T3Symbol(T3Glyph.Person2, 13.dp, T3Ink.Foreground)
@@ -233,7 +241,7 @@ internal fun T3FloatingStatus(
             }
         }
         if (showsEnd) NessiePressable(toEnd, Modifier.size(44.dp).clip(pill).background(T3Ink.Card.color)
-            .border(1.dp, T3Ink.Border.color, pill), NessieFeedback.Fade, label = label,
+            .border(1.dp, T3Ink.Border.color, pill), NessieFeedback.Fade, label = labels.end,
             contentAlignment = Alignment.Center) { T3Symbol(T3Glyph.ChevronDown, 16.dp, T3Ink.Foreground) }
     }
 }

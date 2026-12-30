@@ -267,6 +267,7 @@ export class Models {
 
   /** An unstar names every name the favourite is saved under, because T3 removes exact names. */
   star(key: string): readonly FavoriteChange[] {
+    if (!this.isHeld) return []
     const option = this.options.find((candidate) => candidate.key === key)
     if (!option) return []
     const provider = option.selection.instanceId

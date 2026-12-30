@@ -9,7 +9,6 @@
       "Avaa Dev-osiossa Työ ja valitse Työnkulut. Aloita mallista tai tyhjältä pohjalta. Muokkaa vaihetta napauttamalla sitä. Tallenna luonnos ja julkaise versio. Muokkaa tiketin suunnitelmaa sen riippuvuuksissa.",
       "Avaa <strong>Dev</strong> pääsivupalkista kohdan <strong>Projektit</strong> alta. Se avautuu sivulle <strong>Työ</strong>.",
       "Dev-valikossa on seitsemän sivua: <strong>Työ</strong>, <strong>Koneet</strong>, <strong>Istunnot</strong>, <strong>Builderella</strong>, <strong>Epäonnistuva CI</strong>, <strong>DeepTest</strong> ja <strong>Malliasetukset</strong>. Niiden jälkeen tulevat <strong>Tarvitsee sinua</strong> ja <strong>Käynnissä olevat tiketit</strong>, yksi rivi tikettiä kohden. T3 Code -istuntosi ovat kohdan <strong>T3 Sessions</strong> alla. Avaa tai sulje luettelo painamalla sitä.",
-      "Avaa iOS:ssä tai Androidissa Dev ja napauta kohtaa <strong>Istunnot</strong>, joka on kohdan <strong>Koneet</strong> alla. Luettelo ja jokainen istunto näyttävät samalta kuin T3 Codessa. Hae tai suodata tietokoneen tai projektin mukaan, ja järjestä istunto pyyhkäisemällä riviä tai pitämällä sitä painettuna. Istunnossa valmis työ tiivistyy yhdelle riville, ja työkalukutsut pysyvät piilossa, kunnes napautat niitä. Vaihda malli, merkitse suosikkeja tai muuta mallin asetuksia napauttamalla mallia viestisi alla. Suosikit ja asetukset vaativat uusimman Nessie Computerin. Kun agentti työskentelee, Lähetä ohjaa sitä. Lisää viesti jonoon seuraavalle vuorolle pitämällä Lähetä-painiketta painettuna.",
       "Koneen oma sivu avautuu sen riviltä sivulla <strong>Koneet</strong>. Siinä on välilehdet <strong>Seuranta</strong>, <strong>Tietokoneistunnot</strong> ja <strong>Saatavuus</strong> sekä ylhäällä <strong>Keskeytä kaikki työ</strong>. <strong>Seuranta</strong> näyttää kaaviona suorittimen ja grafiikan käytön viimeisten 60 sekunnin ajalta; puhelin- ja tablettisovelluksissa voit lukea yksittäisen hetken koskettamalla kaaviota.",
       "Jos tietokoneen linkki ei toimi, palaa koneluetteloon ja valitse tietokone sieltä."
     ]
@@ -21,6 +20,12 @@
       "Jokin agentti työstää tikettejä, esimerkiksi CTO-agentti, jolla on tiketityönkulku. <development>Kehitys</development> kertoo, miten sellainen otetaan käyttöön.",
       "Jotta agentit voivat työskennellä T3 Coden kautta, jokainen kehittäjä yhdistää oman T3 Codensa. Katso alta <connect>Yhdistä T3 Code</connect>."
     ]
+  },
+  "sessions": {
+    "title": "T3 Code ‑istunnot",
+    "read": "Avaa iOS:ssä tai Androidissa Dev ja napauta kohtaa <strong>Istunnot</strong>, joka on kohdan <strong>Koneet</strong> alla. Luettelo ja jokainen istunto näyttävät samalta kuin T3 Codessa. Hae tai suodata tietokoneen tai projektin mukaan, ja järjestä istunto pyyhkäisemällä riviä tai pitämällä sitä painettuna. Istunnossa valmis työ tiivistyy yhdelle riville, ja työkalukutsut pysyvät piilossa, kunnes napautat niitä. Vaihda malli, merkitse suosikkeja tai muuta mallin asetuksia napauttamalla mallia viestisi alla. Suosikit ja asetukset vaativat uusimman Nessie Computerin. Kun agentti työskentelee, Lähetä ohjaa sitä. Lisää viesti jonoon seuraavalle vuorolle pitämällä Lähetä-painiketta painettuna.",
+    "follow": "Napauta agenttien määrää ja valitse keskustelu. Työkalukutsun vieressä oleva nuoli avaa työkalun lukeman keskustelun. Takaisin-painikkeella palaat luonnokseesi. Jos haluat avata istunnon toisella tietokoneella, napauta plusmerkkiä ja valitse Tietokoneet. Suosikkimallisi synkronoituvat sen tietokoneen T3 Coden kanssa, jolla istunto on käynnissä.",
+    "latest": "Näet aiemmat viestit vierittämällä ylöspäin. Palaa uusimpaan vastaukseen napauttamalla alanuolta."
   },
   "t3": {
     "title": "Mikä T3 Code on",
@@ -58,7 +63,7 @@
       "Jos istunto odottaa sinua, ylhäällä oleva ilmoitus kertoo sen. T3 Code -istunnossa paina <strong>Vastaa T3 Codessa</strong> ja vastaa siellä. Nessie Computer -istunnossa paina <strong>Vastaa siihen</strong>, niin vastaat sen sivulla Devissä.",
       "Kohdassa <strong>Työstää sitä</strong> jokainen rivi on yksi koodausistunto: <strong>Pääistunto</strong>, <strong>Tarkistusistunto</strong> tai <strong>Apuistunto</strong>, ja sen tila, kone ja malli.",
       "Avaa T3 Code -istunto ja lue, mitä se teki: ohjeesi, agentin viestit ja jokainen sen ajama työkalu. <strong>Näytä tuloste</strong> näyttää tuloksen. Kun vierität T3 Code -istuntoa ylöspäin, vanhemmat viestit latautuvat automaattisesti.",
-      "Kun haluat vastata istunnolle tai muuttaa sen suuntaa, paina <strong>Avaa T3 Codessa</strong>.",
+      "Kun haluat vastata istunnolle tai muuttaa sen suuntaa, paina <strong>Avaa T3 Codessa</strong>. iOS- ja Android-laitteilla voit avata istunnon myös suoraan tehtävän lokista, jos sinulla on oikeus käyttää sitä kyseisellä tietokoneella.",
       "<strong>Käytetyt tokenit</strong> näyttää, mitä kukin malli luki ja kirjoitti tämän tiketin T3 Code -istunnoissa ja kuinka moni ajo epäonnistui tai käynnistyi uudelleen. ”Vähintään” tarkoittaa, että osaa käytöstä ei raportoitu. Luvut vaativat ajantasaisen Nessie Computerin koneelle, jolla T3 Code toimii. Osio erottelee <strong>Nessie-agentit</strong> (näyttäen, minkä Nessie laskuttaa vs. henkilökohtaiset tilaukset tai paikalliset tietokoneet) ja <strong>ulkoiset koodaustyökalut</strong> (T3 Code -istunnot ja niiden delegoidut aliagentit palveluntarjoajan ja mallin mukaan, joita Nessie ei laskuta).",
       "Alhaalla <strong>Mitä tapahtui</strong> luettelee tiketin tapahtumat uusimmasta alkaen. Ylhäällä <strong>Avaa tiketti</strong> ja <strong>Avaa työkeskustelu</strong> vievät tiketille sen taululla ja agentin keskusteluun siitä."
     ],

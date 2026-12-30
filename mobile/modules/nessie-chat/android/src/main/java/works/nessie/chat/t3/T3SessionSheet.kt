@@ -68,6 +68,12 @@ internal fun T3Sheet(model: T3SessionModel, close: () -> Unit, content: @Composa
 @Composable
 internal fun T3SessionSheet(model: T3SessionModel, kind: String, close: () -> Unit) = T3Sheet(model, close) { done ->
     val session = model.session
+    var computer by remember { mutableStateOf<JSONObject?>(null) }
+    val title = when (kind) {
+        "agents" -> model.drawing?.labels?.agentList.orEmpty()
+        "computers" -> computer?.text("label") ?: session.dev("sections.computers")
+        else -> session.dev("t3Session.drawers.$kind")
+    }
     val environment = model.detail?.text("environmentId").orEmpty()
     val inT3: (() -> Unit)? = if (environment.isBlank()) null else ({
         val id = segment(model.thread).replace(".", "%2E")
@@ -75,8 +81,12 @@ internal fun T3SessionSheet(model: T3SessionModel, kind: String, close: () -> Un
     })
     Row(Modifier.fillMaxWidth().padding(start = 17.5.dp, end = 8.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
+        if (computer != null) NessiePressable({ computer = null }, Modifier.size(44.dp), NessieFeedback.Fade,
+            label = session.dev("t3Session.back"), contentAlignment = Alignment.Center) {
+            T3Symbol(T3Glyph.ArrowLeft, 20.dp, T3Ink.Foreground)
+        }
         Column(Modifier.weight(1f)) {
-            T3Text(session.dev("t3Session.drawers.$kind"), Modifier.semantics { heading() }, T3Size.Title,
+            T3Text(title, Modifier.semantics { heading() }, T3Size.Title,
                 FontWeight.Bold, maxLines = 1)
             val subject = t3Subject(model, kind)
             if (subject.isNotEmpty()) T3Text(subject, size = T3Size.Small, ink = T3Ink.Muted, maxLines = 1)
@@ -97,7 +107,11 @@ internal fun T3SessionSheet(model: T3SessionModel, kind: String, close: () -> Un
         }
     } else {
         Box(Modifier.fillMaxWidth().fillMaxHeight(0.7f).imePadding().navigationBarsPadding()) {
-            T3Inspection(model, kind == "branches", inT3)
+            when (kind) {
+                "agents" -> T3Agents(model)
+                "computers" -> T3Computers(model, computer, choose = { computer = it }, close = close)
+                else -> T3Inspection(model, kind == "branches", inT3)
+            }
         }
     }
 }
@@ -106,6 +120,8 @@ private fun t3Subject(model: T3SessionModel, kind: String): String {
     val session = model.session
     val count = model.row.optInt("pullRequestCount")
     return when (kind) {
+        "agents" -> model.title
+        "computers" -> ""
         "terminal" -> model.detail?.text("machineLabel").orEmpty()
         "branches" -> devDetails(
             model.row.text("branch").ifEmpty { session.dev("t3Session.drawers.defaultBranch") },
@@ -192,7 +208,7 @@ private fun T3Inspection(model: T3SessionModel, changes: Boolean, inT3: (() -> U
 }
 
 @Composable
-private fun T3SheetSays(words: String, session: PageSession, inT3: (() -> Unit)?, again: (() -> Unit)? = null) {
+internal fun T3SheetSays(words: String, session: PageSession, inT3: (() -> Unit)?, again: (() -> Unit)? = null) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 17.5.dp, vertical = 12.dp), Arrangement.spacedBy(12.dp)) {
         T3Text(words, ink = T3Ink.Muted)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

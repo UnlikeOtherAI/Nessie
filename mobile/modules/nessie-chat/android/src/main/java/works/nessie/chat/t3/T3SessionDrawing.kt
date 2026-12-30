@@ -47,19 +47,22 @@ internal class T3Row(private val json: JSONObject) {
 @Immutable
 internal data class T3Labels(
     val ask: String, val copied: String, val copy: String, val end: String, val less: String, val more: String,
-    val quiet: String, val share: String, val speak: String, val stop: String, val thread: String,
+    val quiet: String, val share: String, val speak: String, val stop: String, val thread: String, val agentList: String,
 ) {
     constructor(json: JSONObject) : this(
         json.text("ask"), json.text("copied"), json.text("copy"), json.text("end"), json.text("less"),
         json.text("more"), json.text("quiet"), json.text("share"), json.text("speak"), json.text("stop"),
-        json.text("thread"),
+        json.text("thread"), json.text("agentList"),
     )
 }
 
 @Immutable
-internal data class T3Drawing(val rows: List<T3Row>, val button: T3Mark, val labels: T3Labels, val agents: String) {
+internal data class T3Drawing(
+    val rows: List<T3Row>, val button: T3Mark, val labels: T3Labels, val agents: String, val agentRows: List<T3Row>,
+) {
     constructor(json: JSONObject) : this(
         json.rows("rows").map(::T3Row), T3Mark(json.obj("button")), T3Labels(json.obj("labels")), json.text("agents"),
+        json.rows("agentRows").map(::T3Row),
     )
 }
 

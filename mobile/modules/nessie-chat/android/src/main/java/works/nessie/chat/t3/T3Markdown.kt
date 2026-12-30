@@ -42,11 +42,16 @@ internal fun T3Markdown(
     ink: T3Ink = T3Ink.Foreground,
 ) {
     val handler = LocalUriHandler.current
-    val follow = remember(session, handler) {
+    val openThread = LocalT3Navigation.current.open
+    val follow = remember(session, handler, openThread) {
         { url: String ->
             if (session.active()) {
-                if (t3Link(url) == T3Link.App) session.open(url)
-                else if (!session.follow(url)) runCatching { handler.openUri(url) }
+                when (t3Link(url)) {
+                    T3Link.Thread -> openThread(url)
+                    T3Link.App -> session.open(url)
+                    T3Link.GitHub, T3Link.Web -> if (!session.follow(url)) runCatching { handler.openUri(url) }
+                    T3Link.None -> Unit
+                }
             }
         }
     }
@@ -97,7 +102,7 @@ private fun T3Block(
         part.table.isNotEmpty() -> T3Table(part, ink, files, follow)
         part.heading -> T3Words(
             part.source, Modifier.padding(top = if (first) 0.dp else 8.dp).semantics { heading() },
-            16f * (1.6f - part.level.coerceIn(1, 6) * 0.1f), FontWeight.Bold, ink, files = files, follow = follow)
+            maxOf(15f, 23f - 2f * part.level.coerceAtLeast(1)), FontWeight.Bold, ink, files = files, follow = follow)
         else -> T3Words(part.source, ink = ink, files = files, follow = follow)
     }
 }

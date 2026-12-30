@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/pingdotgg/t3code",
-  "commit": "b4ec06cb116b8d1f0a06f57cff8f80b21d75514d",
+  "commit": "7920c826ef5f683ea46aedf3f9df51e3c643d0ff",
   "license": "MIT",
   "files": [
     "apps/mobile/src/features/threads/subagent-card-presentation.ts",
@@ -29,6 +29,7 @@
     "packages/client-runtime/src/state/threadExecution.ts",
     "packages/client-runtime/src/state/turnItemPresentation.ts",
     "packages/client-runtime/src/t3ToolSummary.ts",
+    "packages/client-runtime/src/turnFoldReplies.ts",
     "packages/client-runtime/src/userMessage.ts",
     "packages/client-runtime/src/work-log/attemptNodes.ts",
     "packages/client-runtime/src/work-log/commandArguments.ts",

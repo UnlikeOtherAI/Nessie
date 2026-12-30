@@ -2,7 +2,6 @@
  "\"Branch\"": "Branch",
  "\"Agents\"": "Agenten",
  "\"Linked pull requests\"": "Verknüpfte Pull Requests",
- "\"Default\"": "Standard",
  "\"Failed\"": "Fehlgeschlagen",
  "[[\"count\",\"plural\",{\"one\":[[\"count\"],\" active agent\"],\"other\":[[\"count\"],\" active agents\"]}]]": [
   [
@@ -53,6 +52,7 @@
  "\"Auto-accept edits\"": "Änderungen automatisch annehmen",
  "\"Auto\"": "Auto",
  "\"Full access\"": "Vollzugriff",
+ "\"Default\"": "Standard",
  "\"Legacy\"": "Veraltet",
  "\"Show less\"": "Weniger anzeigen",
  "\"Show more\"": "Mehr anzeigen",
@@ -146,21 +146,16 @@
  "\"Interrupted\"": "Unterbrochen",
  "\"Stopped by user\"": "Vom Benutzer gestoppt",
  "\"Stopped by the provider\"": "Vom Anbieter gestoppt",
- "\"Checkpoint skipped: over 256 MB of new data in a project folder. Its changes in this turn can't be shown as a diff, and a rewind may not restore it. To save checkpoints again, add large build or cache folders to .gitignore.\"": "Checkpoint übersprungen: über 256 MB neue Daten in einem Projektordner. Seine Änderungen aus diesem Turn können nicht als Diff angezeigt werden, und beim Zurückspulen wird er möglicherweise nicht wiederhergestellt. Füge große Build- oder Cache-Ordner zu .gitignore hinzu, damit wieder Checkpoints gespeichert werden.",
  "\"Counting objects\"": "Objekte werden gezählt",
  "\"Receiving objects\"": "Objekte werden empfangen",
  "\"Resolving deltas\"": "Deltas werden aufgelöst",
  "\"Checking out files\"": "Dateien werden ausgecheckt",
- "[\"Prepare context while the agent works with \",[\"providers\"],\". For \",[\"openCode\"],\", changes apply the next time T3 Code starts the server. In Codex tests, pauses fell from 7–8 seconds to about 20 ms. Codex requires remote compaction v2 and applies changes on the next turn.\"]": [
-  "Kontext vorbereiten, während der Agent mit ",
+ "[\"Compact threads in the background to avoid pauses (\",[\"providers\"],\").\"]": [
+  "Threads im Hintergrund komprimieren, um Pausen zu vermeiden (",
   [
    "providers"
   ],
-  " arbeitet. Für ",
-  [
-   "openCode"
-  ],
-  " werden Änderungen beim nächsten Start des Servers durch T3 Code wirksam. In Codex-Tests sanken Pausen von 7–8 Sekunden auf etwa 20 ms. Codex benötigt Remote-Kompaktierung v2 und übernimmt Änderungen im nächsten Zug."
+  ")."
  ],
  "\"Use default\"": "Standard verwenden",
  "\"When you return\"": "Wenn du zurückkommst",
@@ -238,7 +233,6 @@
   "."
  ],
  "\"Add a Bitbucket token in Settings → Source control & issues.\"": "Füge unter Einstellungen → Versionskontrolle & Issues ein Bitbucket-Token hinzu.",
- "\"Add your Bitbucket server URL and an HTTP access token in Settings → Source control & issues.\"": "Füge unter Einstellungen → Versionskontrolle & Issues die URL deines Bitbucket-Servers und ein HTTP-Zugriffstoken hinzu.",
  "[\"Install the Origin CLI with \",[\"install\"],\", then run \",[\"login\"],\".\"]": [
   "Installiere die Origin CLI mit ",
   [
@@ -463,26 +457,6 @@
     ]
    }
   ]
- ],
- "[[\"changeRequest\"],\" #\",[\"number\"],\" already merged\"]": [
-  [
-   "changeRequest"
-  ],
-  " #",
-  [
-   "number"
-  ],
-  " bereits gemergt"
- ],
- "[[\"changeRequest\"],\" #\",[\"number\"],\" already closed\"]": [
-  [
-   "changeRequest"
-  ],
-  " #",
-  [
-   "number"
-  ],
-  " bereits geschlossen"
  ],
  "[[\"count\",\"plural\",{\"one\":[\"Delegated \",[\"count\"],\" task\"],\"other\":[\"Delegated \",[\"count\"],\" tasks\"]}]]": [
   [
@@ -1760,56 +1734,6 @@
       "count"
      ],
      " Pull Requests zu beobachten"
-    ]
-   }
-  ]
- ],
- "[[\"count\",\"plural\",{\"one\":[\"Did not watch \",[\"count\"],\" pull request\"],\"other\":[\"Did not watch \",[\"count\"],\" pull requests\"]}]]": [
-  [
-   "count",
-   "plural",
-   {
-    "one": [
-     [
-      "count"
-     ],
-     " Pull Request nicht beobachtet"
-    ],
-    "other": [
-     [
-      "count"
-     ],
-     " Pull Requests nicht beobachtet"
-    ]
-   }
-  ]
- ],
- "[[\"watching\",\"plural\",{\"one\":[\"Watching \",[\"watching\"],\" pull request, \",[\"unwatched\"],\" not watched\"],\"other\":[\"Watching \",[\"watching\"],\" pull requests, \",[\"unwatched\"],\" not watched\"]}]]": [
-  [
-   "watching",
-   "plural",
-   {
-    "one": [
-     "Beobachtet ",
-     [
-      "watching"
-     ],
-     " Pull Request, ",
-     [
-      "unwatched"
-     ],
-     " nicht beobachtet"
-    ],
-    "other": [
-     "Beobachtet ",
-     [
-      "watching"
-     ],
-     " Pull Requests, ",
-     [
-      "unwatched"
-     ],
-     " nicht beobachtet"
     ]
    }
   ]
@@ -5416,50 +5340,6 @@
   ],
   " bearbeitet"
  ],
- "[[\"count\",\"plural\",{\"one\":[\"Tried to change \",[\"count\"],\" file\"],\"other\":[\"Tried to change \",[\"count\"],\" files\"]}]]": [
-  [
-   "count",
-   "plural",
-   {
-    "one": [
-     "Versucht, ",
-     [
-      "count"
-     ],
-     " Datei zu ändern"
-    ],
-    "other": [
-     "Versucht, ",
-     [
-      "count"
-     ],
-     " Dateien zu ändern"
-    ]
-   }
-  ]
- ],
- "[[\"count\",\"plural\",{\"one\":[\"Tried to run \",[\"count\"],\" command\"],\"other\":[\"Tried to run \",[\"count\"],\" commands\"]}]]": [
-  [
-   "count",
-   "plural",
-   {
-    "one": [
-     "Versucht, ",
-     [
-      "count"
-     ],
-     " Befehl auszuführen"
-    ],
-    "other": [
-     "Versucht, ",
-     [
-      "count"
-     ],
-     " Befehle auszuführen"
-    ]
-   }
-  ]
- ],
  "[[\"count\",\"plural\",{\"=1\":\"Checked linked pull requests\",\"other\":[\"Checked linked pull requests \",[\"count\"],\" times\"]}]]": [
   [
    "count",
@@ -7599,20 +7479,6 @@
   ],
   ")"
  ],
- "[\"Waiting \",[\"delay\"],\"ms before retry.\"]": [
-  "Wartet ",
-  [
-   "delay"
-  ],
-  " ms vor dem nächsten Versuch."
- ],
- "[\"Waiting \",[\"delay\"],\"s before retry.\"]": [
-  "Wartet ",
-  [
-   "delay"
-  ],
-  " s vor dem nächsten Versuch."
- ],
  "\"Context handed off\"": "Kontext übergeben",
  "\"Thread forked\"": "Thread geforkt",
  "\"Thread created\"": "Thread erstellt",
@@ -7943,7 +7809,6 @@
  "\"Context compaction\"": "Kontextkomprimierung",
  "\"Copy message\"": "Nachricht kopieren",
  "\"Share response\"": "Antwort teilen",
- "\"Context handoff pending\"": "Kontextübergabe ausstehend",
  "[\"Remove from favorites: \",[\"provider\"],\", \",[\"model\"]]": [
   "Aus Favoriten entfernen: ",
   [
@@ -8218,5 +8083,135 @@
     ]
    }
   ]
+ ],
+ "\"Checkpoint skipped: over 256 MB of new data in a project folder. Its changes in this turn can't be shown as a diff, and a rewind may not restore it. To save checkpoints again, add large build or cache folders to .gitignore.\"": "Checkpoint übersprungen: über 256 MB neue Daten in einem Projektordner. Seine Änderungen aus diesem Turn können nicht als Diff angezeigt werden, und beim Zurückspulen wird er möglicherweise nicht wiederhergestellt. Füge große Build- oder Cache-Ordner zu .gitignore hinzu, damit wieder Checkpoints gespeichert werden.",
+ "\"Add your Bitbucket server URL and an HTTP access token in Settings → Source control & issues.\"": "Füge unter Einstellungen → Versionskontrolle & Issues die URL deines Bitbucket-Servers und ein HTTP-Zugriffstoken hinzu.",
+ "[[\"changeRequest\"],\" #\",[\"number\"],\" already merged\"]": [
+  [
+   "changeRequest"
+  ],
+  " #",
+  [
+   "number"
+  ],
+  " bereits gemergt"
+ ],
+ "[[\"changeRequest\"],\" #\",[\"number\"],\" already closed\"]": [
+  [
+   "changeRequest"
+  ],
+  " #",
+  [
+   "number"
+  ],
+  " bereits geschlossen"
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Did not watch \",[\"count\"],\" pull request\"],\"other\":[\"Did not watch \",[\"count\"],\" pull requests\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     [
+      "count"
+     ],
+     " Pull Request nicht beobachtet"
+    ],
+    "other": [
+     [
+      "count"
+     ],
+     " Pull Requests nicht beobachtet"
+    ]
+   }
+  ]
+ ],
+ "[[\"watching\",\"plural\",{\"one\":[\"Watching \",[\"watching\"],\" pull request, \",[\"unwatched\"],\" not watched\"],\"other\":[\"Watching \",[\"watching\"],\" pull requests, \",[\"unwatched\"],\" not watched\"]}]]": [
+  [
+   "watching",
+   "plural",
+   {
+    "one": [
+     "Beobachtet ",
+     [
+      "watching"
+     ],
+     " Pull Request, ",
+     [
+      "unwatched"
+     ],
+     " nicht beobachtet"
+    ],
+    "other": [
+     "Beobachtet ",
+     [
+      "watching"
+     ],
+     " Pull Requests, ",
+     [
+      "unwatched"
+     ],
+     " nicht beobachtet"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to change \",[\"count\"],\" file\"],\"other\":[\"Tried to change \",[\"count\"],\" files\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Versucht, ",
+     [
+      "count"
+     ],
+     " Datei zu ändern"
+    ],
+    "other": [
+     "Versucht, ",
+     [
+      "count"
+     ],
+     " Dateien zu ändern"
+    ]
+   }
+  ]
+ ],
+ "[[\"count\",\"plural\",{\"one\":[\"Tried to run \",[\"count\"],\" command\"],\"other\":[\"Tried to run \",[\"count\"],\" commands\"]}]]": [
+  [
+   "count",
+   "plural",
+   {
+    "one": [
+     "Versucht, ",
+     [
+      "count"
+     ],
+     " Befehl auszuführen"
+    ],
+    "other": [
+     "Versucht, ",
+     [
+      "count"
+     ],
+     " Befehle auszuführen"
+    ]
+   }
+  ]
+ ],
+ "[\"Waiting \",[\"delay\"],\"ms before retry.\"]": [
+  "Wartet ",
+  [
+   "delay"
+  ],
+  " ms vor dem nächsten Versuch."
+ ],
+ "[\"Waiting \",[\"delay\"],\"s before retry.\"]": [
+  "Wartet ",
+  [
+   "delay"
+  ],
+  " s vor dem nächsten Versuch."
  ]
 }
