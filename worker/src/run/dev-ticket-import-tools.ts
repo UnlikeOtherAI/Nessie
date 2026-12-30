@@ -124,7 +124,11 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       pending: t.pendingRequestCount, ...detail })
   }
   const { importToken, importBinding: binding, importAttempt, unsettledImportAt } = deps.writer.intent
-  const cleanNone = !scan.incomplete && !ref && !importToken && !binding && !importAttempt && !unsettledImportAt
+  const hasKnownImport = Boolean(ref || importToken || binding || importAttempt || unsettledImportAt)
+    || (!scan.incomplete && !candidates.length && Boolean(await deps.db.devTicketSessionHistory.count({
+      where: { taskId: deps.writer.taskId, writerId: deps.writer.id, role: 'import' },
+    })))
+  const cleanNone = !scan.incomplete && !hasKnownImport
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
     status: !chosen
       ? candidates.length ? 'ambiguous' : cleanNone ? 'none' : 'unavailable'
