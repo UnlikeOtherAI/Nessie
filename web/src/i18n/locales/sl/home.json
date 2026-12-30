@@ -313,5 +313,13 @@
     "title": "Vaša ekipa bo kmalu precej večja.",
     "request": "Zaprosite za povabilo",
     "download": "Prenesite aplikacije"
+  },
+  "supporters": {
+    "title": "Najbolj velikodušno podporo smo prejeli od",
+    "items": {
+      "sentry": "Spremljanje napak v naših aplikacijah",
+      "e2b": "Varni peskovniki za naše agente",
+      "livekit": "Glas v realnem času za naše agente"
+    }
   }
 }

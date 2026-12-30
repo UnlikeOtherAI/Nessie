@@ -373,5 +373,13 @@
     "title": "Tu equipo está a punto de crecer mucho.",
     "request": "Solicita una invitación",
     "download": "Descarga las aplicaciones"
+  },
+  "supporters": {
+    "title": "Hemos recibido el apoyo más generoso de",
+    "items": {
+      "sentry": "Monitorización de errores en nuestras apps",
+      "e2b": "Entornos aislados para nuestros agentes",
+      "livekit": "Voz en tiempo real para nuestros agentes"
+    }
   }
 }

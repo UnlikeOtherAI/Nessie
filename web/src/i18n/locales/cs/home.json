@@ -373,5 +373,13 @@
     "title": "Váš tým se brzy výrazně rozroste.",
     "request": "Požádat o pozvánku",
     "download": "Stáhnout aplikace"
+  },
+  "supporters": {
+    "title": "Nejštědřejší podporu jsme dostali od",
+    "items": {
+      "sentry": "Sledování chyb v našich aplikacích",
+      "e2b": "Izolovaná prostředí pro naše agenty",
+      "livekit": "Hlas v reálném čase pro naše agenty"
+    }
   }
 }

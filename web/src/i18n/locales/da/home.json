@@ -373,5 +373,13 @@
     "title": "Dit team bliver snart langt større.",
     "request": "Anmod om en invitation",
     "download": "Hent appsene"
+  },
+  "supporters": {
+    "title": "Har modtaget den mest generøse støtte fra",
+    "items": {
+      "sentry": "Fejlovervågning på tværs af vores apps",
+      "e2b": "Sikre sandkasser til vores agenter",
+      "livekit": "Realtidsstemme til vores agenter"
+    }
   }
 }

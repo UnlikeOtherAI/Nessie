@@ -373,5 +373,13 @@
     "title": "It-tim tiegħek ser jikber ħafna.",
     "request": "Itlob stedina",
     "download": "Niżżel l-applikazzjonijiet"
+  },
+  "supporters": {
+    "title": "Ircevejna l-appoġġ l-aktar generuż minn",
+    "items": {
+      "sentry": "Monitoraġġ tal-iżbalji fl-apps tagħna",
+      "e2b": "Sandboxes sikuri għall-aġenti tagħna",
+      "livekit": "Vuċi f’ħin reali għall-aġenti tagħna"
+    }
   }
 }

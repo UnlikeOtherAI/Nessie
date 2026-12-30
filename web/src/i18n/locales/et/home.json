@@ -313,5 +313,13 @@
     "title": "Teie meeskond kasvab peagi suureks.",
     "request": "Taotlege kutset",
     "download": "Laadige rakendused alla"
+  },
+  "supporters": {
+    "title": "Kõige heldemalt on meid toetanud",
+    "items": {
+      "sentry": "Vigade jälgimine meie rakendustes",
+      "e2b": "Turvalised liivakastid meie agentidele",
+      "livekit": "Reaalajas hääl meie agentidele"
+    }
   }
 }

@@ -373,5 +373,13 @@
     "title": "Tiimisi kasvaa kohta reilusti.",
     "request": "Pyydä kutsu",
     "download": "Lataa sovellukset"
+  },
+  "supporters": {
+    "title": "Anteliaimmin meitä ovat tukeneet",
+    "items": {
+      "sentry": "Virheiden seuranta sovelluksissamme",
+      "e2b": "Turvalliset hiekkalaatikot agenteillemme",
+      "livekit": "Reaaliaikainen ääni agenteillemme"
+    }
   }
 }

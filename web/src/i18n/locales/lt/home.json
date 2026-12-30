@@ -313,5 +313,13 @@
     "title": "Jūsų komanda greitai taps gerokai didesnė.",
     "request": "Prašyti kvietimo",
     "download": "Atsisiųsti programas"
+  },
+  "supporters": {
+    "title": "Didžiausią paramą gavome iš",
+    "items": {
+      "sentry": "Klaidų stebėjimas mūsų programėlėse",
+      "e2b": "Saugios aplinkos mūsų agentams",
+      "livekit": "Realaus laiko balsas mūsų agentams"
+    }
   }
 }

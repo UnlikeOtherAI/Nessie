@@ -373,5 +373,13 @@
     "title": "Ekipi juaj do të bëhet shumë më i madh.",
     "request": "Kërkoni një ftesë",
     "download": "Shkarkoni aplikacionet"
+  },
+  "supporters": {
+    "title": "Mbështetjen më bujare e kemi marrë nga",
+    "items": {
+      "sentry": "Monitorim gabimesh në aplikacionet tona",
+      "e2b": "Sandbox të sigurta për agjentët tanë",
+      "livekit": "Zë në kohë reale për agjentët tanë"
+    }
   }
 }

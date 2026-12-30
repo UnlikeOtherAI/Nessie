@@ -373,5 +373,13 @@
     "title": "Je team wordt straks een stuk groter.",
     "request": "Vraag een uitnodiging aan",
     "download": "Download de apps"
+  },
+  "supporters": {
+    "title": "Royaalste steun ontvangen van",
+    "items": {
+      "sentry": "Foutmonitoring in onze apps",
+      "e2b": "Veilige sandboxes voor onze agents",
+      "livekit": "Realtime spraak voor onze agents"
+    }
   }
 }

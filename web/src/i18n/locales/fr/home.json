@@ -313,5 +313,13 @@
     "title": "Votre équipe est sur le point de s’agrandir considérablement.",
     "request": "Demander une invitation",
     "download": "Télécharger les applications"
+  },
+  "supporters": {
+    "title": "Nous avons reçu le soutien le plus généreux de",
+    "items": {
+      "sentry": "Suivi des erreurs sur nos applications",
+      "e2b": "Environnements isolés pour nos agents",
+      "livekit": "Voix en temps réel pour nos agents"
+    }
   }
 }

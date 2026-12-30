@@ -313,5 +313,13 @@
     "title": "Teamet ditt er i ferd med å bli mye større.",
     "request": "Be om invitasjon",
     "download": "Last ned appene"
+  },
+  "supporters": {
+    "title": "Mest sjenerøs støtte har vi fått fra",
+    "items": {
+      "sentry": "Feilovervåking på tvers av appene våre",
+      "e2b": "Sikre sandkasser for agentene våre",
+      "livekit": "Sanntids tale for agentene våre"
+    }
   }
 }

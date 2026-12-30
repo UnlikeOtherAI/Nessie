@@ -373,5 +373,13 @@
     "title": "Your team is about to get a lot bigger.",
     "request": "Request an invitation",
     "download": "Download the apps"
+  },
+  "supporters": {
+    "title": "Received most generous support from",
+    "items": {
+      "sentry": "Error monitoring across our apps",
+      "e2b": "Secure sandboxes for our agents",
+      "livekit": "Real-time voice for our agents"
+    }
   }
 }

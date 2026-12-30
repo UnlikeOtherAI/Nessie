@@ -313,5 +313,13 @@
     "title": "Tá do fhoireann ar tí a bheith i bhfad níos mó.",
     "request": "Iarr cuireadh",
     "download": "Íosluchtaigh na haipeanna"
+  },
+  "supporters": {
+    "title": "Fuair muid an tacaíocht is flaithiúla ó",
+    "items": {
+      "sentry": "Monatóireacht earráidí ar ár n-aipeanna",
+      "e2b": "Spásanna scoite amach dár ngníomhairí",
+      "livekit": "Guth fíor-ama dár ngníomhairí"
+    }
   }
 }

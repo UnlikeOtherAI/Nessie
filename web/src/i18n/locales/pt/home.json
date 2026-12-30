@@ -313,5 +313,13 @@
     "title": "A sua equipa está prestes a crescer muito.",
     "request": "Pedir convite",
     "download": "Descarregue as aplicações"
+  },
+  "supporters": {
+    "title": "Recebemos o apoio mais generoso de",
+    "items": {
+      "sentry": "Monitorização de erros em todas as nossas apps",
+      "e2b": "Sandboxes seguras para os nossos agentes",
+      "livekit": "Voz em tempo real para os nossos agentes"
+    }
   }
 }
