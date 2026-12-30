@@ -319,9 +319,7 @@
     "items": {
       "sentry": "Feilovervåking på tvers av appene våre",
       "e2b": "Sikre sandkasser for agentene våre",
-      "livekit": "Sanntids tale for agentene våre",
-      "nimble": "Nettdata i sanntid for agentene våre",
-      "mixpanel": "Produktanalyse for Nessie"
+      "livekit": "Sanntids tale for agentene våre"
     }
   }
 }

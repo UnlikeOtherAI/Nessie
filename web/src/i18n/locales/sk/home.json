@@ -319,9 +319,7 @@
     "items": {
       "sentry": "Monitorovanie chýb v našich aplikáciách",
       "e2b": "Bezpečné sandboxy pre naše agenty",
-      "livekit": "Hlas v reálnom čase pre naše agenty",
-      "nimble": "Aktuálne webové dáta pre agentov",
-      "mixpanel": "Produktová analytika pre Nessie"
+      "livekit": "Hlas v reálnom čase pre naše agenty"
     }
   }
 }

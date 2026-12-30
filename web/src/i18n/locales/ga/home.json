@@ -319,9 +319,7 @@
     "items": {
       "sentry": "Monatóireacht earráidí ar ár n-aipeanna",
       "e2b": "Spásanna scoite amach dár ngníomhairí",
-      "livekit": "Guth fíor-ama dár ngníomhairí",
-      "nimble": "Sonraí beo an ghréasáin do ghníomhairí",
-      "mixpanel": "Anailís táirge do Nessie"
+      "livekit": "Guth fíor-ama dár ngníomhairí"
     }
   }
 }

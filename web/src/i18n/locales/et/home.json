@@ -319,9 +319,7 @@
     "items": {
       "sentry": "Vigade jälgimine meie rakendustes",
       "e2b": "Turvalised liivakastid meie agentidele",
-      "livekit": "Reaalajas hääl meie agentidele",
-      "nimble": "Reaalajas veebiandmed agentidele",
-      "mixpanel": "Toote analüütika Nessiele"
+      "livekit": "Reaalajas hääl meie agentidele"
     }
   }
 }

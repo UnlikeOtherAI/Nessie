@@ -379,9 +379,7 @@
     "items": {
       "sentry": "Virheiden seuranta sovelluksissamme",
       "e2b": "Turvalliset hiekkalaatikot agenteillemme",
-      "livekit": "Reaaliaikainen ääni agenteillemme",
-      "nimble": "Reaaliaikaiset verkkotiedot agenteille",
-      "mixpanel": "Tuoteanalytiikka Nessielle"
+      "livekit": "Reaaliaikainen ääni agenteillemme"
     }
   }
 }

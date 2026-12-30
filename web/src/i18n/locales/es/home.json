@@ -379,9 +379,7 @@
     "items": {
       "sentry": "Monitorización de errores en nuestras apps",
       "e2b": "Entornos aislados para nuestros agentes",
-      "livekit": "Voz en tiempo real para nuestros agentes",
-      "nimble": "Datos web en vivo para agentes",
-      "mixpanel": "Analítica de producto para Nessie"
+      "livekit": "Voz en tiempo real para nuestros agentes"
     }
   }
 }

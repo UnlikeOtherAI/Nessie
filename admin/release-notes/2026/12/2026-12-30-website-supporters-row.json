@@ -3,6 +3,6 @@
   "audience": "internal",
   "title": "Thank the companies backing Nessie on the nessie.works homepage",
   "changes": [
-    "The homepage shows a row under the hero, \"Received most generous support from\", with the logos of Sentry, E2B, LiveKit, Nimble and Mixpanel and a few words on what each provides, in all 41 languages."
+    "The homepage shows a row under the hero, \"Received most generous support from\", with the logos of Sentry, E2B and LiveKit and a few words on what each provides, in all 41 languages."
   ]
 }

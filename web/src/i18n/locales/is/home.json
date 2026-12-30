@@ -319,9 +319,7 @@
     "items": {
       "sentry": "Villuvöktun í öllum forritum okkar",
       "e2b": "Örugg umhverfi fyrir fulltrúa okkar",
-      "livekit": "Rauntímaraddir fyrir fulltrúa okkar",
-      "nimble": "Lifandi vefgögn fyrir fulltrúa",
-      "mixpanel": "Vörugreiningar fyrir Nessie"
+      "livekit": "Rauntímaraddir fyrir fulltrúa okkar"
     }
   }
 }

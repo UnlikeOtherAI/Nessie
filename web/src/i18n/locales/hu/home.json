@@ -319,9 +319,7 @@
     "items": {
       "sentry": "Hibafigyelés alkalmazásainkban",
       "e2b": "Biztonságos környezetek ügynökeinknek",
-      "livekit": "Valós idejű hang ügynökeinknek",
-      "nimble": "Élő webes adatok ügynökeinknek",
-      "mixpanel": "Termékanalitika a Nessie-hez"
+      "livekit": "Valós idejű hang ügynökeinknek"
     }
   }
 }

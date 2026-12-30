@@ -379,9 +379,7 @@
     "items": {
       "sentry": "Monitoraggio errori nelle nostre app",
       "e2b": "Sandbox sicure per i nostri agenti",
-      "livekit": "Voce in tempo reale per i nostri agenti",
-      "nimble": "Dati web in tempo reale per gli agenti",
-      "mixpanel": "Analisi di prodotto per Nessie"
+      "livekit": "Voce in tempo reale per i nostri agenti"
     }
   }
 }

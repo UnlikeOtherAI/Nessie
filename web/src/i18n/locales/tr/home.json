@@ -319,9 +319,7 @@
     "items": {
       "sentry": "Uygulamalarımızda hata izleme",
       "e2b": "Ajanlarımız için güvenli izole ortamlar",
-      "livekit": "Ajanlarımız için gerçek zamanlı ses",
-      "nimble": "Ajanlar için canlı web verisi",
-      "mixpanel": "Nessie için ürün analitiği"
+      "livekit": "Ajanlarımız için gerçek zamanlı ses"
     }
   }
 }

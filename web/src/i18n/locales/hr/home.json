@@ -379,9 +379,7 @@
     "items": {
       "sentry": "Praćenje pogrešaka u našim aplikacijama",
       "e2b": "Sigurna okruženja za naše agente",
-      "livekit": "Glas u stvarnom vremenu za agente",
-      "nimble": "Podaci s weba uživo za agente",
-      "mixpanel": "Analitika proizvoda za Nessie"
+      "livekit": "Glas u stvarnom vremenu za agente"
     }
   }
 }

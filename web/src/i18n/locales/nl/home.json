@@ -379,9 +379,7 @@
     "items": {
       "sentry": "Foutmonitoring in onze apps",
       "e2b": "Veilige sandboxes voor onze agents",
-      "livekit": "Realtime spraak voor onze agents",
-      "nimble": "Live webdata voor agents",
-      "mixpanel": "Productanalyse voor Nessie"
+      "livekit": "Realtime spraak voor onze agents"
     }
   }
 }

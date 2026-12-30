@@ -379,9 +379,7 @@
     "items": {
       "sentry": "Fejlovervågning på tværs af vores apps",
       "e2b": "Sikre sandkasser til vores agenter",
-      "livekit": "Realtidsstemme til vores agenter",
-      "nimble": "Live webdata til agenter",
-      "mixpanel": "Produktanalyse for Nessie"
+      "livekit": "Realtidsstemme til vores agenter"
     }
   }
 }

@@ -379,9 +379,7 @@
     "items": {
       "sentry": "Monitorizarea erorilor în aplicațiile noastre",
       "e2b": "Sandboxuri sigure pentru agenții noștri",
-      "livekit": "Voce în timp real pentru agenții noștri",
-      "nimble": "Date web în timp real pentru agenți",
-      "mixpanel": "Analiza produsului Nessie"
+      "livekit": "Voce în timp real pentru agenții noștri"
     }
   }
 }

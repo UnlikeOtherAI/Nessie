@@ -379,9 +379,7 @@
     "items": {
       "sentry": "Monitoraġġ tal-iżbalji fl-apps tagħna",
       "e2b": "Sandboxes sikuri għall-aġenti tagħna",
-      "livekit": "Vuċi f’ħin reali għall-aġenti tagħna",
-      "nimble": "Dejta tal-web f’ħin reali għall-aġenti",
-      "mixpanel": "Analitika tal-prodott għal Nessie"
+      "livekit": "Vuċi f’ħin reali għall-aġenti tagħna"
     }
   }
 }

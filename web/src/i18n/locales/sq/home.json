@@ -379,9 +379,7 @@
     "items": {
       "sentry": "Monitorim gabimesh në aplikacionet tona",
       "e2b": "Sandbox të sigurta për agjentët tanë",
-      "livekit": "Zë në kohë reale për agjentët tanë",
-      "nimble": "Të dhëna live nga uebi për agjentët",
-      "mixpanel": "Analitikë produkti për Nessie"
+      "livekit": "Zë në kohë reale për agjentët tanë"
     }
   }
 }

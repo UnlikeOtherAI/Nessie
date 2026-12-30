@@ -319,9 +319,7 @@
     "items": {
       "sentry": "Pemantauan error untuk aplikasi kami",
       "e2b": "Sandbox aman untuk agen kami",
-      "livekit": "Suara real-time untuk agen kami",
-      "nimble": "Data web langsung untuk agen",
-      "mixpanel": "Analitik produk untuk Nessie"
+      "livekit": "Suara real-time untuk agen kami"
     }
   }
 }

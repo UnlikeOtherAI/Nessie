@@ -10,7 +10,7 @@ const markup = renderToStaticMarkup(<Supporters />)
 
 test('the supporters row names each company, links its site and says what it does for us', () => {
   assert.ok(markup.includes('Received most generous support from'))
-  assert.deepEqual(supporters.map((supporter) => supporter.key), ['sentry', 'e2b', 'livekit', 'nimble', 'mixpanel'])
+  assert.deepEqual(supporters.map((supporter) => supporter.key), ['sentry', 'e2b', 'livekit'])
   for (const supporter of supporters) {
     assert.ok(markup.includes(`alt="${supporter.name}"`))
     assert.ok(markup.includes(`href="${supporter.href}"`))

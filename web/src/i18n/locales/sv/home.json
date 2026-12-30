@@ -319,9 +319,7 @@
     "items": {
       "sentry": "Felövervakning i våra appar",
       "e2b": "Säkra sandlådor för våra agenter",
-      "livekit": "Röst i realtid för våra agenter",
-      "nimble": "Webbdata i realtid åt agenter",
-      "mixpanel": "Produktanalys för Nessie"
+      "livekit": "Röst i realtid för våra agenter"
     }
   }
 }
