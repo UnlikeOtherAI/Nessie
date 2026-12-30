@@ -81,13 +81,20 @@ export async function runBlockedIdleReminderTests(
   const blockedMins = (blockedAuto!.dueAt.getTime() - now.getTime()) / 60_000
   assert.ok(blockedMins > 719 && blockedMins <= 720.5, `expected ~720m blocked fallback, got ${blockedMins}`)
 
-  // H1: Null/unverified/incomplete/pending CI on open PR tightens back to <= 60m.
+  // H1: Null/unverified/incomplete/pending/failed/unknown CI on open PR tightens back to <= 60m.
   for (const [label, fb] of [
     ['null feedback', null],
     ['unverified feedback', { status: 'unverified', snapshot: { state: 'open', incomplete: [], checks: {} } }],
     ['incomplete actions', { status: 'confirmed', snapshot: { state: 'open', incomplete: ['actions'], checks: {} } }],
+    ['incomplete statuses', { status: 'confirmed', snapshot: { state: 'open', incomplete: ['statuses'], checks: {} } }],
     ['pending check', { status: 'confirmed', snapshot: {
       state: 'open', incomplete: ['checks'], checks: { c1: { state: 'pending' } },
+    } }],
+    ['failed check', { status: 'confirmed', snapshot: {
+      state: 'open', incomplete: ['checks'], checks: { c1: { state: 'failed' } },
+    } }],
+    ['unknown check', { status: 'confirmed', snapshot: {
+      state: 'open', incomplete: ['checks'], checks: { c1: { state: 'unknown' } },
     } }],
   ] as const) {
     await armLong()
@@ -151,6 +158,42 @@ export async function runBlockedIdleReminderTests(
   await armLong()
   await prisma.devUsageThread.delete({ where: { id: revThread.id } })
   await prisma.agentTicketWork.update({ where: { id: work.id }, data: { deliveryReceipt: Prisma.DbNull } })
+
+  // Two parallel reviewers: unit t3_review evidence and finished usage for only reviewer A must not hide reviewer B.
+  await armLong()
+  await prisma.workUnit.update({
+    where: { id: unit.id },
+    data: {
+      lastPrState: 'OPEN',
+      pullRequest: { headSha: 'b'.repeat(40) },
+      evidence: [{ environment: 't3_review', headSha: 'b'.repeat(40) }],
+    },
+  })
+  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = ${unit.id}::uuid WHERE id = ${writerId}::uuid`
+  const revA = await prisma.devUsageThread.create({
+    data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
+      taskId: task.id, environmentId: env.id, threadId: 't3-rev-a', role: 'reviewer' },
+  })
+  const revB = await prisma.devUsageThread.create({
+    data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
+      taskId: task.id, environmentId: env.id, threadId: 't3-rev-b', role: 'reviewer' },
+  })
+  await prisma.devRunUsage.create({
+    data: { taskId: task.id, runId: 'rev-a-run-1', usageThreadId: revA.id, ordinal: 1,
+      status: 'completed', attempts: 1, models: [], coverage: 'measured', observedAt: now },
+  })
+  await assertTightened('second pending reviewer not hidden by first usage or unit evidence')
+  await prisma.devRunUsage.create({
+    data: { taskId: task.id, runId: 'rev-b-run-1', usageThreadId: revB.id, ordinal: 1,
+      status: 'completed', attempts: 1, models: [], coverage: 'measured', observedAt: now },
+  })
+  await armLong()
+  await prisma.devUsageThread.deleteMany({ where: { id: { in: [revA.id, revB.id] } } })
+  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = NULL WHERE id = ${writerId}::uuid`
+  await prisma.workUnit.update({
+    where: { id: unit.id },
+    data: { lastPrState: null, pullRequest: Prisma.DbNull, evidence: [] },
+  })
 
   // M1, M2, and unreleased-writer guards (publication, stale link, withdrawn, fenced, working, failed,
   // non-t3, open coordination question).
@@ -287,6 +330,45 @@ export async function runBlockedIdleReminderTests(
   assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
   assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
 
+  // idle_review guards: active sessionIds, pending T3 reviewer, open work.lastChecks, and released work-unit CI.
+  const assertIdleReviewBlocked = async (label: string) => {
+    await clearPending(prisma, work.id)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE, label)
+  }
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: ['native-rev-2'] } })
+  await assertIdleReviewBlocked('idle_review native sessionIds')
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { sessionIds: [] } })
+
+  const reviewIdleRev = await prisma.devUsageThread.create({
+    data: { organizationId: s.organizationId, teamId: s.teamId, projectId: s.projectId,
+      taskId: task.id, environmentId: env.id, threadId: 't3-rev-idle', role: 'reviewer' },
+  })
+  await assertIdleReviewBlocked('idle_review pending T3 reviewer')
+  await prisma.devUsageThread.delete({ where: { id: reviewIdleRev.id } })
+
+  await prisma.agentTicketWork.update({
+    where: { id: work.id },
+    data: { lastPrState: 'OPEN', lastChecks: { passed: 1, failed: 1, pending: 0 } },
+  })
+  await assertIdleReviewBlocked('idle_review open PR failing checks')
+  await prisma.agentTicketWork.update({
+    where: { id: work.id },
+    data: { lastPrState: 'MERGED', lastChecks: Prisma.DbNull },
+  })
+
+  await prisma.workUnit.update({
+    where: { id: unit.id },
+    data: { lastPrState: 'OPEN', lastChecks: { passed: 0, failed: 1, pending: 0 } },
+  })
+  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = ${unit.id}::uuid WHERE id = ${succId}::uuid`
+  await assertIdleReviewBlocked('idle_review released work-unit open PR failing checks')
+  await prisma.$executeRaw`UPDATE dev_ticket_writers SET work_unit_id = NULL WHERE id = ${succId}::uuid`
+  await prisma.workUnit.update({ where: { id: unit.id }, data: { lastPrState: null, lastChecks: Prisma.DbNull } })
+  await clearPending(prisma, work.id)
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
+
   // m1: Moving from idle_review to blocked_idle refreshes the pending automatic fallback note.
   await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastPrState: 'CLOSED' } })
   await move(prisma, s, task.id, s.columns.inProgress, { kind: 'token', keyId: 'mcp-key-1' })
@@ -294,7 +376,7 @@ export async function runBlockedIdleReminderTests(
   await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now })
   assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
 
-  // H1: An open work.pullRequestUrl with zero unreleased PR writers and null lastChecks tightens to <= 60m.
+  // H1: An open work.pullRequestUrl with zero matching unreleased ticket PR writers and null lastChecks tightens.
   await prisma.agentTicketWork.update({
     where: { id: work.id },
     data: { pullRequestUrl: 'https://github.com/acme/app/pull/55', lastPrState: 'OPEN', lastChecks: Prisma.DbNull },

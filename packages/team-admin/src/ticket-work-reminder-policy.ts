@@ -93,6 +93,15 @@ const pendingSettlementCondition = Prisma.sql`
       AND (l.state IN ('starting', 'working', 'waiting') OR (${archivedUnsettledLinkSql}))
   )`
 
+const openUnitPrChecksSql = Prisma.sql`
+  wu.id IS NOT NULL
+  AND upper(COALESCE(wu.last_pr_state, '')) NOT IN ('MERGED', 'CLOSED')
+  AND wu.last_checks IS NOT NULL
+  AND (
+    COALESCE((wu.last_checks->>'failed')::int, 0) > 0
+    OR COALESCE((wu.last_checks->>'pending')::int, 0) > 0
+  )`
+
 async function hasPendingT3Reviewer(
   tx: PrismaClient | Prisma.TransactionClient,
   workId: string,
@@ -114,16 +123,6 @@ async function hasPendingT3Reviewer(
       AND NOT EXISTS (
         SELECT 1 FROM dev_run_usage u
         WHERE u.usage_thread_id = ut.id AND u.coverage <> 'not_started'
-      )
-      AND NOT EXISTS (
-        SELECT 1 FROM workflow_work_units wu
-        JOIN dev_ticket_writers dw ON dw.work_unit_id = wu.id AND dw.work_id = w.id
-        WHERE wu.pull_request->>'headSha' IS NOT NULL
-          AND EXISTS (
-            SELECT 1 FROM jsonb_array_elements(COALESCE(wu.evidence, '[]'::jsonb)) e
-            WHERE e->>'environment' = 't3_review'
-              AND e->>'headSha' = wu.pull_request->>'headSha'
-          )
       )
   `)
   return Number(row?.pending ?? 0n) > 0
@@ -150,7 +149,7 @@ export const isIdleSettledReviewWork = async (
   }
   if (await hasPendingT3Reviewer(tx, workId)) return false
   const [counts] = await tx.$queryRaw<Array<{
-    unreleased: bigint; settledOk: bigint; pendingSettlement: bigint
+    unreleased: bigint; settledOk: bigint; pendingSettlement: bigint; openUnitPrChecks: bigint
   }>>(Prisma.sql`
     SELECT
       count(*) FILTER (WHERE d.released_at IS NULL) AS unreleased,
@@ -159,12 +158,17 @@ export const isIdleSettledReviewWork = async (
           AND d.shutdown->>'archived' = 'true'
           AND d.shutdown->>'missing' IS NULL
       ) AS "settledOk",
-      count(*) FILTER (WHERE d.released_at IS NOT NULL AND (${pendingSettlementCondition})) AS "pendingSettlement"
+      count(*) FILTER (WHERE d.released_at IS NOT NULL AND (${pendingSettlementCondition})) AS "pendingSettlement",
+      count(*) FILTER (WHERE ${openUnitPrChecksSql}) AS "openUnitPrChecks"
     FROM dev_ticket_writers d
     JOIN agent_ticket_work w ON w.id = d.work_id
+    LEFT JOIN workflow_work_units wu ON wu.id = d.work_unit_id
     WHERE d.work_id = ${workId}::uuid
   `)
-  if (!counts || Number(counts.unreleased) > 0 || Number(counts.pendingSettlement) > 0) return false
+  if (!counts || Number(counts.unreleased) > 0 || Number(counts.pendingSettlement) > 0
+    || Number(counts.openUnitPrChecks) > 0) {
+    return false
+  }
   return Number(counts.settledOk) > 0 || work.awaitingAnswerAt !== null
 }
 
@@ -213,10 +217,13 @@ export const isIdleWaitingTicketWork = async (
   if (await hasPendingT3Reviewer(tx, workId)) return null
   const staleCutoff = new Date(now.getTime() - STALE_LINK_WINDOW_MS)
   const [counts] = await tx.$queryRaw<Array<{
-    unreleasedPr: bigint; nonIdleUnreleased: bigint; pendingSettlement: bigint
+    matchingWorkPr: bigint; nonIdleUnreleased: bigint; pendingSettlement: bigint; openUnitPrChecks: bigint
   }>>(Prisma.sql`
     SELECT
-      count(*) FILTER (WHERE d.released_at IS NULL AND d.pr_number IS NOT NULL) AS "unreleasedPr",
+      count(*) FILTER (
+        WHERE d.released_at IS NULL AND d.work_unit_id IS NULL AND d.pr_number IS NOT NULL
+          AND (w.pull_request_url IS NULL OR w.pull_request_url ~ ('/' || d.pr_number::text || '([/?#]|$)'))
+      ) AS "matchingWorkPr",
       count(*) FILTER (
         WHERE d.released_at IS NULL AND (
           d.source <> 't3'
@@ -225,10 +232,6 @@ export const isIdleWaitingTicketWork = async (
           OR d.publication IS NOT NULL
           OR (d.intent ? 'importWatch')
           OR (wu.id IS NOT NULL AND upper(COALESCE(wu.last_pr_state, '')) = 'MERGED')
-          OR (wu.id IS NOT NULL AND wu.last_checks IS NOT NULL AND (
-            COALESCE((wu.last_checks->>'failed')::int, 0) > 0
-            OR COALESCE((wu.last_checks->>'pending')::int, 0) > 0
-          ))
           OR (d.pr_number IS NOT NULL AND (
             d.feedback_state->>'status' IS DISTINCT FROM 'confirmed'
             OR lower(COALESCE(d.feedback_state#>>'{snapshot,state}', '')) = 'merged'
@@ -263,16 +266,20 @@ export const isIdleWaitingTicketWork = async (
           )
         )
       ) AS "nonIdleUnreleased",
-      count(*) FILTER (WHERE d.released_at IS NOT NULL AND (${pendingSettlementCondition})) AS "pendingSettlement"
+      count(*) FILTER (WHERE d.released_at IS NOT NULL AND (${pendingSettlementCondition})) AS "pendingSettlement",
+      count(*) FILTER (WHERE ${openUnitPrChecksSql}) AS "openUnitPrChecks"
     FROM dev_ticket_writers d
     JOIN agent_ticket_work w ON w.id = d.work_id
     LEFT JOIN workflow_work_units wu ON wu.id = d.work_unit_id
     WHERE d.work_id = ${workId}::uuid
   `)
-  if (!counts || Number(counts.nonIdleUnreleased) > 0 || Number(counts.pendingSettlement) > 0) return null
-  // When the work itself tracks an open PR without an unreleased PR writer,
+  if (!counts || Number(counts.nonIdleUnreleased) > 0 || Number(counts.pendingSettlement) > 0
+    || Number(counts.openUnitPrChecks) > 0) {
+    return null
+  }
+  // When the work itself tracks an open PR without a matching unreleased ticket PR writer,
   // require verified clean check counts rather than null/unknown checks.
   const openWorkPr = work.pullRequestUrl !== null && (work.lastPrState ?? '').toUpperCase() !== 'CLOSED'
-  if (openWorkPr && Number(counts.unreleasedPr) === 0 && !isCleanChecksObject(work.lastChecks)) return null
+  if (openWorkPr && Number(counts.matchingWorkPr) === 0 && !isCleanChecksObject(work.lastChecks)) return null
   return 'blocked_idle'
 }
