@@ -617,6 +617,7 @@
     "@nessie/newsletter-designs": "workspace:*",
     "@nessie/error-reporting": "workspace:*",
     "@nessie/family-ui": "workspace:*",
+    "@nessie/product-analytics": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@nessie/screen-bar": "workspace:*",
     "@nessie/sign-in-surface": "workspace:*",

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Add privacy-strict, opt-in Mixpanel product analytics package for admin and public web",
+  "changes": [
+    "Add zero-dependency @nessie/product-analytics package implementing Mixpanel HTTP /track ingestion with EU-default residency (api-eu.mixpanel.com/track?ip=0), optional US/HTTPS host override, closed event/property allowlists, defense-in-depth runtime PII/secret sanitization, DNT/GPC enforcement, and ephemeral per-session anonymous distinct_id.",
+    "Wire strictly opt-in Mixpanel analytics into @nessie/admin (disabled by default; renders an opt-out switch under Your settings > Profile only when VITE_MIXPANEL_ENABLED=true and VITE_MIXPANEL_TOKEN are set) and @nessie/web (gated additionally on visitor cookie-bar analytics consent), plus exact /track CSP entries and Docker/Turbo build inputs."
+  ]
+}

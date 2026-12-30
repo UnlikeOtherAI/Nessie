@@ -25,6 +25,7 @@
     "@fortawesome/react-fontawesome": "^3.5.0",
     "@nessie/config": "workspace:*",
     "@nessie/error-reporting": "workspace:*",
+    "@nessie/product-analytics": "workspace:*",
     "@nessie/schemas": "workspace:*",
     "@nessie/sign-in-surface": "workspace:*",
     "@nessie/website-chat": "workspace:*",

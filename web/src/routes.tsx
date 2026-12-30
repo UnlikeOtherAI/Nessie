@@ -6,7 +6,7 @@
 // reads the words without running anything. The browser then adopts the
 // markup and the router takes over for moves within the same language; a
 // move to another language is a fresh page with its own `<html lang>`.
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { Route, Routes } from 'react-router-dom'
 
 import { App, homeNamespaces } from './App'
@@ -22,16 +22,38 @@ import { NotFound } from './pages/not-found'
 import { pages } from './pages/registry'
 import { PageShell, ScrollToLocation } from './pages/shell'
 import type { Site } from './site'
-import { SiteProvider } from './site-context'
+import { SiteProvider, useSite } from './site-context'
+import { classifyWebPage, trackWebEvent, webMixpanel } from './lib/mixpanel-analytics'
+import { DEFAULT_LOCALE } from './i18n/locales'
+import { useLocale } from './i18n/locale-context'
 
 // Where the signed-in team list and the visitor's region are read from.
 // Production builds take the default; a local run points it at its own API.
 export const apiOrigin = import.meta.env.VITE_NESSIE_API_ORIGIN ?? 'https://api.nessie.works'
 
+const WebMixpanelPageTracker = ({ path }: { path: string | null }) => {
+  const site = useSite()
+  const { code } = useLocale()
+  useEffect(() => {
+    if (!webMixpanel.isConfigured()) return
+    trackWebEvent(
+      'site.page_viewed',
+      {
+        site_page: classifyWebPage(path, site),
+        site_variant: site,
+        has_locale_prefix: code !== DEFAULT_LOCALE,
+      },
+      site,
+    )
+  }, [code, path, site])
+  return null
+}
+
 /** A route's content, told which page it is in every language, with the automatic language selection. */
 const Located = ({ children, path }: { children: ReactNode; path: string | null }) => (
   <CanonicalPath path={path}>
     {children}
+    <WebMixpanelPageTracker path={path} />
     <LanguageRedirect apiOrigin={apiOrigin} />
   </CanonicalPath>
 )

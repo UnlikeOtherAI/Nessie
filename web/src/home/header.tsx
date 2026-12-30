@@ -10,6 +10,7 @@ import { useLandingTeams } from '../signed-in-teams/use-landing-teams'
 import { accountUrl, navItems, signInUrl, solutionAreas, solutionsMore } from './content'
 import { DocsMenuPanel, useInsideWindow } from './docs-menu'
 import { readConsent, writeConsent, type Consent } from './cookie-consent'
+import { syncWebAnalyticsConsent } from '../lib/mixpanel-analytics'
 import { Button, openCookieEvent } from './ui'
 import { HangingWave } from './wave'
 
@@ -280,6 +281,7 @@ function CookieBarBody({ policyHref }: { policyHref: string }) {
 
   const save = (consent: Consent) => {
     writeConsent(consent)
+    syncWebAnalyticsConsent(consent.analytics)
     setAnalytics(consent.analytics)
     setOpen(false)
     setPrefs(false)

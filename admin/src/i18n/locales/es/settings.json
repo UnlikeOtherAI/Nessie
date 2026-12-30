@@ -1596,6 +1596,16 @@
     "retentionTitle": "Almacenamiento y desactivación",
     "retention": "Los recuentos sin enviar permanecen en memoria hasta diez minutos. Desactivar los borra junto con la fecha local. UnlikeOtherAI conserva los totales diarios durante 395 días y Google los datos de eventos durante dos meses. Los informes agregados de Google pueden durar más. Los totales ya combinados no se pueden eliminar para una sola persona."
   },
+  "mixpanelAnalytics": {
+    "title": "Analítica anónima del producto",
+    "intro": "Telemetría de uso opcional y estrictamente privada mediante Mixpanel (región {{region}}) para compilaciones alojadas. Puedes desactivarla en este navegador en cualquier momento.",
+    "choice": "Enviar analítica anónima del producto",
+    "on": "Activado para este navegador (punto de conexión {{region}}, sin dirección IP). Los cambios se guardan al instante.",
+    "off": "Desactivado en este navegador. No se envía ningún evento analítico.",
+    "dnt": "Desactivado porque tu navegador tiene activado Do Not Track o Global Privacy Control.",
+    "privacyTitle": "Garantías estrictas de privacidad",
+    "privacy": "Solo se envían categorías generales de pantalla, tema, tamaño de ventana y resultados de acciones con un ID de sesión efímero. Nunca se envían prompts, mensajes, archivos, URL, correos, nombres, ID de organización o equipo ni direcciones IP."
+  },
   "adminContact": {
     "askNamed": "Pídeselo a {{names}}.",
     "askAnyone": "Pídeselo a un propietario o administrador de tu organización."
