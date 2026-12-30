@@ -13,8 +13,10 @@ import {
   discardDraftForUser,
   discardMicrosoftDraftForUser,
   getMicrosoftDraftForUser,
+  readDraftDelivery,
   readDraftForUser,
   renderEmailBody,
+  requireDeliverableRecipients,
   sendConnectedMailboxMail,
   sendDraftForUser,
   sendMicrosoftDraftForUser,
@@ -64,6 +66,10 @@ export type McpMailSendInput =
   | { draftId: string; expectedFingerprint?: string }
   | ({ draftId?: undefined } & McpMailComposePayload)
 
+/** Gmail and Microsoft 365 keep a draft of what is sent; an IMAP/SMTP mailbox keeps none. */
+type DraftMailbox = GrantedMailbox & { source: 'gmail' | 'microsoft' }
+const keepsDrafts = (account: GrantedMailbox): account is DraftMailbox => account.source !== 'mailbox'
+
 const toRichOrPlain = (body: string, format: 'markdown' | 'plain' | 'rich' = 'markdown') => {
   if (format === 'rich') return { body, format: 'rich' as const }
   if (format === 'plain') return { body, format: 'plain' as const }
@@ -109,44 +115,79 @@ export const createMailComposeActions = (
       source: account.source, accountId: account.accountId, mode: 'compose', draftId,
     }))
 
+  /** The provider's own draft of an email, new or already known by its key. */
+  const composeDraft = async (
+    account: DraftMailbox, input: McpMailComposePayload, serviceDeps: ConnectedMailSendDeps, replaySend = false,
+  ) => {
+    const { providerFiles } = await formatAttachments(deps, context, actor, input, serviceDeps)
+    const rendered = toRichOrPlain(input.body, input.format)
+    const baseMessage = {
+      attachments: providerFiles,
+      bcc: input.bcc,
+      body: rendered.body,
+      cc: input.cc,
+      format: rendered.format,
+      inReplyTo: input.inReplyTo,
+      subject: input.subject,
+      to: input.to,
+    }
+    const draft = {
+      connectionId: account.accountId,
+      organizationId: actor.organizationId,
+      teamId: actor.teamId,
+      idempotencyKey: input.idempotencyKey ?? randomUUID(),
+      replaySend,
+      providerThreadId: input.providerThreadId,
+      userId: actor.userId,
+    }
+    return account.source === 'microsoft'
+      ? await composeMicrosoftDraftForUser(deps.prisma, {
+          ...draft,
+          includeSignature: input.includeSignature,
+          message: { ...baseMessage, ...(input.replyAll !== undefined ? { replyAll: input.replyAll } : {}) },
+        }, serviceDeps)
+      : await composeDraftForUser(deps.prisma, {
+          ...draft,
+          signatureAuthor: { kind: 'person', include: input.includeSignature },
+          message: { ...baseMessage, ...replyThreadHeaders(input) },
+        }, serviceDeps)
+  }
+
+  const heldSend = async (account: GrantedMailbox, actionId: string, sendAfter: string | null) => ({
+    status: 'held' as const,
+    actionId,
+    ...(sendAfter ? { sendAfter } : {}),
+    undoUrl: await undoUrlFor(account, actionId),
+    reviewUrl: await composeReviewUrl(account, actionId),
+  })
+
+  /** What the email a repeated key names has come to; null while it is still to be sent. */
+  const sendSoFar = async (account: DraftMailbox, actionId: string) => {
+    const { delivery } = await readDraftDelivery(deps.prisma, actor, account.source, account.accountId, { actionId })
+    switch (delivery.state) {
+      case 'held': return heldSend(account, actionId, delivery.sendAfter)
+      case 'sending': return { status: 'dispatching' as const, actionId }
+      case 'sent': return { status: 'sent' as const, actionId }
+      case 'cancelled': return { status: 'cancelled' as const, actionId }
+      default: return null
+    }
+  }
+
+  /** A mistyped domain is refused while no draft of the email exists that would outlive the refusal. */
+  const requireDeliverableNewEmail = async (
+    account: DraftMailbox, input: McpMailComposePayload, serviceDeps: ConnectedMailSendDeps,
+  ) => {
+    const where = { connectionId: account.accountId, clientRequestId: input.idempotencyKey }
+    const known = !input.idempotencyKey ? 0 : account.source === 'microsoft'
+      ? await deps.prisma.microsoftDraftAction.count({ where })
+      : await deps.prisma.gmailDraftAction.count({ where })
+    if (known === 0) await requireDeliverableRecipients(serviceDeps, input, account.address)
+  }
+
   return {
     async createDraft(account: GrantedMailbox, input: McpMailComposePayload, signal: AbortSignal) {
-      if (account.source === 'mailbox') throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
-      const serviceDeps = readDeps(signal)
-      const { providerFiles } = await formatAttachments(deps, context, actor, input, serviceDeps)
-      const rendered = toRichOrPlain(input.body, input.format)
-      const idempotencyKey = input.idempotencyKey ?? randomUUID()
-      const baseMessage = {
-        attachments: providerFiles,
-        bcc: input.bcc,
-        body: rendered.body,
-        cc: input.cc,
-        format: rendered.format,
-        inReplyTo: input.inReplyTo,
-        subject: input.subject,
-        to: input.to,
-      }
-      const action = account.source === 'microsoft'
-        ? await composeMicrosoftDraftForUser(deps.prisma, {
-            connectionId: account.accountId,
-            includeSignature: input.includeSignature,
-            message: { ...baseMessage, ...(input.replyAll !== undefined ? { replyAll: input.replyAll } : {}) },
-            organizationId: actor.organizationId,
-            teamId: actor.teamId,
-            idempotencyKey,
-            providerThreadId: input.providerThreadId,
-            userId: actor.userId,
-          }, serviceDeps)
-        : await composeDraftForUser(deps.prisma, {
-            connectionId: account.accountId,
-            signatureAuthor: { kind: 'person', include: input.includeSignature },
-            message: { ...baseMessage, ...replyThreadHeaders(input) },
-            organizationId: actor.organizationId,
-            teamId: actor.teamId,
-            idempotencyKey,
-            providerThreadId: input.providerThreadId,
-            userId: actor.userId,
-          }, serviceDeps)
+      if (!keepsDrafts(account)) throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
+      const action = await composeDraft(account, input, readDeps(signal))
       return {
         draftId: action.id,
         revision: action.revision,
@@ -278,7 +319,7 @@ export const createMailComposeActions = (
     async send(account: GrantedMailbox, input: McpMailSendInput, signal: AbortSignal) {
       const serviceDeps = readDeps(signal)
       const holdMs = resolveUndoWindowMs()
-      if (account.source === 'mailbox') {
+      if (!keepsDrafts(account)) {
         if ('draftId' in input && input.draftId) throw new ConnectedMailError('CAPABILITY_UNSUPPORTED')
         const payload = input as McpMailComposePayload
         const { smtpFiles } = await formatAttachments(deps, context, actor, payload, serviceDeps)
@@ -360,8 +401,12 @@ export const createMailComposeActions = (
           : await deps.prisma.gmailDraftAction.findFirst({ where, select: { connectionId: true } })
         if (!row || row.connectionId !== account.accountId) throw new ConnectedMailError('NOT_FOUND')
       } else {
-        const created = await this.createDraft(account, input as McpMailComposePayload, signal)
-        draftActionId = created.draftId
+        const payload = input as McpMailComposePayload
+        await requireDeliverableNewEmail(account, payload, serviceDeps)
+        const created = await composeDraft(account, payload, serviceDeps, true)
+        const soFar = await sendSoFar(account, created.id)
+        if (soFar) return soFar
+        draftActionId = created.id
         expectedFingerprint = created.contentFingerprint
       }
 
@@ -392,13 +437,7 @@ export const createMailComposeActions = (
         })
         return { status: 'sent' as const, actionId: result.action.id, sentMessageId: result.sentMessageId }
       }
-      return {
-        status: 'held' as const,
-        actionId: result.action.id,
-        sendAfter: result.sendAfter.toISOString(),
-        undoUrl: await undoUrlFor(account, result.action.id),
-        reviewUrl: await composeReviewUrl(account, result.action.id),
-      }
+      return heldSend(account, result.action.id, result.sendAfter.toISOString())
     },
 
     async undoSend(account: GrantedMailbox, actionId: string) {

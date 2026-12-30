@@ -7,6 +7,7 @@ import {
 } from '@nessie/comms-microsoft'
 
 import { selectUserMicrosoftConnection } from './comms-account-selection.js'
+import { answersReplay } from './draft-delivery.js'
 import { NEW_DRAFT_SEND } from './draft-send-settlement.js'
 import { dispatchClaimedMicrosoftDraft } from './microsoft-draft-dispatch.js'
 import {
@@ -52,6 +53,8 @@ export type ComposeMicrosoftDraftInput = {
   message: MicrosoftMailComposeInput
   providerThreadId?: string
   idempotencyKey?: string
+  /** The draft exists only to be sent: see `answersReplay`. */
+  replaySend?: boolean
   includeSignature?: boolean
 }
 
@@ -110,7 +113,7 @@ export const composeMicrosoftDraftForUser = async (
   // An idempotency key names one exact provider draft, never new visible words.
   const replay = (known: Parameters<typeof toMicrosoftRecord>[0]) => {
     if (requestPartOf(known.contentFingerprint) !== request) throw new MicrosoftDraftError('DRAFT_CHANGED')
-    if (known.state === 'draft' && known.providerDraftId) return toMicrosoftRecord(known)
+    if (answersReplay(known, input.replaySend)) return toMicrosoftRecord(known)
     throw new MicrosoftDraftError('DELIVERY_UNKNOWN')
   }
   const known = await prisma.microsoftDraftAction.findUnique({ where: key })

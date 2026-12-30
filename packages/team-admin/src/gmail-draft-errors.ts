@@ -1,4 +1,5 @@
 import { CommsCredentialCoordinatorError } from './comms-credential-coordinator.js'
+import { answersReplay } from './draft-delivery.js'
 import { toRecord, type GmailDraftActionRecord } from './gmail-draft-record.js'
 
 /** Gmail draft refusals, and the one replay rule an idempotency key follows. */
@@ -46,8 +47,9 @@ export const knownDraftReplay = (
     state: string
   },
   fingerprint: string,
+  replaySend?: boolean,
 ): GmailDraftActionRecord => {
   if (known.contentFingerprint !== fingerprint) throw new GmailDraftError('DRAFT_CHANGED')
-  if (known.state === 'draft' && known.providerDraftId) return toRecord(known)
+  if (answersReplay(known, replaySend)) return toRecord(known)
   throw new GmailDraftError('DELIVERY_UNKNOWN')
 }

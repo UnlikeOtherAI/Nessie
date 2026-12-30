@@ -4,6 +4,8 @@ import type { FastifyInstance } from 'fastify'
 
 const CACHE_MS = 30_000
 const MISS_REFRESH_COOLDOWN_MS = 1_000
+/** A request reads its facts shortly after the refresh, so an address about to expire is renewed first. */
+const REFRESH_AHEAD_MS = 5_000
 
 type PeerLookup = (hostname: string) => Promise<string[]>
 
@@ -36,6 +38,7 @@ export const createFastifyTrustProxyConfig = (
   const hostnames = entries.filter((entry) => entry.startsWith('dns:')).map((entry) => entry.slice(4))
   if (hostnames.some((name) => !name)) throw new Error('A trusted proxy DNS entry needs a hostname.')
   const trustStatic = proxyAddr.compile(entries.filter((entry) => !entry.startsWith('dns:')))
+  const refreshAheadMs = Math.min(REFRESH_AHEAD_MS, cacheMs / 2)
   let trustResolved = proxyAddr.compile([])
   let expiresAt = 0
   let lastResolvedAt = Number.NEGATIVE_INFINITY
@@ -61,7 +64,7 @@ export const createFastifyTrustProxyConfig = (
 
   const refresh = async (peerAddress?: string) => {
     const current = now()
-    const expired = current >= expiresAt
+    const expired = current >= expiresAt - refreshAheadMs
     const unknownPeer = peerAddress
       ? !isTrustedPeer(peerAddress, current) && current - lastResolvedAt >= missRefreshCooldownMs
       : false

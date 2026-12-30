@@ -4,6 +4,7 @@ import {
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RouteDeps } from '../routes/types.js'
 import { listGrantedMailboxes, type GrantedMailbox } from '../services/mcp-agent/mailbox-grants.js'
+import type { MailboxReach } from '../services/mcp-agent/mailbox-selection.js'
 import { createRateLimiter } from '../services/rate-limit.js'
 import { teamUrlFor } from './team-url.js'
 import { MailReadBusy } from './mail-results.js'
@@ -79,7 +80,7 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
         const hit = await limiter.check('mcp.mail.send', { max: 20, windowMs: 60_000 }, credentialId)
         return !hit.limited && hit.count > 0
       },
-      grants: () => listGrantedMailboxes(deps.prisma, context, inheritMailboxAccess),
+      grants: (reach?: MailboxReach) => listGrantedMailboxes(deps.prisma, context, inheritMailboxAccess, reach),
       threadUrl: resolveUrl,
       requireDeliverable: (mailbox: GrantedMailbox, mail: Parameters<typeof requireDeliverableRecipients>[1]) =>
         requireDeliverableRecipients(deps, mail, mailbox.address),
@@ -87,10 +88,11 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
         where: { organizationId, teamId, provider: 'email', mailboxConnectionId: mailbox.accountId },
         select: { id: true, status: true, syncHealthCode: true },
       }),
-      async releaseGrants(clientsSend?: boolean) {
+      async releaseGrants(clientsSend?: boolean, reach?: MailboxReach) {
         deadline.throwIfAborted()
         const current = await reverify(clientsSend)
-        return current ? listGrantedMailboxes(deps.prisma, current.actorContext, current.inheritanceEnabled) : null
+        return current
+          ? listGrantedMailboxes(deps.prisma, current.actorContext, current.inheritanceEnabled, reach) : null
       },
       run: <T>(mailbox: GrantedMailbox, work: (signal: AbortSignal) => Promise<T>) =>
         occupy(mailbox, AbortSignal.any([providerDeadline, AbortSignal.timeout(18_000)]), work),

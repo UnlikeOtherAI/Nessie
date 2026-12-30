@@ -126,6 +126,27 @@ test('a request keeps the origin and client IP it arrived with while its answer 
   await app.close()
 })
 
+test('a request that arrives as the proxy address is about to expire keeps its origin', async () => {
+  let clock = 1_000
+  const proxies = createFastifyTrustProxyConfig(1, 'dns:nessie-web', {
+    lookup: async () => ['127.0.0.1'],
+    // Every look at the clock takes a moment, as it does on a busy server.
+    now: () => clock++,
+  })
+  const app = Fastify({ trustProxy: proxies.trustProxy })
+  registerTrustedProxyFacts(app, proxies)
+  app.get('/probe', async (request) => ({ host: request.host, ip: request.ip }))
+  await app.ready()
+  for (let early = 0; early < 12; early += 1) {
+    clock = Math.ceil(clock / 30_000) * 30_000 + 30_000 - early
+    const answer = (await app.inject({ method: 'GET', url: '/probe', headers: {
+      'x-forwarded-for': '203.0.113.10', 'x-forwarded-host': 'nessie.works',
+    } })).json()
+    assert.deepEqual(answer, { host: 'nessie.works', ip: '203.0.113.10' })
+  }
+  await app.close()
+})
+
 test('an untrusted peer cannot name its own origin', async () => {
   const proxies = createFastifyTrustProxyConfig(1, 'dns:nessie-web', { lookup: async () => ['198.51.100.7'] })
   const app = Fastify({ trustProxy: proxies.trustProxy })

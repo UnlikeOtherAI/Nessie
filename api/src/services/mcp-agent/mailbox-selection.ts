@@ -81,6 +81,13 @@ export const mailActorOf = (actor: AuthorizedActionContext): MailActor | null =>
 }
 
 /**
+ * `usable` mailboxes can be read and sent from now. `known` ones also include
+ * an account that has to sign in again: nothing reaches its mail, but Nessie's
+ * own record of what was sent from it is still this person's to ask about.
+ */
+export type MailboxReach = 'usable' | 'known'
+
+/**
  * The live readable sources for this person in this team, each with the
  * identity a grant binds. Anything the reader lists but cannot be pinned is
  * left out rather than offered with a weaker binding.
@@ -89,9 +96,11 @@ export const readableMailboxBindings = async (
   prisma: PrismaClient,
   actor: MailActor,
   selection?: { id: string; source: MailboxSourceKind }[],
+  reach: MailboxReach = 'usable',
 ): Promise<MailboxSourceBinding[]> => {
+  const signedOut = (status: string) => reach === 'known' && status === 'needs_reauthorization'
   const accounts = (await listConnectedMailAccounts(prisma, actor, selection))
-    .filter((account) => account.canRead && account.status === 'active')
+    .filter((account) => (account.canRead && account.status === 'active') || signedOut(account.status))
   const commsIds = accounts
     .filter((account) => account.source === 'gmail' || account.source === 'microsoft')
     .map((account) => account.id)
@@ -115,15 +124,15 @@ export const readableMailboxBindings = async (
     if (account.source === 'gmail' || account.source === 'microsoft') {
       const expectedProvider = account.source === 'gmail' ? 'google' : 'microsoft'
       const row = commsRows.get(account.id)
-      if (!row || row.provider !== expectedProvider || !row.providerAccountId || row.status !== 'active'
-        || row.ownerUserId !== actor.userId || row.teamId !== actor.teamId) return []
+      if (!row || row.provider !== expectedProvider || !row.providerAccountId
+        || (row.status !== 'active' && !signedOut(row.status)) || row.ownerUserId !== actor.userId || row.teamId !== actor.teamId) return []
       return [{ accountId: row.id, address: account.address, canCompose: account.canCompose,
         canSend: account.canSend, label: account.label, ownerUserId: row.ownerUserId,
         providerAccountId: row.providerAccountId, scope: 'personal', source: account.source,
         sourceRevision: row.authorizationRevision, status: account.status }]
     }
     const row = mailboxRows.get(account.id)
-    if (!row || row.clientsOnly || row.status !== 'active') return []
+    if (!row || row.clientsOnly || (row.status !== 'active' && !signedOut(row.status))) return []
     const personal = row.ownerUserId === actor.userId && row.teamId === null
     const shared = row.ownerUserId === null && row.teamId === actor.teamId
     if (!personal && !shared) return []

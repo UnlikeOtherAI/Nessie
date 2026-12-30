@@ -12,6 +12,8 @@ export type ComposeDraftInput = {
   message: OutboundMessage & { format?: 'plain' | 'rich' }
   providerThreadId?: string
   idempotencyKey?: string
+  /** The draft exists only to be sent: see `answersReplay`. */
+  replaySend?: boolean
   /** Explicit human file selection; omitted by agent edits, which retain existing files. */
   retainedAttachmentFingerprints?: string[]
   /** New drafts only: who the company signature names (default: the person, by the account's switch). */

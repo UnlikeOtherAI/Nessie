@@ -28,6 +28,16 @@ const stateOf = (row: DraftDeliveryRow): MailDelivery['state'] => {
   return state === 'not_sent' && row.undoneAt !== null ? 'cancelled' : state
 }
 
+/**
+ * Whether a repeated idempotency key is answered with the draft it names. A
+ * program's send names the email, so once that has left, is leaving or was
+ * undone the same key still means it; anything else asks for an open draft.
+ */
+export const answersReplay = (
+  known: { state: string; providerDraftId: string | null }, replaySend: boolean | undefined,
+): boolean => known.providerDraftId !== null && (known.state === 'draft'
+  || (replaySend === true && ['sending', 'dispatching', 'sent', 'discarded'].includes(known.state)))
+
 export const draftDeliveryOf = (row: DraftDeliveryRow): MailDelivery => {
   const state = stateOf(row)
   return {

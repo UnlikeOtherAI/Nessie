@@ -106,6 +106,7 @@ export const composeDraftForUser = async (
     return knownDraftReplay(
       known,
       fingerprintFor(known.providerThreadId ?? input.providerThreadId),
+      input.replaySend,
     )
   }
   const fingerprint = fingerprintFor(input.providerThreadId)
@@ -151,6 +152,7 @@ export const composeDraftForUser = async (
     return knownDraftReplay(
       raced,
       fingerprintFor(raced.providerThreadId ?? input.providerThreadId),
+      input.replaySend,
     )
   }
   const fetchImpl = gmailFetch(deps)

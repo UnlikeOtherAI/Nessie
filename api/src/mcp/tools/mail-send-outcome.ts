@@ -5,7 +5,11 @@ import { describeMailDelivery } from '../mail-delivery-text.js'
 import type { McpToolDefinition } from '../tool-context.js'
 import { MAIL_UNAVAILABLE, mailboxIdSchema, mailFailureCode, withMailOp } from './mail-shared.js'
 
-/** After a send: stop it inside its Undo window, and learn what became of it. */
+/**
+ * After a send: stop it inside its Undo window, and learn what became of it.
+ * Both read Nessie's own record, so they keep working for an account that has
+ * to sign in again, which is often why the email did not leave.
+ */
 export const mailSendOutcomeTools = (): McpToolDefinition[] => [
   {
     name: 'nessie_mail_send_undo',
@@ -15,7 +19,7 @@ export const mailSendOutcomeTools = (): McpToolDefinition[] => [
     inputSchema: { mailboxId: mailboxIdSchema, actionId: z.string().uuid() },
     run: (context, input) => withMailOp(context, 'send', ['mail_send'], async mail => {
       if (!mail.actions) return { code: 'CAPABILITY_UNSUPPORTED', error: 'Undo Send is unavailable.' }
-      const remaining = await mail.releaseGrants()
+      const remaining = await mail.releaseGrants(undefined, 'known')
       const grant = remaining?.find(row => row.grantId === input.mailboxId)
       if (!grant) return MAIL_UNAVAILABLE
       try {
@@ -43,11 +47,11 @@ export const mailSendOutcomeTools = (): McpToolDefinition[] => [
       const email = typeof input.actionId === 'string' ? { actionId: input.actionId }
         : typeof input.idempotencyKey === 'string' ? { clientRequestId: input.idempotencyKey } : null
       if (!email) return { code: 'VALIDATION_ERROR', error: 'Provide the actionId or idempotencyKey of the email.' }
-      const grant = (await mail.grants()).find(row => row.grantId === input.mailboxId)
+      const grant = (await mail.grants('known')).find(row => row.grantId === input.mailboxId)
       if (!grant) return MAIL_UNAVAILABLE
       try {
         const { actionId, delivery } = await mail.actions.sendStatus(grant, email, mail.signal)
-        const remaining = await mail.releaseGrants()
+        const remaining = await mail.releaseGrants(undefined, 'known')
         if (!remaining?.some(row => row.grantId === grant.grantId)) return MAIL_UNAVAILABLE
         return {
           mailboxId: grant.grantId,
