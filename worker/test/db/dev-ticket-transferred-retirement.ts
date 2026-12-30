@@ -262,7 +262,7 @@ export async function checkTransferredArchiveRetirement(
       { runId: randomUUID(), status: 'queued', startedAt: null },
       { runId: cancelledPriorRun, status: 'completed', startedAt: new Date(+writerAt - 30_000).toISOString() },
     ]
-    await assert.rejects(settle(routes, cancelledId), /busy|Wait|finish|Check the superseded session/)
+    await assert.rejects(settle(routes, cancelledId), /Check the superseded session/)
     cancelledThread.recentRuns = [
       { runId: cancelledTailRun, status: 'cancelled', startedAt: null },
       { runId: cancelledPriorRun, status: 'completed', startedAt: new Date(+writerAt - 30_000).toISOString() },
@@ -273,6 +273,17 @@ export async function checkTransferredArchiveRetirement(
     const cancelledActions = hostB.calls.filter(c =>
       c.tool === 't3_thread_organize' && c.args.threadId === cancelledThread.threadId)
     assert.deepEqual(cancelledActions.map(c => c.args.action), ['unarchive', 'settle', 'archive'])
+    assert.ok(cancelledThread.archived && cancelledThread.settled)
+    // Also verify when the predecessor's recorded lastRunId is itself the unstarted cancelled run.
+    cancelledThread.settled = false
+    cancelledThread.settledAt = undefined
+    await db.devTicketWriter.update({ where: { id: cancelledId }, data: { lastRunId: cancelledTailRun } })
+    await db.devThreadLink.update({ where: { id: cancelledId }, data: { organizeState: {
+      archived: true, archivedAt: createdAt.toISOString(), settled: false, settledAt: null,
+      snoozed: false, snoozedUntil: null, group: null } } })
+    const directRes = await settle(routes, cancelledId) as Record<string, unknown>
+    assert.equal(directRes.settled, true)
+    assert.equal(directRes.archived, true)
     assert.ok(cancelledThread.archived && cancelledThread.settled)
   } finally {
     openBranch(false)

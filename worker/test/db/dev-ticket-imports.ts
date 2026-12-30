@@ -14,6 +14,7 @@ import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { digest, type WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import { ticketReferences } from '../../src/run/dev-ticket-references.js'
+import { inspectPreviousLaunch } from '../../src/run/dev-ticket-restart.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 
@@ -121,13 +122,16 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     host.threads.delete(stray.threadId)
   }
   // An archived source whose latest queued turn was cancelled before starting is terminal for
-  // import scanning (empty -> none, peer copy -> verified), while active, mismatched, non-cancelled
-  // unstarted, or duplicate latest-run snapshots stay fail-closed (unavailable).
+  // import scanning (empty -> none; a peer copy still requires full importProof, and withdrawn
+  // writers with an empty peer pass both dev_thread_read imports:true and inspectPreviousLaunch),
+  // while active, mismatched, non-cancelled unstarted, or duplicate latest-run snapshots stay fail-closed.
   const prevStatus = source.status
   const prevLatest = source.latestRunId
   const prevRuns = source.recentRuns
-  const cancelledCopy = add('d')
-  host.threads.delete(cancelledCopy.threadId)
+  const prevItems = [...source.items]
+  const missingRunCopy = add('d')
+  host.threads.delete(missingRunCopy.threadId)
+  let presentRunCopy: MockThread | null = null
   try {
     source.status = 'cancelled'
     source.latestRunId = 'cancelled-queue'
@@ -138,10 +142,38 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     const cancelledEmpty = await inspect()
     assert.equal(cancelledEmpty.status, 'none')
     assert.equal(cancelledEmpty.incomplete, false)
-    host.threads.set(cancelledCopy.threadId, cancelledCopy)
+    // Live IE-63 state: withdrawn + released writer with empty peer clears imports:true and restart guard.
+    const endedAt = new Date()
+    await db.devTicketWriter.update({ where: { id: original.id },
+      data: { withdrawnAt: endedAt, releasedAt: endedAt } })
+    try {
+      const endedEmpty = await inspect()
+      assert.equal(endedEmpty.status, 'none')
+      assert.equal(endedEmpty.incomplete, false)
+      const [originRoute] = (await routes(original)).filter(r => r.environmentId === original.intent.environmentId)
+      assert.ok(originRoute)
+      const previous = await inspectPreviousLaunch(ctx, { workId: original.workId, taskId: original.taskId,
+        branch: original.branch, route: originRoute, readRoutes: routes, connect })
+      assert.ok(previous)
+      await previous.guard()
+    } finally {
+      await db.devTicketWriter.update({ where: { id: original.id },
+        data: { withdrawnAt: null, releasedAt: null } })
+    }
+    // Peer copy whose cancelled latestRunId is absent from source history stays fail-closed.
+    host.threads.set(missingRunCopy.threadId, missingRunCopy)
+    const missingProof = await inspect()
+    assert.equal(missingProof.status, 'unavailable')
+    assert.equal(missingProof.incomplete, true)
+    host.threads.delete(missingRunCopy.threadId)
+    // Peer copy with the cancelled run present in source history verifies cleanly.
+    source.items = [...prevItems, { runId: 'cancelled-queue', type: 'user_message', text: 'cancelled follow-up',
+      createdBy: 'agent', creationSource: 'mcp', updatedAt }]
+    presentRunCopy = add('e')
     const cancelledVerified = await inspect()
     assert.equal(cancelledVerified.status, 'verified')
-    host.threads.delete(cancelledCopy.threadId)
+    host.threads.delete(presentRunCopy.threadId)
+    source.items = [...prevItems]
     source.recentRuns = [
       { runId: 'cancelled-queue', status: 'cancelled', startedAt: null },
       { runId: prevLatest!, status: 'running', startedAt: updatedAt },
@@ -160,7 +192,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     source.recentRuns = [{ runId: 'cancelled-queue', status: 'cancelled', startedAt: null }]
     assert.equal((await inspect()).status, 'unavailable')
   } finally {
-    host.threads.delete(cancelledCopy.threadId)
+    host.threads.delete(missingRunCopy.threadId)
+    if (presentRunCopy) host.threads.delete(presentRunCopy.threadId)
+    source.items = prevItems
     source.status = prevStatus
     source.latestRunId = prevLatest
     source.recentRuns = prevRuns
