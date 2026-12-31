@@ -13,6 +13,7 @@ import type { MicrosoftCapabilityId } from '@nessie/schemas'
 import { CommsCredentialCoordinatorError } from './comms-credential-coordinator.js'
 import { loadUserMicrosoftCommsCredential } from './comms-account-selection.js'
 import { microsoftClient, type ConnectedMailDeps } from './connected-mail-core.js'
+import type { RecipientDomainDeps } from './recipient-domains.js'
 
 /** Outlook draft records, refusals, credential and the live draft read every send is judged by. */
 
@@ -36,7 +37,7 @@ export class MicrosoftDraftError extends Error {
   }
 }
 
-export type MicrosoftDraftDeps = {
+export type MicrosoftDraftDeps = RecipientDomainDeps & {
   encryptionSecret: import('@nessie/runtime').EncryptionKeyRingInput
   fetchImpl?: ConnectedMailDeps['fetchImpl']
   now?: () => Date

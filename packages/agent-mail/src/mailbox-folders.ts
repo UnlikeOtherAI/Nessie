@@ -36,13 +36,16 @@ const parseList = (responses: readonly { text: string; literals: readonly Buffer
 /** Provider LIST responses are structural folder identity and special-use flags. */
 export const mailboxFoldersFromList = (
   responses: readonly { text: string; literals: readonly Buffer[] }[],
-): Array<{ id: string; name: string; excluded: boolean }> => parseList(responses)
-  .filter((folder) => !folder.attributes.has('\\NOSELECT'))
-  .map((folder) => ({
+): Array<{ id: string; name: string; excluded: boolean }> => {
+  const listed = parseList(responses)
+  // Known by role or by its conventional name: a copy of what was sent is not new mail on either kind of server.
+  const roles = folderRoles(listed)
+  return listed.filter((folder) => !folder.attributes.has('\\NOSELECT')).map((folder) => ({
     id: folder.id,
     name: folder.name,
-    excluded: ['\\JUNK', '\\TRASH', '\\SENT'].some((attribute) => folder.attributes.has(attribute)),
+    excluded: ['junk', 'trash', 'sent'].includes(roles.get(folder.id) ?? 'custom'),
   }))
+}
 
 const listFromSession = async (session: Pick<ImapSession, 'capabilities' | 'run'>) => {
   const capabilities = await session.capabilities()

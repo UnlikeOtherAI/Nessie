@@ -104,6 +104,19 @@
       "Vajuta <strong>Saada</strong>. 15 sekundi jooksul saad vajutada <strong>Võta tagasi</strong>, mis toob mustandi tagasi. Kui Gmaili mustand ei avane, proovi seda uuesti laadida. See ei saada kirja ära."
     ]
   },
+  "outcome": {
+    "title": "Kui e-kiri ei jõua kohale",
+    "text": [
+      "Nessie teatab sulle, kui e-kiri ei läinud välja või tuli tagasi. Midagi ei pea sisse lülitama."
+    ],
+    "items": [
+      "Enne saatmist kontrollib Nessie, kas iga saaja domeen, ehk @-märgi järel olev osa, suudab e-kirju vastu võtta. Kui ei suuda, näitab Nessie seda aadressi kõrval, et saaksid selle parandada.",
+      "Kui sinu postiserver e-kirja tagasi lükkab, avaneb see uuesti mustandina koos põhjusega.",
+      "Kui e-kiri tuleb hiljem tagasi, näitab <strong>Alerts</strong> rida koos aadressi ja põhjusega, näiteks aadress ei ole olemas või postkast on täis. Seda näed ainult sina, ka siis, kui kirjutasid meeskonna postkastist.",
+      "Nessie otsib tagasi tulnud e-kirju kuue päeva jooksul pärast saatmist. See töötab parooliga ühendatud postkastide puhul. Gmailis ja Microsoft 365-s jõuab tagasi tulnud e-kiri sinu <strong>Postkasti</strong> sõnumina.",
+      "Kui ühendus katkes e-kirja saatmise ajal, ei saa Nessie kindlaks teha, kas see läks välja, ega saada seda uuesti. Kontrolli esmalt kausta <strong>Saadetud</strong>."
+    ]
+  },
   "files": {
     "title": "Failid ja välised pildid",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Postkast Claude’is või Codexis",
     "text": [
       "Ühendatud tehisaru rakendus saab kasutada kaht tööriistajaotist, <strong>Mail</strong> ja <strong>Channels · Inbox</strong>. Ta ulatub ainult sinna, kuhu sinagi, õiguste ja postkastidega, mille märgid jaotises <strong>Sinu seaded</strong> → <strong>Turvalisus</strong> → <strong>Nessie MCP</strong>. Lugemine, muutmine ja saatmine on eraldi õigused.",
-      "Saatmisõigusega rakendus ei küsi iga kord. Iga kiri ootab 15 sekundit, mille jooksul saab selle tagasi võtta. Vaata <connect>tehisaru rakenduse ühendamine</connect>."
+      "Saatmisõigusega rakendus ei küsi iga kord. Iga kiri ootab 15 sekundit, mille jooksul saab selle tagasi võtta. Vaata <connect>tehisaru rakenduse ühendamine</connect>.",
+      "Pärast seda saab rakendus kontrollida, kas e-kiri saadeti, ei läinud välja või tuli tagasi, ja miks. Selle vastused lähevad e-kirjas küsitud aadressile samasse vestlusse."
     ]
   },
   "devices": {

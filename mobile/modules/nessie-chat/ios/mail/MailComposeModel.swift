@@ -52,6 +52,8 @@ final class MailComposeModel: ObservableObject {
   var store: MailComposeDraftStore?
   var baseline = MailComposeContent()
   var inReplyTo: String?
+  /// The whole chain of the email answered, spelled as its senders spelled it: other mail systems compare it exactly.
+  var references: [String] = []
   var providerThreadID: String?
   /// The provider draft as it was last written: Send needs its fingerprint.
   var saved: (content: MailComposeContent, fingerprint: String)?

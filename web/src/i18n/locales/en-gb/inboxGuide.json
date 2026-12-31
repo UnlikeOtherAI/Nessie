@@ -104,6 +104,19 @@
       "Press <strong>Send</strong>. You have 15 seconds to press <strong>Undo</strong>, which brings the draft back. If your Gmail draft won’t open, try loading it again. This won’t send the email."
     ]
   },
+  "outcome": {
+    "title": "When an email does not arrive",
+    "text": [
+      "Nessie tells you when an email did not leave or came back. There is nothing to switch on."
+    ],
+    "items": [
+      "Before sending, Nessie checks that each recipient’s domain, the part after the @, can receive email. If it cannot, Nessie names it beside the address so you can correct it.",
+      "If your mail server refuses the email, it opens again as a draft with the reason.",
+      "If the email comes back later, <strong>Alerts</strong> shows a line with the address and the reason, such as an address that does not exist or a full mailbox. Only you see it, also when you wrote from a team mailbox.",
+      "Nessie looks for returned email for six days after sending. This works for mailboxes connected with a password. In Gmail and Microsoft 365, a returned email arrives in your <strong>Inbox</strong> as a message.",
+      "If the connection was lost while the email was being sent, Nessie cannot tell whether it left, and does not send it again. Check <strong>Sent</strong> first."
+    ]
+  },
   "files": {
     "title": "Files and remote images",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Use your inbox from Claude or Codex",
     "text": [
       "A connected AI app can use two tool sections, <strong>Mail</strong> and <strong>Channels · Inbox</strong>. It reaches only what you can reach yourself, with the permissions and mailboxes you tick under <strong>Your settings</strong> → <strong>Security</strong> → <strong>Nessie MCP</strong>. Reading, changing and sending are separate permissions.",
-      "An app allowed to send does not ask you each time. Each email waits 15 seconds, in which it can be undone. See <connect>connect an AI app</connect>."
+      "An app allowed to send does not ask you each time. Each email waits 15 seconds, in which it can be undone. See <connect>connect an AI app</connect>.",
+      "Afterwards the app can check whether an email was sent, did not leave or came back, and why. Its replies go to the address the email asks for, in the same conversation."
     ]
   },
   "devices": {

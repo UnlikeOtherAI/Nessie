@@ -104,6 +104,19 @@
       "Paina <strong>Lähetä</strong>. Sinulla on 15 sekuntia aikaa painaa <strong>Kumoa</strong>, jolloin luonnos palaa. Jos Gmail-luonnos ei avaudu, kokeile ladata se uudelleen. Viestiä ei lähetetä."
     ]
   },
+  "outcome": {
+    "title": "Kun sähköposti ei saavu perille",
+    "text": [
+      "Nessie kertoo, kun sähköposti ei lähtenyt tai palasi takaisin. Mitään ei tarvitse ottaa käyttöön."
+    ],
+    "items": [
+      "Ennen lähettämistä Nessie tarkistaa, että jokaisen vastaanottajan verkkotunnus, eli @-merkin jälkeinen osa, voi vastaanottaa sähköpostia. Jos ei voi, Nessie merkitsee sen osoitteen viereen, jotta voit korjata sen.",
+      "Jos postipalvelimesi hylkää sähköpostin, se avautuu uudelleen luonnoksena syineen.",
+      "Jos sähköposti palaa myöhemmin, <strong>Hälytykset</strong>-kohdassa näkyy rivi osoitteella ja syyllä, esimerkiksi osoite ei ole olemassa tai postilaatikko on täynnä. Vain sinä näet sen, myös silloin kun kirjoitit tiimin postilaatikosta.",
+      "Nessie etsii palautuneita sähköposteja kuuden päivän ajan lähettämisen jälkeen. Tämä toimii salasanalla yhdistetyissä postilaatikoissa. Gmailissa ja Microsoft 365:ssä palautunut sähköposti saapuu <strong>Saapuneet</strong>-kansioon viestinä.",
+      "Jos yhteys katkesi sähköpostia lähetettäessä, Nessie ei voi tietää, lähtikö se, eikä lähetä sitä uudelleen. Tarkista ensin <strong>Lähetetty</strong>."
+    ]
+  },
   "files": {
     "title": "Tiedostot ja etäkuvat",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Saapuneet Claudessa tai Codexissa",
     "text": [
       "Yhdistetty tekoälysovellus voi käyttää kahta työkaluosiota, <strong>Mail</strong> ja <strong>Channels · Inbox</strong>. Se yltää vain siihen, mihin itsekin, niillä oikeuksilla ja postilaatikoilla, jotka valitset kohdassa <strong>Omat asetukset</strong> → <strong>Turvallisuus</strong> → <strong>Nessie MCP</strong>. Lukeminen, muuttaminen ja lähettäminen ovat erillisiä oikeuksia.",
-      "Lähetysoikeuden saanut sovellus ei kysy joka kerta. Jokainen sähköposti odottaa 15 sekuntia, jonka aikana sen voi kumota. Katso <connect>tekoälysovelluksen yhdistäminen</connect>."
+      "Lähetysoikeuden saanut sovellus ei kysy joka kerta. Jokainen sähköposti odottaa 15 sekuntia, jonka aikana sen voi kumota. Katso <connect>tekoälysovelluksen yhdistäminen</connect>.",
+      "Sen jälkeen sovellus voi tarkistaa, lähtikö sähköposti, jäikö se lähettämättä vai palasiko takaisin, ja miksi. Sen vastaukset menevät sähköpostissa pyydettyyn osoitteeseen samaan keskusteluun."
     ]
   },
   "devices": {

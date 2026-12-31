@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { type ConnectedMailMessage } from '@nessie/schemas'
-import { initialMailReplyDraft, mailComposeReplyHeaders } from '../src/components/features/connected-mail/mail-compose-draft.js'
+import {
+  initialMailReplyDraft, mailComposeReplyHeaders, undeliverableRecipientErrors,
+} from '../src/components/features/connected-mail/mail-compose-draft.js'
 import { mailComposeOriginal } from '../src/components/features/connected-mail/connected-mail-page-helpers.js'
 import { mailReplyPath } from '../src/facades/mail/hooks.js'
 
@@ -37,6 +39,23 @@ test('card Edit preserves the server original across reload and cannot retarget 
   assert.deepEqual(mailComposeReplyHeaders(original), {
     inReplyTo: original.messageId, providerThreadId: original.threadId,
   })
+})
+
+test('a reply carries the answered message’s whole chain, and never another message’s', () => {
+  const chain = ['Root@Example.test', 'Original@example.test']
+  const answered = { ...original, replyReferences: chain }
+  assert.deepEqual(mailComposeReplyHeaders(answered).references, chain)
+  assert.deepEqual(mailComposeReplyHeaders(answered, { inReplyTo: '<original@example.test>' }).references, chain)
+  assert.equal(mailComposeReplyHeaders(answered, { inReplyTo: 'frozen-original@example.test' }).references, undefined)
+})
+
+test('a refused domain is named on the field that holds it', () => {
+  const draft = { to: 'ada@example.test, bob@Exmaple.org', cc: '', bcc: 'eve@exmaple.org', subject: '', body: '' }
+  const named = (domains: string) => `cannot receive: ${domains}`
+  assert.deepEqual(undeliverableRecipientErrors(draft, { domains: [{ domain: 'exmaple.org', problem: 'missing' }] }, named),
+    { to: 'cannot receive: exmaple.org', bcc: 'cannot receive: exmaple.org' })
+  assert.deepEqual(undeliverableRecipientErrors(draft, undefined, named), {})
+  assert.deepEqual(undeliverableRecipientErrors(draft, { domains: [{ domain: 'maple.org', problem: 'missing' }] }, named), {})
 })
 
 test('direct and chat-style reply links keep an original separate from new and provider drafts', () => {

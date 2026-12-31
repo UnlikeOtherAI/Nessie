@@ -7,6 +7,7 @@ import {
   GmailDraftError,
   MicrosoftDraftError,
   signaturePersonName,
+  UndeliverableRecipientError,
 } from '@nessie/team-admin'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
@@ -31,7 +32,7 @@ const connectedMailStatus = (error: ConnectedMailError): number => {
     return 409
   }
   if (error.code === 'INVALID_RECIPIENT' || error.code === 'UNSUPPORTED_FILTER') return 400
-  if (error.code === 'DELIVERY_REJECTED') return 422
+  if (error.code === 'DELIVERY_REJECTED' || error.code === 'RECIPIENT_DOMAIN_UNREACHABLE') return 422
   if (error.code === 'RESPONSE_TOO_LARGE') return 413
   if (error.code === 'ABORTED') return 408
   // Not 401: the shared client treats every 401 as an expired session, rotates
@@ -94,6 +95,7 @@ export const createConnectedMailRouteContext = (deps: RouteDeps) => {
   const serviceDeps = {
     encryptionSecret: deps.encryptionKeyRing,
     files: deps.fileService,
+    recipientDomainDns: deps.recipientDomainDns,
     threadTokenSecret: deps.authSecret,
   }
   const actor = (request: FastifyRequest, reply: Parameters<typeof sendApiError>[0]) => {
@@ -120,6 +122,12 @@ export const createConnectedMailRouteContext = (deps: RouteDeps) => {
     if (error instanceof EmailMediaError) return sendEmailMediaError(reply, error)
     if (error instanceof EmailAttachmentError) {
       sendApiError(reply, 400, error.code, 'Email attachments are unavailable or too large')
+      return reply
+    }
+    if (error instanceof UndeliverableRecipientError) {
+      sendApiError(reply, connectedMailStatus(error), error.code,
+        `${error.domains.map(({ domain }) => domain).join(', ')} cannot receive email`, 'to',
+        { domains: error.domains })
       return reply
     }
     if (error instanceof ConnectedMailError) {

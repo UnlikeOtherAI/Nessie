@@ -289,6 +289,8 @@
     "unknownDelivery": "Es konnte nicht bestätigt werden, ob die E-Mail gesendet wurde. Sie wird nicht automatisch erneut gesendet. Prüfe vor einer neuen E-Mail den Gesendet-Ordner.",
     "draftConflict": "Eine frühere Version ist möglicherweise bereits ein Gmail-Entwurf. Stelle sie mit dem ursprünglichen Text wieder her oder erstelle ausdrücklich einen neuen Entwurf, bevor du diese Änderungen sendest.",
     "sendFailed": "E-Mail konnte nicht gesendet werden.",
+    "notSent": "Diese E-Mail wurde nicht gesendet: {{reason}}. Sie können sie ändern und erneut senden.",
+    "domainUnreachable": "An {{domains}} können keine E-Mails zugestellt werden. Prüfen Sie die Adresse.",
     "undoFailed": "Senden konnte nicht rückgängig gemacht werden.",
     "draftReloadFailed": "Der Versand wurde abgebrochen. Versuchen Sie erneut, den Gmail-Entwurf zu laden.",
     "gmailDraftLoadFailed": "Dieser Gmail-Entwurf konnte nicht geladen werden. Möglicherweise ist er nicht mehr verfügbar.",

@@ -51,5 +51,10 @@ test('the page policy lets the signup form draw Cloudflare Turnstile, in both pl
       const sources = policy.split('; ').find((part) => part.startsWith(`${directive} `)) ?? ''
       assert.ok(sources.split(' ').includes('https://challenges.cloudflare.com'), `${directive} names Turnstile`)
     }
+    const connect = (policy.split('; ').find((part) => part.startsWith('connect-src ')) ?? '').split(' ')
+    assert.deepEqual(connect.filter((source) => source.includes('mixpanel.com')), [
+      'https://api-eu.mixpanel.com/track',
+      'https://api.mixpanel.com/track',
+    ])
   }
 })

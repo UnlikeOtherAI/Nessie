@@ -104,6 +104,19 @@
       "Ýttu á <strong>Senda</strong>. Þú hefur 15 sekúndur til að ýta á <strong>Afturkalla</strong>, sem sækir drögin aftur. Ef drögin í Gmail opnast ekki skaltu reyna að hlaða þeim aftur. Pósturinn verður ekki sendur."
     ]
   },
+  "outcome": {
+    "title": "Þegar tölvupóstur berst ekki",
+    "text": [
+      "Nessie lætur þig vita þegar tölvupóstur var ekki sendur eða kom til baka. Ekkert þarf að kveikja á."
+    ],
+    "items": [
+      "Áður en sent er athugar Nessie hvort lén hvers viðtakanda, hlutinn eftir @, geti tekið við tölvupósti. Ef ekki, sýnir Nessie það við hliðina á netfanginu svo þú getir leiðrétt það.",
+      "Ef póstþjónninn hafnar tölvupóstinum opnast hann aftur sem uppkast ásamt ástæðunni.",
+      "Ef tölvupósturinn kemur til baka síðar birtir <strong>Alerts</strong> línu með netfanginu og ástæðunni, til dæmis að netfangið er ekki til eða pósthólfið er fullt. Aðeins þú sérð hana, líka þegar þú skrifaðir úr sameiginlegu pósthólfi teymisins.",
+      "Nessie leitar að tölvupósti sem kemur til baka í sex daga eftir sendingu. Þetta virkar fyrir pósthólf sem eru tengd með lykilorði. Í Gmail og Microsoft 365 berst tölvupóstur sem kemur til baka í <strong>Innhólf</strong> þitt sem skilaboð.",
+      "Ef tengingin rofnaði meðan tölvupósturinn var sendur getur Nessie ekki séð hvort hann fór og sendir hann ekki aftur. Athugaðu <strong>Sent</strong> fyrst."
+    ]
+  },
   "files": {
     "title": "Skrár og fjarlægar myndir",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Innhólfið úr Claude eða Codex",
     "text": [
       "Tengt gervigreindarforrit getur notað tvo verkfærahluta, <strong>Mail</strong> og <strong>Channels · Inbox</strong>. Það nær aðeins því sem þú nærð, með heimildunum og pósthólfunum sem þú hakar við undir <strong>Þínar stillingar</strong> → <strong>Öryggi</strong> → <strong>Nessie MCP</strong>. Lestur, breytingar og sendingar eru aðskildar heimildir.",
-      "Forrit sem má senda spyr ekki í hvert sinn. Hver póstur bíður í 15 sekúndur og á þeim tíma má afturkalla hann. Sjá <connect>tengja gervigreindarforrit</connect>."
+      "Forrit sem má senda spyr ekki í hvert sinn. Hver póstur bíður í 15 sekúndur og á þeim tíma má afturkalla hann. Sjá <connect>tengja gervigreindarforrit</connect>.",
+      "Síðan getur forritið athugað hvort tölvupóstur var sendur, fór ekki eða kom til baka, og hvers vegna. Svör fara á netfangið sem tölvupósturinn biður um, í sama samtali."
     ]
   },
   "devices": {

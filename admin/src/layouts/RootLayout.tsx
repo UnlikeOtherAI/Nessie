@@ -8,6 +8,7 @@ import { IncomingCallProvider } from '../providers/IncomingCallProvider';
 import { LeaveGuardProvider } from '../providers/LeaveGuardProvider';
 import { ShakeFeedbackProvider } from '../providers/ShakeFeedbackContext';
 import { TenantReturnHandoff } from './tenant/TenantReturnHandoff';
+import { MixpanelAnalyticsProvider } from '../providers/MixpanelAnalyticsProvider';
 import { ProductUsageProvider } from '../providers/ProductUsageProvider';
 
 import { browserProgramEntry } from '../lib/program-approval-team'
@@ -37,19 +38,21 @@ export const RootLayout = () => {
   }
   return (
     <LeaveGuardProvider>
-      <ProductUsageProvider>
-        <ShakeFeedbackProvider>
-          <IncomingCallProvider>
-            <NativeKelpieBridge />
-            <ExternalAuthRouterBridge />
-            <TenantReturnHandoff>
-              <DirectDesktopUpdatePrompt />
-              <NativeAdminUpdatePrompt />
-              <Outlet />
-            </TenantReturnHandoff>
-          </IncomingCallProvider>
-        </ShakeFeedbackProvider>
-      </ProductUsageProvider>
+      <MixpanelAnalyticsProvider>
+        <ProductUsageProvider>
+          <ShakeFeedbackProvider>
+            <IncomingCallProvider>
+              <NativeKelpieBridge />
+              <ExternalAuthRouterBridge />
+              <TenantReturnHandoff>
+                <DirectDesktopUpdatePrompt />
+                <NativeAdminUpdatePrompt />
+                <Outlet />
+              </TenantReturnHandoff>
+            </IncomingCallProvider>
+          </ShakeFeedbackProvider>
+        </ProductUsageProvider>
+      </MixpanelAnalyticsProvider>
     </LeaveGuardProvider>
   )
 }

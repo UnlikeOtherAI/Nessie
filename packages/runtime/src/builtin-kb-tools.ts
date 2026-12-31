@@ -56,11 +56,12 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
   summary: 'Read one exact knowledge-page version, with bounded continuation.',
   label: 'KB Page Read',
   description:
-    "Read a knowledge page's text. The result returns a versionId, draftRevision and "
-    + 'nextOffset when more text remains; pass all three back to continue without mixing revisions. '
-    + 'Defaults to the published version when available. Before editing Markdown, read any different '
-    + 'latestVersionId explicitly as versionId. Publication retains source restrictions. A person can review and share the exact published body '
-    + 'with its project from the document’s Let <project> read this button. Agents cannot approve this release.'
+    "Read a knowledge page's text. Returns versionId, draftRevision and nextOffset when more text remains; "
+    + 'pass all three back to continue without mixing revisions. Defaults to the published version when '
+    + 'available. Before editing Markdown, read any different latestVersionId explicitly as versionId. '
+    + 'Publication retains source restrictions; a person can share the published body via Let <project> read '
+    + 'this. Agents cannot approve this release. Native pages use offset and limit (omit action, section, '
+    + 'query, question, researchId and retry); section controls apply only to pages with an uploaded file.'
     + DOCUMENT_READ_CONTROL_DESCRIPTION + repeatReadSentence('Reading the same exact versionId'),
   parameters: {
     type: 'object',
@@ -69,10 +70,7 @@ export const KB_PAGE_READ_TOOL_DEFINITION: BuiltinToolDefinition = {
       ...REPEAT_READ_FRESH_PROPERTY,
       ...DOCUMENT_READ_CONTROL_PROPERTIES,
       publishedOnly: { type: 'boolean', description: 'Read only the published version and its caption, without draft metadata.' },
-      versionId: {
-        type: 'string',
-        description: 'Exact version to continue reading; omit on the first call',
-      },
+      versionId: { type: 'string', description: 'Exact version to continue reading; omit on the first call' },
       draftRevision: { type: 'integer', minimum: 0, description: 'Draft revision from the first read when continuing.' },
       offset: {
         type: 'integer',

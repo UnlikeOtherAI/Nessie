@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Post",
-          "covers": "Ühendatud postkastid: otsing, lugemine, korrastamine, mustandid, saatmine tagasivõtmisega ning kirjade salvestamine Nessie'sse. Lisa kohalikud failid või dokumendid, mida saad selles tiimis lugeda. IMAP-i puhul saada otse ilma mustandit salvestamata. Laadige kuni 10 MiB faile otse jaotistesse Kliendid ja Dokumendid."
+          "covers": "Ühendatud postkastid: otsing, lugemine, korrastamine, mustandid, saatmine tagasivõtmisega, kontrollimine, kas kiri saadeti või tuli tagasi, ning kirjade salvestamine Nessie'sse. Lisa kohalikud failid või dokumendid, mida saad selles tiimis lugeda. IMAP-i puhul saada otse ilma mustandit salvestamata. Laadige kuni 10 MiB faile otse jaotistesse Kliendid ja Dokumendid."
         },
         "channelsInbox": {
           "title": "Kanalite postkast",

@@ -393,6 +393,8 @@ extension ChatAlertsView {
         return String(format: L("%@ no longer lets Nessie read the calendar of %@. Allow the calendar again."), provider, account)
       }
       return String(format: L("Your %@ account %@ stopped working. Sign in again to reconnect it."), provider, account)
+    case "mail_delivery":
+      return MailDeliveryAlert.sentence(alert["mailDelivery"])
     case "agent_model_health":
       let agent = alert["actorDisplayName"].text
       return agent.isEmpty

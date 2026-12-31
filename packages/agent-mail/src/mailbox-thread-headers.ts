@@ -65,6 +65,7 @@ export type MailboxThreadHeader = MailboxSummary & {
   replyTo?: string | null
   inReplyTo: string | null
   references: string[]
+  replyReferences?: string[]
   snippet: string
   hasAttachments: boolean
   unread: boolean
@@ -98,6 +99,7 @@ const summarizeThreadHeader = async (
     hasAttachments: imapAttachmentParts(bodyStructure).length > 0,
     inReplyTo: parsed.inReplyTo,
     references: parsed.references,
+    replyReferences: parsed.replyReferences,
     snippet: bounded(parsed.snippet, MAX_ADDRESS_CHARS),
     unread: !hasFlag(flags, '\\SEEN'),
     flagged: hasFlag(flags, '\\FLAGGED'),

@@ -167,6 +167,27 @@
         "microsoft": "Microsoft"
       }
     },
+    "mailDelivery": {
+      "bounced": "An email from {{account}} to {{recipient}} came back: {{reason}}.",
+      "bouncedUnnamed": "An email from {{account}} came back: {{reason}}.",
+      "notSent": "An email from {{account}} wasn’t sent: {{reason}}.",
+      "notSentTo": "An email from {{account}} to {{recipient}} wasn’t sent: {{reason}}.",
+      "unknown": "We can’t tell whether an email from {{account}} was sent. Check the Sent folder before sending it again.",
+      "unknownTo": "We can’t tell whether an email from {{account}} to {{recipient}} was sent. Check the Sent folder before sending it again.",
+      "unreadable": "An email you sent needs your attention",
+      "reason": {
+        "address_not_found": "the address doesn’t exist",
+        "domain_not_found": "the domain can’t receive email",
+        "mailbox_full": "the recipient’s mailbox is full",
+        "message_too_large": "the email is too large",
+        "blocked": "a mail server blocked it",
+        "gave_up": "the recipient’s mail server couldn’t be reached",
+        "sign_in": "the mailbox couldn’t sign in",
+        "server_unreachable": "the mail server didn’t respond",
+        "access_ended": "you can no longer send from this mailbox",
+        "refused": "the mail server refused it"
+      }
+    },
     "calendarShift": {
       "published": "New on your calendar: {{what}}",
       "changed": "Changed on your calendar: {{what}}",

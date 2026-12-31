@@ -48,6 +48,7 @@ export const sendEnrolledMail = async (
     attachmentIds: payload.attachmentIds, idempotencyKey,
   })
   if (!input.success) return { code: 'VALIDATION_ERROR', error: input.error.issues[0]!.message }
+  await mail.requireDeliverable?.(grant, { to: payload.to, cc: payload.cc })
   const authorized = async () => {
     const current = await mail.releaseGrants(true)
     if (!current?.some(row => row.grantId === grant.grantId

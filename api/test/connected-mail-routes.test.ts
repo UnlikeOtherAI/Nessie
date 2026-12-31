@@ -238,7 +238,11 @@ test('SMTP action status is user-entitled and explicitly private no-store', asyn
   const actionId = '44444444-4444-4444-8444-444444444444'
   const { app } = makeApp({
     mailboxFindFirst: () => ({ id: ACCOUNT_ID, status: 'active' }),
-    sendActionFindFirst: () => ({ id: actionId, state: 'delivery_unknown' }),
+    sendActionFindFirst: () => ({ id: actionId, state: 'sent', sendAfter: null,
+      sentAt: new Date('2026-12-30T10:00:15.000Z'), failureReason: null, failureDetail: null,
+      followUpAt: new Date('2026-12-30T11:00:15.000Z'), followedUpAt: new Date('2026-12-30T10:15:15.000Z'),
+      bounces: [{ address: 'gone@example.org', reason: 'address_not_found', detail: null,
+        reportedAt: '2026-12-30T10:01:00.000Z' }] }),
   })
   await app.ready()
   try {
@@ -247,7 +251,11 @@ test('SMTP action status is user-entitled and explicitly private no-store', asyn
     })
     assert.equal(response.statusCode, 200, response.body)
     assert.equal(response.headers['cache-control'], 'private, no-store')
-    assert.deepEqual(response.json().data, { id: actionId, state: 'delivery_unknown' })
+    const { delivery, id, state, source } = response.json().data
+    assert.deepEqual({ id, state, source }, { id: actionId, state: 'sent', source: 'mailbox' })
+    assert.deepEqual([delivery.state, delivery.final, delivery.bounces[0].address, delivery.bounces[0].reason],
+      ['bounced', false, 'gone@example.org', 'address_not_found'])
+    assert.equal(delivery.watchedUntil, '2027-01-05T10:00:15.000Z')
     assert.equal((await app.inject({
       method: 'GET', url: `/api/v1/comms/mail/accounts/gmail/${ACCOUNT_ID}/send-actions/${actionId}`,
     })).statusCode, 409)

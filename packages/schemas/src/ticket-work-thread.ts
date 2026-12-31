@@ -134,8 +134,26 @@ export const TicketWorkKickoffEventSchema = z.object({
    * whole kickoff, its wake refunded, when nothing else is left in it.
    */
   session: SessionTurnSchema.extend({ deliveryId: uuid }).strict().optional(),
+  /**
+   * Whether this event may still wake an ended (`done`/`cancelled`) ticket work
+   * record (`machineLess: true`, i.e., an explicit `end` wake). Live-only
+   * events (`false`, or omitted on non-`ticket_moved` events) are withdrawn if
+   * the record ends before the kickoff drains or starts.
+   */
+  allowsEndedWork: z.boolean().optional(),
 }).strict()
 export type TicketWorkKickoffEvent = z.infer<typeof TicketWorkKickoffEventSchema>
+
+/**
+ * Whether a kickoff event remains eligible after its ticket work ends.
+ * Preserves legacy pre-deploy `ticket_moved` events (`allowsEndedWork === undefined`)
+ * while withdrawing live-only moves (`allowsEndedWork === false`) and all other
+ * non-end wake reasons (`reminder`, `t3_request`, `repository_feedback`, etc.).
+ */
+export const kickoffEventAllowsEndedWork = (
+  event: Pick<TicketWorkKickoffEvent, 'reason' | 'allowsEndedWork'>,
+): boolean => event.allowsEndedWork === true
+  || (event.reason === 'ticket_moved' && event.allowsEndedWork === undefined)
 
 export const TicketWorkKickoffMetadataSchema = z.object({
   workId: uuid,

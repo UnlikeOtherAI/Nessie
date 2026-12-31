@@ -389,6 +389,20 @@ describe('an SMTP session carrying several messages', () => {
     session.close()
   })
 
+  test('a single message says whether it can have left: refused before the body, unknown after it', async () => {
+    const dropped = await submission({ dropAt: 'MAIL' })
+    const lost = await signIn(dropped.port)
+    await assert.rejects(sendOverSmtp(lost, copyFor('ada@example.org')),
+      (error: unknown) => error instanceof SmtpError && error.kind === 'transient' && !error.deliveryMayHaveStarted)
+    lost.close()
+
+    const silent = await submission({ body: () => null })
+    const stalled = await signIn(silent.port, 150)
+    await assert.rejects(sendOverSmtp(stalled, copyFor('ada@example.org')),
+      (error: unknown) => !(error instanceof SmtpError) || error.deliveryMayHaveStarted)
+    stalled.close()
+  })
+
   test('a refusal names its step and the status that agrees with its code', async () => {
     const server = await submission({ mail: () => '451 4.7.0 Try again later' })
     const session = await signIn(server.port)

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { emailPictureAuthorityForPerson } from '@nessie/dashboard'
 import {
+  replyThreadHeaders,
   reviewUrlForMailPresentation,
   type AuthorizedActionContext,
   type ConnectedMailForwardedAttachment,
@@ -47,6 +48,8 @@ export type McpMailComposePayload = {
   body: string
   format?: 'markdown' | 'plain' | 'rich'
   inReplyTo?: string
+  /** The answered message's whole chain, as its senders spelled it. */
+  references?: string[]
   replyAll?: boolean
   providerThreadId?: string
   includeSignature?: boolean
@@ -137,7 +140,7 @@ export const createMailComposeActions = (
         : await composeDraftForUser(deps.prisma, {
             connectionId: account.accountId,
             signatureAuthor: { kind: 'person', include: input.includeSignature },
-            message: { ...baseMessage, ...(input.inReplyTo ? { references: [input.inReplyTo] } : {}) },
+            message: { ...baseMessage, ...replyThreadHeaders(input) },
             organizationId: actor.organizationId,
             teamId: actor.teamId,
             idempotencyKey,
@@ -185,7 +188,7 @@ export const createMailComposeActions = (
             connectionId: account.accountId,
             draftActionId: draftId,
             retainedAttachmentFingerprints: input.retainedAttachmentFingerprints,
-            message: { ...baseMessage, ...(input.inReplyTo ? { references: [input.inReplyTo] } : {}) },
+            message: { ...baseMessage, ...replyThreadHeaders(input) },
             organizationId: actor.organizationId,
             teamId: actor.teamId,
             userId: actor.userId,
@@ -290,6 +293,7 @@ export const createMailComposeActions = (
             body: payload.body,
             format: payload.format === 'rich' ? 'rich' : 'plain',
             inReplyTo: payload.inReplyTo,
+            references: payload.references,
             includeSignature: payload.includeSignature,
             holdMs,
           },

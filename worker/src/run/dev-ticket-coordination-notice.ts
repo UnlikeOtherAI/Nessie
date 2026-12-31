@@ -14,21 +14,35 @@ import { childNoticePrefix, coordinationScope, lockedCoordination, validateCoord
 import type { TicketWriter } from './dev-ticket-writer.js'
 import type { WorkspaceReader } from './dev-ticket-workspace.js'
 
-export async function deliveredDecisionCards(prisma: PrismaClient, writer: TicketWriter,
-  pending: { id: string; approvalId: string | null }[]) {
+export type DecisionCardState = { delivered: boolean; approvalStatus: string }
+
+export async function decisionCardStates(prisma: PrismaClient, writer: TicketWriter,
+  items: { id: string; approvalId: string | null }[]): Promise<Map<string, DecisionCardState>> {
   const scope = coordinationScope(writer)
-  const cards = pending.length ? await prisma.approvalRequest.findMany({ where: {
-    id: { in: pending.flatMap(i => i.approvalId ? [i.approvalId] : []) },
+  const approvalIds = items.flatMap(i => i.approvalId ? [i.approvalId] : [])
+  const cards = approvalIds.length ? await prisma.approvalRequest.findMany({ where: {
+    id: { in: approvalIds },
     organizationId: scope.organizationId, teamId: scope.teamId, projectId: scope.projectId,
     taskId: writer.taskId, action: APPROVAL_ACTIONS.ticketCodingDecision,
-  }, select: { id: true, context: true, requiredApproverUserId: true, userAlerts: { where: {
+  }, select: { id: true, status: true, context: true, requiredApproverUserId: true, userAlerts: { where: {
     organizationId: scope.organizationId, messageId: { not: null },
   }, select: { userId: true } } } }) : []
-  return new Set(cards.flatMap(card => {
+  const states = new Map<string, DecisionCardState>()
+  for (const card of cards) {
     const id = z.object({ itemId: z.string() }).safeParse(card.context).data?.itemId
-    return id && pending.some(i => i.id === id && i.approvalId === card.id)
-      && card.userAlerts.some(a => a.userId === card.requiredApproverUserId) ? [id] : []
-  }))
+    if (!id || !items.some(i => i.id === id && i.approvalId === card.id)) continue
+    states.set(id, {
+      delivered: card.userAlerts.some(a => a.userId === card.requiredApproverUserId),
+      approvalStatus: card.status,
+    })
+  }
+  return states
+}
+
+export async function deliveredDecisionCards(prisma: PrismaClient, writer: TicketWriter,
+  pending: { id: string; approvalId: string | null }[]) {
+  const states = await decisionCardStates(prisma, writer, pending)
+  return new Set([...states].filter(([, state]) => state.delivered).map(([id]) => id))
 }
 
 export async function missingPrivateNotice(prisma: PrismaClient, writer: TicketWriter) {

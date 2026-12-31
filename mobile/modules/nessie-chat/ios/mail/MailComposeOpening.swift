@@ -111,6 +111,7 @@ extension MailComposeModel {
     }
     providerThreadID = message.threadId.isEmpty ? thread : message.threadId
     inReplyTo = message.messageId
+    references = message.replyReferences
     let recipients = MailRecipients.reply(to: message, own: account.address, all: target.answersAll)
     next.to = .init(recipients.to)
     next.cc = .init(recipients.cc)

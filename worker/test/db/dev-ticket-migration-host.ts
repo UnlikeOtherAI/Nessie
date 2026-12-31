@@ -47,6 +47,7 @@ export type MockThread = {
   settledAt?: string
   loseReopen?: boolean
   disconnectAfter?: 'unarchive' | 'archive'
+  dropAction?: 'unarchive' | 'settle' | 'archive'
   refuseArchive?: boolean
   beforeOrganize?: () => Promise<void>
   pinned?: boolean
@@ -170,6 +171,7 @@ export function createMockHost(spec: {
     }
     if (tool === 't3_thread_organize') {
       await t.beforeOrganize?.()
+      if (t.dropAction && args.action === t.dropAction) throw new Error('Timed out before commit')
       if (t.archived && args.action !== 'unarchive') return err('orchestration_error', 'Thread is archived.')
       if (args.action === 'unarchive') {
         if (!t.archived) return err('orchestration_error', 'Thread is not archived.')

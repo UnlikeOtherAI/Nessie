@@ -48,6 +48,7 @@ import { recordModelUsage } from './services/model-usage-recorder.js'
 import {
   createApiCorsOptions,
   createFastifyTrustProxyConfig,
+  registerTrustedProxyFacts,
   createDefaultServerContext,
   ServerConfigurationError,
   type ServerContext,
@@ -62,12 +63,14 @@ import type { RouteDeps } from './routes/types.js'
 import { registerCommsConnectorsFromEnv } from '@nessie/comms-providers'
 import { registerBoardSourceAdaptersFromEnv } from '@nessie/board-source-providers'
 import { createTeamDataConnections } from '@nessie/team-data'
+import { systemRecipientDomainDns } from '@nessie/agent-mail'
 import { agentGrantDeps } from './services/mcp-agent/agent-connection-grant.js'
 
 export const buildApp = async (
   options: { serverContext?: ServerContext; sections?: ReadonlySet<ApiSectionName> | null;
     outboxTransport?: NonNullable<Parameters<typeof registerApiRoutes>[2]>['outboxTransport'];
-    smsRuntime?: import('./routes/comms/sms-runtime.js').CommsSmsRuntime | null } = {},
+    smsRuntime?: import('./routes/comms/sms-runtime.js').CommsSmsRuntime | null
+    recipientDomainDns?: RouteDeps['recipientDomainDns'] } = {},
 ) => {
   initApiErrorReporting()
   const sections = options.sections === undefined ? parseEnabledApiSections(process.env.NESSIE_API_SECTIONS)
@@ -98,15 +101,7 @@ export const buildApp = async (
     trustProxy: proxies.trustProxy,
     logger: createApiLoggerOptions(),
   })
-  if (proxies.refresh) {
-    const { refresh } = proxies
-    app.addHook('onReady', async () => {
-      await refresh()
-    })
-    app.addHook('onRequest', async (request) => {
-      await refresh(request.raw.socket?.remoteAddress)
-    })
-  }
+  registerTrustedProxyFacts(app, proxies)
   registerApiErrorHandler(app)
   registerApiErrorReporting(app)
   registerRawBodyJsonParser(app)
@@ -369,6 +364,7 @@ export const buildApp = async (
     localInferenceRelay,
     executorDaemonWake,
     teamData,
+    recipientDomainDns: options.recipientDomainDns,
   }
 
   registerApiRoutes(app, deps, { modelApiKey, smsRuntime: options.smsRuntime,
@@ -421,7 +417,7 @@ export const startApiServer = async (
   await reconcileRetiredServerCodex({ prisma, secretStore: createSubscriptionSecretStoreFromEnv() })
 
   const { app, lifecycle, localInferenceFrames, clientsIdentityOperation, realtimeHub } = await buildApp({
-    serverContext, ...options,
+    serverContext, recipientDomainDns: systemRecipientDomainDns(), ...options,
   })
   const initialBootstrapState = await resolveBootstrapState()
   if (initialBootstrapState) {

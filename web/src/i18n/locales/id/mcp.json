@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Email",
-          "covers": "Kotak surat yang terhubung: mencari, membaca, mengatur, membuat draf, mengirim dengan batal kirim, dan menyimpan surat ke Nessie. Lampirkan file lokal atau dokumen yang dapat Anda baca di tim ini. Untuk IMAP, kirim langsung tanpa menyimpan draf. Unggah berkas hingga 10 MiB langsung ke Klien dan Dokumen."
+          "covers": "Kotak surat yang terhubung: mencari, membaca, mengatur, membuat draf, mengirim dengan batal kirim, memeriksa apakah email sudah terkirim atau kembali, dan menyimpan surat ke Nessie. Lampirkan file lokal atau dokumen yang dapat Anda baca di tim ini. Untuk IMAP, kirim langsung tanpa menyimpan draf. Unggah berkas hingga 10 MiB langsung ke Klien dan Dokumen."
         },
         "channelsInbox": {
           "title": "Kotak masuk Saluran",

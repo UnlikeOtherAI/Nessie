@@ -438,7 +438,7 @@ export const runMailboxSendTool = async (
     mail: {
       ...(args.bcc ? { bcc: args.bcc } : {}),
       ...(args.cc ? { cc: args.cc } : {}),
-      ...(inReplyTo ? { inReplyTo } : {}),
+      ...(inReplyTo ? { inReplyTo, references: reply?.replyReferences } : {}),
       body: signed.text,
       idempotencyKey: executionId,
       subject: args.subject,

@@ -16,11 +16,13 @@ import {
   type useConnectedMailUndo,
   type useUpdateConnectedMailDraft,
 } from '../../../facades/mail/hooks'
+import { claimError } from '../../../lib/claimed-errors'
 import { emailMediaProblems } from '../../shared/email-composer/use-email-media-check'
 import {
   buildMailComposePayload,
   isFutureDate,
   mailComposeReplyHeaders,
+  undeliverableRecipientErrors,
   validateMailComposeRecipients,
   type MailComposeDraft,
   type RecipientErrors,
@@ -207,8 +209,17 @@ export const useMailComposeSend = ({
         setSent({ ...result, id: result.id || result.actionId || gmailAction?.id || '' })
       }
     } catch (cause) {
+      // Every refusal is said in the composer, so no pop-up repeats it in vaguer words.
+      claimError(cause)
       if (cause instanceof ApiClientError && ['ATTACHMENTS_UNAVAILABLE', 'ATTACHMENTS_TOO_LARGE'].includes(cause.code ?? '')) {
         setError(t(cause.code === 'ATTACHMENTS_TOO_LARGE' ? 'reader.filesTooLarge' : 'reader.filesUnavailable', { ns: 'comms' }))
+      } else if (cause instanceof ApiClientError && cause.code === 'RECIPIENT_DOMAIN_UNREACHABLE') {
+        // Refused before anything was accepted: the address is corrected and sent again.
+        const refused = undeliverableRecipientErrors(current, cause.details,
+          (domains) => t('compose.domainUnreachable', { domains }))
+        setRecipientErrors(refused)
+        // Named here too: on a phone the address is out of sight once Send is in reach.
+        setError([...new Set(Object.values(refused))].join(' ') || t('compose.fixRecipients'))
       } else if (address.source === 'mailbox' && !(cause instanceof ApiClientError)) {
         setComposeDraft({ ...current, mailboxSendNeedsCheck: true, requestId })
         await draft.flush()

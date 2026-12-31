@@ -104,6 +104,19 @@
       "Premi <strong>Invia</strong>. Hai 15 secondi per premere <strong>Annulla</strong>, che riporta la bozza. Se la bozza di Gmail non si apre, riprova a caricarla. L’email non verrà inviata."
     ]
   },
+  "outcome": {
+    "title": "Quando un'email non arriva",
+    "text": [
+      "Nessie ti avvisa quando un'email non è partita o è tornata indietro. Non c'è nulla da attivare."
+    ],
+    "items": [
+      "Prima dell'invio, Nessie controlla che il dominio di ogni destinatario, cioè la parte dopo la @, possa ricevere email. Se non può, Nessie lo indica accanto all'indirizzo così puoi correggerlo.",
+      "Se il server di posta rifiuta l'email, questa si riapre come bozza con il motivo.",
+      "Se l'email torna indietro più tardi, <strong>Avvisi</strong> mostra una riga con l'indirizzo e il motivo, per esempio un indirizzo che non esiste o una casella piena. Lo vedi solo tu, anche quando hai scritto da una casella del team.",
+      "Nessie cerca le email tornate indietro per sei giorni dopo l'invio. Questo funziona per le caselle collegate con una password. In Gmail e Microsoft 365, un'email tornata indietro arriva nella tua <strong>Posta in arrivo</strong> come messaggio.",
+      "Se la connessione si è interrotta mentre l'email veniva inviata, Nessie non può sapere se è partita e non la invia di nuovo. Controlla prima <strong>Inviati</strong>."
+    ]
+  },
   "files": {
     "title": "File e immagini remote",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Usare la posta da Claude o Codex",
     "text": [
       "Un’app di IA collegata può usare due sezioni di strumenti, <strong>Mail</strong> e <strong>Channels · Inbox</strong>. Raggiunge solo ciò che puoi raggiungere tu, con i permessi e le caselle che spunti in <strong>Le tue impostazioni</strong> → <strong>Sicurezza</strong> → <strong>Nessie MCP</strong>. Leggere, modificare e inviare sono permessi separati.",
-      "Un’app autorizzata a inviare non chiede ogni volta. Ogni email attende 15 secondi, durante i quali si può annullare. Vedi <connect>collegare un’app di IA</connect>."
+      "Un’app autorizzata a inviare non chiede ogni volta. Ogni email attende 15 secondi, durante i quali si può annullare. Vedi <connect>collegare un’app di IA</connect>.",
+      "Poi l'app può controllare se un'email è stata inviata, non è partita o è tornata indietro, e perché. Le risposte vanno all'indirizzo che l'email richiede, nella stessa conversazione."
     ]
   },
   "devices": {

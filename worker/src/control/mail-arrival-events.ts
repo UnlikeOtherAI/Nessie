@@ -4,7 +4,7 @@ import { enqueueQueueJob } from '@nessie/db'
 import type { PgRealtimeTransport, EncryptionKeyRingInput } from '@nessie/runtime'
 import { COMMS_ENDPOINT_SYNC_TOPIC, parseOrganizationId, parseTeamId, parseUserId } from '@nessie/schemas'
 import {
-  authorizeMailEvents,
+  authorizeMailEvents, expectReturnedMail,
   mailboxDialOptions, mailboxEndpointsFor, markMailboxNeedsReauthorization,
   type MailboxConnectionRow,
 } from '@nessie/team-admin'
@@ -15,11 +15,12 @@ import type { MailboxArrival } from './mailbox-arrivals.js'
 
 const LEASE_MS = 90_000
 const TICK_MS = 30_000
-const authorize = (deps: Pick<Deps, 'prisma' | 'resolveEntitlements' | 'humanAuthorityAdmission'>, row: MailboxConnectionRow) =>
-  authorizeMailEvents(deps.prisma, { organizationId: row.organizationId,
-    userId: row.ownerUserId ?? row.createdByUserId, teamId: row.teamId,
-    requireManager: row.ownerUserId === null, sourceOrigin: row.authorizationOrigin,
-  }, deps.resolveEntitlements, { humanAuthority: deps.humanAuthorityAdmission })
+export const authorizeMailboxRead = (
+  deps: Pick<Deps, 'prisma' | 'resolveEntitlements' | 'humanAuthorityAdmission'>, row: MailboxConnectionRow,
+) => authorizeMailEvents(deps.prisma, { organizationId: row.organizationId,
+  userId: row.ownerUserId ?? row.createdByUserId, teamId: row.teamId,
+  requireManager: row.ownerUserId === null, sourceOrigin: row.authorizationOrigin,
+}, deps.resolveEntitlements, { humanAuthority: deps.humanAuthorityAdmission })
 
 type Deps = {
   prisma: PrismaClient
@@ -64,7 +65,7 @@ export const recordMailboxStatus = async (
     where: { id: connection.id, eventClaimId: claimId, eventLeaseUntil: { gt: now }, ...mailboxEventEligibility },
   })
   if (!current || listenerIdentity(current) !== listenerIdentity(connection)
-    || await authorize(deps, current) !== 'allowed') return
+    || await authorizeMailboxRead(deps, current) !== 'allowed') return
   const eventId = randomUUID()
   const changed = await deps.prisma.$transaction(async (tx) => {
     const writeAt = new Date()
@@ -82,6 +83,7 @@ export const recordMailboxStatus = async (
     })
     if (written.count !== 1 || current.mailStatus === null || current.mailStatus === fingerprint) return false
     const previous = JSON.parse(current.mailStatus) as MailboxStatus
+    if (previous.uidNext !== status.uidNext) await expectReturnedMail(tx, current.id, writeAt)
     const userId = current.ownerUserId ?? current.createdByUserId
     if (deps.onArrival && userId && status.uidValidity !== null && previous.uidValidity === status.uidValidity
       && previous.uidNext !== null && status.uidNext !== null && status.uidNext > previous.uidNext) {
@@ -124,7 +126,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
       where: { id: row.id, eventClaimId: claimId, eventLeaseUntil: { gt: new Date() }, ...mailboxEventEligibility },
     })
     if (!current || listenerIdentity(current) !== listenerIdentity(row)
-      || await authorize(deps, current) !== 'allowed') throw new Error('Mailbox read authority ended')
+      || await authorizeMailboxRead(deps, current) !== 'allowed') throw new Error('Mailbox read authority ended')
   }
   let busy = false
   let stopped = false
@@ -143,7 +145,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
     void (async () => {
       let retryMs = 60_000
       try {
-        if (await authorize(deps, row) !== 'allowed') return
+        if (await authorizeMailboxRead(deps, row) !== 'allowed') return
         const endpoints = await mailboxEndpointsFor(deps.prisma, row, deps.encryptionKeyRing)
         let firstStatus = true
         await (deps.watch ?? watchMailboxChanges)(endpoints, mailboxDialOptions(), {
@@ -151,7 +153,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           beforeRead: () => readAuthority(row, claimId),
           onStatus: async (status) => {
             if (firstStatus) await reconcileMailboxFolderArrivals({
-              ...deps, authorize: (current) => authorize(deps, current),
+              ...deps, authorize: (current) => authorizeMailboxRead(deps, current),
             }, { connection: row, claimId, endpoints, signal: controller.signal,
               beforeRead: () => readAuthority(row, claimId) })
             await recordMailboxStatus(deps, row, claimId, status, firstStatus)
@@ -190,7 +192,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
         })
         // Ownership, credentials, endpoints and cadence changes restart the
         // socket rather than using credentials captured before the edit.
-        if (!current || await authorize(deps, current) !== 'allowed'
+        if (!current || await authorizeMailboxRead(deps, current) !== 'allowed'
           || listenerIdentity(current) !== listenerIdentity(listener.row)) {
           listener.controller.abort()
           continue
@@ -215,7 +217,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
           const status = await (deps.readStatus ?? readMailboxStatus)(endpoints, mailboxDialOptions(), {
             signal: listener.controller.signal, beforeRead: () => readAuthority(current, listener.claimId),
           })
-          await reconcileMailboxFolderArrivals({ ...deps, authorize: (row) => authorize(deps, row) }, {
+          await reconcileMailboxFolderArrivals({ ...deps, authorize: (row) => authorizeMailboxRead(deps, row) }, {
             connection: current, claimId: listener.claimId, endpoints, signal: listener.controller.signal,
             beforeRead: () => readAuthority(current, listener.claimId),
           })
@@ -240,7 +242,7 @@ export const startMailArrivalEvents = (deps: Deps): { stop: () => void; tick: ()
       })
       for (const row of rows) {
         if (listeners.has(row.id) || stopped || deps.abortSignal.aborted) continue
-        if (await authorize(deps, row) !== 'allowed') continue
+        if (await authorizeMailboxRead(deps, row) !== 'allowed') continue
         const claimId = randomUUID()
         const claimAt = new Date()
         const claimed = await deps.prisma.mailboxConnection.updateMany({

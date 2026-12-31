@@ -110,6 +110,10 @@ test('optional product counts permit only the two exact collector paths', () => 
       'https://unlikeotherai.com/_metrics/v1/collect/nessie',
       'https://unlikeotherai.com/_metrics-qa/v1/collect/nessie',
     ])
+    assert.deepEqual(policy.directives.get('connect-src').filter((value) => value.includes('mixpanel.com')), [
+      'https://api-eu.mixpanel.com/track',
+      'https://api.mixpanel.com/track',
+    ])
   }
 })
 

@@ -20,7 +20,7 @@ import {
   organiseConnectedMailThreads,
   readConnectedMailAttachment,
   readConnectedMailConversation,
-  readMailboxSendAction,
+  readMailboxDelivery,
   undoHeldMailboxSend,
   undoHeldMicrosoftSend,
   undoHeldSend,
@@ -52,7 +52,7 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
   const { actor, fail, serviceDeps, noStore } = subDeps
   const findActionStatus = async (
     mailActor: NonNullable<ReturnType<typeof actor>>['mailActor'],
-    source: 'microsoft' | 'any',
+    source: 'mailbox' | 'microsoft' | 'any',
     actionId: string,
     accountId?: string,
   ) => {
@@ -80,14 +80,19 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       })
       if (ms) return { ...ms, source: 'microsoft' as const }
     }
-    if (source === 'any') {
+    if (source === 'mailbox' || source === 'any') {
       const mb = await prisma.mailboxSendAction?.findFirst?.({
-        where: { id: actionId, organizationId: mailActor.organizationId, ownerUserId: mailActor.userId },
+        where: {
+          id: actionId,
+          organizationId: mailActor.organizationId,
+          ownerUserId: mailActor.userId,
+          ...(accountId ? { connectionId: accountId } : {}),
+        },
         select: { id: true, state: true, sendAfter: true, connectionId: true, messageId: true },
       })
       if (mb) {
-        await readMailboxSendAction(prisma, mailActor, mb.connectionId, actionId)
-        return { ...mb, source: 'mailbox' as const }
+        const { delivery } = await readMailboxDelivery(prisma, mailActor, mb.connectionId, { actionId })
+        return { ...mb, source: 'mailbox' as const, delivery }
       }
     }
     return null
@@ -310,9 +315,9 @@ export const registerConnectedMailRoutes = (app: FastifyInstance, deps: RouteDep
       return reply
     }
     try {
-      const action = params.source === 'microsoft'
-        ? await findActionStatus(resolved.mailActor, 'microsoft', params.actionId, params.accountId)
-        : await readMailboxSendAction(prisma, resolved.mailActor, params.accountId, params.actionId)
+      const action = await findActionStatus(
+        resolved.mailActor, params.source, params.actionId, params.accountId,
+      )
       if (!action) return sendApiError(reply, 404, 'NOT_FOUND', 'Send action not found')
       noStore(reply)
       return createApiResponse(action)

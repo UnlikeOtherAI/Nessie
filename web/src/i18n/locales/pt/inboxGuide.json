@@ -104,6 +104,19 @@
       "Prima <strong>Enviar</strong>. Tem 15 segundos para premir <strong>Anular</strong>, que devolve o rascunho. Se o rascunho do Gmail não abrir, tente carregá-lo de novo. O email não será enviado."
     ]
   },
+  "outcome": {
+    "title": "Quando um correio não chega",
+    "text": [
+      "A Nessie diz-lhe quando um correio não saiu ou foi devolvido. Não há nada para ativar."
+    ],
+    "items": [
+      "Antes de enviar, a Nessie verifica se o domínio de cada destinatário, a parte depois do @, pode receber correio. Se não puder, a Nessie indica-o junto ao endereço, para que o possa corrigir.",
+      "Se o servidor de correio recusar o correio, este volta a abrir como rascunho, com o motivo.",
+      "Se o correio for devolvido mais tarde, <strong>Alertas</strong> mostra uma linha com o endereço e o motivo, como um endereço que não existe ou uma caixa de correio cheia. Só você a vê, também quando escreveu a partir de uma caixa de correio da equipa.",
+      "A Nessie procura correios devolvidos durante seis dias após o envio. Isto funciona para caixas de correio ligadas com palavra-passe. No Gmail e no Microsoft 365, um correio devolvido chega à <strong>Caixa de entrada</strong> como mensagem.",
+      "Se a ligação for perdida enquanto o correio está a ser enviado, a Nessie não consegue saber se ele saiu, e não o envia outra vez. Verifique primeiro a pasta <strong>Enviadas</strong>."
+    ]
+  },
   "files": {
     "title": "Ficheiros e imagens remotas",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Usar a caixa no Claude ou Codex",
     "text": [
       "Uma aplicação de IA ligada pode usar duas secções de ferramentas, <strong>Mail</strong> e <strong>Channels · Inbox</strong>. Só alcança o que você alcança, com as permissões e caixas que assinalar em <strong>As suas definições</strong> → <strong>Segurança</strong> → <strong>Nessie MCP</strong>. Ler, alterar e enviar são permissões separadas.",
-      "Uma aplicação autorizada a enviar não pergunta de cada vez. Cada e-mail espera 15 segundos, durante os quais pode ser anulado. Veja <connect>ligar uma aplicação de IA</connect>."
+      "Uma aplicação autorizada a enviar não pergunta de cada vez. Cada e-mail espera 15 segundos, durante os quais pode ser anulado. Veja <connect>ligar uma aplicação de IA</connect>.",
+      "Depois, a app pode verificar se um correio foi enviado, não saiu ou foi devolvido, e porquê. As respostas vão para o endereço que o correio pede, na mesma conversa."
     ]
   },
   "devices": {

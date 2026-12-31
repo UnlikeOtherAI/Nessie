@@ -4,13 +4,23 @@ import { test } from 'node:test'
 import { generalRemainingPercent } from '@nessie/executor-manage'
 import { accountAdvantage, bestAccount, bestHostAllowance, describeCatalogAllowances,
   effectiveAllowance, monitorAllowance, type AccountReadings } from './dev-ticket-accounts.js'
-import { betterPlaces } from './dev-ticket-placement.js'
+import { betterPlaces, peerCapacityMeasured } from './dev-ticket-placement.js'
 
 type Place = Parameters<typeof betterPlaces>[2][number]
 
-const place = (environmentId: string, cpu: number) => ({
-  active: 1, other: { environmentId },
-  machine: { sessions: { running: 1, limit: 4 }, load: { cpu, memoryUsedBytes: 1, memoryTotalBytes: 4 } },
+const place = (
+  environmentId: string,
+  cpu: number | null,
+  overrides: { active?: number; activeT3Sessions?: number | null; t3SessionsServiceOnly?: boolean } = {},
+) => ({
+  active: overrides.active ?? 1,
+  other: { environmentId },
+  machine: {
+    sessions: { running: 1, limit: 4 },
+    activeT3Sessions: overrides.activeT3Sessions !== undefined ? overrides.activeT3Sessions : 0,
+    t3SessionsServiceOnly: overrides.t3SessionsServiceOnly ?? false,
+    load: cpu === null ? null : { cpu, memoryUsedBytes: 1, memoryTotalBytes: 4 },
+  },
 }) as unknown as Place
 const names = (places: Place[]) => places.map(p => p.other.environmentId)
 
@@ -35,6 +45,35 @@ test('a run may still be sent to a third Computer, the best one first', () => {
   assert.deepEqual(names(betterPlaces(run, 'ticket', places, places[0]!)), ['third', 'second'])
   const moved = [place('first', 10), place('second', 40), place('third', 95)]
   assert.deepEqual(names(betterPlaces(run, 'ticket', moved, moved[2]!)), ['second'])
+})
+
+test('betterPlaces ignores unmeasured, stale-T3-bridge, and saturated peers', () => {
+  const chosenBusy = place('chosen', 95, { active: 2 })
+  const chosenStale = place('chosen-stale', null, { active: 2 })
+  const stalePeer = place('stale', null, { active: 0, activeT3Sessions: null })
+  const missingBridgePeer = place('no-bridge', 10, { active: 0, activeT3Sessions: null })
+  const serviceOnlyPeer = place('service-only', 20, {
+    active: 0, activeT3Sessions: null, t3SessionsServiceOnly: true,
+  })
+  const saturatedPeer = place('saturated', 91, { active: 0 })
+
+  assert.equal(peerCapacityMeasured(stalePeer.machine), false)
+  assert.equal(peerCapacityMeasured(missingBridgePeer.machine), false)
+  assert.equal(peerCapacityMeasured(serviceOnlyPeer.machine), true)
+  assert.equal(peerCapacityMeasured(saturatedPeer.machine), false)
+
+  assert.deepEqual(
+    names(betterPlaces({}, 'ticket', [chosenBusy, stalePeer, missingBridgePeer, saturatedPeer], chosenBusy)),
+    [],
+  )
+  assert.deepEqual(
+    names(betterPlaces({}, 'ticket', [chosenStale, stalePeer, missingBridgePeer], chosenStale)),
+    [],
+  )
+  assert.deepEqual(
+    names(betterPlaces({}, 'ticket', [chosenBusy, stalePeer, serviceOnlyPeer], chosenBusy)),
+    ['service-only'],
+  )
 })
 
 test('bestAccount balances same-driver accounts across different plan groups (200 vs 500)', () => {

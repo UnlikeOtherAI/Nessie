@@ -2,15 +2,22 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
+import { drainPendingThreadMessages } from '@nessie/db'
+import { endTicketWork } from '@nessie/executor-manage'
+import { kickoffEventAllowsEndedWork } from '@nessie/schemas'
 import {
   ensureTicketWorkCheckBack,
   TICKET_WORK_HOURLY_CHECK_NOTE,
   TICKET_WORK_IDLE_REVIEW_CHECK_NOTE,
 } from '@nessie/team-admin'
 
+import { sweepDueAgentReminders } from '../../src/control/agent-reminder-fire.js'
+import { kickoffMetadata } from '../../src/control/ticket-work-run.js'
 import { runTicketWorkSweep } from '../../src/control/ticket-work-sweep.js'
+import { revalidateClaimedTicketQuestions } from '../../src/run/execute/ticket-question-kickoff.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
 import { runBlockedIdleReminderTests } from './ticket-work-blocked-idle-cases.js'
 import {
@@ -238,5 +245,116 @@ runDatabaseTest(
       () => startWork(prisma, s, seen),
       (work) => onRealRun(prisma, ticketWorkToolContext(prisma, s, work)),
     )
+  },
+)
+
+runDatabaseTest(
+  'ended ticket work withdraws queued live-only wakes at drain and claim while preserving explicit end wakes',
+  async (t) => {
+    const prisma = new PrismaClient()
+    const s = await seedTicketWork(prisma)
+    t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+    const seen = new Set<string>()
+
+    // Eligibility helper distinguishes explicit end wakes, legacy moves, live moves and live-only wakes.
+    assert.equal(kickoffEventAllowsEndedWork({ reason: 'ticket_moved', allowsEndedWork: true }), true)
+    assert.equal(kickoffEventAllowsEndedWork({ reason: 'ticket_moved' }), true)
+    assert.equal(kickoffEventAllowsEndedWork({ reason: 'ticket_moved', allowsEndedWork: false }), false)
+    assert.equal(kickoffEventAllowsEndedWork({ reason: 'reminder' }), false)
+    assert.equal(kickoffEventAllowsEndedWork({ reason: 't3_request' }), false)
+
+    // 1. Live-only reminder queued behind an active run whose work ends -> withdrawn on drain, zero zombie run.
+    const first = await startWork(prisma, s, seen)
+    const wakesBeforeFirst = (await prisma.agentTicketWork.findUniqueOrThrow({
+      where: { id: first.work.id }, select: { wakeCount: true },
+    })).wakeCount
+    const busy1 = await prisma.run.create({ data: {
+      agentId: s.agentId, threadId: first.work.threadId, ticketWorkId: first.work.id, status: 'running',
+    } })
+    await prisma.agentReminder.create({ data: {
+      agentId: s.agentId, threadId: first.work.threadId, workId: first.work.id,
+      dueAt: new Date(Date.now() - 1_000), note: 'pre-closure check',
+    } })
+    await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
+    const pending1 = await prisma.runThreadPendingMessage.findFirstOrThrow({
+      where: { threadId: first.work.threadId }, select: { messageId: true, triggerDeliveryId: true },
+    })
+    assert.ok(pending1.triggerDeliveryId)
+    await prisma.$transaction(tx => endTicketWork(tx, {
+      work: first.work, status: 'done', reason: 'left_flow', news: 'quiet', by: `agent:${s.agentId}`,
+    }))
+    await prisma.run.update({ where: { id: busy1.id }, data: { status: 'completed', finishedAt: new Date() } })
+    const drained1 = await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: first.work.threadId })
+    assert.equal(drained1, null)
+    assert.equal(await prisma.runThreadPendingMessage.count({ where: { threadId: first.work.threadId } }), 0)
+    assert.equal(await prisma.message.findUnique({ where: { id: pending1.messageId } }), null)
+    assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({
+      where: { id: first.work.id }, select: { wakeCount: true },
+    })).wakeCount, wakesBeforeFirst)
+    const delivery1 = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+      where: { id: pending1.triggerDeliveryId }, select: { status: true, errorMessage: true },
+    })
+    assert.deepEqual(delivery1, { status: 'skipped', errorMessage: 'no_longer_applies' })
+
+    // 2. Folded live reminder + live ticket_moved + explicit end move -> strips live events, runs end wake.
+    const second = await startWork(prisma, s, seen)
+    const busy2 = await prisma.run.create({ data: {
+      agentId: s.agentId, threadId: second.work.threadId, ticketWorkId: second.work.id, status: 'running',
+    } })
+    await prisma.agentReminder.create({ data: {
+      agentId: s.agentId, threadId: second.work.threadId, workId: second.work.id,
+      dueAt: new Date(Date.now() - 1_000), note: 'folded reminder',
+    } })
+    await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
+    await move(prisma, s, second.task.id, s.columns.review)
+    await drainTicketJobs(prisma, s, seen)
+    await move(prisma, s, second.task.id, s.columns.done)
+    await drainTicketJobs(prisma, s, seen)
+    await prisma.run.update({ where: { id: busy2.id }, data: { status: 'completed', finishedAt: new Date() } })
+    const drained2 = await drainPendingThreadMessages(prisma, { agentId: s.agentId, threadId: second.work.threadId })
+    assert.ok(drained2, 'explicit end wake must still drain')
+    const endRun = await prisma.run.findUniqueOrThrow({
+      where: { id: drained2 }, select: { triggerMessage: { select: { metadata: true } } },
+    })
+    const surviving = kickoffMetadata(endRun.triggerMessage?.metadata ?? null)
+    assert.ok(surviving)
+    assert.equal(surviving.events.length, 1)
+    assert.equal(surviving.events[0]?.reason, 'ticket_moved')
+    assert.equal(surviving.events[0]?.allowsEndedWork, true)
+
+    // 3. Pending Run already claimed before work ended -> cancelled cleanly at revalidateClaimedTicketQuestions.
+    const third = await startWork(prisma, s, seen)
+    const wakesBeforeThird = (await prisma.agentTicketWork.findUniqueOrThrow({
+      where: { id: third.work.id }, select: { wakeCount: true },
+    })).wakeCount
+    await prisma.agentReminder.create({ data: {
+      agentId: s.agentId, threadId: third.work.threadId, workId: third.work.id,
+      dueAt: new Date(Date.now() - 1_000), note: 'claimed before end',
+    } })
+    await sweepDueAgentReminders(prisma, { limit: 20, humanAuthorityAdmission: localFixtureAdmission(prisma) })
+    const claimedRun = await prisma.run.findFirstOrThrow({
+      where: { threadId: third.work.threadId, status: 'pending', ticketWorkId: third.work.id },
+      select: { id: true, triggerMessageId: true, triggerDeliveryId: true },
+    })
+    assert.ok(claimedRun.triggerMessageId && claimedRun.triggerDeliveryId)
+    await prisma.$transaction(tx => endTicketWork(tx, {
+      work: third.work, status: 'cancelled', reason: 'left_flow', news: 'quiet', by: `agent:${s.agentId}`,
+    }))
+    const revalidated = await prisma.$transaction(tx => revalidateClaimedTicketQuestions(tx, {
+      runId: claimedRun.id, agentId: s.agentId, threadId: third.work.threadId,
+      workId: third.work.id, messageId: claimedRun.triggerMessageId!,
+    }))
+    assert.equal(revalidated, 'cancelled')
+    const afterRun = await prisma.run.findUniqueOrThrow({
+      where: { id: claimedRun.id }, select: { status: true, triggerDeliveryId: true },
+    })
+    assert.deepEqual(afterRun, { status: 'cancelled', triggerDeliveryId: null })
+    const afterDelivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({
+      where: { id: claimedRun.triggerDeliveryId }, select: { status: true, errorMessage: true },
+    })
+    assert.deepEqual(afterDelivery, { status: 'skipped', errorMessage: 'no_longer_applies' })
+    assert.equal((await prisma.agentTicketWork.findUniqueOrThrow({
+      where: { id: third.work.id }, select: { wakeCount: true },
+    })).wakeCount, wakesBeforeThird)
   },
 )

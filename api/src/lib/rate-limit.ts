@@ -1,5 +1,6 @@
 import { lookup as dnsLookup } from 'node:dns/promises'
 import proxyAddr from '@fastify/proxy-addr'
+import type { FastifyInstance } from 'fastify'
 
 const CACHE_MS = 30_000
 const MISS_REFRESH_COOLDOWN_MS = 1_000
@@ -76,4 +77,34 @@ export const createFastifyTrustProxyConfig = (
     ),
     refresh: hostnames.length ? refresh : undefined,
   }
+}
+
+/**
+ * Decide who a request came from once, when it arrives.
+ *
+ * Fastify recomputes `host`, `protocol`, `ip` and `ips` on every read, from the
+ * trust this module holds at that moment. The proxies' resolved addresses
+ * expire on their own clock, so a request that awaited anything (its
+ * credential's verification, most of all) could start as `nessie.works` and be
+ * finished as `api.nessie.works`, and an MCP credential issued for the first
+ * was refused as out of scope. The facts are pinned right after the refresh,
+ * before anything reads them.
+ */
+export const registerTrustedProxyFacts = (
+  app: FastifyInstance,
+  proxies: Pick<ReturnType<typeof createFastifyTrustProxyConfig>, 'refresh'>,
+): void => {
+  const { refresh } = proxies
+  if (!refresh) return
+  app.addHook('onReady', async () => {
+    await refresh()
+  })
+  app.addHook('onRequest', async (request) => {
+    await refresh(request.raw.socket?.remoteAddress)
+    // `hostname` and `port` are read from `host`.
+    const { host, ip, ips, protocol } = request
+    for (const [name, value] of Object.entries({ host, ip, ips, protocol })) {
+      Object.defineProperty(request, name, { configurable: true, enumerable: true, value })
+    }
+  })
 }

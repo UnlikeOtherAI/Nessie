@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Require fresh host capacity telemetry before prefer_available_computer redirects ticket launches",
+  "changes": [
+    "Expose internal t3SessionsServiceOnly on readDevAgentCapacity rows (omitted by runDevMachines before DevAgentCapacitySchema and TicketPlacementCatalogueSchema validation) and require pressure === 0 plus verified activeT3Sessions (unless service-only) in peerCapacityMeasured before betterPlaces or planTicketLaunch can reject a launch with prefer_available_computer.",
+    "Prevents a Computer whose monitor lease expired or whose T3 session count is unmeasured from appearing empty and hijacking launches away from an available Computer into a slots_full refusal."
+  ]
+}

@@ -104,6 +104,19 @@
       "Appuyez sur <strong>Envoyer</strong>. Vous avez 15 secondes pour appuyer sur <strong>Annuler</strong>, qui rouvre le brouillon. Si le brouillon Gmail ne s’ouvre pas, réessayez de le charger. Le message ne sera pas envoyé."
     ]
   },
+  "outcome": {
+    "title": "Quand un e-mail n’arrive pas",
+    "text": [
+      "Nessie vous indique quand un e-mail n’est pas parti ou est revenu. Il n’y a rien à activer."
+    ],
+    "items": [
+      "Avant l’envoi, Nessie vérifie que le domaine de chaque destinataire, c’est-à-dire la partie après le @, peut recevoir des e-mails. Sinon, Nessie l’indique à côté de l’adresse pour que vous puissiez la corriger.",
+      "Si votre serveur de messagerie refuse l’e-mail, il se rouvre comme brouillon avec la raison.",
+      "Si l’e-mail revient plus tard, <strong>Alertes</strong> affiche une ligne avec l’adresse et la raison, par exemple une adresse inexistante ou une boîte pleine. Vous seul la voyez, y compris lorsque vous avez écrit depuis une boîte d’équipe.",
+      "Nessie recherche les e-mails retournés pendant six jours après l’envoi. Cela fonctionne pour les boîtes connectées avec un mot de passe. Dans Gmail et Microsoft 365, un e-mail retourné arrive dans votre <strong>Boîte de réception</strong> sous forme de message.",
+      "Si la connexion a été perdue pendant l’envoi, Nessie ne peut pas savoir si l’e-mail est parti, et ne le renvoie pas. Vérifiez d’abord <strong>Envoyés</strong>."
+    ]
+  },
   "files": {
     "title": "Fichiers et images distantes",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Utiliser la boîte depuis Claude ou Codex",
     "text": [
       "Une application d’IA connectée peut utiliser deux sections d’outils, <strong>Mail</strong> et <strong>Channels · Inbox</strong>. Elle n’atteint que ce que vous pouvez atteindre, avec les autorisations et les boîtes que vous cochez dans <strong>Vos réglages</strong> → <strong>Sécurité</strong> → <strong>Nessie MCP</strong>. Lire, modifier et envoyer sont des autorisations distinctes.",
-      "Une application autorisée à envoyer ne vous demande pas à chaque fois. Chaque e-mail attend 15 secondes pendant lesquelles il peut être annulé. Voir <connect>connecter une application d’IA</connect>."
+      "Une application autorisée à envoyer ne vous demande pas à chaque fois. Chaque e-mail attend 15 secondes pendant lesquelles il peut être annulé. Voir <connect>connecter une application d’IA</connect>.",
+      "Ensuite, l’application peut vérifier si un e-mail a été envoyé, n’est pas parti ou est revenu, et pourquoi. Ses réponses vont à l’adresse demandée dans l’e-mail, dans la même conversation."
     ]
   },
   "devices": {

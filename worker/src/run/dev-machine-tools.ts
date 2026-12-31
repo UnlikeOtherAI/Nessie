@@ -204,7 +204,9 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
     || environments.some(entry => entry.machineId === machine.id && entry.item.writer)).map(machine => {
     const assigned = environments.filter(entry => entry.machineId === machine.id).map(entry => entry.item)
     const repositoryCheckout = assigned.some(entry => entry.repositoryCheckout === 'matched') ? 'matched' : 'unknown'
-    return { ...machine, repositoryCheckout, environments: assigned }
+    const { t3SessionsServiceOnly: _, ...publicMachine } = machine
+    void _
+    return { ...publicMachine, repositoryCheckout, environments: assigned }
   })
   const visibleMachineIds = new Set(machines.map(machine => machine.id))
   const unassignedEnvironments = environments

@@ -1,5 +1,5 @@
 import { sanitizeEmailHtml, buildSnippet, emailPlainText, normalizeMessageId } from '@nessie/agent-mail'
-import type { ConnectedMailCalendarInvite } from '@nessie/schemas'
+import { replyReferencesOf, type ConnectedMailCalendarInvite } from '@nessie/schemas'
 
 import { GMAIL_API_BASE, encodeForm, requestJson, type FetchLike } from '../http.js'
 import {
@@ -64,6 +64,8 @@ export type GmailMailConversation = {
     to: string[]
     cc: string[]
     replyTo?: string | null
+    /** What a reply's `References` header carries. */
+    replyReferences?: string[]
     subject: string
     receivedAt: string | null
     /** When Google accepted the message (`internalDate`), the arrival a sync orders live mail by. */
@@ -203,6 +205,11 @@ const toMessage = (
   const bodyFormat = safeHtml.html ? 'html' : 'text'
   const body = (bodyFormat === 'html' ? safeHtml.html : collected.text).slice(0, MAX_BODY_CHARS)
   const replyTo = optionalHeader(header(message.payload?.headers, 'Reply-To'))
+  const replyReferences = replyReferencesOf({
+    inReplyTo: header(message.payload?.headers, 'In-Reply-To'),
+    messageId: header(message.payload?.headers, 'Message-ID'),
+    references: header(message.payload?.headers, 'References').trim().split(/\s+/).filter(Boolean),
+  })
   return {
     attachments: collected.attachments,
     blockedRemoteContent: safeHtml.blockedRemoteContent,
@@ -211,6 +218,7 @@ const toMessage = (
     cc: recipients(header(message.payload?.headers, 'Cc')),
     from: optionalHeader(header(message.payload?.headers, 'From')),
     ...(replyTo ? { replyTo } : {}),
+    ...(replyReferences.length ? { replyReferences } : {}),
     id: message.id,
     inReplyTo: optionalHeader(normalizeMessageId(header(message.payload?.headers, 'In-Reply-To')) ?? ''),
     messageId: optionalHeader(normalizeMessageId(header(message.payload?.headers, 'Message-ID')) ?? ''),

@@ -1,4 +1,6 @@
-import { listConnectedMailThreads, readConnectedMailConversation, signaturePersonName } from '@nessie/team-admin'
+import {
+  listConnectedMailThreads, readConnectedMailConversation, requireDeliverableRecipients, signaturePersonName,
+} from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RouteDeps } from '../routes/types.js'
 import { listGrantedMailboxes, type GrantedMailbox } from '../services/mcp-agent/mailbox-grants.js'
@@ -52,6 +54,7 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
       uoaTeamRoles: context.actionContext.uoaTeamRoles }
     const readDeps = (signal: AbortSignal) => ({
       encryptionSecret: deps.encryptionKeyRing,
+      recipientDomainDns: deps.recipientDomainDns,
       threadTokenSecret: deps.authSecret,
       externalMailRead: { signal, allowFolders: true },
       signaturePersonName: signaturePersonName(deps.prisma, context, deps.personDisplays),
@@ -78,6 +81,8 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
       },
       grants: () => listGrantedMailboxes(deps.prisma, context, inheritMailboxAccess),
       threadUrl: resolveUrl,
+      requireDeliverable: (mailbox: GrantedMailbox, mail: Parameters<typeof requireDeliverableRecipients>[1]) =>
+        requireDeliverableRecipients(deps, mail, mailbox.address),
       channelFor: (mailbox: GrantedMailbox) => deps.prisma.commsEndpoint.findFirst({
         where: { organizationId, teamId, provider: 'email', mailboxConnectionId: mailbox.accountId },
         select: { id: true, status: true, syncHealthCode: true },
@@ -106,6 +111,6 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
 }
 
 type FullMcpMailRuntime = NonNullable<ReturnType<ReturnType<typeof createMailRuntime>>>
-type OptionalMailKeys = 'channelFor' | 'writeAllowed' | 'sendAllowed' | 'folders' | 'attachment' | 'actions'
+type OptionalMailKeys = 'channelFor' | 'requireDeliverable' | 'writeAllowed' | 'sendAllowed' | 'folders' | 'attachment' | 'actions'
 export type McpMailRuntime =
   Omit<FullMcpMailRuntime, OptionalMailKeys> & Partial<Pick<FullMcpMailRuntime, OptionalMailKeys>>

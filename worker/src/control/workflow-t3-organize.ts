@@ -57,7 +57,7 @@ async function dispatchWriter(input: WorkflowT3Input, node: Extract<WorkflowNode
     result = await db.$transaction(async tx => {
       await lockT3PhysicalThread(tx, threadId)
       const replay = await readWorkflowEffect(tx, id, operation)
-      const page = replay ? null : await client.read(threadId, { limit: 1 }, 50, 4_000).catch(() => null)
+      const page = replay ? null : await client.read(threadId, { limit: 1 }, 50, 8_000).catch(() => null)
       const [live] = await tx.$queryRaw<{ id: string }[]>`
         SELECT r.id FROM workflow_runs_v2 r JOIN workflow_installations_v2 i ON r.installation_id = i.id
         WHERE r.id = ${id}::uuid AND r.version = ${version} AND r.status = 'running'

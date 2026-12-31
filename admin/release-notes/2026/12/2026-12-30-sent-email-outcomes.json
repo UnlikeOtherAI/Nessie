@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Learn when an email you sent did not arrive",
+  "changes": [
+    "Nessie tells you in Alerts when an email you sent from a mailbox connected with a password comes back or did not leave, with the address and the reason. It looks for returned email for six days after sending.",
+    "Before sending, Nessie checks that each recipient's domain can receive email and names one that cannot beside the address, on the web, iPhone, iPad and Android.",
+    "If the mail server refuses an email, it opens again as a draft that says why.",
+    "Email sent from a mailbox connected with a password now has one copy in its Sent folder, and replies stay in their conversation in other mail apps.",
+    "AI apps connected over MCP can reply with the conversation and the text alone: the reply goes to the address the email asks for. They can check whether an email was sent or came back, and every refusal says what happened."
+  ]
+}

@@ -1594,6 +1594,16 @@
     "retentionTitle": "Speicherung und Ausschalten",
     "retention": "Ungesendete Zählwerte bleiben höchstens zehn Minuten im Arbeitsspeicher. Ausschalten löscht sie und das lokale Datum. UnlikeOtherAI speichert Tagessummen 395 Tage, Google Ereignisdaten zwei Monate. Zusammengefasste Google-Berichte können länger bestehen bleiben. Bereits zusammengefasste Summen lassen sich nicht für einzelne Personen entfernen."
   },
+  "mixpanelAnalytics": {
+    "title": "Anonyme Produktanalyse",
+    "intro": "Optionale, streng datenschutzkonforme Mixpanel-Nutzungsanalyse ({{region}}-Speicherort) für gehostete Builds. Sie können dies in diesem Browser jederzeit deaktivieren.",
+    "choice": "Anonyme Produktanalyse senden",
+    "on": "Für diesen Browser aktiviert ({{region}}-Endpunkt, ohne IP-Adresse). Änderungen werden sofort gespeichert.",
+    "off": "In diesem Browser deaktiviert. Es werden keine Analyseereignisse gesendet.",
+    "dnt": "Aus, da Ihr Browser Do Not Track oder Global Privacy Control aktiviert hat.",
+    "privacyTitle": "Strenge Datenschutzgarantien",
+    "privacy": "Über eine kurzlebige Sitzungs-ID werden nur grobe Bildschirmkategorien, Design, Fenstergröße und Aktionsergebnisse gesendet. Prompts, Nachrichten, Dateien, URLs, E-Mails, Namen, Organisations- oder Team-IDs und IP-Adressen werden niemals gesendet."
+  },
   "adminContact": {
     "askNamed": "Fragen Sie {{names}}.",
     "askAnyone": "Fragen Sie einen Eigentümer oder Admin Ihrer Organisation."

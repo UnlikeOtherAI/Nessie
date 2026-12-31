@@ -10,7 +10,7 @@ import { ImapError, normalizeMessageId, readMailboxMessage } from '@nessie/agent
 import {
   composeDraftForUser, ConnectedMailError, GmailDraftError, listConnectedMailAccounts,
   mailboxDialOptions, mailboxEndpointsFor, mailboxForActor, sendConnectedMailboxMail, sendDraftForUser,
-  signaturePersonName,
+  requireDeliverableRecipients, signaturePersonName, UndeliverableRecipientError,
   type ConnectedMailDeps,
 } from '@nessie/team-admin'
 import type { LoadedAgentCard } from './agent-cards.js'
@@ -32,7 +32,7 @@ const recipients = (value: unknown): string[] => typeof value === 'string'
 /** Human authority is for the submitted form, with immutable server account/reply references. */
 export const sendMailComposeCard = async (
   deps: Pick<RouteDeps, 'prisma' | 'encryptionKeyRing' | 'fileService' | 'realtimeHub' | 'buildChannelRealtimeScopes'>
-    & Partial<Pick<RouteDeps, 'personDisplays'>>
+    & Partial<Pick<RouteDeps, 'personDisplays' | 'recipientDomainDns'>>
     & { authSecret?: string; config?: RouteDeps['config'] },
   card: LoadedAgentCard,
   actorContext: AuthorizedActionContext,
@@ -58,6 +58,13 @@ export const sendMailComposeCard = async (
   })
   if (!parsed.success) throw new MailComposeCardSendError('CARD_INVALID_VALUES')
   const mail = parsed.data
+  // Asked before the form is frozen, so its sender can still correct the address.
+  if (!card.resolvedActionKey) {
+    const from = accounts.find((account) => account.id === record.data.accountId)?.address ?? ''
+    await requireDeliverableRecipients(deps, mail, from).catch((error: unknown) => {
+      throw error instanceof UndeliverableRecipientError ? new MailComposeCardSendError('CARD_INVALID_VALUES') : error
+    })
+  }
   if (record.data.source === 'mailbox' && !card.resolvedActionKey) await prepareActorEmailMedia(
     { ...deps, publicAssetUrl: deps.config?.storage?.publicAssetUrl }, actorContext, mail.body,
     emailMediaPersonForRequest(actorContext))
@@ -102,6 +109,7 @@ export const sendMailComposeCard = async (
         throw new MailComposeCardSendError('MAIL_SEND_UNAVAILABLE')
       }
       mail.inReplyTo = original.messageId
+      mail.references = original.replyReferences
     }
     const result = await sendConnectedMailboxMail(deps.prisma, actor, record.data.accountId,
       { ...mail, folder: record.data.folder, idempotencyKey: card.id }, serviceDeps)

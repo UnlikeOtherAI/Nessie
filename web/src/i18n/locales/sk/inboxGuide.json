@@ -104,6 +104,19 @@
       "Stlačte <strong>Odoslať</strong>. Máte 15 sekúnd na tlačidlo <strong>Späť</strong>, ktoré vráti koncept. Ak sa koncept z Gmailu neotvorí, skúste ho načítať znova. E-mail sa tým neodošle."
     ]
   },
+  "outcome": {
+    "title": "Keď e-mail nepríde",
+    "text": [
+      "Nessie vás upozorní, keď e-mail neodišiel alebo sa vrátil. Nič nemusíte zapínať."
+    ],
+    "items": [
+      "Pred odoslaním Nessie skontroluje, či doména každého príjemcu, teda časť za znakom @, dokáže prijímať e-maily. Ak nie, Nessie ju uvedie pri adrese, aby ste ju mohli opraviť.",
+      "Ak poštový server e-mail odmietne, otvorí sa znova ako koncept s dôvodom.",
+      "Ak sa e-mail vráti neskôr, <strong>Upozornenia</strong> zobrazia riadok s adresou a dôvodom, napríklad že adresa neexistuje alebo je schránka plná. Vidíte ho len vy, aj keď ste písali zo spoločnej schránky tímu.",
+      "Nessie hľadá vrátené e-maily šesť dní po odoslaní. Funguje to pri schránkach pripojených heslom. V Gmail a Microsoft 365 sa vrátený e-mail objaví vo vašej <strong>Doručenej pošte</strong> ako správa.",
+      "Ak sa spojenie prerušilo počas odosielania, Nessie nevie zistiť, či e-mail odišiel, a neodošle ho znova. Najprv skontrolujte <strong>Odoslané</strong>."
+    ]
+  },
   "files": {
     "title": "Súbory a vzdialené obrázky",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Doručená pošta z Claude alebo Codexu",
     "text": [
       "Pripojená aplikácia AI môže používať dve sekcie nástrojov, <strong>Mail</strong> a <strong>Channels · Inbox</strong>. Dosiahne len na to, na čo vy sami, s oprávneniami a schránkami, ktoré zaškrtnete v <strong>Vaše nastavenia</strong> → <strong>Zabezpečenie</strong> → <strong>Nessie MCP</strong>. Čítanie, zmeny a odosielanie sú samostatné oprávnenia.",
-      "Aplikácia s povolením odosielať sa nepýta zakaždým. Každý e-mail 15 sekúnd čaká a dá sa vziať späť. Pozrite <connect>pripojenie aplikácie AI</connect>."
+      "Aplikácia s povolením odosielať sa nepýta zakaždým. Každý e-mail 15 sekúnd čaká a dá sa vziať späť. Pozrite <connect>pripojenie aplikácie AI</connect>.",
+      "Potom aplikácia dokáže skontrolovať, či bol e-mail odoslaný, či neodišiel alebo sa vrátil, a prečo. Odpovede smerujú na adresu, ktorú e-mail uvádza, v tej istej konverzácii."
     ]
   },
   "devices": {

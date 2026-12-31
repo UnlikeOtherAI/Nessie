@@ -108,6 +108,7 @@ struct MailMessageItem: Identifiable, Hashable {
   var calendarInvite: MailCalendarInviteItem?
   let inReplyTo: String?
   let references: [String]
+  let replyReferences: [String]
   let providerSent: Bool
 
   init?(value: ChatValue) {
@@ -145,6 +146,7 @@ struct MailMessageItem: Identifiable, Hashable {
     let reply = value["inReplyTo"].text
     self.inReplyTo = reply.isEmpty ? nil : reply
     self.references = value["references"].items.map(\.text).filter { !$0.isEmpty }
+    self.replyReferences = value["replyReferences"].items.map(\.text).filter { !$0.isEmpty }
     self.providerSent = value["providerSent"].yes
   }
 }

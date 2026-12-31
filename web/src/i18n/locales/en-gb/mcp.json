@@ -482,7 +482,7 @@
         },
         "mail": {
           "title": "Mail",
-          "covers": "Connected mailboxes: search, read, organise, draft, send with undo, and file mail into Nessie. Attach local files or documents you can read in this team. For IMAP, send directly without saving a draft. Upload files up to 10 MiB directly to Clients and Documents."
+          "covers": "Connected mailboxes: search, read, organise, draft, send with undo, check whether an email was sent or came back, and file mail into Nessie. Attach local files or documents you can read in this team. For IMAP, send directly without saving a draft. Upload files up to 10 MiB directly to Clients and Documents."
         },
         "channelsInbox": {
           "title": "Channels inbox",

@@ -3,7 +3,7 @@ import {
   AgentStoreAlertReasonSchema, CalendarShiftAlertMetadataSchema, ScheduledTriggerFailureSchema,
   ClientsAttentionSummarySchema,
   ConnectionHealthAlertMetadataSchema, ExecutorFolderSyncAlertSummarySchema, ExecutorSessionAlertMetadataSchema,
-  FinanceComplianceAlertSummarySchema, SmsApplicationDecisionSummarySchema,
+  FinanceComplianceAlertSummarySchema, MailDeliveryAlertMetadataSchema, SmsApplicationDecisionSummarySchema,
 } from '@nessie/schemas'
 import { z } from 'zod'
 import { BillingAttentionKindSchema, TeamInvitationAlertMetadataSchema, type UserAlertRecord } from '../contracts/alerts.js'
@@ -296,6 +296,13 @@ export const mapAlertRecord = (
     : {}),
   // Which shift, when and where, as it was when the row was written.
   ...(alert.kind === 'calendar_shift' ? { calendarShift: calendarShiftSummary(alert) } : {}),
+  // Which email came back or stayed, and why, for its sender alone.
+  ...(alert.kind === 'mail_delivery'
+    ? {
+        commsConversationId: alert.commsConversationId,
+        mailDelivery: MailDeliveryAlertMetadataSchema.safeParse(alert.metadata).data ?? null,
+      }
+    : {}),
   // Finance compliance deadline reminders (written as `task_due` with no client task).
   ...(alert.kind === 'task_due' && !alert.taskId
     ? { financeCompliance: FinanceComplianceAlertSummarySchema.safeParse(alert.metadata).data ?? null }

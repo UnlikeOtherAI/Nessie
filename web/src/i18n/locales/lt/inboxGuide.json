@@ -104,6 +104,19 @@
       "Paspauskite <strong>Siųsti</strong>. Turite 15 sekundžių paspausti <strong>Anuliuoti</strong>, ir juodraštis sugrįš. Jei „Gmail“ juodraštis neatsidaro, bandykite jį įkelti dar kartą. Laiškas nebus išsiųstas."
     ]
   },
+  "outcome": {
+    "title": "Kai laiškas neatkeliauja",
+    "text": [
+      "Nessie praneša, kai laiškas neišsiųstas arba grįžo. Nieko įjungti nereikia."
+    ],
+    "items": [
+      "Prieš siunčiant Nessie patikrina, ar kiekvieno gavėjo domenas (dalis po @) gali priimti laiškus. Jei negali, Nessie parodo jį šalia adreso, kad galėtumėte jį ištaisyti.",
+      "Jei pašto serveris atmeta laišką, jis vėl atidaromas kaip juodraštis su priežastimi.",
+      "Jei laiškas vėliau grįžta, <strong>Įspėjimai</strong> parodo eilutę su adresu ir priežastimi, pavyzdžiui, adresas neegzistuoja arba pašto dėžutė pilna. Tai matote tik jūs, taip pat ir tada, kai rašėte iš komandos pašto dėžutės.",
+      "Nessie tikrina grįžusius laiškus šešias dienas po išsiuntimo. Tai veikia pašto dėžutėms, prijungtoms su slaptažodžiu. Gmail ir Microsoft 365 grįžęs laiškas jūsų <strong>Gautieji</strong> pasirodo kaip pranešimas.",
+      "Jei ryšys nutrūko siunčiant laišką, Nessie negali nustatyti, ar jis išsiųstas, ir jo iš naujo nesiunčia. Pirmiausia patikrinkite <strong>Išsiųsta</strong>."
+    ]
+  },
   "files": {
     "title": "Failai ir nuotoliniai paveikslėliai",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Gautieji iš Claude ar Codex",
     "text": [
       "Prijungta DI programėlė gali naudoti du įrankių skyrius — <strong>Mail</strong> ir <strong>Channels · Inbox</strong>. Ji pasiekia tik tai, ką ir jūs, su leidimais ir dėžutėmis, pažymėtais skiltyje <strong>Jūsų nustatymai</strong> → <strong>Sauga</strong> → <strong>Nessie MCP</strong>. Skaitymas, keitimas ir siuntimas yra atskiri leidimai.",
-      "Programėlė, kuriai leista siųsti, neklausia kaskart. Kiekvienas laiškas laukia 15 sekundžių ir per jas gali būti anuliuotas. Žr. <connect>DI programėlės prijungimas</connect>."
+      "Programėlė, kuriai leista siųsti, neklausia kaskart. Kiekvienas laiškas laukia 15 sekundžių ir per jas gali būti anuliuotas. Žr. <connect>DI programėlės prijungimas</connect>.",
+      "Vėliau programa gali patikrinti, ar laiškas išsiųstas, neišsiųstas ar grįžo, ir kodėl. Atsakymai eina į adresą, kurio laiškas prašo, tame pačiame pokalbyje."
     ]
   },
   "devices": {

@@ -104,6 +104,19 @@
       "Trykk <strong>Send</strong>. Du har 15 sekunder på å trykke <strong>Angre</strong>, som henter utkastet tilbake. Hvis utkastet i Gmail ikke åpnes, kan du prøve å laste det inn på nytt. E-posten blir ikke sendt."
     ]
   },
+  "outcome": {
+    "title": "Når en e-post ikke kommer fram",
+    "text": [
+      "Nessie sier fra når en e-post ikke ble sendt eller kom tilbake. Du trenger ikke å slå på noe."
+    ],
+    "items": [
+      "Før du sender, sjekker Nessie at domenet til hver mottaker, delen etter @, kan ta imot e-post. Hvis ikke, skriver Nessie det ved siden av adressen, slik at du kan rette det.",
+      "Hvis e-postserveren din avviser e-posten, åpnes den igjen som et utkast med grunnen.",
+      "Hvis e-posten kommer tilbake senere, viser <strong>Varsler</strong> en linje med adressen og grunnen, for eksempel en adresse som ikke finnes eller en full postkasse. Bare du ser den, også når du skrev fra en teampostkasse.",
+      "Nessie ser etter e-post som har kommet tilbake i seks dager etter at du sendte. Dette fungerer for postkasser som er koblet til med passord. I Gmail og Microsoft 365 kommer en e-post som har kommet tilbake, i <strong>Innboks</strong> som en melding.",
+      "Hvis forbindelsen ble brutt mens e-posten ble sendt, kan Nessie ikke se om den ble sendt, og sender den ikke på nytt. Sjekk <strong>Sendt</strong> først."
+    ]
+  },
   "files": {
     "title": "Filer og eksterne bilder",
     "items": [
@@ -141,7 +154,8 @@
     "title": "Bruk innboksen fra Claude eller Codex",
     "text": [
       "En tilkoblet KI-app kan bruke to verktøydeler, <strong>Mail</strong> og <strong>Channels · Inbox</strong>. Den når bare det du selv når, med tillatelsene og postboksene du krysser av under <strong>Dine innstillinger</strong> → <strong>Sikkerhet</strong> → <strong>Nessie MCP</strong>. Lesing, endring og sending er egne tillatelser.",
-      "En app som får sende, spør ikke hver gang. Hver e-post venter 15 sekunder og kan angres i den tiden. Se <connect>koble til en KI-app</connect>."
+      "En app som får sende, spør ikke hver gang. Hver e-post venter 15 sekunder og kan angres i den tiden. Se <connect>koble til en KI-app</connect>.",
+      "Etterpå kan appen sjekke om en e-post ble sendt, ikke kom av sted eller kom tilbake, og hvorfor. Svarene går til adressen e-posten ber om, i samme samtale."
     ]
   },
   "devices": {

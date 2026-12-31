@@ -21,7 +21,7 @@ import type { LocalInferenceRelayHub } from '../services/local-inference-wake.js
 import type { ExecutorDaemonWakeHub } from '../services/executor-daemon-wake.js'
 import type { DeepCrmAnnounceDeps, SecretStore } from '@nessie/mcp-manage'
 import type { ServerContext } from '../lib/server-context.js'
-import type { LivePersonDisplayResolver, UoaRosterDeps } from '@nessie/team-admin'
+import type { LivePersonDisplayResolver, RecipientDomainDeps, UoaRosterDeps } from '@nessie/team-admin'
 import type { UoaIdentityDirectory } from '../services/uoa-identity-directory.js'
 import type { SiteAgentDecisionClient } from '../services/site-agent-decision-client.js'
 import type { SiteAgentPilotConfig } from '../services/site-agent-pilot-config.js'
@@ -39,7 +39,7 @@ export type ThoughtService = ReturnType<typeof createThoughtService>
  * exactly this object — replacing the implicit closures the handlers used while
  * inlined in `index.ts`. Behaviour is unchanged.
  */
-export type RouteDeps = ServerContext & {
+export type RouteDeps = ServerContext & RecipientDomainDeps & {
   /** Unbound until the canonical signed T3 resource broker is integrated. */
   sessionFilesTransport?: SessionFilesTransport
   prisma: PrismaClient

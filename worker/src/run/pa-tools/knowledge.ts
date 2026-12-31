@@ -22,6 +22,7 @@ import { postReferenceList } from './reference-list.js'
 import { buildWorkerKnowledgeOrigin } from './knowledge-provider.js'
 import { formatNessieResourceLink } from '../nessie-resource-link.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
+import { ToolArgumentsError } from '../tool-util.js'
 import {
   ACCESS_DENIED_MESSAGE,
   loadReadableVersion,
@@ -124,7 +125,7 @@ export const runKbSearchTool = async (
 ): Promise<ToolExecutionResult> => {
   const query = input.query.trim()
   if (!query) {
-    throw new Error('query is required.')
+    throw new ToolArgumentsError('query is required.')
   }
 
   // A website visitor's wake searches only its channel's folders, inside the query.
@@ -229,7 +230,7 @@ export const runKbPageReadTool = async (
 ): Promise<ToolExecutionResult> => {
   const pageId = input.pageId.trim()
   if (!pageId) {
-    throw new Error('pageId is required.')
+    throw new ToolArgumentsError('pageId is required.')
   }
   const refused = (outputPreview: string): ToolExecutionResult =>
     ({ inputSummary: `pageId=${pageId}`, outputPreview, toolName: 'kb_page_read' })
@@ -302,14 +303,19 @@ export const runKbPageReadTool = async (
       // whole-document preparation. Plain reads still slice the document safely
       // below; only explicit section/question actions require preparation.
       if (sectionRequest) {
-        throw new Error('Preparing a whole document requires an originating person and selected team.')
+        throw new ToolArgumentsError(
+          'Preparing a whole document requires an originating person and selected team. '
+          + 'Omit action, section, query, question, researchId and retry to read with offset and limit.',
+        )
       }
     }
   } else if (requestsDocumentSections({ ...input,
     action: input.action === 'read' ? undefined : input.action })) {
-    throw new Error('Section controls apply to uploaded files. For this native document, call kb_page_read '
+    throw new ToolArgumentsError(
+      'Section controls apply to uploaded files. For this native document, call kb_page_read '
       + `with pageId="${pageId}", versionId="${version.id}" and offset=0; omit action, section, query, `
-      + 'question, researchId and retry. Then follow the returned nextOffset.')
+      + 'question, researchId and retry. Then follow the returned nextOffset.',
+    )
   }
 
   const plain = readable.directShare

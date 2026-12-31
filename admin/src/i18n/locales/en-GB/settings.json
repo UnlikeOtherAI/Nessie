@@ -1594,6 +1594,16 @@
     "retentionTitle": "Storage and turning off",
     "retention": "Unsent counts stay in memory for up to ten minutes. Turning off clears them and the local date. Daily totals stay with UnlikeOtherAI for 395 days; Google event data for two months. Google aggregate reports may remain longer. Already combined totals cannot be removed for one person."
   },
+  "mixpanelAnalytics": {
+    "title": "Anonymous product analytics",
+    "intro": "Optional, privacy-strict Mixpanel usage telemetry ({{region}} residency) for hosted builds. You can opt out in this browser at any time.",
+    "choice": "Send anonymous product analytics",
+    "on": "On for this browser ({{region}} endpoint, IP stripped). Changes save immediately.",
+    "off": "Opted out in this browser. No analytics events are sent.",
+    "dnt": "Off because your browser has Do Not Track or Global Privacy Control enabled.",
+    "privacyTitle": "Strict privacy guarantees",
+    "privacy": "Only coarse screen categories, theme, viewport size and action outcomes are sent using an ephemeral session ID. Prompts, messages, files, URLs, emails, names, organisation or team IDs and IP addresses are never sent."
+  },
   "adminContact": {
     "askNamed": "Ask {{names}}.",
     "askAnyone": "Ask an owner or admin of your organisation."

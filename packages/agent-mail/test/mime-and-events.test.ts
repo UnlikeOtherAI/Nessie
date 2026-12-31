@@ -71,6 +71,21 @@ test('outbound MIME carries the caller-supplied Message-ID and threading headers
   assert.equal(mime.includes('blind@example.com'), false)
 })
 
+test('a reply keeps the spelling of the ids it answers, which other mail systems compare exactly', async () => {
+  const received = await parseInboundEmail([
+    'From: petra@example.com', 'To: research@nessie.works', 'Subject: Plan',
+    'Message-ID: <CAFx-Third@Mail.Example.com>', 'In-Reply-To: <Second@Example.com>',
+    'References: <First@Example.com> <Second@Example.com>', '', 'Hi',
+  ].join('\r\n'))
+  assert.equal(received.rfcMessageId, 'cafx-third@mail.example.com')
+  const mime = buildOutboundMime({
+    fromAddress: 'research@nessie.works', messageId: 'out-2@nessie.works', subject: 'Re: Plan', text: 'Yes.',
+    to: ['petra@example.com'], inReplyTo: received.rfcMessageId!, references: received.replyReferences,
+  })
+  assert.match(mime, /^In-Reply-To: <CAFx-Third@Mail\.Example\.com>\r$/m)
+  assert.match(mime, /^References: <First@Example\.com> <Second@Example\.com> <CAFx-Third@Mail\.Example\.com>\r$/m)
+})
+
 test('an HTML message goes out with its text beside it and its way to unsubscribe', async () => {
   const mime = buildOutboundMime({
     fromAddress: 'hello@acme.test',

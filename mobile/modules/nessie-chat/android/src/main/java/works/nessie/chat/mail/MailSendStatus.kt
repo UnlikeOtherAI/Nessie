@@ -41,12 +41,12 @@ internal fun mailSendSentence(status: String, waits: Boolean): String = when (st
 }
 
 /** Stands where the composer was once an email is on its way. [release] puts the text back, and says whether the
- * provider's draft is still there to write on. [finish] says whether the person asked for a new email. */
+ * provider's draft is still there to write on, and why a mail server did not take the email. [finish] says whether the person asked for a new email. */
 @Composable
 internal fun MailSendStatus(
     session: PageSession, account: AndroidMailAccount, actions: PageActions,
     action: String, initial: String, deadline: Long,
-    release: suspend (Boolean) -> Unit, finish: suspend (Boolean) -> Unit,
+    release: suspend (kept: Boolean, why: String) -> Unit, finish: suspend (Boolean) -> Unit,
 ) {
     val opened = mailSendState(initial)
     var status by remember(action) { mutableStateOf(opened) }
@@ -85,7 +85,7 @@ internal fun MailSendStatus(
                 session.mail(if (late) "compose.alreadySent" else "compose.undoFailed")
             }) {
                 session.post("$MAIL_API/send-actions/" + segment(action) + "/undo", JSONObject())
-                release(account.source != "mailbox")
+                release(account.source != "mailbox", "")
             }
         }
     } else if (status in unfinishedSends) NessieSpinner(label = session.copy("Loading…"))
@@ -126,8 +126,9 @@ internal fun MailSendStatus(
             }
             when (status) {
                 "sent" -> finish(false)
-                "cancelled", "draft" -> release(status == "draft")
-                "ready" -> if (account.source == "mailbox") release(false) else status = "checking"
+                "cancelled", "draft" -> release(status == "draft", "")
+                "ready" -> if (account.source == "mailbox") release(false, result.obj("delivery").text("reason"))
+                    else status = "checking"
                 "discarded", "delivery_unknown", "update_unknown" -> Unit
                 else -> status = "checking"
             }
