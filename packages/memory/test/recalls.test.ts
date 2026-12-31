@@ -90,7 +90,7 @@ test('a Prisma client is a ledger through its raw query', async () => {
 test('lockRecallApply scopes its transaction advisory lock to organization, run, and thought', async () => {
   const { calls, db } = recorder()
   await lockRecallApply({ organizationId: ORG, runId: RUN, thoughtId: THOUGHT }, db)
-  assert.match(calls[0]!.text, /pg_advisory_xact_lock\(hashtextextended\(\$1::text, 0\)\)/)
+  assert.match(calls[0]!.text, /SELECT 1 FROM pg_advisory_xact_lock\(hashtextextended\(\$1::text, 0\)\)/)
   assert.deepEqual(calls[0]!.values, [`thought-recall-apply:${ORG}:${RUN}:${THOUGHT}`])
 })
 
