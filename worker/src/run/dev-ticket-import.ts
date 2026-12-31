@@ -4,7 +4,6 @@ import { allowsExternalTicketLaunch, devThreadAdmission, physicalT3OrganizePolic
   verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
 import { DEV_T3_CATALOG_ID, DevT3Error, t3TurnBusy, type DevT3Client, type devT3Connection,
   type SecretResolver } from '@nessie/mcp-manage'
-import type { DevAdmissionReason } from '@nessie/schemas'
 import { canAdoptThreadModel } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
 import { busyOrPendingRun, identity, idlePage, importProof, pendingRun, pullLinks,
@@ -77,7 +76,9 @@ export type UnavailableImportSource = {
 const IMPORT_SCAN_CONCURRENCY = 4
 const MAX_UNAVAILABLE_SOURCES = 20
 
-const mapAdmissionReason = (reason: DevAdmissionReason): ImportSourceUnavailableReason => {
+const mapAdmissionReason = (
+  reason: NonNullable<Awaited<ReturnType<typeof devThreadAdmission>>>,
+): ImportSourceUnavailableReason => {
   switch (reason) {
     case 'offline':
     case 'turned_off':
