@@ -53,6 +53,13 @@ open branch PRs, and the session is idle with no holds. Transcript reads and all
 remain refused. If the superseded session itself had earlier transfer sources without confirmed
 settlement receipts, both `dev_thread_read({ references: true })` and settlement return an explicit
 `unconfirmedEarlierTransfers` notice so those sources are checked with the owner before Done.
+If one-shot retirement hits the reversal guard (`saved.step >= current step`), `settleArchived`
+records `ownerCheckAt` on `intent.archiveRetirement` before refusing, so session checks and
+digests stop re-prompting `dev_thread_organize`, `dev_thread_read({ references: true })`
+surfaces `retirementOwnerCheck: true`, and `Review` tickets can back off to 12-hour checks
+until a human reply wakes the ticket or a later settle check observes that the owner updated or
+settled the thread in T3 Code (advancing past the saved step clears `ownerCheckAt`, completing
+settlement removes `archiveRetirement`, and a link observed `working`/`waiting` stays hourly).
 
 When scanning sibling Computers for matching T3 projects (`dev_thread_read({ imports: true })`,
 `dev_machines`, `dev_t3_readiness`, placement, and transfer proof), `DevT3Client` pre-filters

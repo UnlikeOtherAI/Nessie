@@ -5,12 +5,20 @@ export type TicketWorkIdleBackoffKind = 'idle_review' | 'blocked_idle'
 
 const STALE_LINK_WINDOW_MS = 60 * 60_000
 
-const hasActiveOrFailingChecks = (raw: unknown): boolean => {
+const hasPendingChecks = (raw: unknown): boolean => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
   const rec = raw as Record<string, unknown>
-  return (typeof rec['failed'] === 'number' && rec['failed'] > 0)
-    || (typeof rec['pending'] === 'number' && rec['pending'] > 0)
+  return typeof rec['pending'] === 'number' && rec['pending'] > 0
 }
+
+const failedChecksCount = (raw: unknown): number => {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return 0
+  const rec = raw as Record<string, unknown>
+  return typeof rec['failed'] === 'number' && rec['failed'] > 0 ? rec['failed'] : 0
+}
+
+const hasActiveOrFailingChecks = (raw: unknown): boolean =>
+  failedChecksCount(raw) > 0 || hasPendingChecks(raw)
 
 const isCleanChecksObject = (raw: unknown): boolean => {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false
@@ -46,6 +54,11 @@ export const transferredPullWriterSql = Prisma.sql`
       AND later.intent->'transfer'->>'from' = d.id::text
       AND later.intent->'transfer'->>'number' = d.pr_number::text)`
 
+// Confirmed one-shot retirement reversal waiting on the owner in T3 Code.
+const archiveRetirementOwnerCheckSql = Prisma.sql`
+  (jsonb_typeof(d.intent->'archiveRetirement') = 'object'
+    AND d.intent->'archiveRetirement'->>'ownerCheckAt' IS NOT NULL)`
+
 // Shared predicate for a superseded archived-without-settlement predecessor
 // (expects outer aliases `d` = dev_ticket_writers, `w` = agent_ticket_work, `l` = dev_thread_links).
 export const archivedUnsettledLinkSql = Prisma.sql`
@@ -54,6 +67,7 @@ export const archivedUnsettledLinkSql = Prisma.sql`
   AND d.publication IS NULL AND d.pending_turn IS NULL
   AND d.worktree IS NOT NULL AND d.branch IS NOT NULL
   AND NOT (d.intent ? 'importWatch')
+  AND NOT (${archiveRetirementOwnerCheckSql})
   AND (((l.organize_state->>'archived' = 'true'
       OR (d.shutdown->>'archived' = 'true' AND COALESCE(d.shutdown->>'missing', 'false') <> 'true'
         AND (l.last_checked_at IS NULL OR l.last_checked_at < d.released_at)))
@@ -86,12 +100,30 @@ const pendingSettlementCondition = Prisma.sql`
     AND (d.intent#>>'{importSettlement,sha}' IS DISTINCT FROM d.feedback_state->>'mergeWake'
       OR d.intent#>>'{importSettlement,token}' IS DISTINCT FROM
         COALESCE(d.intent#>>'{importAttempt,token}', d.intent->>'importToken')))
-  OR (d.intent ? 'archiveRetirement')
+  OR ((d.intent ? 'archiveRetirement') AND NOT (${archiveRetirementOwnerCheckSql}))
   OR EXISTS (
     SELECT 1 FROM dev_thread_links l
     WHERE l.id = d.id
       AND (l.state IN ('starting', 'working', 'waiting') OR (${archivedUnsettledLinkSql}))
   )`
+
+const feedbackOutboxPresentSql = Prisma.sql`
+  (d.feedback_state ? 'outbox' AND d.feedback_state->'outbox' <> 'null'::jsonb)`
+
+// A failed check is already notified when the same head, check key, and non-empty
+// check run id were recorded as failed (not a pending rerun) in `notified` with no
+// pending outbox. Wrapped in COALESCE so SQL NULLs never fail open under NOT (...).
+const alreadyNotifiedFailedCheckSql = Prisma.sql`
+  COALESCE((
+    NOT (${feedbackOutboxPresentSql})
+    AND COALESCE(d.feedback_state#>>'{snapshot,head}', '') <> ''
+    AND d.feedback_state#>>'{notified,head}' = d.feedback_state#>>'{snapshot,head}'
+    AND jsonb_typeof(d.feedback_state->'notified'->'checks') = 'object'
+    AND COALESCE(chk.value->>'id', '') <> ''
+    AND d.feedback_state->'notified'->'checks'->(chk.key)->>'state' = 'failed'
+    AND d.feedback_state->'notified'->'checks'->(chk.key)->>'id' = chk.value->>'id'
+    AND d.feedback_state->'notified'->'checks'->(chk.key)->>'rerun' IS DISTINCT FROM 'true'
+  ), false)`
 
 const openUnitPrChecksSql = Prisma.sql`
   wu.id IS NOT NULL
@@ -196,13 +228,16 @@ export const isIdleSettledReviewWork = async (
  * Classifies active ticket work eligible for >60m check-back intervals and 12h
  * automatic fallback checks:
  * - `'idle_review'`: in Review with all coding sessions settled/released (including
- *   after a confirmed settled merge while waiting on human UAT/closure), or awaiting
- *   a human answer with no active sessions, pending reviewers, or open-PR failing CI.
+ *   after a confirmed settled merge while waiting on human UAT/closure, or when a
+ *   superseded archive-retirement reversal has already been escalated to the owner),
+ *   or awaiting a human answer with no active sessions, pending reviewers, or open-PR failing CI.
  * - `'blocked_idle'`: in In progress or Review, blocked on open formal prerequisites
  *   or awaiting a human answer, with no active native sessions or pending T3 reviewers,
- *   no merged PR awaiting closure, no unproven/pending/failing CI (on ticket or work
- *   units), no pending settlements, and every unreleased coding session recently
- *   observed cleanly idle. Both `dependency_unblocked` and human replies wake at once.
+ *   no merged PR awaiting closure, no unproven/pending/unnotified-failing CI (already-
+ *   notified failed checks on the current head with no pending outbox allow backoff;
+ *   work-unit failing/pending CI still tightens), no pending settlements, and every
+ *   unreleased coding session recently observed cleanly idle. Both `dependency_unblocked`
+ *   and human replies wake at once.
  * Either state stays hourly after a single failed wake (e.g. a brief local-host
  * offline blip) and restores 12h backoff after two consecutive failed wakes.
  */
@@ -224,9 +259,10 @@ export const isIdleWaitingTicketWork = async (
     || (work.task.status !== 'in_progress' && work.task.status !== 'review')
     || work.sessionIds.length > 0
     || (work.lastPrState ?? '').toUpperCase() === 'MERGED'
-    || hasActiveOrFailingChecks(work.lastChecks)) {
+    || hasPendingChecks(work.lastChecks)) {
     return null
   }
+  const workFailedChecks = failedChecksCount(work.lastChecks)
   const openPrereqs = work.awaitingAnswerAt === null
     ? await tx.taskDependency.count({
         where: {
@@ -240,7 +276,8 @@ export const isIdleWaitingTicketWork = async (
   if (await hasSingleTransientRunFailure(tx, work.threadId, work.agentId)) return null
   const staleCutoff = new Date(now.getTime() - STALE_LINK_WINDOW_MS)
   const [counts] = await tx.$queryRaw<Array<{
-    matchingWorkPr: bigint; nonIdleUnreleased: bigint; pendingSettlement: bigint; openUnitPrChecks: bigint
+    matchingWorkPr: bigint; nonIdleUnreleased: bigint; pendingSettlement: bigint
+    openUnitPrChecks: bigint; notifiedFailedChecks: bigint
   }>>(Prisma.sql`
     SELECT
       count(*) FILTER (
@@ -257,6 +294,7 @@ export const isIdleWaitingTicketWork = async (
           OR (wu.id IS NOT NULL AND upper(COALESCE(wu.last_pr_state, '')) = 'MERGED')
           OR (d.pr_number IS NOT NULL AND (
             d.feedback_state->>'status' IS DISTINCT FROM 'confirmed'
+            OR (${feedbackOutboxPresentSql})
             OR lower(COALESCE(d.feedback_state#>>'{snapshot,state}', '')) = 'merged'
             OR EXISTS (
               SELECT 1 FROM jsonb_array_elements_text(
@@ -268,7 +306,8 @@ export const isIdleWaitingTicketWork = async (
               SELECT 1 FROM jsonb_each(
                 COALESCE(d.feedback_state->'snapshot'->'checks', '{}'::jsonb)
               ) chk
-              WHERE chk.value->>'state' IN ('failed', 'pending', 'unknown')
+              WHERE chk.value->>'state' IN ('pending', 'unknown')
+                OR (chk.value->>'state' = 'failed' AND NOT (${alreadyNotifiedFailedCheckSql}))
             )
           ))
           OR NOT EXISTS (
@@ -290,7 +329,20 @@ export const isIdleWaitingTicketWork = async (
         )
       ) AS "nonIdleUnreleased",
       count(*) FILTER (WHERE d.released_at IS NOT NULL AND (${pendingSettlementCondition})) AS "pendingSettlement",
-      count(*) FILTER (WHERE ${openUnitPrChecksSql}) AS "openUnitPrChecks"
+      count(*) FILTER (WHERE ${openUnitPrChecksSql}) AS "openUnitPrChecks",
+      COALESCE(SUM(
+        CASE
+          WHEN d.released_at IS NULL AND d.work_unit_id IS NULL AND d.pr_number IS NOT NULL
+            AND (w.pull_request_url IS NULL OR w.pull_request_url ~ ('/' || d.pr_number::text || '([/?#]|$)'))
+            AND d.feedback_state->>'status' = 'confirmed'
+          THEN (
+            SELECT count(*)
+            FROM jsonb_each(COALESCE(d.feedback_state->'snapshot'->'checks', '{}'::jsonb)) chk
+            WHERE chk.value->>'state' = 'failed' AND (${alreadyNotifiedFailedCheckSql})
+          )
+          ELSE 0
+        END
+      ), 0)::bigint AS "notifiedFailedChecks"
     FROM dev_ticket_writers d
     JOIN agent_ticket_work w ON w.id = d.work_id
     LEFT JOIN workflow_work_units wu ON wu.id = d.work_unit_id
@@ -298,6 +350,10 @@ export const isIdleWaitingTicketWork = async (
   `)
   if (!counts || Number(counts.nonIdleUnreleased) > 0 || Number(counts.pendingSettlement) > 0
     || Number(counts.openUnitPrChecks) > 0) {
+    return null
+  }
+  if (workFailedChecks > 0
+    && (Number(counts.matchingWorkPr) === 0 || Number(counts.notifiedFailedChecks) < workFailedChecks)) {
     return null
   }
   // When the work itself tracks an open PR without a matching unreleased ticket PR writer,

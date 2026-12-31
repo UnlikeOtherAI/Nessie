@@ -14,6 +14,7 @@ import { runTicketWorkSweep } from '../../src/control/ticket-work-sweep.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import { executeBuiltinTool } from '../../src/run/tools.js'
 import { drainTicketJobs, finishRuns, move, newTask, type TicketWorkSeed } from './ticket-work-fixture.js'
+import { runBlockedIdleNotifiedCiCases } from './ticket-work-blocked-idle-ci-cases.js'
 
 const pendingOf = (prisma: PrismaClient, workId: string) =>
   prisma.agentReminder.findMany({ where: { workId, status: 'pending' } })
@@ -123,13 +124,19 @@ export async function runBlockedIdleReminderTests(
     data: { pullRequestUrl: null, lastPrState: null },
   })
 
-  // Recorded failing or pending lastChecks tighten via sweep.
+  // Recorded failing or pending lastChecks tighten via sweep when unnotified.
   for (const checks of [{ passed: 2, failed: 1, pending: 0 }, { passed: 2, failed: 0, pending: 1 }]) {
     await armLong()
     await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: checks } })
     await assertTightened('lastChecks ' + JSON.stringify(checks))
     await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: Prisma.DbNull } })
   }
+
+  // Already-notified failed CI on current head with no outbox allows 12h blocked_idle;
+  // NULL/absent notified, rerun, outbox, new head, new check id, or mismatched count tighten.
+  await runBlockedIdleNotifiedCiCases(prisma, {
+    workId: work.id, writerId, runId: context.run.id, now, armLong, assertTightened, clearPending, pendingOf,
+  })
 
   // H2: Work-unit failing checks and merged PR state tighten via sweep.
   const def = await prisma.workflowDefinition.create({

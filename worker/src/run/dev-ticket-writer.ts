@@ -13,7 +13,9 @@ export type LaunchIntent = {
     key: string; id: string; step: 'unarchive' | 'settle' | 'archive' | 'confirmed'
     restoreArchive: boolean; sha: string; confirmedAt?: string
   }>
-  archiveRetirement?: { key: string; id: string; step: 'unarchive' | 'settle' | 'archive' }
+  archiveRetirement?: {
+    key: string; id: string; step: 'unarchive' | 'settle' | 'archive'; ownerCheckAt?: string
+  }
   importBinding?: string
   unsettledImportAt?: string
   importSuccessor?: string
