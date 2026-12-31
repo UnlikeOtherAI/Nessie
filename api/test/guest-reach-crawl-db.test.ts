@@ -37,6 +37,13 @@ const developerSignIn = '/api/auth/dev-login'
  */
 const localPeople = new Set(['/api/v1/identity/users', '/api/v1/identity/users/:userId/directory',
   '/api/v1/tasks/assignees'])
+/** Channels home carries that same list, so everything else it answers is looked at without it. */
+const readable = (url: string, body: string): string => {
+  if (url !== '/api/v1/messaging/channels/home') return body
+  const answer = JSON.parse(body) as { data?: { users?: unknown } }
+  if (answer.data) delete answer.data.users
+  return JSON.stringify(answer)
+}
 const openToGuest = ({ method, url }: Route) => {
   if (url === developerSignIn || localPeople.has(url)) return false
   const section = sectionForApiRoute(url, method)
@@ -130,7 +137,7 @@ dbTest('no route a guest can open answers with anything from outside their proje
             break
           }
           // A file's name travels in a header.
-          const answer = `${JSON.stringify(response.headers)} ${response.body}`
+          const answer = `${JSON.stringify(response.headers)} ${readable(route.url, response.body)}`
           if (answer.includes(team.shared)) shared.add(route.url)
           const at = answer.indexOf(team.secret)
           if (at < 0) continue

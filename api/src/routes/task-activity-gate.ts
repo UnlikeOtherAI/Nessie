@@ -49,7 +49,7 @@ export const createTaskActivityGate = (deps: RouteDeps) => async (
     sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
     return null
   }
-  return { actorContext, actor: taskActorFromContext(actorContext, taskEventOriginFor(request)) }
+  return { actorContext, actor: taskActorFromContext(actorContext, taskEventOriginFor(request), task) }
 }
 
 const DEPENDENCY_STATUS: Record<TaskDependencyErrorCode, number> = {

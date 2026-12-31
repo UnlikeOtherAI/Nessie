@@ -24,6 +24,7 @@ inWorld('a security ticket, its comments and its search open to a confirmed memb
   const deps = {
     ...createRequestHelpers(prisma, undefined, compliance), prisma, authSecret: 'synthetic-auth-secret',
     personDisplays: w.deps.personDisplays, requireActorContext: () => w.actor, requireUserActor: () => true,
+    realtimeHub: { publishWs: async () => ({}) },
   } as unknown as RouteDeps
   const app = Fastify()
   registerTaskRoutes(app, deps)
@@ -44,7 +45,10 @@ inWorld('a security ticket, its comments and its search open to a confirmed memb
     const detail = await read(ticket.id)
     assert.deepEqual([detail.status, detail.data.title], [200, 'Únik tokenu v logu'])
     assert.notEqual(detail.data.viewerCanEdit, false, 'a member may change it')
-    assert.equal((await read(`${ticket.id}/comments`)).status, 200)
+    const said = await app.inject({ method: 'POST', url: `/api/v1/tasks/${ticket.id}/comments`,
+      payload: { body: 'Token je zneplatněný.' } })
+    assert.equal(said.statusCode, 201, said.body)
+    assert.match(JSON.stringify((await read(`${ticket.id}/comments`)).data), /Token je zneplatněný/)
     assert.deepEqual((await read(named)).data.map(({ id }: { id: string }) => id), [ticket.id])
     assert.deepEqual((await read('search?query=tokenu')).data, [], 'a search that names no board stays quiet about it')
     for (const state of ['none', 'unreachable'] as const) {

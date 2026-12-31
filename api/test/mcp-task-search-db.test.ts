@@ -94,7 +94,7 @@ dbTest('nessie_task_search and a ticket’s documents answer as the person, the 
     const { page } = await search(ben, { text: 'ENG-2001' })
     const card = page.tasks[0]!
     assert.equal(card.id, w.visible[1])
-    assert.deepEqual(Object.keys(card).sort(), ['assignee', 'column', 'commentCount', 'id', 'labels', 'origin',
+    assert.deepEqual(Object.keys(card).sort(), ['assignee', 'column', 'commentCount', 'id', 'key', 'labels', 'number', 'origin',
       'priority', 'status', 'title', 'type', 'updatedAt'])
     assert.deepEqual(card.assignee, { kind: 'agent', id: w.agent.id, name: 'Release helper' })
     assert.deepEqual(card.labels, ['frontend', 'payments'])

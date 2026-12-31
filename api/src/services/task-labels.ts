@@ -27,6 +27,12 @@ export {
 export const taskActorFromContext = (
   actorContext: AuthorizedActionContext,
   origin?: TaskEventOrigin,
+  /**
+   * The ticket the caller's own gate (`getTask` over `taskVisibilityFor` with
+   * its id) has just let this person open. A security project opens only that
+   * way, so the shared functions behind the gate are told it did.
+   */
+  admitted?: { projectId?: string | null },
 ): TaskActor => ({
   organizationId: actorContext.tenant.organizationId,
   teamId: selectedTeamIdOf(actorContext.tenant),
@@ -34,6 +40,7 @@ export const taskActorFromContext = (
   isOrganizationAdmin: isAdminActor(actorContext),
   ...(origin?.kind === 'session' ? { humanAuthorityContext: actorContext } : {}),
   ...(origin ? { origin } : {}),
+  ...(admitted?.projectId ? { securityProjectIds: [admitted.projectId] } : {}),
 })
 
 export const setTaskLabels = (

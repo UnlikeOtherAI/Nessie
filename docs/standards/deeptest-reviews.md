@@ -81,6 +81,8 @@ connected program alike. Everybody else, organisation owners included, gets "not
 
 - A read of one named ticket (the ticket, its comments, files, dependencies and priority, and every MCP ticket tool)
   passes the ticket's id to `taskVisibilityFor(actor, taskId)`, which asks `isProjectAccessibleToActor`.
+  The shared ticket functions behind that gate are told so by `taskActorFromContext(…, task)`.
+- The bytes of a file on a security ticket stay closed on the attachment address, which has no identity check.
 - A search answers with security tickets only when it names their project or board (`searchableProjectIds`).
 - Lists, searches that name neither, and everything else built on `listAccessibleProjectIds` leave them out.
 

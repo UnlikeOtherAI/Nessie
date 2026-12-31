@@ -34,7 +34,7 @@ const change = async (context: McpToolContext, input: TaskDependencyChange) => {
   const task = await context.getTask(input.taskId)
   if (!task) return { error: TASK_NOT_REACHABLE }
   const outcome = await changeTaskDependencies(context.prisma,
-    taskActorFromContext(context.actorContext, context.taskEventOrigin), { ...input, taskId: task.id },
+    taskActorFromContext(context.actorContext, context.taskEventOrigin, task), { ...input, taskId: task.id },
     { readable: async (id) => Boolean(await context.getTask(id)) })
   if ('error' in outcome) return describeWriteFailure(outcome)
   if (context.realtime && outcome.projectId && outcome.added.length + outcome.removed.length > 0) {

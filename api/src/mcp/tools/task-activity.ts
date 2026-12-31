@@ -150,7 +150,8 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       requireScope(context.scopes, 'boards_read')
       const task = await reachableTask(context, input.taskId as string)
       if (!task) return { error: TASK_NOT_REACHABLE }
-      const result = await listTaskComments(context.prisma, taskActorFromContext(context.actorContext), {
+      const reader = taskActorFromContext(context.actorContext, undefined, task)
+      const result = await listTaskComments(context.prisma, reader, {
         taskId: task.id,
         ...(input.cursor ? { cursor: input.cursor as string } : {}),
         ...(input.limit ? { limit: input.limit as number } : {}),
@@ -179,7 +180,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       if (!task) return { error: TASK_NOT_REACHABLE }
       const result = await createTaskComment(
         context.prisma,
-        taskActorFromContext(context.actorContext, context.taskEventOrigin),
+        taskActorFromContext(context.actorContext, context.taskEventOrigin, task),
         { taskId: task.id, body: input.body as string },
         { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
@@ -213,7 +214,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       if (!task) return { error: TASK_NOT_REACHABLE }
       const result = await updateTaskComment(
         context.prisma,
-        taskActorFromContext(context.actorContext, context.taskEventOrigin),
+        taskActorFromContext(context.actorContext, context.taskEventOrigin, task),
         { taskId: task.id, commentId: input.commentId as string, body: input.body as string },
         { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
@@ -239,7 +240,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       if (!task) return { error: TASK_NOT_REACHABLE }
       const result = await deleteTaskComment(
         context.prisma,
-        taskActorFromContext(context.actorContext, context.taskEventOrigin),
+        taskActorFromContext(context.actorContext, context.taskEventOrigin, task),
         { taskId: task.id, commentId: input.commentId as string },
         { writeBack: createTaskCommentWriteBack(context.prisma, context.encryptionKeyRing, context.humanAuthority) },
       )
@@ -265,7 +266,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       if (!task) return { error: TASK_NOT_REACHABLE }
       const result = await listTaskAttachments(
         context.prisma,
-        taskActorFromContext(context.actorContext, context.taskEventOrigin),
+        taskActorFromContext(context.actorContext, context.taskEventOrigin, task),
         { taskId: task.id },
       )
       if ('error' in result) return describeWriteFailure(result)
@@ -317,7 +318,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
         }
       }
 
-      const actor = taskActorFromContext(context.actorContext, context.taskEventOrigin)
+      const actor = taskActorFromContext(context.actorContext, context.taskEventOrigin, task)
       const attribution = attributionFromActorContext(context.actorContext)
       let attachmentId: string
       try {
@@ -373,7 +374,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       if (!task) return { error: TASK_NOT_REACHABLE }
       const listed = await listTaskAttachments(
         context.prisma,
-        taskActorFromContext(context.actorContext, context.taskEventOrigin),
+        taskActorFromContext(context.actorContext, context.taskEventOrigin, task),
         { taskId: task.id },
       )
       if ('error' in listed) return describeWriteFailure(listed)
@@ -426,7 +427,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
       if (!task) return { error: TASK_NOT_REACHABLE }
       const result = await removeTaskAttachment(
         context.prisma,
-        taskActorFromContext(context.actorContext, context.taskEventOrigin),
+        taskActorFromContext(context.actorContext, context.taskEventOrigin, task),
         {
           taskId: task.id,
           attachmentId: input.attachmentId as string,

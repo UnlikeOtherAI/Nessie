@@ -86,6 +86,7 @@ const makeApp = (options: {
   const deps = {
     config: { mode: 'local' },
     prisma,
+    realtimeHub: { publishWs: async () => ({}) },
     requireActorContext: () =>
       ({
         actionContext: {

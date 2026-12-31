@@ -42,7 +42,7 @@ export const taskEvalTools = (): McpToolDefinition[] => [
       const task = await context.getTask(input.taskId as string)
       if (!task) return { error: TASK_NOT_REACHABLE }
       const outcome = await writeTaskEvals(context.prisma,
-        taskActorFromContext(context.actorContext, context.taskEventOrigin),
+        taskActorFromContext(context.actorContext, context.taskEventOrigin, task),
         { taskId: task.id, change: EditTaskEvalsBodySchema.parse(input.change) })
       if ('error' in outcome) return outcome
       const teamId = outcome.projectId ? await projectOwningTeamId(context.prisma, outcome.projectId) : null

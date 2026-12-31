@@ -113,7 +113,9 @@ dbTest('selected UOA teammates can be assigned after the directory cutover and d
       registerTaskRoutes(app, { prisma, uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: roster }),
         requireActorContext: () => actor, requireUserActor: () => true,
         taskVisibilityFor: async () => ({ accessibleProjectIds: [project.id], teamId: team.id, actorUserId: user.id }),
-        listAccessibleProjectIds: async () => [project.id], personDisplays: createLivePersonDisplayResolver(roster),
+        listAccessibleProjectIds: async () => [project.id],
+        isProjectAccessibleToActor: async (_: unknown, projectId: string) => projectId === project.id,
+        personDisplays: createLivePersonDisplayResolver(roster),
         realtimeHub: { publishWs: async () => ({}) } } as unknown as RouteDeps, roster)
       const people = await app.inject({ method: 'GET', url: '/api/v1/tasks/assignees' })
       assert.equal(people.statusCode, 200, people.body)

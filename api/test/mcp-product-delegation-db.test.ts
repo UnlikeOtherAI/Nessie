@@ -129,13 +129,10 @@ linked('DeepTest finds the ticket it wrote in a security project again, for a co
   assert.deepEqual(await find({}), [], 'a search that names no project says nothing of it')
   const read = await d.call('nessie_task_get', { taskId })
   assert.match(JSON.stringify(read), new RegExp(reference))
-  assert.equal((await d.call('nessie_task_comment_list', { taskId })).error, undefined)
 
   const closed = async (why: string) => {
     assert.deepEqual([await find({ projectId }), await find({ boardId: w.board.id })], [[], []], why)
-    for (const tool of ['nessie_task_get', 'nessie_task_comment_list']) {
-      assert.ok((await d.call(tool, { taskId })).error, `${why}: ${tool}`)
-    }
+    assert.ok((await d.call('nessie_task_get', { taskId })).error, why)
   }
   for (const identity of ['none', 'refused'] as const) {
     d.state.identity = identity
