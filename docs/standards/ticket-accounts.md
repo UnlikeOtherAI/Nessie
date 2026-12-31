@@ -46,7 +46,11 @@ plans cannot establish a shared login.
    live T3 session count (unless the peer is service-only), the agent must select
    it explicitly; stale or unmeasured peers never redirect a launch away from an
    available Computer. Automatic fallback is only for confirmed exhaustion, in
-   the agreed order. A workflow reviewer makes its selection internally and saves
-   it before dispatch.
+   the agreed order. When every requested choice on the chosen Computer is
+   confirmed exhausted on a non-restricted, non-work-unit launch, dispatch still
+   redirects (`prefer_available_computer`) to a measured peer Computer with
+   proven non-exhausted allowance rather than failing dead-end on exhaustion
+   (never redirecting to unknown-allowance or shared-exhausted peers). A workflow
+   reviewer makes its selection internally and saves it before dispatch.
 5. Reuse the original choice and request key to recover a lost reply.
    A later change in allowance cannot authorise a second launch.

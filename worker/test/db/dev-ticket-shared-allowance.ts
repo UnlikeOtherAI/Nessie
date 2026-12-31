@@ -270,6 +270,72 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
         planTicketLaunch(fresh, { ...codexProposal, requireEnvironment: true }, local, await routes(), connect, false),
         /exhausted/,
       )
+      // Without requireEnvironment/workUnitId, an exhausted 0% account redirects to a measured
+      // peer Computer with proven non-exhausted allowance instead of dead-ending.
+      await assert.rejects(
+        planTicketLaunch(fresh, codexProposal, local, await routes(), connect, false),
+        (error: Error) => {
+          const parsed = JSON.parse(error.message)
+          assert.equal(parsed.reason, 'prefer_available_computer')
+          assert.equal(parsed.environmentId, destination.environmentId)
+          return true
+        },
+      )
+      // Workflow work units keep local exhaustion refusal (never reroute choices externally).
+      await assert.rejects(
+        planTicketLaunch(fresh, { ...codexProposal, workUnitId: randomUUID() }, local, await routes(), connect, false),
+        /exhausted/,
+      )
+      // When a local alternative on the chosen Computer has remaining allowance (e.g. Claude),
+      // automatic local fallback runs first before peer redirection.
+      const atMixed = new Date()
+      await prisma.executor.update({ where: { id: source.machineId }, data: {
+        monitorObservedAt: atMixed,
+        monitorCiphertext: encryptExecutorCommandJson('dev-fixture', {
+          capturedAt: atMixed.toISOString(), cpu: 10, memoryUsedBytes: 2 ** 30, memoryTotalBytes: 16 * 2 ** 30,
+          cores: 8, os: 'windows', processor: 'fixture', gpu: null, history: [], processes: [],
+          diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 20,
+          subscriptions: [
+            {
+              provider: 'codex', sourceKey: 'hashed-codex-ws-200', accountKey: 'shared-email-hash',
+              workspaceKey: 'ws-200', account: 'fixture@example.test', plan: null, status: 'ready',
+              checkedAt: atMixed.toISOString(),
+              windows: [{ id: 'codex:secondary', kind: 'weekly', remainingPercent: 0, resetsAt: null }],
+            },
+            {
+              provider: 'claude', sourceKey: 'hashed-claude-ws-200', accountKey: 'shared-email-hash',
+              workspaceKey: 'ws-200', account: 'fixture@example.test', plan: null, status: 'ready',
+              checkedAt: atMixed.toISOString(),
+              windows: [{ id: 'seven_day', kind: 'weekly', remainingPercent: 75, resetsAt: null }],
+            },
+          ],
+        }),
+      } })
+      const localAlt = await planTicketLaunch(fresh, {
+        ...codexProposal, alternatives: [{ ...claude(source), options: [] }],
+      }, local, await routes(), connect, false)
+      assert.equal(localAlt.choice.choiceId, claude(source).choiceId)
+      assert.deepEqual(localAlt.exhausted, [choice(source, 'codex')])
+      // Exhausted 0% must NEVER redirect to a peer whose allowance is unknown or also 0%.
+      await writeMonitorOnly(source, 0, 'ws-200', 10, true)
+      await writeMonitorOnly(destination, 0, 'ws-500', 40, true)
+      await assert.rejects(
+        planTicketLaunch(fresh, codexProposal, local, await routes(), connect, false),
+        /exhausted/,
+      )
+      await prisma.executor.update({ where: { id: destination.machineId }, data: {
+        monitorObservedAt: new Date(),
+        monitorCiphertext: encryptExecutorCommandJson('dev-fixture', {
+          capturedAt: new Date().toISOString(), cpu: 5, memoryUsedBytes: 2 ** 30, memoryTotalBytes: 16 * 2 ** 30,
+          cores: 8, os: 'windows', processor: 'fixture', gpu: null, history: [], processes: [],
+          diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 20, subscriptions: [],
+        }),
+      } })
+      await assert.rejects(
+        planTicketLaunch(fresh, codexProposal, local, await routes(), connect, false),
+        /exhausted/,
+      )
+      await writeMonitorOnly(destination, 78, 'ws-500', 40, true)
       // A non-service-only peer whose monitor lease expired or whose dev T3 count is missing
       // must NEVER hijack a launch via prefer_available_computer (prevents stale slots_full traps).
       await prisma.executor.update({ where: { id: source.machineId }, data: { t3SessionsServiceOnly: false } })

@@ -2,7 +2,8 @@ import { readDevAgentCapacity, liveDevThreadStates } from '@nessie/executor-mana
 import { devT3Connection, devT3ChoiceId, DevT3Error } from '@nessie/mcp-manage'
 import { DevPlacementSchema } from '@nessie/schemas'
 import { ACCOUNT_UNKNOWN_MIN_PP, accountAdvantage, accountDecision, bestHostAllowance, effectiveAllowance,
-  monitorProvider, requireAccount, ticketAccountCapacity, type AccountReadings } from './dev-ticket-accounts.js'
+  monitorProvider, requireAccount, ticketAccountCapacity, type AccountReadings,
+  type EffectiveAllowance } from './dev-ticket-accounts.js'
 import { matchingProjects, providersFor, routeExpectedRepository, verifyChoice, type Choice, type EquivalentAccount,
   type StartArgs, type TicketWorkspace } from './dev-ticket-workspace.js'
 import type { RunContext } from './execute/types.js'
@@ -106,6 +107,111 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
     throw new Error('A pinned account cannot have fallback choices.')
   }
   const choices: Choice[] = [input.modelSelection, ...input.alternatives]
+  const exhaustedPeerCandidates: Array<{
+    choice: Choice
+    driver: string
+    chosenAllowance: EffectiveAllowance
+    now: number
+  }> = []
+  type PeerMatch = {
+    peer: typeof chosen
+    t3ProjectId: string
+    replacement: Choice
+    exactBetterAccount: boolean
+    remaining: number
+  }
+  const findBetterPeer = async (
+    choice: Choice,
+    driver: string,
+    chosenAllowance: EffectiveAllowance | undefined,
+    now: number,
+    requireBetterAccount = false,
+  ): Promise<PeerMatch | undefined> => {
+    const chosenSaturated = pressure(chosen.machine) >= 2
+    const rankedPeers = (choice.pinAccount || recovering ? [] : peers)
+      .filter(peer => peerCapacityMeasured(peer.machine))
+      .map(peer => {
+        const peerAllowance = bestHostAllowance(driver, peer.usage, peer.other.quotaSources, readings, now)
+        const betterAccount = accountAdvantage(chosenAllowance, peerAllowance)
+        const betterLoad = !requireBetterAccount && placementOrder(peer, chosen) < 0
+        return { peer, betterAccount, betterLoad, peerRemaining: peerAllowance?.remainingPercent ?? -1 }
+      })
+      .filter(item => item.betterAccount || item.betterLoad)
+      .sort((a, b) => Number(b.betterAccount) - Number(a.betterAccount)
+        || (a.betterAccount && b.betterAccount ? b.peerRemaining - a.peerRemaining : 0)
+        || placementOrder(a.peer, b.peer))
+    let bestPeerMatch: PeerMatch | undefined
+    for (const { peer, betterLoad } of rankedPeers) {
+      const { other, auth } = peer
+      const client = await connect(prisma, mcpSecrets.resolver, route.organizationId, auth.env.instanceId,
+        auth.triggerId).catch(() => null)
+      if (!client) continue
+      let projects: TicketWorkspace[]
+      let capabilities: Awaited<ReturnType<typeof client.client.capabilities>>
+      try {
+        const ids = other.isolation === 'stock'
+          ? (await client.client.projects(routeExpectedRepository(other)))
+            .filter(project => !project.repositoryMismatch).map(project => project.id) : []
+        projects = await matchingProjects(other, client.client, ids)
+        capabilities = await client.client.capabilities()
+      } catch (error) {
+        if (ctx.signal?.aborted || !(error instanceof DevT3Error)) throw error
+        continue
+      }
+      const peerHostDriverCount = capabilities.providers.filter(p => p?.driverKind === driver).length
+      const peerSingle = peerHostDriverCount === 1
+      for (const project of projects) {
+        for (const instance of providersFor(project, capabilities)) {
+          if (limited(project, driver, instance, peer.usage, peerSingle, now)) continue
+          const replacement: Choice = { ...choice, choiceId: devT3ChoiceId({ ...other, encryption }, instance) }
+          const available = await verifyChoice(project, client.client, { ...input, environmentId: other.environmentId,
+            t3ProjectId: project.t3ProjectId }, replacement, encryption, (accounts, hostDriverCount) => requireAccount(
+            accountDecision(accounts, peer.usage, a =>
+              limited(project, a.driver, a.instance, peer.usage, hostDriverCount === 1, now),
+              now, project.quotaSources, readings, hostDriverCount),
+          )).catch(() => null)
+          if (available?.driver !== driver) continue
+          const exactPeer = effectiveAllowance(driver, instance, peer.usage, project.quotaSources,
+            readings, now, peerSingle)
+          const exactBetterAccount = accountAdvantage(chosenAllowance, exactPeer)
+          if (!exactBetterAccount) {
+            if (requireBetterAccount || !betterLoad) continue
+            const protectAllowance = !chosenSaturated
+            const worseThanChosen = accountAdvantage(exactPeer, chosenAllowance)
+            const tooLowForUnknown = !chosenAllowance && exactPeer !== undefined
+              && exactPeer.remainingPercent < ACCOUNT_UNKNOWN_MIN_PP
+            if (protectAllowance && (worseThanChosen || tooLowForUnknown)) continue
+          }
+          const candidate: PeerMatch = {
+            peer,
+            t3ProjectId: project.t3ProjectId,
+            replacement,
+            exactBetterAccount,
+            remaining: exactPeer?.remainingPercent ?? -1,
+          }
+          const better = !bestPeerMatch
+            || Number(candidate.exactBetterAccount) > Number(bestPeerMatch.exactBetterAccount)
+            || (candidate.exactBetterAccount === bestPeerMatch.exactBetterAccount && (
+              candidate.exactBetterAccount
+                ? candidate.remaining > bestPeerMatch.remaining
+                  || (candidate.remaining === bestPeerMatch.remaining
+                    && placementOrder(candidate.peer, bestPeerMatch.peer) < 0)
+                : placementOrder(candidate.peer, bestPeerMatch.peer) < 0
+            ))
+          if (better) bestPeerMatch = candidate
+        }
+      }
+    }
+    return bestPeerMatch
+  }
+  const suggestPeer = (peerMatch: PeerMatch): never => {
+    throw new Error(JSON.stringify({
+      reason: 'prefer_available_computer',
+      environmentId: peerMatch.peer.other.environmentId,
+      t3ProjectId: peerMatch.t3ProjectId,
+      modelSelection: peerMatch.replacement,
+    }))
+  }
   for (const [index, requested] of choices.entries()) {
     if (spent.has(requested.choiceId)) continue
     ctx.signal?.throwIfAborted()
@@ -137,104 +243,24 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       exclusions.models.includes(checked.modelSelection.model))) continue
     const now = Date.now()
     const chosenSingle = checked.hostDriverCount === 1
-    if (!recovering && limited(route, checked.driver, checked.modelSelection.instanceId, chosen.usage,
-      chosenSingle, now)) {
-      spent.add(choice.choiceId)
-      continue
-    }
     const chosenAllowance = effectiveAllowance(checked.driver, checked.modelSelection.instanceId, chosen.usage,
       route.quotaSources, readings, now, chosenSingle)
-    const chosenSaturated = pressure(chosen.machine) >= 2
-    const rankedPeers = (choice.pinAccount || recovering ? [] : peers)
-      .filter(peer => peerCapacityMeasured(peer.machine))
-      .map(peer => {
-        const peerAllowance = bestHostAllowance(checked.driver, peer.usage, peer.other.quotaSources, readings, now)
-        const betterAccount = accountAdvantage(chosenAllowance, peerAllowance)
-        const betterLoad = placementOrder(peer, chosen) < 0
-        return { peer, betterAccount, betterLoad, peerRemaining: peerAllowance?.remainingPercent ?? -1 }
-      })
-      .filter(item => item.betterAccount || item.betterLoad)
-      .sort((a, b) => Number(b.betterAccount) - Number(a.betterAccount)
-        || (a.betterAccount && b.betterAccount ? b.peerRemaining - a.peerRemaining : 0)
-        || placementOrder(a.peer, b.peer))
-    type PeerMatch = {
-      peer: typeof chosen
-      t3ProjectId: string
-      replacement: Choice
-      exactBetterAccount: boolean
-      remaining: number
-    }
-    let bestPeerMatch: PeerMatch | undefined
-    for (const { peer, betterLoad } of rankedPeers) {
-      const { other, auth } = peer
-      const client = await connect(prisma, mcpSecrets.resolver, route.organizationId, auth.env.instanceId,
-        auth.triggerId).catch(() => null)
-      if (!client) continue
-      let projects: TicketWorkspace[]
-      let capabilities: Awaited<ReturnType<typeof client.client.capabilities>>
-      try {
-        const ids = other.isolation === 'stock'
-          ? (await client.client.projects(routeExpectedRepository(other)))
-            .filter(project => !project.repositoryMismatch).map(project => project.id) : []
-        projects = await matchingProjects(other, client.client, ids)
-        capabilities = await client.client.capabilities()
-      } catch (error) {
-        if (ctx.signal?.aborted || !(error instanceof DevT3Error)) throw error
-        continue
+    if (!recovering && chosenAllowance?.remainingPercent === 0) {
+      spent.add(choice.choiceId)
+      if (!choice.pinAccount && !workflowReview && !input.workUnitId) {
+        exhaustedPeerCandidates.push({ choice, driver: checked.driver, chosenAllowance, now })
       }
-      const peerHostDriverCount = capabilities.providers.filter(p => p?.driverKind === checked.driver).length
-      const peerSingle = peerHostDriverCount === 1
-      for (const project of projects) {
-        for (const instance of providersFor(project, capabilities)) {
-          if (limited(project, checked.driver, instance, peer.usage, peerSingle, now)) continue
-          const replacement: Choice = { ...choice, choiceId: devT3ChoiceId({ ...other, encryption }, instance) }
-          const available = await verifyChoice(project, client.client, { ...input, environmentId: other.environmentId,
-            t3ProjectId: project.t3ProjectId }, replacement, encryption, (accounts, hostDriverCount) => requireAccount(
-            accountDecision(accounts, peer.usage, a =>
-              limited(project, a.driver, a.instance, peer.usage, hostDriverCount === 1, now),
-              now, project.quotaSources, readings, hostDriverCount),
-          )).catch(() => null)
-          if (available?.driver !== checked.driver) continue
-          const exactPeer = effectiveAllowance(checked.driver, instance, peer.usage, project.quotaSources,
-            readings, now, peerSingle)
-          const exactBetterAccount = accountAdvantage(chosenAllowance, exactPeer)
-          if (!exactBetterAccount) {
-            if (!betterLoad) continue
-            const protectAllowance = !chosenSaturated
-            const worseThanChosen = accountAdvantage(exactPeer, chosenAllowance)
-            const tooLowForUnknown = !chosenAllowance && exactPeer !== undefined
-              && exactPeer.remainingPercent < ACCOUNT_UNKNOWN_MIN_PP
-            if (protectAllowance && (worseThanChosen || tooLowForUnknown)) continue
-          }
-          const candidate: PeerMatch = {
-            peer,
-            t3ProjectId: project.t3ProjectId,
-            replacement,
-            exactBetterAccount,
-            remaining: exactPeer?.remainingPercent ?? -1,
-          }
-          const better = !bestPeerMatch
-            || Number(candidate.exactBetterAccount) > Number(bestPeerMatch.exactBetterAccount)
-            || (candidate.exactBetterAccount === bestPeerMatch.exactBetterAccount && (
-              candidate.exactBetterAccount
-                ? candidate.remaining > bestPeerMatch.remaining
-                  || (candidate.remaining === bestPeerMatch.remaining
-                    && placementOrder(candidate.peer, bestPeerMatch.peer) < 0)
-                : placementOrder(candidate.peer, bestPeerMatch.peer) < 0
-            ))
-          if (better) bestPeerMatch = candidate
-        }
-      }
+      continue
     }
-    if (bestPeerMatch) {
-      throw new Error(JSON.stringify({
-        reason: 'prefer_available_computer',
-        environmentId: bestPeerMatch.peer.other.environmentId,
-        t3ProjectId: bestPeerMatch.t3ProjectId,
-        modelSelection: bestPeerMatch.replacement,
-      }))
-    }
+    const bestPeerMatch = await findBetterPeer(choice, checked.driver, chosenAllowance, now)
+    if (bestPeerMatch) suggestPeer(bestPeerMatch)
     return { ...remote, checked, choice, exhausted: [...spent] }
+  }
+  for (const candidate of exhaustedPeerCandidates) {
+    ctx.signal?.throwIfAborted()
+    const peerMatch = await findBetterPeer(
+      candidate.choice, candidate.driver, candidate.chosenAllowance, candidate.now, true)
+    if (peerMatch) suggestPeer(peerMatch)
   }
   throw new Error('All approved provider choices for this cycle are exhausted.')
 }
