@@ -62,8 +62,9 @@ client, while falling back to `t3_project_read` for matching, missing, or unfami
 bounded concurrency so full `t3RemoteMatches` verification still applies). Peer import scans run
 with bounded concurrency and stay fail-closed when any eligible sibling Computer cannot be fully
 verified; `dev_thread_read({ imports: true })` surfaces scoped `unavailableSources`
-(`{ environmentId, machineId, reason }`) and names the blocking environment(s) in `notice` without
-leaking raw upstream errors, secrets, or foreign repository metadata.
+(`{ environmentId, machineId, reason }`, omitting IDs as `null` for `access_unavailable` peers the
+agent cannot access) and names the blocking environment(s) in `notice` without leaking raw upstream
+errors, secrets, or foreign repository metadata.
 
 A session whose latest run was cancelled before starting (`status: 'cancelled'`,
 `startedAt: null`, `activeRunId: null`, unique latest run entry, and no active or queued runs) is

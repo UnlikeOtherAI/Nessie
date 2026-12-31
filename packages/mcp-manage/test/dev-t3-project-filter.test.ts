@@ -9,6 +9,10 @@ test('canonicalRepositoryMismatch only excludes well-formed different host/owner
   assert.equal(canonicalRepositoryMismatch('GitHub.com/UnlikeOtherAI/ERP.git', erp), false)
   assert.equal(canonicalRepositoryMismatch('github.com/unlikeotherai/kelpie', erp), true)
   assert.equal(canonicalRepositoryMismatch('forge.example.com/unlikeotherai/erp', erp), true)
+  // Approved Forgejo hosts may carry an explicit port that T3 strips from canonicalKey.
+  const ported = { host: 'forge.example.com:3000', owner: 'Demo', repository: 'App' }
+  assert.equal(canonicalRepositoryMismatch('forge.example.com/demo/app', ported), false)
+  assert.equal(canonicalRepositoryMismatch('forge.example.com/demo/other', ported), true)
   // Missing, null or non-canonical keys fail open so callers verify via t3_project_read.
   assert.equal(canonicalRepositoryMismatch(null, erp), false)
   assert.equal(canonicalRepositoryMismatch(undefined, erp), false)

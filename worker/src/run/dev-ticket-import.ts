@@ -70,7 +70,7 @@ export type ImportSourceUnavailableReason =
   | 'candidate_unverified'
   | 'scan_failed'
 export type UnavailableImportSource = {
-  environmentId: string
+  environmentId: string | null
   machineId: string | null
   reason: ImportSourceUnavailableReason
 }
@@ -182,8 +182,10 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
     try {
       const access = await importScanAuthority(db, deps, env)
       if (!access.ok) {
+        const exposeIds = access.reason !== 'access_unavailable'
         return { candidates: envCandidates, watchUpdates, incomplete: true,
-          unavailable: [{ environmentId: id, machineId, reason: access.reason }] }
+          unavailable: [{ environmentId: exposeIds ? id : null, machineId: exposeIds ? machineId : null,
+            reason: access.reason }] }
       }
       const remote = await connect(db, resolver, organizationId, instanceId, triggerId)
       const listed = await remote.client.projects(routeExpectedRepository(base))
@@ -263,7 +265,7 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
       else delete watch[update.scope]
     }
     for (const item of result.unavailable) {
-      const key = `${item.environmentId}:${item.reason}`
+      const key = `${item.environmentId ?? 'inaccessible'}:${item.reason}`
       if (seenUnavailable.has(key) || unavailableSources.length >= MAX_UNAVAILABLE_SOURCES) continue
       seenUnavailable.add(key)
       unavailableSources.push(item)

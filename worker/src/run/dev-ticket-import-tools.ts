@@ -16,7 +16,8 @@ const retry = 'Verify Computer pairing, access and import history, then inspect 
 
 function unavailableNotice(sources: readonly UnavailableImportSource[]) {
   if (!sources.length) return retry
-  const shown = sources.slice(0, 3).map(s => `${s.environmentId} (${s.reason})`).join(', ')
+  const shown = sources.slice(0, 3)
+    .map(s => `${s.environmentId ?? 'an inaccessible sibling Computer'} (${s.reason})`).join(', ')
   const suffix = sources.length > 3 ? ` (+${sources.length - 3} more)` : ''
   return `Import verification was incomplete on ${shown}${suffix}. Verify that Computer's T3 Code connection, `
     + 'pairing or access, then inspect again. Do not launch another writer.'

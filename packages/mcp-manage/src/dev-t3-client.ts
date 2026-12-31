@@ -17,6 +17,8 @@ const position = z.number().int().nonnegative().safe()
 const runStatus = z.enum(['preparing', 'queued', 'starting', 'running', 'waiting',
   'completed', 'interrupted', 'failed', 'cancelled', 'rolled_back'])
 const threadStatus = z.union([runStatus, z.literal('idle')])
+// T3 sends full catalogues for some drivers. These are wire limits, not display limits.
+const wireString = z.string().min(1).max(8192)
 const project = z.object({ id, title: z.string().max(200) })
 const listedProject = project.extend({
   repositoryIdentity: z.object({ canonicalKey: wireString }).nullish().catch(null),
@@ -28,8 +30,6 @@ const stripListedProject = (
 ): ListedProject =>
   canonicalRepositoryMismatch(repositoryIdentity?.canonicalKey, expected)
     ? { ...item, repositoryMismatch: true } : item
-// T3 sends full catalogues for some drivers. These are wire limits, not display limits.
-const wireString = z.string().min(1).max(8192)
 const optionValue = z.union([wireString, z.boolean()])
 const modelOption = z.object({
   id: wireString, values: z.array(optionValue).max(1024), default: optionValue.optional(),
