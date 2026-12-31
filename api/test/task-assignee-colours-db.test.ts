@@ -98,10 +98,11 @@ dbTest('selected UOA teammates can be assigned after the directory cutover and d
         resolveHost: async () => ['93.184.216.34'],
         fetchImpl: async url => {
           assert.equal(url.pathname, `/org/organisations/${externalOrgId}/teams/${externalTeamId}/members`)
+          const asked = url.searchParams.get('subject_ids')?.split(',')
           return Response.json({ data: [
             { subject, displayName: 'Requester', orgRole: 'member', status: 'ACTIVE' },
             ...(active ? [{ subject: recipientSubject, displayName: 'Teammate', orgRole: 'member', status: 'ACTIVE' }] : []),
-          ] })
+          ].filter((person) => !asked || asked.includes(person.subject)) })
         },
       }
       const actor: AuthorizedActionContext = {
