@@ -25,7 +25,7 @@ export type QuestionAssessmentInput = {
   sessionState: string
   hasPullRequest: boolean
   hasPendingSend: boolean
-  retrying: boolean
+  willRetry: boolean
   classifier?: DecisionModelClient
   usage: ReturnType<typeof attributionFromActorContext>
 }
@@ -58,10 +58,10 @@ export async function assessTicketQuestion(args: QuestionAssessmentInput): Promi
     return { verdict, questionDigest }
   } catch (error) {
     console.warn('[worker.dev-thread] question classification failed', {
-      writerId: args.writerId, retrying: args.retrying, hasDigest: questionDigest !== null,
+      writerId: args.writerId, willRetry: args.willRetry, hasDigest: questionDigest !== null,
       errorName: error instanceof Error ? error.name : 'unknown',
     })
-    return args.retrying ? null : { verdict: 'unknown', questionDigest }
+    return args.willRetry ? null : { verdict: 'unknown', questionDigest }
   }
 }
 
@@ -113,7 +113,7 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
     const decision = await assessTicketQuestion({
       client, threadId, requestId, writerId: writer.id, sessionState: link.state,
       hasPullRequest: writer.prNumber !== null, hasPendingSend: writer.pendingTurn !== null,
-      retrying: !seen.get(requestId)?.leaseUntil, classifier, usage,
+      willRetry: !seen.get(requestId)?.leaseUntil, classifier, usage,
     })
     if (!decision) return
     await db.devTicketCoordination.updateMany({ where: {

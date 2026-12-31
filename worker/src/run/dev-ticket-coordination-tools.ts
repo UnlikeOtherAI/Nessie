@@ -45,7 +45,10 @@ type EngineeringQuestionCheck = {
   questionDigest: string | null
 }
 
-const isEligibleEngineeringQuestion = (item: EngineeringQuestionCheck, lastRunId: string | null) =>
+const isEligibleEngineeringQuestion = <T extends EngineeringQuestionCheck>(
+  item: T,
+  lastRunId: string | null,
+): item is T & { requestId: string; runId: string; questionDigest: string } =>
   item.kind === 'question'
   && Boolean(item.requestId)
   && Boolean(lastRunId)

@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { DevT3Client } from '@nessie/mcp-manage'
-import type { DecisionModelClient } from '@nessie/runtime'
 import { assessTicketQuestion, type QuestionAssessmentInput } from './dev-ticket-question-classifier.js'
 import { digest } from './dev-ticket-workspace.js'
 
@@ -22,10 +21,12 @@ const makeInput = (overrides: Partial<QuestionAssessmentInput> = {}): QuestionAs
   sessionState: 'waiting',
   hasPullRequest: true,
   hasPendingSend: false,
-  retrying: false,
+  willRetry: false,
   classifier: {
-    evaluate: async () => ({ decision: { choice: 'engineering', probabilities: { engineering: 0.96 } } }),
-  } as DecisionModelClient,
+    evaluate: async () => ({
+      decision: { type: 'choice', choice: 'engineering', probabilities: { engineering: 0.96 } },
+    }),
+  },
   usage: baseUsage,
   ...overrides,
 })
@@ -43,39 +44,39 @@ const captureWarnings = async <T>(fn: () => Promise<T>): Promise<{ result: T; wa
 
 test('assessTicketQuestion defers on first classifier failure and logs non-sensitive metadata', async () => {
   const { result, warnings } = await captureWarnings(() => assessTicketQuestion(makeInput({
-    retrying: true,
+    willRetry: true,
     classifier: { evaluate: async () => { throw new TypeError('Private question phrasing? timeout') } },
   })))
   assert.equal(result, null)
   assert.equal(warnings.length, 1)
   assert.deepEqual(warnings[0], ['[worker.dev-thread] question classification failed', {
-    writerId: 'writer-1', retrying: true, hasDigest: true, errorName: 'TypeError',
+    writerId: 'writer-1', willRetry: true, hasDigest: true, errorName: 'TypeError',
   }])
   assert.doesNotMatch(JSON.stringify(warnings), /Private question phrasing|timeout/)
 })
 
 test('assessTicketQuestion preserves verified questionDigest when classifier throws on retry', async () => {
   const { result, warnings } = await captureWarnings(() => assessTicketQuestion(makeInput({
-    retrying: false,
+    willRetry: false,
     classifier: { evaluate: async () => { throw new RangeError('classifier failed on Private question phrasing?') } },
   })))
   assert.deepEqual(result, { verdict: 'unknown', questionDigest: digest(sampleCard) })
   assert.equal(warnings.length, 1)
   assert.deepEqual(warnings[0], ['[worker.dev-thread] question classification failed', {
-    writerId: 'writer-1', retrying: false, hasDigest: true, errorName: 'RangeError',
+    writerId: 'writer-1', willRetry: false, hasDigest: true, errorName: 'RangeError',
   }])
   assert.doesNotMatch(JSON.stringify(warnings), /Private question phrasing|classifier failed/)
 })
 
 test('assessTicketQuestion returns null digest when readQuestion throws on retry', async () => {
   const { result, warnings } = await captureWarnings(() => assessTicketQuestion(makeInput({
-    retrying: false,
+    willRetry: false,
     client: { readQuestion: async () => { throw new Error('MCP error -32001: Request timed out') } },
   })))
   assert.deepEqual(result, { verdict: 'unknown', questionDigest: null })
   assert.equal(warnings.length, 1)
   assert.deepEqual(warnings[0], ['[worker.dev-thread] question classification failed', {
-    writerId: 'writer-1', retrying: false, hasDigest: false, errorName: 'Error',
+    writerId: 'writer-1', willRetry: false, hasDigest: false, errorName: 'Error',
   }])
   assert.doesNotMatch(JSON.stringify(warnings), /-32001|timed out/)
 })
@@ -86,7 +87,9 @@ test('assessTicketQuestion handles high confidence, low confidence, and initialA
 
   const low = await assessTicketQuestion(makeInput({
     classifier: {
-      evaluate: async () => ({ decision: { choice: 'engineering', probabilities: { engineering: 0.89 } } }),
+      evaluate: async () => ({
+        decision: { type: 'choice', choice: 'engineering', probabilities: { engineering: 0.89 } },
+      }),
     },
   }))
   assert.deepEqual(low, { verdict: 'unknown', questionDigest: digest(sampleCard) })
