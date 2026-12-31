@@ -54,6 +54,7 @@
         "Håll fingret på den nya widgeten, tryck på <strong>Redigera widget</strong> och välj din. Ändra storleken genom att hålla fingret på den och dra i hörnet."
       ],
       "after": [
+        "Säg vad ett tryck ska öppna: ett ärende, en tavla, en kanal, en kund eller ett nytt meddelande, mejl eller ärende. En widget kan ha flera ställen att trycka på; den lilla storleken på iPhone och iPad öppnar bara ett.",
         "En widget visar bara det du själv kan öppna i Nessie och kan inte ändra något.",
         "Dina widgetar följer med till dina andra iPhone- och iPad-enheter via iCloud. Öppna Nessie där en gång i samma team och lägg sedan till widgeten på den hemskärmen.",
         "iOS bestämmer när en widget uppdateras. Om du inte öppnar Nessie på en vecka eller mer kan en widget sluta uppdateras tills du gör det.",

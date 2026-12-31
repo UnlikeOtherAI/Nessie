@@ -54,6 +54,7 @@
         "Halten Sie das neue Widget gedrückt, tippen Sie auf <strong>Widget bearbeiten</strong> und wählen Sie Ihres. Um die Größe zu ändern, halten Sie es gedrückt und ziehen an der Ecke."
       ],
       "after": [
+        "Sagen Sie, was beim Antippen geöffnet wird: ein Ticket, ein Board, ein Kanal, ein Kunde oder eine neue Nachricht, E-Mail oder ein neues Ticket. Ein Widget kann mehrere Stellen zum Antippen haben; die kleine Größe auf iPhone und iPad öffnet nur eine.",
         "Ein Widget zeigt nur, was Sie in Nessie selbst öffnen können, und kann nichts verändern.",
         "Ihre Widgets folgen Ihnen über iCloud auf Ihre anderen iPhones und iPads. Öffnen Sie Nessie dort einmal im selben Team und legen Sie das Widget dann auf diesen Homescreen.",
         "iOS entscheidet, wann ein Widget aktualisiert wird. Wenn Sie Nessie eine Woche oder länger nicht öffnen, kann es sein, dass ein Widget erst danach wieder aktualisiert wird.",

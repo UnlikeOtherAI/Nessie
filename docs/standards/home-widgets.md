@@ -61,6 +61,19 @@ tries reads as the person before it uses them, paints through Ledger, and hands 
 schema. The person sees every version with their own values. Nothing is kept until they save. The app says which
 `platform` it is, because Android cannot count seconds on a Home Screen.
 
+## Taps
+
+A tap opens a page of Nessie in the widget's team, or an https address the data holds. The person says in the chat what
+it should be; without a word the designer links the widget to its data and each row to its item.
+
+- `packages/schemas/src/home-widget-places.ts` lists the pages and the screens that start something (new message, email,
+  ticket). It is in the designer's instructions, `taps.ts` refuses a link that is not on it, and a mobile test opens
+  every entry on iPhone, iPad and Android. **A new page worth a tap is added there.**
+- The schema itself stays lenient about the page, so a design kept for years still opens. An address the app no longer
+  has shows the app's own "not found" screen.
+- A tap changes nothing: a widget has no sign-in, and its key only reads. It opens the page where the person acts.
+- Small on an iPhone has one link for the whole widget (WidgetKit); every other size, and all of Android, has several.
+
 ## The iPhone extension
 
 It is the `live-progress` extension ([live progress](live-progress.md)), so there is no second App ID. The files in

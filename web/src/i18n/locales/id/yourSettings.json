@@ -54,6 +54,7 @@
         "Sentuh dan tahan widget baru, ketuk <strong>Edit Widget</strong>, lalu pilih milik Anda. Untuk mengubah ukurannya, sentuh dan tahan lalu seret sudutnya."
       ],
       "after": [
+        "Sebutkan apa yang dibuka saat diketuk: tiket, papan, saluran, klien, atau pesan, email, atau tiket baru. Satu widget bisa punya beberapa tempat untuk diketuk; ukuran kecil di iPhone dan iPad hanya membuka satu.",
         "Widget hanya menampilkan apa yang bisa Anda buka sendiri di Nessie, dan tidak dapat mengubah apa pun.",
         "Widget Anda ikut ke iPhone dan iPad Anda yang lain melalui iCloud. Buka Nessie di sana satu kali dalam tim yang sama, lalu tambahkan widget ke layar utama itu.",
         "iOS menentukan kapan widget diperbarui. Jika Anda tidak membuka Nessie selama seminggu atau lebih, widget dapat berhenti diperbarui sampai Anda membukanya.",

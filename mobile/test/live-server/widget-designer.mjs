@@ -15,6 +15,11 @@ const list = (max, size) => ({ type: 'list', source: 'mine', max, spacing: 8,
 const face = children => ({ type: 'column', align: 'start', spacing: 8, padding: 16, grow: true, children })
 const count = size => text('{{mine.count}}', { size, weight: 'bold', font: 'rounded' })
 const spacer = { type: 'spacer' }
+const button = (name, label, link) => ({ type: 'row', spacing: 6, align: 'center', justify: 'center', grow: true,
+  height: 40, fill: '#FFFFFF2E', radius: 14, link,
+  children: [{ type: 'icon', name, size: 14 }, text(label, { size: 13, weight: 'semibold' })] })
+const buttons = { type: 'row', spacing: 8, children: [
+  button('square.and.pencil', 'Message', '/channels/new'), button('plus', 'Ticket', '/compose/ticket')] }
 
 const DESIGN = {
   version: 1, name: 'Tickets over the hills', description: 'Open tickets that are mine', ink: '#FFFFFF',
@@ -29,8 +34,8 @@ const DESIGN = {
     { title: 'Call the printer', path: '/projects' }] } },
   layouts: {
     small: face([head, spacer, count(44)]),
-    medium: face([head, list(3, 14)]),
-    large: face([head, count(52), list(7, 15), spacer]),
+    medium: face([head, list(1, 14), spacer, buttons]),
+    large: face([head, count(52), list(5, 15), spacer, buttons]),
   },
 }
 

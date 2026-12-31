@@ -54,6 +54,7 @@
         "Touch and hold the new widget, tap <strong>Edit Widget</strong> and choose yours. To resize it, touch and hold it and drag its corner."
       ],
       "after": [
+        "Say what a tap should open: a ticket, a board, a channel, a client, or a new message, email or ticket. A widget can have several places to tap; the small size on iPhone and iPad opens one.",
         "A widget shows only what you can open in Nessie yourself, and it can’t change anything.",
         "Your widgets follow you to your other iPhones and iPads through iCloud. Open Nessie there once in the same team, then add the widget to that Home Screen.",
         "iOS decides when a widget updates. If you don’t open Nessie for a week or more, a widget can stop updating until you do.",

@@ -8,6 +8,7 @@ import { readableAnswer } from '../src/services/home-widgets/designer.js'
 import { homeWidgetTools } from '../src/services/home-widgets/reader.js'
 import { HOME_WIDGET_STARTER_LANGUAGES } from '../src/services/home-widgets/starter-words.js'
 import { homeWidgetStarters } from '../src/services/home-widgets/starters.js'
+import { homeWidgetTapProblems } from '../src/services/home-widgets/taps.js'
 import { fillHomeWidgetArguments, keepHomeWidgetValues } from '../src/services/home-widgets/values.js'
 
 const first = (): HomeWidgetDesign => structuredClone(homeWidgetStarters('en')[0]!.design)
@@ -57,6 +58,32 @@ test('a value the data does not give, a missing sample and a website link are re
   assert.match(problemsOf(linked), /A link is a Nessie path/)
   linked.link = '//example.com'
   assert.match(problemsOf(linked), /A link is a Nessie path/)
+})
+
+test('every tap of the starters opens a page of Nessie', () => {
+  for (const { key, design } of homeWidgetStarters('en')) {
+    assert.deepEqual(homeWidgetTapProblems(design, { readAt: '', sources: {} } as never), [], key)
+  }
+})
+
+test('a tap may open a page, start something, or follow the data, and one that opens nothing is said', () => {
+  const said = (link: string, path = '/calendar') => {
+    const design = first()
+    design.data = [{ id: 'work', tool: 'x', arguments: {}, rows: { at: 'events', columns: { path: 'path' }, max: 3 } }]
+    design.sample = { work: { rows: [{ path: '/calendar' }] } }
+    design.layouts.large = { type: 'column', children: [{ type: 'list', source: 'work', max: 3,
+      row: { type: 'row', link, children: [] } }] }
+    return homeWidgetTapProblems(design, { sources: { work: { rows: [{ path }] } } } as never).join('\n')
+  }
+  const project = '/projects/3f0c2a10-0000-4000-8000-000000000001'
+  for (const link of ['/compose/ticket', '/channels/new', `${project}/board`, `${project}/board?task={{row.path}}`,
+    '/channels/{{row.path}}', '{{row.path}}']) assert.equal(said(link), '', link)
+  assert.equal(said('{{row.path}}', 'https://meet.example.test/a'), '')
+  assert.match(said('/tickets'), /\/layouts\/large\/children\/0\/row: \/tickets is not a page/)
+  assert.match(said('/channels/unread'), /not a page/)
+  assert.match(said('/projects/<id>/board'), /not a page/)
+  assert.match(said('/compose/ticket?title=Hi'), /does not read title/)
+  assert.match(said('{{row.path}}', 'APP-42'), /"APP-42", which is no address/)
 })
 
 test('a drawing the phone cannot draw is refused with what to use instead', () => {

@@ -11,6 +11,7 @@ import { openEventStream, runToolRounds, streamModelTurn, writeSseEvent, type Ch
   type ChatUsageContext } from '../chat-tool-loop.js'
 import { reportDesignerEmptyAnswer, reportDesignerFailure } from '../designer.js'
 import { changeHomeWidgetDesign } from './design-changes.js'
+import { homeWidgetTapProblems } from './taps.js'
 import { HOME_WIDGET_DESIGNER_GUIDE, HOME_WIDGET_DESIGNER_TOOLS, homeWidgetDataList } from './designer-guide.js'
 import type { HomeWidgetReader } from './reader.js'
 import type { HomeWidgetClock } from './values.js'
@@ -60,7 +61,7 @@ export type HomeWidgetDesignerDeps = {
 
 /** What an Android Home Screen shows differently. It keeps a picture of the widget, not a running view. */
 const ANDROID_NOTE = 'This person has an Android phone. There relative and timer both show whole minutes, hours or days '
-  + 'and are renewed every few minutes; to say exactly when, use time. Links work in every size.'
+  + 'and are renewed every few minutes; to say exactly when, use time. Links work in every size, small too.'
 
 /**
  * The chat beside a widget (docs/standards/home-widgets.md): the designers'
@@ -103,6 +104,8 @@ export const streamHomeWidgetDesigner = async (
     // A read that is written wrong would never work; one the person has no access to, or that is down now, might.
     const wrong = Object.entries(problems).filter(([id]) => content.sources[id]?.error === 'changed')
     if (wrong.length) return `Not set. The data could not be read:\n${wrong.map(([id, why]) => `${id}: ${why}`).join('\n')}`
+    const taps = homeWidgetTapProblems(parsed.data, content)
+    if (taps.length) return `Not set. These taps would open nothing:\n${taps.join('\n')}`
     design = parsed.data
     changed = true
     writeSseEvent(reply, 'widget', { design, content } satisfies { design: HomeWidgetDesign; content: HomeWidgetContent })

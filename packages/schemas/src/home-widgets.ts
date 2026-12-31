@@ -198,13 +198,14 @@ const DesignShape = z.object({
 
 export type HomeWidgetDesign = z.infer<typeof DesignShape>
 
-const childrenOf = (node: HomeWidgetNode): HomeWidgetNode[] => {
+/** The parts directly inside a part. */
+export const homeWidgetNodeParts = (node: HomeWidgetNode): HomeWidgetNode[] => {
   if (node.type === 'row' || node.type === 'column' || node.type === 'layer') return node.children
   if (node.type === 'list') return node.empty ? [node.row, node.empty] : [node.row]
   return []
 }
 const measure = (node: HomeWidgetNode): { nodes: number; depth: number } => {
-  const parts = childrenOf(node).map(measure)
+  const parts = homeWidgetNodeParts(node).map(measure)
   return { nodes: 1 + parts.reduce((sum, part) => sum + part.nodes, 0),
     depth: 1 + Math.max(0, ...parts.map(part => part.depth)) }
 }
@@ -251,7 +252,7 @@ const references = (node: HomeWidgetNode, inRow: boolean, path: string,
 
 const drawings = (design: HomeWidgetDesign): string[] => {
   const inside = (node: HomeWidgetNode): string[] =>
-    [...(node.type === 'drawing' ? [node.svg] : []), ...childrenOf(node).flatMap(inside)]
+    [...(node.type === 'drawing' ? [node.svg] : []), ...homeWidgetNodeParts(node).flatMap(inside)]
   return [...(design.background.layers ?? []).flatMap(layer => layer.type === 'drawing' ? [layer.svg] : []),
     ...HOME_WIDGET_SIZES.flatMap(size => design.layouts[size] ? inside(design.layouts[size]) : [])]
 }
@@ -287,7 +288,7 @@ export const HomeWidgetDesignSchema = DesignShape.superRefine((design, context) 
         issue(`${node.source} has no column ${node.column}.`, path.split('.'))
       }
     }
-    childrenOf(node).forEach((child, index) => listed(child, `${path}.${index}`))
+    homeWidgetNodeParts(node).forEach((child, index) => listed(child, `${path}.${index}`))
   }
   for (const size of HOME_WIDGET_SIZES) {
     const layout = design.layouts[size]

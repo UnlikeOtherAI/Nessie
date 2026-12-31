@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Choose what a tap on your widget opens",
+  "changes": [
+    "Tell the widget designer where a tap should lead: a ticket, a board, a channel, a client, or a new message, email or ticket.",
+    "Medium and large widgets can have several places to tap. A small one opens one place."
+  ]
+}

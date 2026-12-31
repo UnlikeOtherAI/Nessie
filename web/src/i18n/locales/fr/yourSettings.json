@@ -54,6 +54,7 @@
         "Maintenez le doigt sur le nouveau widget, touchez <strong>Modifier le widget</strong> et choisissez le vôtre. Pour changer sa taille, maintenez le doigt dessus et faites glisser son coin."
       ],
       "after": [
+        "Dites ce qu’un toucher doit ouvrir : un ticket, un tableau, un canal, un client, ou un nouveau message, e-mail ou ticket. Un widget peut avoir plusieurs zones à toucher ; la petite taille sur iPhone et iPad n’en ouvre qu’une.",
         "Un widget montre uniquement ce que vous pouvez ouvrir vous-même dans Nessie, et il ne peut rien modifier.",
         "Vos widgets vous suivent sur vos autres iPhone et iPad grâce à iCloud. Ouvrez-y Nessie une fois dans la même équipe, puis ajoutez le widget à cet écran d’accueil.",
         "iOS décide quand un widget se met à jour. Si vous n’ouvrez pas Nessie pendant une semaine ou plus, un widget peut cesser de se mettre à jour jusqu’à ce que vous le fassiez.",
