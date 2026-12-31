@@ -1,4 +1,6 @@
-import { learningMetadataOf, markRecallApplied, markRecallsReferenced, type ThoughtDisclosureLineage } from '@nessie/memory'
+import {
+  learningMetadataOf, lockRecallApply, markRecallApplied, markRecallsReferenced, type ThoughtDisclosureLineage,
+} from '@nessie/memory'
 import { attributionFromActorContext, MEMORY_SAVE_KINDS, savesTicketComment, TICKET_RULE_HINT,
   type MemorySaveKind } from '@nessie/runtime'
 import { NESSIE_SUPPORT_REPORT_TOOL, redactDetectedSecrets } from '@nessie/schemas'
@@ -115,14 +117,17 @@ export const runMemorySearchTool = async (
   if (recallIds.length > 0) await markRecallsReferenced(recallIds, run.run.id, capture.pool).catch(() => 0)
   // Plain results contain body text, so they need the same outcome receipt as
   // memory_read. An index is referenced here and applied when its body is opened.
-  const bodies = memories.filter(memory => !learningMetadataOf(memory.metadata) && !isInstalledProcedure(memory))
-  if (bodies.length) {
+  const bodyIds = [...new Set(
+    memories.filter(memory => !learningMetadataOf(memory.metadata) && !isInstalledProcedure(memory)).map(m => m.id),
+  )].sort()
+  if (bodyIds.length) {
     const db = await capture.pool.connect()
     try {
       await db.query('BEGIN')
-      for (const memory of bodies) {
+      for (const thoughtId of bodyIds) {
+        await lockRecallApply({ organizationId: run.channel.organizationId, runId: run.run.id, thoughtId }, db)
         const applied = await markRecallApplied({ organizationId: run.channel.organizationId,
-          runId: run.run.id, thoughtId: memory.id, channelId: run.channel.id,
+          runId: run.run.id, thoughtId, channelId: run.channel.id,
           requesterUserId: asker?.userId ?? null }, db)
         if (!applied) throw new Error('A memory was withdrawn before the search result could be read.')
       }

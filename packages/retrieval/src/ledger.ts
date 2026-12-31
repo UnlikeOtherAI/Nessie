@@ -228,10 +228,17 @@ const markRecallLedgerFlag = async (
 
   const ledger = validateLedgerDefinition(definition)
   const result = await db.query(
-    `UPDATE ${ledger.tableName}
+    `WITH locked AS MATERIALIZED (
+       SELECT id FROM ${ledger.tableName}
+       WHERE id = ANY($1::uuid[])
+         AND run_id IS NOT DISTINCT FROM $2::uuid
+       ORDER BY ${ledger.contentIdColumn}, id
+       FOR NO KEY UPDATE
+     )
+     UPDATE ${ledger.tableName} r
      SET ${flagColumn} = true
-     WHERE id = ANY($1::uuid[])
-       AND run_id IS NOT DISTINCT FROM $2::uuid`,
+     FROM locked
+     WHERE r.id = locked.id`,
     [recallIds, runId],
   )
 

@@ -247,68 +247,127 @@ export type MarkRecallAppliedInput = {
   sessionId?: string | null
 }
 
+const APPLIED_ONCE_INDEX = 'thought_recalls_run_applied_once_idx'
+const APPLIED_ONCE_DETAIL = 'Key (run_id, thought_id)='
+
+const isAppliedOnceConflict = (error: unknown): boolean => {
+  if (!error || typeof error !== 'object') return false
+  const pg = error as { code?: unknown; constraint?: unknown; meta?: { code?: unknown; message?: unknown } }
+  if (pg.code === '23505' && pg.constraint === APPLIED_ONCE_INDEX) return true
+  return pg.code === 'P2010' && pg.meta?.code === '23505' && typeof pg.meta.message === 'string'
+    && (pg.meta.message.includes(APPLIED_ONCE_INDEX) || pg.meta.message.includes(APPLIED_ONCE_DETAIL))
+}
+
+const readAppliedRecall = async (
+  input: Pick<MarkRecallAppliedInput, 'organizationId' | 'runId' | 'thoughtId'>,
+  db: RecallLedgerDb,
+): Promise<{ fresh: false; recallId: string } | null> => {
+  const { rows } = await db.query(
+    `SELECT tr.id::text AS id
+     FROM thought_recalls tr
+     JOIN thoughts t ON t.id = tr.thought_id
+     WHERE tr.run_id = $1::uuid AND tr.thought_id = $2::uuid
+       AND tr.applied_at IS NOT NULL
+       AND t.organization_id = $3::uuid AND t.deleted_at IS NULL
+     LIMIT 1`,
+    [input.runId, input.thoughtId, input.organizationId],
+  )
+  const row = (rows as { id: string }[])[0]
+  return row ? { fresh: false, recallId: row.id } : null
+}
+
+/**
+ * Serialises concurrent apply writes for one `(organization, run, thought)`
+ * inside an active transaction, preventing READ COMMITTED false misses and
+ * unique-index collisions across parallel tool calls (`memory_search`,
+ * `memory_read`, `recordKeptMemories`). Every caller that can overlap a
+ * transactional apply must take this lock; multi-thought batches sort by
+ * `thoughtId` first.
+ */
+export const lockRecallApply = async (
+  input: Pick<MarkRecallAppliedInput, 'organizationId' | 'runId' | 'thoughtId'>,
+  db: RecallLedgerDb,
+): Promise<void> => {
+  await db.query(
+    'SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))',
+    [`thought-recall-apply:${input.organizationId}:${input.runId}:${input.thoughtId}`],
+  )
+}
+
 /**
  * The run used this memory — read it whole (`memory_read`) or cited it — once
  * per (run, thought). Marks the run's newest recall row of it, or records one
  * when the run reached the memory without a recall, and bumps
  * `thoughts.applied_count` in the same statement. Returns the row's id, with
- * `fresh: false` when the run had already applied it; null when the thought
- * is not the organisation's, is gone, or a concurrent call is applying it.
+ * `fresh: false` when the run had already applied it (including concurrently);
+ * null only when the thought is not the organisation's or is gone.
  */
 export const markRecallApplied = async (
   input: MarkRecallAppliedInput,
   db: RecallLedgerDb,
 ): Promise<{ fresh: boolean; recallId: string } | null> => {
-  const { rows } = await db.query(
-    `WITH live AS (
-       SELECT id FROM thoughts WHERE id = $2::uuid AND organization_id = $3::uuid AND deleted_at IS NULL
-     ),
-     existing AS (
-       SELECT id FROM thought_recalls
-       WHERE run_id = $1::uuid AND thought_id = $2::uuid AND applied_at IS NOT NULL
-         AND EXISTS (SELECT 1 FROM live)
-     ),
-     target AS (
-       SELECT tr.id FROM thought_recalls tr
-       WHERE tr.run_id = $1::uuid AND tr.thought_id = $2::uuid
-         AND EXISTS (SELECT 1 FROM live) AND NOT EXISTS (SELECT 1 FROM existing)
-       ORDER BY tr.created_at DESC, tr.id DESC
-       LIMIT 1
-     ),
-     marked AS (
-       UPDATE thought_recalls tr
-       SET applied_at = now(), remember_revision_id = $4, remember_bundle_hash = $5
-       FROM target WHERE tr.id = target.id AND tr.applied_at IS NULL
-       RETURNING tr.id
-     ),
-     inserted AS (
-       INSERT INTO thought_recalls (
-         id, thought_id, run_id, requester_user_id, session_id, channel_id,
-         query_text, rank_position, retrieval_mode, applied_at, remember_revision_id, remember_bundle_hash
+  try {
+    const { rows } = await db.query(
+      `WITH live AS (
+         SELECT id FROM thoughts WHERE id = $2::uuid AND organization_id = $3::uuid AND deleted_at IS NULL
+       ),
+       existing AS (
+         SELECT id FROM thought_recalls
+         WHERE run_id = $1::uuid AND thought_id = $2::uuid AND applied_at IS NOT NULL
+           AND EXISTS (SELECT 1 FROM live)
+       ),
+       target AS (
+         SELECT tr.id FROM thought_recalls tr
+         WHERE tr.run_id = $1::uuid AND tr.thought_id = $2::uuid
+           AND EXISTS (SELECT 1 FROM live) AND NOT EXISTS (SELECT 1 FROM existing)
+         ORDER BY tr.created_at DESC, tr.id DESC
+         LIMIT 1
+       ),
+       marked AS (
+         UPDATE thought_recalls tr
+         SET applied_at = now(), remember_revision_id = $4, remember_bundle_hash = $5
+         FROM target WHERE tr.id = target.id AND tr.applied_at IS NULL
+         RETURNING tr.id
+       ),
+       inserted AS (
+         INSERT INTO thought_recalls (
+           id, thought_id, run_id, requester_user_id, session_id, channel_id,
+           query_text, rank_position, retrieval_mode, applied_at, remember_revision_id, remember_bundle_hash
+         )
+         SELECT gen_random_uuid(), live.id, $1::uuid, $6::uuid, $7, $8::uuid, '', 0, 'read', now(), $4, $5
+         FROM live
+         WHERE NOT EXISTS (SELECT 1 FROM existing) AND NOT EXISTS (SELECT 1 FROM target)
+         ON CONFLICT DO NOTHING
+         RETURNING id
+       ),
+       fresh AS (SELECT id FROM marked UNION ALL SELECT id FROM inserted),
+       bumped AS (
+         UPDATE thoughts SET applied_count = applied_count + 1
+         WHERE id = $2::uuid AND EXISTS (SELECT 1 FROM fresh)
+         RETURNING id
        )
-       SELECT gen_random_uuid(), live.id, $1::uuid, $6::uuid, $7, $8::uuid, '', 0, 'read', now(), $4, $5
-       FROM live
-       WHERE NOT EXISTS (SELECT 1 FROM existing) AND NOT EXISTS (SELECT 1 FROM target)
-       ON CONFLICT DO NOTHING
-       RETURNING id
-     ),
-     fresh AS (SELECT id FROM marked UNION ALL SELECT id FROM inserted),
-     bumped AS (
-       UPDATE thoughts SET applied_count = applied_count + 1
-       WHERE id = $2::uuid AND EXISTS (SELECT 1 FROM fresh)
-       RETURNING id
-     )
-     SELECT id::text AS id, true AS fresh FROM fresh
-     UNION ALL
-     SELECT id::text AS id, false AS fresh FROM existing`,
-    [
-      input.runId, input.thoughtId, input.organizationId,
-      input.learned?.revisionId ?? null, input.learned?.bundleHash ?? null,
-      input.requesterUserId ?? null, input.sessionId ?? null, input.channelId ?? null,
-    ],
-  )
-  const row = (rows as { fresh: boolean; id: string }[])[0]
-  return row ? { fresh: row.fresh, recallId: row.id } : null
+       SELECT id::text AS id, true AS fresh FROM fresh
+       UNION ALL
+       SELECT id::text AS id, false AS fresh FROM existing`,
+      [
+        input.runId, input.thoughtId, input.organizationId,
+        input.learned?.revisionId ?? null, input.learned?.bundleHash ?? null,
+        input.requesterUserId ?? null, input.sessionId ?? null, input.channelId ?? null,
+      ],
+    )
+    const row = (rows as { fresh: boolean; id: string }[])[0]
+    if (row) return { fresh: row.fresh, recallId: row.id }
+  } catch (error) {
+    if (!isAppliedOnceConflict(error)) throw error
+    try {
+      return await readAppliedRecall(input, db)
+    } catch {
+      // An unlocked caller racing a transactional apply can trigger 23505 inside
+      // that transaction, aborting it (25P02); rethrow the original conflict.
+      throw error
+    }
+  }
+  return readAppliedRecall(input, db)
 }
 
 export type RecordRecallOutcomeInput = {

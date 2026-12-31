@@ -3,11 +3,14 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import {
+  lockRecallApply,
   logRecalls,
   markRecallApplied,
   markRecallsInjected,
+  markRecallsReferenced,
   recallLedgerDbOf,
   recordRecallOutcome,
+  searchAndLogThoughtsInScopes,
 } from '@nessie/memory'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { Pool } from 'pg'
@@ -380,5 +383,103 @@ runDatabaseTest('a failed run fails only what it applied, reports it as the pers
     assert.deepEqual((episodes[0]!.metadata.episode as Record<string, unknown>).toolNames, ['kb_search', 'deploy_start'])
     assert.equal((episodes[0]!.metadata.episode as Record<string, unknown>).outcome, 'failed')
     assert.equal(episodes[0]!.metadata.team_shared, undefined)
+  })
+})
+
+runDatabaseTest('concurrent markRecallApplied calls resolve once without false withdrawn errors', async (t) => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const shared = await insertThought(pool, s, 'Shared unapplied recall row.')
+    const distinct = await insertThought(pool, s, 'Multiple unapplied recall rows.')
+    const direct = await insertThought(pool, s, 'No prior recall row.')
+    const withdrawn = await insertThought(pool, s, 'Retired memory.')
+    const runId = await makeRun(prisma, s)
+    await recall(pool, s, runId, [shared])
+    await recall(pool, s, runId, [distinct])
+    await recall(pool, s, runId, [distinct])
+    await pool.query('UPDATE thoughts SET deleted_at = now() WHERE id = $1', [withdrawn])
+
+    for (const thoughtId of [shared, distinct, direct]) {
+      const results = await Promise.all(Array.from({ length: 6 }, () =>
+        markRecallApplied({ organizationId: s.organizationId, runId, thoughtId }, pool)))
+      assert.ok(results.every((row) => row !== null), 'no concurrent caller may fail as withdrawn')
+      assert.equal(results.filter((row) => row?.fresh).length, 1)
+      assert.equal(new Set(results.map((row) => row?.recallId)).size, 1)
+      assert.equal((await counters(pool, thoughtId)).applied_count, 1)
+    }
+
+    // Overlapping search access bumps, reference flags, and apply batches stay deadlock-free.
+    const a = await insertThought(pool, s, 'Parallel search hit alpha zebra.')
+    const b = await insertThought(pool, s, 'Parallel search hit beta zebra.')
+    const loggedFirst = await recall(pool, s, runId, [a, b])
+    const loggedSecond = await recall(pool, s, runId, [b, a])
+    const applyBatch = async (ids: string[]) => {
+      const sorted = [...new Set(ids)].sort()
+      const client = await pool.connect()
+      try {
+        await client.query('BEGIN')
+        const out = []
+        for (const thoughtId of sorted) {
+          await lockRecallApply({ organizationId: s.organizationId, runId, thoughtId }, client)
+          const applied = await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId }, client)
+          assert.ok(applied)
+          out.push(applied)
+        }
+        await client.query('COMMIT')
+        return out
+      } catch (error) {
+        await client.query('ROLLBACK')
+        throw error
+      } finally {
+        client.release()
+      }
+    }
+    const scopes = {
+      organizationId: s.organizationId,
+      selectedTeamId: s.teamId,
+      teamId: s.teamId,
+      audienceTypes: ['channel' as const],
+      audienceIds: [s.roomId],
+      userId: s.personId,
+      runningAgentId: s.agentId,
+      runId,
+      channelId: s.roomId,
+      query: 'zebra',
+      limit: 10,
+    }
+    const applyViaPrisma = (thoughtId: string) => prisma.$transaction(async (tx) => {
+      const db = recallLedgerDbOf(tx)
+      const scope = { organizationId: s.organizationId, runId, thoughtId }
+      await lockRecallApply(scope, db)
+      return markRecallApplied(scope, db)
+    })
+    const searchConfig = { modelClient: {} as never, pool, lexicalOnly: true }
+    const [firstBatch, secondBatch, firstSearch, secondSearch] = await Promise.all([
+      applyBatch([a, b]),
+      applyBatch([b, a]),
+      searchAndLogThoughtsInScopes(scopes, searchConfig),
+      searchAndLogThoughtsInScopes(scopes, searchConfig),
+      markRecallsReferenced(loggedFirst.map((row) => row.id), runId, pool),
+      markRecallsReferenced(loggedSecond.map((row) => row.id), runId, pool),
+      applyViaPrisma(a),
+      applyViaPrisma(b),
+    ])
+    assert.equal(firstBatch.length, 2)
+    assert.equal(secondBatch.length, 2)
+    assert.deepEqual(firstSearch.map((row) => row.id).sort(), [a, b].sort())
+    assert.deepEqual(secondSearch.map((row) => row.id).sort(), [a, b].sort())
+    assert.equal((await counters(pool, a)).applied_count, 1)
+    assert.equal((await counters(pool, b)).applied_count, 1)
+
+    // Autocommit Prisma callers racing without a transaction recover cleanly via P2010/fresh read.
+    const prismaRaced = await insertThought(pool, s, 'Autocommit Prisma apply race.')
+    await recall(pool, s, runId, [prismaRaced])
+    await recall(pool, s, runId, [prismaRaced])
+    const prismaResults = await Promise.all(Array.from({ length: 4 }, () =>
+      markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: prismaRaced }, recallLedgerDbOf(prisma))))
+    assert.ok(prismaResults.every((row) => row !== null))
+    assert.equal(prismaResults.filter((row) => row?.fresh).length, 1)
+    assert.equal(new Set(prismaResults.map((row) => row?.recallId)).size, 1)
+    assert.equal((await counters(pool, prismaRaced)).applied_count, 1)
+    assert.equal(await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: withdrawn }, pool), null)
   })
 })
