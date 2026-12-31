@@ -219,7 +219,8 @@ test('kb_page_read documents uploaded-file controls and marks malformed section 
   assert.match(kbPageRead.description, /Agents cannot approve this release/)
   assert.match(kbPageRead.description, /pages with an uploaded file/)
   assert.match(kbPageRead.description, /To read an entire uploaded file/)
-  assert.match(kbPageRead.parameters.properties.action?.description ?? '', /Uploaded files only/)
+  const actionProp = kbPageRead.parameters.properties.action as { description?: string } | undefined
+  assert.match(actionProp?.description ?? '', /Uploaded files only/)
 
   const context = makeContext(buildFakePrisma())
   const fakeFile = { id: 'att-1' } as never
