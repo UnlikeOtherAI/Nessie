@@ -46,7 +46,8 @@ const whyUnsent = (error: unknown): { reason: MailDeliveryReason; retryable: boo
     }
     if (error.code !== 'PROVIDER_FAILED') return final('access_ended')
   }
-  const { status, retryable, needsReauthorization } = (error instanceof GmailDraftError ? error.cause ?? {} : error) as {
+  const cause = error instanceof GmailDraftError ? error.cause ?? {} : error
+  const { status, retryable, needsReauthorization } = cause as {
     status?: number; retryable?: boolean; needsReauthorization?: boolean
   }
   if (needsReauthorization === true || status === 401) return final('sign_in')

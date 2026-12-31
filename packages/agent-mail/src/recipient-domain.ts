@@ -78,7 +78,9 @@ export const undeliverableRecipientDomains = async (
   if (domains.length === 0) return []
   let timer: NodeJS.Timeout | undefined
   // One deadline for every name server and record of every domain; whatever is still open then refuses nothing.
-  const late = new Promise<null>((resolve) => { timer = setTimeout(() => resolve(null), input.withinMs ?? LOOKUPS_WITHIN_MS) })
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), input.withinMs ?? LOOKUPS_WITHIN_MS)
+  })
   try {
     const problems = await Promise.all(domains.map(async (domain) =>
       ({ domain, problem: await Promise.race([domainProblem(domain, input.dns), late]) })))

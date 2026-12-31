@@ -80,7 +80,8 @@ const heldDraft = async (context: MailboxContext, source: keyof typeof SOURCES) 
       return new Response(status === 202 ? null : JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
     }) as never })
   const person = { organizationId: actor.organizationId, userId: actor.userId, draftActionId: id }
-  const send = (now = START, holdMs = 15_000) => kind.send(prisma, { ...person, teamId: actor.teamId, holdMs }, depsAt(now))
+  const send = (now = START, holdMs = 15_000) =>
+    kind.send(prisma, { ...person, teamId: actor.teamId, holdMs }, depsAt(now))
   assert.equal((await send()).status, 'held')
   return {
     connectionId, id, provider, send,
@@ -97,7 +98,8 @@ const heldDraft = async (context: MailboxContext, source: keyof typeof SOURCES) 
       return [delivery.state, delivery.final, delivery.reason]
     },
     bell: async (userId = actor.userId, teamId: string | undefined = actor.teamId) =>
-      (await prisma.userAlert.findMany({ where: visibleUserAlertWhere({ organizationId: actor.organizationId, teamId, userId }),
+      (await prisma.userAlert.findMany({
+        where: visibleUserAlertWhere({ organizationId: actor.organizationId, teamId, userId }),
         orderBy: { createdAt: 'asc' } })).map(({ metadata }) => metadata),
   }
 }

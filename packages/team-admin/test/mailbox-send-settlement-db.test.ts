@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
 
 import type { PrismaClient } from '@prisma/client'
 import { MailDialError, SmtpError } from '@nessie/agent-mail'
@@ -105,7 +104,9 @@ dbTest('an email is not given up without its sender being told', async () => {
 dbTest('an email whose sender lost the mailbox is given back with the reason', async () => {
   await withMailbox(false, async (context) => {
     const email = await hold(context)
-    await context.prisma.mailboxConnection.update({ where: { id: context.connectionId }, data: { ownershipRevision: { increment: 1 } } })
+    await context.prisma.mailboxConnection.update({
+      where: { id: context.connectionId }, data: { ownershipRevision: { increment: 1 } },
+    })
     let left = 0
     const outcome = await dispatchHeldMailboxSend(context.prisma, email.actionId,
       { encryptionSecret: SECRET, now: () => email.due, sendMailbox: async () => { left += 1 } })

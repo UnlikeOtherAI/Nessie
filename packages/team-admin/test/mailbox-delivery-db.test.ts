@@ -36,7 +36,9 @@ dbTest('an accepted email leaves once, is filed once, and tells its sender when 
     // Two workers find it due at once: one of them sends it.
     const due = later(held.sendAfter!, 1)
     const deps = { encryptionSecret: SECRET, sendMailbox: sendMailbox as never, now: () => due }
-    const outcomes = (await Promise.all([sweepDueMailboxSends(prisma, deps), sweepDueMailboxSends(prisma, deps)])).flat()
+    const outcomes = (await Promise.all([
+      sweepDueMailboxSends(prisma, deps), sweepDueMailboxSends(prisma, deps),
+    ])).flat()
     assert.deepEqual(outcomes.map(({ status }) => status), ['sent'])
     assert.equal(left.length, 1)
     const sent = await read({ clientRequestId: key })
@@ -107,7 +109,8 @@ dbTest('an email its server refuses says why, in its status and in the sender’
         { eventKey: { startsWith: `mail-delivery:${held.actionId}` } },
         visibleUserAlertWhere({ organizationId: actor.organizationId, teamId: actor.teamId, userId: actor.userId }),
       ] } })
-      return { alerts: alerts.map(({ metadata }) => metadata as { outcome: string; recipient: string | null; reason: string | null }),
+      type Told = { outcome: string; recipient: string | null; reason: string | null }
+      return { alerts: alerts.map(({ metadata }) => metadata as Told),
         delivery, status: outcome?.status }
     }
     const refused = await attempt(new SmtpError('The mail server refused the message', 550, 'recipient', false,

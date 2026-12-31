@@ -52,7 +52,7 @@ export const mailReplyRecipients = (message: ReplyHeaders, ownAddress: string, m
 const MESSAGE_ID = /^[\x21-\x3b\x3d\x3f-\x7e]{1,900}$/u
 export const isMessageId = (value: string): boolean => MESSAGE_ID.test(value)
 
-/** The ids in a threading header, in their senders' spelling. Comments between them, and what no header can carry, are left out. */
+/** The ids in a threading header, as their senders spelled them, without comments and what no header can carry. */
 const messageIdsIn = (value: string | null | undefined): string[] => {
   if (!value) return []
   const bracketed = [...value.matchAll(/<([^<>]*)>/gu)].map((match) => match[1]!.trim())

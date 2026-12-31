@@ -16,7 +16,8 @@ export const mailDeliveryAlertVisibility = (input: UserAlertVisibilityInput): Pr
       OR: [{ ownerUserId: input.userId }, input.teamId ? { teamId: input.teamId } : { teamId: { not: null } }],
     } } },
     { commsConnection: { is: {
-      organizationId: input.organizationId, ownerUserId: input.userId, ...(input.teamId ? { teamId: input.teamId } : {}),
+      organizationId: input.organizationId, ownerUserId: input.userId,
+      ...(input.teamId ? { teamId: input.teamId } : {}),
     } } },
   ],
 })

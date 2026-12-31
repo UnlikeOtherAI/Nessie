@@ -55,7 +55,8 @@ const GmailDraftChatPreview = ({
   draftId: string
   onEdit: () => void
 }) => {
-  const { t } = useTranslation(['channels', 'mailConnections'])
+  const { t } = useTranslation('channels')
+  const { t: mailT } = useTranslation('mailConnections')
   const draft = useGmailDraft(draftId)
   const send = useSendGmailDraft()
   const [error, setError] = useState<string | null>(null)
@@ -77,7 +78,7 @@ const GmailDraftChatPreview = ({
                   id: draftId,
                 }).catch((cause: unknown) => {
                   const domains = undeliverableDomains(cause).join(', ')
-                  setError(domains ? t('mailConnections:compose.domainUnreachable', { domains })
+                  setError(domains ? mailT('compose.domainUnreachable', { domains })
                     : formErrorMessage(cause, t('child.mailDoorway.sendError')))
                 })
               }}

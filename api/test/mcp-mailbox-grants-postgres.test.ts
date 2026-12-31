@@ -272,7 +272,9 @@ dbTest('an account that has to sign in again keeps answering for its past sends,
   assert.deepEqual(await ids('known', true), [...both, f.shared.id].sort(), 'an inherited account answers alike')
 
   // The same generation rule as for every other use: a new sign-in needs a new approval.
-  await f.prisma.mailboxConnection.update({ where: { id: f.personal.id }, data: { ownershipRevision: { increment: 1 } } })
+  await f.prisma.mailboxConnection.update({
+    where: { id: f.personal.id }, data: { ownershipRevision: { increment: 1 } },
+  })
   assert.deepEqual(await ids('known'), [f.gmail.id])
   await f.prisma.commsConnection.update({ where: { id: f.gmail.id }, data: { status: 'disconnected' } })
   assert.deepEqual(await ids('known'), [])

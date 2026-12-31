@@ -25,10 +25,13 @@ const accountAddress = async (
   db: Db, source: MailDeliveryAlertMetadata['source'], connectionId: string,
 ): Promise<string | undefined> => source === 'mailbox'
   ? (await db.mailboxConnection.findUnique({ where: { id: connectionId }, select: { address: true } }))?.address
-  : (await db.commsConnection.findUnique({ where: { id: connectionId }, select: { externalUserId: true } }))?.externalUserId
+  : (await db.commsConnection.findUnique({ where: { id: connectionId }, select: { externalUserId: true } }))
+    ?.externalUserId
 
 /** Of several recipients the bell names none: what happened to one would read as if it were about another. */
-export const onlyRecipientOf = (mail: { to: readonly string[]; cc?: readonly string[]; bcc?: readonly string[] }): string | null => {
+export const onlyRecipientOf = (
+  mail: { to: readonly string[]; cc?: readonly string[]; bcc?: readonly string[] },
+): string | null => {
   const all = [...mail.to, ...(mail.cc ?? []), ...(mail.bcc ?? [])]
   return all.length === 1 ? all[0]! : null
 }

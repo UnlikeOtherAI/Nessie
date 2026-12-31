@@ -51,7 +51,8 @@ export const mailServer = () => {
       folder = name
       return { messagesVisible: notices.length, uidNext: notices.length + 1, uidValidity: 1 }
     },
-    searchMessageIdUids: async (id: string) => sentFolder.flatMap((mail, index) => mail.includes(id) ? [index + 1] : []),
+    searchMessageIdUids: async (id: string) =>
+      sentFolder.flatMap((mail, index) => mail.includes(id) ? [index + 1] : []),
     searchUids: async () => folder === 'INBOX' ? notices.map((_, index) => index + 1) : [],
     fetchMessages: async (uids: number[]) => uids.map((uid) => ({
       uid, raw: Buffer.from('Subject: Undelivered\r\nContent-Type: multipart/report; report-type=delivery-status\r\n\r\n'), flags: [], bodyStructure: structure,
