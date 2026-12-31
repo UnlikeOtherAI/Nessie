@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Redirect exhausted ticket launches to a measured peer Computer with remaining quota",
+  "changes": [
+    "When every requested choice on the chosen Computer is confirmed exhausted (0%) on a non-restricted, non-work-unit launch, planTicketLaunch now checks measured peer Computers for proven non-exhausted allowance and returns prefer_available_computer instead of failing dead-end while another authorized Computer still has quota.",
+    "Preserve local automatic fallback priority (such as falling back from 0% Codex to non-exhausted Claude/Opus on the same Computer when supplied in alternatives), keep shared-seat exhaustion fail-closed in accountAdvantage, and never redirect exhausted launches onto unknown-allowance or unmeasured peers."
+  ]
+}

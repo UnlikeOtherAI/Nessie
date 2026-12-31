@@ -176,6 +176,10 @@ test('accountAdvantage requires margin across distinct accounts and ignores same
   assert.equal(accountAdvantage(undefined, s500), true)
   assert.equal(accountAdvantage(undefined, { remainingPercent: 1, shared: 'seat-low' }), false)
   assert.equal(accountAdvantage(s500, { remainingPercent: 0, shared: 'seat-200' }), false)
+  assert.equal(accountAdvantage({ remainingPercent: 0, shared: 'same-seat' },
+    { remainingPercent: 78, shared: 'same-seat' }), false)
+  assert.equal(accountAdvantage({ remainingPercent: 0, shared: 'seat-200' },
+    { remainingPercent: 1, shared: 'seat-500' }), true)
 })
 
 test('describeCatalogAllowances respects hostDriverCounts on focused single-choice pages', () => {
