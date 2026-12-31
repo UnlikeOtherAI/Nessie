@@ -249,10 +249,10 @@ export const getAlertLink = (
     return { to: `/projects/${alert.projectId}/docs?pageId=${alert.knowledgePageId}` }
   }
   if (alert.kind === 'knowledge_shared') {
-    // Shared with me, not the owner's folder: the recipient cannot read the
-    // space the page lives in, so a space-scoped address would 403. The
-    // virtual folder is the only surface that lists it.
-    return { to: '/knowledge-base/shared-with-me' }
+    // Resolve the item as this recipient. A missing or revoked item leaves the
+    // reader in Shared with me without requesting the owner's folder.
+    const page = alert.knowledgePageId
+    return { to: '/knowledge-base/shared-with-me' + (page ? `?pageId=${encodeURIComponent(page)}` : '') }
   }
   if (alert.kind === 'approval_requested' && alert.channelId) {
     // An approval belongs to the conversation its card is waiting in, which is
@@ -302,8 +302,11 @@ export const getAlertLink = (
 // Commit a person's selection before an outgoing panel's close timer can
 // replace it. Both alert surfaces share this router entry point.
 export const navigateToAlert = (
-  navigate: (to: To, options?: NavigateOptions) => void | Promise<void>, alert: UserAlertRecord,
+  navigate: (to: To, options?: NavigateOptions) => void | Promise<void>, alert: UserAlertRecord, originKey?: string,
 ): void => {
   const link = getAlertLink(alert)
-  if (link) void navigate(link.to, { flushSync: true, state: link.state })
+  if (!link) return
+  const state = originKey && alert.kind === 'knowledge_shared'
+    ? { interfaceChatOriginKey: originKey } : link.state
+  void navigate(link.to, { flushSync: true, state })
 }

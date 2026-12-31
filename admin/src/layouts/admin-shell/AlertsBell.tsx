@@ -2,6 +2,7 @@ import { useContextAction } from '../../components/overlays/useContextAction'
 import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocation } from 'react-router-dom'
 
 import { Popover } from '../../components/overlays/Popover'
 import { BillingAccessAlert } from '../../components/shared/BillingAccessNotice'
@@ -51,6 +52,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
   const { t } = useTranslation('inbox')
   const { focusModeEnabled } = useFocusMode()
   const navigate = useOpenRoute()
+  const { key } = useLocation()
   const [open, setOpen] = useState(false)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const { rows, warm } = useBellAlerts(DROPDOWN_ALERT_COUNT, open)
@@ -77,7 +79,7 @@ export const AlertsBell = ({ buttonClassName = 'admin-topbar-btn' }: AlertsBellP
   const openAlert = (alert: UserAlertRecord) => {
     setOpen(false)
     markRead(alert)
-    navigateToAlert(navigate, alert)
+    navigateToAlert(navigate, alert, key)
   }
 
   return (

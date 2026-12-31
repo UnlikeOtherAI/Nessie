@@ -62,7 +62,7 @@
       "title": "Recientes, Compartidos conmigo, Mis documentos, Tablas, Agentes y espacios",
       "items": [
         "<strong>Recientes</strong> — lo que tú y tu equipo editasteis más recientemente, lo más nuevo primero.",
-        "<strong>Compartidos conmigo</strong> — documentos que otras personas compartieron directamente contigo. El número a su lado los cuenta. En Recientes y Compartidos conmigo, haz clic con el botón derecho en un elemento o mantenlo pulsado para ver las acciones disponibles y consultar el historial de versiones sin salir de la lista.",
+        "<strong>Compartidos conmigo</strong> — documentos que otras personas compartieron directamente contigo. El número a su lado los cuenta. En Recientes y Compartidos conmigo, haz clic con el botón derecho en un elemento o mantenlo pulsado para ver las acciones disponibles y consultar el historial de versiones sin salir de la lista. Abre la notificación de uso compartido para ir al documento. Si ya no tienes acceso, tampoco podrás abrirlo desde la notificación.",
         "<strong>Mis documentos</strong> — tus propios documentos. Solo los ves tú, y quienes tú decidas.",
         "<strong>Tablas</strong> — las listas de tu equipo con una columna para cada dato, separadas de las carpetas. Consulta <tables>tablas</tables>.",
         "<strong>Proyectos</strong> — una carpeta por cada proyecto en el que estás. La ve todo el proyecto. Los propietarios y administradores de la organización también pueden leer las carpetas de los proyectos del equipo seleccionado sin unirse al proyecto.",

@@ -62,7 +62,7 @@
       "title": "Legutóbbi, Velem megosztva, Saját dokumentumok, Adattáblák, Ügynökök és terek",
       "items": [
         "<strong>Legutóbbi</strong> — amit Ön és csapata legutoljára szerkesztett, a legújabb elöl.",
-        "<strong>Velem megosztva</strong> — dokumentumok, amelyeket mások közvetlenül Önnel osztottak meg. Mellette a szám ezeket számolja. A Legutóbbi és a Velem megosztva listában kattintson jobb gombbal egy elemre, vagy tartsa rajta az ujját. Így a lista elhagyása nélkül tekintheti meg a műveleteket és a verzióelőzményeket.",
+        "<strong>Velem megosztva</strong> — dokumentumok, amelyeket mások közvetlenül Önnel osztottak meg. Mellette a szám ezeket számolja. A Legutóbbi és a Velem megosztva listában kattintson jobb gombbal egy elemre, vagy tartsa rajta az ujját. Így a lista elhagyása nélkül tekintheti meg a műveleteket és a verzióelőzményeket. A megosztási értesítés közvetlenül a dokumentumot nyitja meg. Ha már nincs hozzáférése, az értesítésből sem tudja megnyitni.",
         "<strong>Saját dokumentumok</strong> — az Ön saját dokumentumai. Csak Ön látja őket, és azok, akikkel megosztja.",
         "<strong>Adattáblák</strong> — csapata listái, minden tényhez egy oszloppal, a mappáktól elkülönítve. Lásd: <tables>adattáblák</tables>.",
         "<strong>Projektek</strong> — minden projektnek egy mappa, amelyben Ön van. A projekt minden tagja látja. A szervezet tulajdonosai és rendszergazdái a kiválasztott csapat projektmappáit a projekthez való csatlakozás nélkül is olvashatják.",

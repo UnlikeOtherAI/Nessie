@@ -62,7 +62,7 @@
       "title": "Senaste, Delat med mig, Mina dokument, Tabeller, Agenter och utrymmen",
       "items": [
         "<strong>Senaste</strong> — vad du och ditt team redigerade senast, nyast först.",
-        "<strong>Delat med mig</strong> — dokument andra personer delade direkt med dig. Siffran bredvid räknar dem. I Senaste och Delat med mig kan du högerklicka eller trycka länge på ett objekt för att se åtgärderna och läsa versionshistoriken utan att lämna listan.",
+        "<strong>Delat med mig</strong> — dokument andra personer delade direkt med dig. Siffran bredvid räknar dem. I Senaste och Delat med mig kan du högerklicka eller trycka länge på ett objekt för att se åtgärderna och läsa versionshistoriken utan att lämna listan. Öppna delningsaviseringen för att gå direkt till dokumentet. Om du inte längre har åtkomst kan du inte heller öppna det via aviseringen.",
         "<strong>Mina dokument</strong> — dina egna dokument. Bara du ser dem, och de du delar dem med.",
         "<strong>Tabeller</strong> — teamets listor med en kolumn för varje uppgift, sparade separat från mapparna. Se <tables>tabeller</tables>.",
         "<strong>Projekt</strong> — en mapp för varje projekt du är med i. Alla i projektet ser den. Organisationens ägare och administratörer kan också läsa projektmappar i det valda teamet utan att gå med i projektet.",
