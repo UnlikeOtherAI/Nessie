@@ -159,6 +159,7 @@ test('private built-in overrides and pinned cloud runs never taint or clear agen
     await noteModelFailure(harness.deps, unattendedPayload, context, 'billing')
     await noteModelWorks(harness.deps, context)
     assert.equal(harness.getAgentHealthUpdates(), 0)
+    assert.equal(harness.getAgentHealthClears(), 0)
     assert.equal(harness.alerts.length, 0)
   }
 })
