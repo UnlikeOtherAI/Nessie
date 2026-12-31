@@ -1,0 +1,65 @@
+{
+  "en-GB": {
+    "Admin:homeWidgets.android.hold": "Touch and hold an empty part of the Home Screen, then tap Widgets.",
+    "Admin:homeWidgets.android.find": "Find Nessie in the list and drag its widget to the Home Screen.",
+    "Admin:homeWidgets.android.choose": "It shows the widget you changed last. To choose another, touch and hold it, then tap its settings button.",
+    "Admin:homeWidgets.android.resize": "To change the size, touch and hold it, then drag an edge.",
+    "Admin:homeWidgets.android.pin": "Add to Home Screen",
+    "Admin:homeWidgets.android.stays": "These widgets stay on this device. If you sign out of Nessie here, they are deleted.",
+    "Admin:homeWidgets.android.deleteDetail": "It also goes from every Home Screen it is on."
+  },
+  "en-US": {
+    "Admin:homeWidgets.android.hold": "Touch and hold an empty part of the Home Screen, then tap Widgets.",
+    "Admin:homeWidgets.android.find": "Find Nessie in the list and drag its widget to the Home Screen.",
+    "Admin:homeWidgets.android.choose": "It shows the widget you changed last. To choose another, touch and hold it, then tap its settings button.",
+    "Admin:homeWidgets.android.resize": "To change the size, touch and hold it, then drag an edge.",
+    "Admin:homeWidgets.android.pin": "Add to Home Screen",
+    "Admin:homeWidgets.android.stays": "These widgets stay on this device. If you sign out of Nessie here, they are deleted.",
+    "Admin:homeWidgets.android.deleteDetail": "It also goes from every Home Screen it is on."
+  },
+  "cs": {
+    "Admin:homeWidgets.android.hold": "Podržte prst na prázdném místě plochy a klepněte na Widgety.",
+    "Admin:homeWidgets.android.find": "Najděte v seznamu Nessie a přetáhněte její widget na plochu.",
+    "Admin:homeWidgets.android.choose": "Ukazuje widget, který jste upravili naposledy. Jiný vyberete tak, že na něm podržíte prst a klepnete na tlačítko nastavení.",
+    "Admin:homeWidgets.android.resize": "Velikost změníte tak, že widget podržíte a potáhnete za okraj.",
+    "Admin:homeWidgets.android.pin": "Přidat na plochu",
+    "Admin:homeWidgets.android.stays": "Tyto widgety zůstávají jen na tomto zařízení. Když se tu z Nessie odhlásíte, smažou se.",
+    "Admin:homeWidgets.android.deleteDetail": "Zmizí i z každé plochy, na které je."
+  },
+  "de": {
+    "Admin:homeWidgets.android.hold": "Halte eine freie Stelle des Startbildschirms gedrückt und tippe dann auf „Widgets“.",
+    "Admin:homeWidgets.android.find": "Suche Nessie in der Liste und ziehe das Widget auf den Startbildschirm.",
+    "Admin:homeWidgets.android.choose": "Es zeigt das Widget, das du zuletzt geändert hast. Für ein anderes halte es gedrückt und tippe auf die Einstellungen-Schaltfläche.",
+    "Admin:homeWidgets.android.resize": "Um die Größe zu ändern, halte es gedrückt und ziehe an einer Kante.",
+    "Admin:homeWidgets.android.pin": "Zum Startbildschirm hinzufügen",
+    "Admin:homeWidgets.android.stays": "Diese Widgets bleiben auf diesem Gerät. Wenn du dich hier von Nessie abmeldest, werden sie gelöscht.",
+    "Admin:homeWidgets.android.deleteDetail": "Es verschwindet auch von jedem Startbildschirm, auf dem es liegt."
+  },
+  "es": {
+    "Admin:homeWidgets.android.hold": "Mantén pulsada una zona vacía de la pantalla de inicio y toca Widgets.",
+    "Admin:homeWidgets.android.find": "Busca Nessie en la lista y arrastra su widget a la pantalla de inicio.",
+    "Admin:homeWidgets.android.choose": "Muestra el último widget que cambiaste. Para elegir otro, mantenlo pulsado y toca su botón de ajustes.",
+    "Admin:homeWidgets.android.resize": "Para cambiar el tamaño, mantenlo pulsado y arrastra un borde.",
+    "Admin:homeWidgets.android.pin": "Añadir a la pantalla de inicio",
+    "Admin:homeWidgets.android.stays": "Estos widgets se quedan en este dispositivo. Si cierras aquí la sesión de Nessie, se eliminan.",
+    "Admin:homeWidgets.android.deleteDetail": "También desaparece de todas las pantallas de inicio en las que está."
+  },
+  "fr": {
+    "Admin:homeWidgets.android.hold": "Maintenez le doigt sur une zone vide de l’écran d’accueil, puis touchez Widgets.",
+    "Admin:homeWidgets.android.find": "Trouvez Nessie dans la liste et faites glisser son widget sur l’écran d’accueil.",
+    "Admin:homeWidgets.android.choose": "Il affiche le dernier widget que vous avez modifié. Pour en choisir un autre, maintenez le doigt dessus, puis touchez son bouton de réglages.",
+    "Admin:homeWidgets.android.resize": "Pour changer la taille, maintenez le doigt dessus, puis faites glisser un bord.",
+    "Admin:homeWidgets.android.pin": "Ajouter à l’écran d’accueil",
+    "Admin:homeWidgets.android.stays": "Ces widgets restent sur cet appareil. Si vous vous déconnectez de Nessie ici, ils sont supprimés.",
+    "Admin:homeWidgets.android.deleteDetail": "Il disparaît aussi de tous les écrans d’accueil où il se trouve."
+  },
+  "it": {
+    "Admin:homeWidgets.android.hold": "Tieni premuta un’area vuota della schermata Home, poi tocca Widget.",
+    "Admin:homeWidgets.android.find": "Trova Nessie nell’elenco e trascina il suo widget nella schermata Home.",
+    "Admin:homeWidgets.android.choose": "Mostra il widget che hai modificato per ultimo. Per sceglierne un altro, tienilo premuto e tocca il pulsante delle impostazioni.",
+    "Admin:homeWidgets.android.resize": "Per cambiare la dimensione, tienilo premuto e trascina un bordo.",
+    "Admin:homeWidgets.android.pin": "Aggiungi alla schermata Home",
+    "Admin:homeWidgets.android.stays": "Questi widget restano su questo dispositivo. Se esci da Nessie qui, vengono eliminati.",
+    "Admin:homeWidgets.android.deleteDetail": "Scompare anche da ogni schermata Home in cui si trova."
+  }
+}

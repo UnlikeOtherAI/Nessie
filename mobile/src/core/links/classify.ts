@@ -34,8 +34,9 @@ const addressIn = (url: URL, adminUrl: string): string => {
 
 /**
  * What a tap on a live progress (`LiveProgress.swift`, `LiveProgressNotification.kt`) or on a Home Screen widget
- * (`HomeWidgetScene.swift`) opens, on this app's own scheme. It names a page of the app and nothing else, because
- * any program may hand over such an address. A widget also says which of the person's teams it is of.
+ * (`HomeWidgetScene.swift`, `HomeWidgetViews.kt`) opens, on this app's own scheme. It names a page of the app and
+ * nothing else, because any program may hand over such an address. A widget also says which of the person's teams it
+ * is of.
  */
 const ownSchemeLink = (value: string, { consentCallbackUrl }: LinkConfig): Link | null => {
   const [scheme] = consentCallbackUrl.split(':', 1)

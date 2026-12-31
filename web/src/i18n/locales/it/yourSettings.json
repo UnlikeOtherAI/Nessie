@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widget della schermata Home su iPhone e iPad",
+      "title": "Widget della schermata Home su iPhone, iPad e Android",
       "text": [
         "Descrivi un widget con parole tue e Nessie lo disegna con i dati del tuo team e uno sfondo creato apposta, per esempio «la mia prossima riunione sopra un’alba dipinta»."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "Un widget mostra solo ciò che puoi aprire tu in Nessie e non può cambiare nulla.",
         "I tuoi widget ti seguono sugli altri iPhone e iPad tramite iCloud. Apri Nessie lì una volta nello stesso team, poi aggiungi il widget a quella schermata Home.",
-        "È iOS a decidere quando un widget si aggiorna. Se non apri Nessie per una settimana o più, un widget può smettere di aggiornarsi finché non lo fai."
+        "È iOS a decidere quando un widget si aggiorna. Se non apri Nessie per una settimana o più, un widget può smettere di aggiornarsi finché non lo fai.",
+        "Su Android, apri la stessa schermata, salva il widget e premi <strong>Aggiungi alla schermata Home</strong>. Tieni premuto il widget per cambiarne la dimensione o sceglierne un altro dei tuoi. I widget restano su quel dispositivo Android e vengono eliminati quando esci da Nessie su di esso."
       ]
     },
     "navigation": {

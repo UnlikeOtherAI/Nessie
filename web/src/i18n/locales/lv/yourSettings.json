@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Sākuma ekrāna logrīki iPhone un iPad ierīcē",
+      "title": "Sākuma ekrāna logrīki iPhone, iPad un Android ierīcē",
       "text": [
         "Aprakstiet logrīku saviem vārdiem, un Nessie to uzzīmēs ar jūsu komandas datiem un tam radītu fonu, piemēram, “mana nākamā sapulce virs uzgleznota saullēkta”."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "Logrīks rāda tikai to, ko jūs pats varat atvērt Nessie, un neko nevar mainīt.",
         "Logrīki seko jums uz citām iPhone un iPad ierīcēm, izmantojot iCloud. Tur vienreiz atveriet Nessie tajā pašā komandā un pēc tam pievienojiet logrīku šim sākuma ekrānam.",
-        "iOS nosaka, kad logrīks tiek atjaunināts. Ja neatverat Nessie nedēļu vai ilgāk, logrīks var pārstāt atjaunināties, līdz to atverat."
+        "iOS nosaka, kad logrīks tiek atjaunināts. Ja neatverat Nessie nedēļu vai ilgāk, logrīks var pārstāt atjaunināties, līdz to atverat.",
+        "Android ierīcē atveriet to pašu ekrānu, saglabājiet logrīku un nospiediet <strong>Pievienot sākuma ekrānam</strong>. Turiet logrīku nospiestu, lai mainītu tā izmēru vai izvēlētos citu savu logrīku. Logrīki paliek šajā Android ierīcē un tiek dzēsti, kad tajā izrakstāties no Nessie."
       ]
     },
     "navigation": {

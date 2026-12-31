@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Vidžeti za početni ekran na iPhone-u i iPad-u",
+      "title": "Vidžeti za početni ekran na iPhone-u, iPad-u i Android-u",
       "text": [
         "Opišite vidžet svojim rečima, a Nessie ga nacrta s podacima vašeg tima i pozadinom napravljenom za njega, na primer „moj sledeći sastanak iznad naslikanog izlaska sunca“."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "Vidžet prikazuje samo ono što i sami možete da otvorite u Nessie i ne može ništa da promeni.",
         "Vidžeti vas prate na druge iPhone i iPad uređaje preko iCloud-a. Tamo jednom otvorite Nessie u istom timu, pa dodajte vidžet na taj početni ekran.",
-        "iOS odlučuje kada se vidžet ažurira. Ako Nessie ne otvorite nedelju dana ili duže, vidžet može prestati da se ažurira dok ga ne otvorite."
+        "iOS odlučuje kada se vidžet ažurira. Ako Nessie ne otvorite nedelju dana ili duže, vidžet može prestati da se ažurira dok ga ne otvorite.",
+        "Na Android-u otvorite isti ekran i sačuvajte vidžet, pa pritisnite <strong>Dodaj na početni ekran</strong>. Zadržite prst na vidžetu da biste mu promenili veličinu ili izabrali drugi svoj. Vidžeti ostaju na tom Android uređaju i brišu se kada se na njemu odjavite iz Nessie."
       ]
     },
     "navigation": {

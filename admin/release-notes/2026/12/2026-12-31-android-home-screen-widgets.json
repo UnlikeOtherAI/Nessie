@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Make your own Home Screen widgets",
+  "changes": [
+    "Describe a widget and Nessie draws it with your team's own data and a background made for it. Find it in your account menu under Home Screen widgets.",
+    "Resize a widget on your Home Screen and its layout changes to fit. A widget shows only what you can open yourself.",
+    "Your widgets stay on this device. Signing out of Nessie deletes them."
+  ]
+}

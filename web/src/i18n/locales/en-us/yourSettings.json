@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Home Screen widgets on iPhone and iPad",
+      "title": "Home Screen widgets on iPhone, iPad and Android",
       "text": [
         "Describe a widget in your own words and Nessie draws it with your team’s data and a background made for it, for example “my next meeting over a painted sunrise”."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "A widget shows only what you can open in Nessie yourself, and it can’t change anything.",
         "Your widgets follow you to your other iPhones and iPads through iCloud. Open Nessie there once in the same team, then add the widget to that Home Screen.",
-        "iOS decides when a widget updates. If you don’t open Nessie for a week or more, a widget can stop updating until you do."
+        "iOS decides when a widget updates. If you don’t open Nessie for a week or more, a widget can stop updating until you do.",
+        "On Android, open the same screen, save your widget and press <strong>Add to Home Screen</strong>. Touch and hold the widget to resize it or choose another of yours. Widgets stay on that Android device and are deleted when you sign out of Nessie there."
       ]
     },
     "navigation": {

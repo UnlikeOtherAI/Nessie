@@ -10,6 +10,7 @@ internal fun AdminPersonalRouter(session: AdminSession) {
         AdminSection.Profile -> AdminProfileScreen(session)
         AdminSection.Notifications -> AdminNotificationsScreen(session)
         AdminSection.Appearance -> AdminAppearanceScreen(session)
+        AdminSection.HomeWidgets -> AdminHomeWidgetsScreen(session)
         AdminSection.Statuses -> AdminStatusesScreen(session)
         is AdminSection.Status -> AdminStatusDetail(session, section.id)
         AdminSection.Google -> AdminGoogleScreen(session)

@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widgets de la pantalla de inicio en iPhone y iPad",
+      "title": "Widgets de la pantalla de inicio en iPhone, iPad y Android",
       "text": [
         "Describe un widget con tus palabras y Nessie lo dibuja con los datos de tu equipo y un fondo hecho para él, por ejemplo «mi próxima reunión sobre un amanecer pintado»."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "Un widget muestra solo lo que tú puedes abrir en Nessie y no puede cambiar nada.",
         "Tus widgets te siguen a tus otros iPhone y iPad a través de iCloud. Abre Nessie allí una vez en el mismo equipo y añade el widget a esa pantalla de inicio.",
-        "iOS decide cuándo se actualiza un widget. Si no abres Nessie durante una semana o más, un widget puede dejar de actualizarse hasta que lo hagas."
+        "iOS decide cuándo se actualiza un widget. Si no abres Nessie durante una semana o más, un widget puede dejar de actualizarse hasta que lo hagas.",
+        "En Android, abre la misma pantalla, guarda tu widget y pulsa <strong>Añadir a la pantalla de inicio</strong>. Mantén pulsado el widget para cambiar su tamaño o elegir otro de los tuyos. Los widgets se quedan en ese dispositivo Android y se eliminan cuando cierras en él la sesión de Nessie."
       ]
     },
     "navigation": {

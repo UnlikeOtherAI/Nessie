@@ -4,8 +4,8 @@ plugins { id 'org.jetbrains.kotlin.jvm' version '2.1.20' }
 
 def session = '../../../modules/nessie-session/android/src'
 kotlin.sourceSets.main.kotlin.srcDir "$session/main/java"
-kotlin.sourceSets.main.kotlin.exclude '**/KeystoreCredentialStore.kt', '**/SealedValues.kt',
-    '**/SessionAuthority.kt', '**/NessieSessionModule.kt'
+kotlin.sourceSets.main.kotlin.exclude '**/KeystoreCredentialStore.kt', '**/SessionAuthority.kt',
+    '**/NessieSessionModule.kt'
 kotlin.sourceSets.test.kotlin.srcDir "$session/test/java"
 
 dependencies {

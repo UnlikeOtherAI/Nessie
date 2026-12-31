@@ -4,8 +4,9 @@ import test from 'node:test'
 
 const require = createRequire(import.meta.url)
 type Property = { type: string; key?: string; value: string }
-const { handleDisplayChanges, setMemory } = require('../../plugins/with-android-pages') as {
+const { handleDisplayChanges, removeHomeWidgets, setMemory } = require('../../plugins/with-android-pages') as {
   handleDisplayChanges: (manifest: object) => object
+  removeHomeWidgets: (manifest: object) => object
   setMemory: (properties: Property[]) => Property[]
 }
 
@@ -34,4 +35,16 @@ test('The Kotlin compiler gets a memory limit of its own, once', () => {
   const twice = setMemory(setMemory(expo))
   assert.deepEqual(twice.map(({ key, value }) => key ?? value), ['Kept', 'org.gradle.jvmargs', 'kotlin.daemon.jvmargs'])
   assert.match(twice.at(-1)?.value ?? '', /^-Xmx4096m/)
+})
+
+test('Nessie Family takes the Home Screen widgets out of the library, and nothing else', () => {
+  const push = { $: { 'android:name': 'com.example.Push' } }
+  const application: Record<string, unknown> = { $: { 'android:name': '.MainApplication' }, service: [push] }
+  const manifest = { manifest: { $: {}, application: [application] } }
+  const gone = (name: string) => ({ $: { 'android:name': `works.nessie.chat.${name}`, 'tools:node': 'remove' } })
+
+  removeHomeWidgets(removeHomeWidgets(manifest))
+  assert.deepEqual(application.receiver, [gone('HomeWidgetProvider')])
+  assert.deepEqual(application.service, [push, gone('HomeWidgetJobs')])
+  assert.deepEqual(application.activity, [gone('HomeWidgetChooser')])
 })

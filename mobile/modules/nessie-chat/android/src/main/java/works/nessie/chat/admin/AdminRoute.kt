@@ -11,6 +11,7 @@ internal sealed interface AdminSection {
     data object Profile : AdminSection
     data object Notifications : AdminSection
     data object Appearance : AdminSection
+    data object HomeWidgets : AdminSection
     data object Statuses : AdminSection
     data class Status(val id: String) : AdminSection
     data object Google : AdminSection
@@ -126,7 +127,7 @@ internal data class AdminRoute(
     val domain: AdminDomain
         get() = when (section) {
             is AdminSection.Profile, is AdminSection.Notifications, is AdminSection.Appearance,
-            is AdminSection.Statuses, is AdminSection.Status, is AdminSection.Google,
+            is AdminSection.HomeWidgets, is AdminSection.Statuses, is AdminSection.Status, is AdminSection.Google,
             is AdminSection.GoogleAccount, is AdminSection.PersonalAccounts, is AdminSection.PersonalAccount ->
                 AdminDomain.Personal
             is AdminSection.Agents, is AdminSection.NewAgent, is AdminSection.Agent,
@@ -292,6 +293,7 @@ internal data class AdminRoute(
             "profile" -> if (parts.size == 2) AdminSection.Profile else null
             "notifications" -> if (parts.size == 2) AdminSection.Notifications else null
             "appearance" -> if (parts.size == 2) AdminSection.Appearance else null
+            "home-widgets" -> if (parts.size == 2) AdminSection.HomeWidgets else null
             "status" -> if (parts.size == 2) AdminSection.Statuses else if (parts.size == 3) AdminSection.Status(parts[2]) else null
             "google" -> if (parts.size == 2) AdminSection.Google else if (parts.size == 3) AdminSection.GoogleAccount(parts[2]) else null
             "accounts" -> if (parts.size == 2) AdminSection.PersonalAccounts else if (parts.size == 3) AdminSection.PersonalAccount(parts[2]) else null
