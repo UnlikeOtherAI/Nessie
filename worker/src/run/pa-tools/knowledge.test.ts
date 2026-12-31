@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { KB_PAGE_READ_TOOL_DEFINITION, type FileService, type ProviderToolCall } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, type FileService, type ProviderToolCall } from '@nessie/runtime'
 import { ToolCircuitBreaker } from '../circuit-breaker.js'
 import { dispatchKbTool } from '../kb-tool-dispatch.js'
 import { executeToolBatch } from '../tool-batch.js'
@@ -211,13 +211,15 @@ test('three parallel native-page section searches stay correctable and never tri
 })
 
 test('kb_page_read documents uploaded-file controls and marks malformed section args correctable', async () => {
-  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /Native pages use offset and limit/)
-  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /pass all three back to continue/)
-  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /Defaults to the published version when available/)
-  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /Agents cannot approve this release/)
-  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /pages with an uploaded file/)
-  assert.match(KB_PAGE_READ_TOOL_DEFINITION.description, /To read an entire uploaded file/)
-  assert.match(KB_PAGE_READ_TOOL_DEFINITION.parameters.properties.action?.description ?? '', /Uploaded files only/)
+  const kbPageRead = BUILTIN_TOOL_DEFINITIONS.find(tool => tool.id === 'kb_page_read')
+  assert.ok(kbPageRead)
+  assert.match(kbPageRead.description, /Native pages use offset and limit/)
+  assert.match(kbPageRead.description, /pass all three back to continue/)
+  assert.match(kbPageRead.description, /Defaults to the published version when available/)
+  assert.match(kbPageRead.description, /Agents cannot approve this release/)
+  assert.match(kbPageRead.description, /pages with an uploaded file/)
+  assert.match(kbPageRead.description, /To read an entire uploaded file/)
+  assert.match(kbPageRead.parameters.properties.action?.description ?? '', /Uploaded files only/)
 
   const context = makeContext(buildFakePrisma())
   const fakeFile = { id: 'att-1' } as never
