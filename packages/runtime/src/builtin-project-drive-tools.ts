@@ -20,7 +20,7 @@ export const PROJECT_DRIVE_TOOL_DEFINITIONS: readonly BuiltinToolDefinition[] = 
   {
     id: PROJECT_DRIVE_GET_TOOL_ID,
     category: 'conversation',
-    summary: 'Read this agent\'s autonomous work drive, active ticket counts, and unblocked backlog per project.',
+    summary: 'Read this agent\'s autonomous drive, active tickets and backlog per project.',
     label: 'Read Project Autonomous Drive',
     description: 'Inspect this agent\'s per-project autonomous drive mode (off, steady, high, max), effective parallel '
       + 'ticket cap, active in-progress and review ticket counts, and unblocked backlog count. Pass projectId for one '
@@ -40,7 +40,7 @@ export const PROJECT_DRIVE_TOOL_DEFINITIONS: readonly BuiltinToolDefinition[] = 
   {
     id: PROJECT_DRIVE_SET_TOOL_ID,
     category: 'conversation',
-    summary: 'Throttle, pause, or bump up this agent\'s autonomous ticket pickup drive on a project.',
+    summary: 'Pause, throttle or raise this agent\'s autonomous ticket pickup on a project.',
     label: 'Set Project Autonomous Drive',
     description: 'Use when a person with board edit permission asks you in chat to pause, slow down, throttle, turn on, '
       + 'or bump up autonomous ticket pickup on a project (for example: "bump ERP to max", "throttle ERP to 1", '
