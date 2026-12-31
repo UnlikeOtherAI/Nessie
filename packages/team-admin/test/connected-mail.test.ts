@@ -377,6 +377,7 @@ test('a stale SMTP dispatch becomes terminal delivery_unknown', async () => {
     $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
     mailboxSendAction: {
       findMany: async () => [{
+        clientRequestId: '55555555-5555-4555-8555-555555555555',
         connectionId: CONNECTION_ID, id: '44444444-4444-4444-8444-444444444444',
         organizationId: ORGANIZATION_ID, ownerUserId: USER_ID,
       }],
