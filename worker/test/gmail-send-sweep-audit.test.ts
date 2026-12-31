@@ -94,10 +94,11 @@ test('a stale validation returns to draft and a published hold dispatches once',
   const response = (body: unknown) => ({
     ok: true, status: 200, json: async () => body, text: async () => JSON.stringify(body),
   })
-  const prisma = {
+  const prisma: PrismaClient = {
     $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
       $executeRaw: async () => undefined,
       auditLog: { create: async () => undefined, findFirst: async () => null },
+      gmailDraftAction: prisma.gmailDraftAction,
     }),
     auditLog: { create: async () => undefined, findFirst: async () => null },
     gmailDraftAction: {
