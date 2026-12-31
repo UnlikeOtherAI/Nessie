@@ -6,7 +6,7 @@ import { localInferenceScopePolicyRefusal } from './local-inference-scope-policy
 import { runRequesterUserId } from './local-inference-recipient.js'
 import { localInferenceTeamShareAllows } from '@nessie/team-admin'
 import { resolvePersonalInferenceBinding } from './personal-inference-binding.js'
-import { isExecutorLocalWeightsSource, ObservedLocalModelSchema,
+import { isExecutorLocalWeightsSource, ObservedLocalModelSchema, type AgentFailureNoticeKey,
   type PersonalInferenceRunSnapshot, type BoardResearchInputAuthority } from '@nessie/schemas'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { overlayPrivateBuiltInModelChoice, runLocalInferenceScope } from './private-builtin-choice.js'
@@ -39,7 +39,7 @@ export type RunLocalInferenceResolution =
   | { kind: 'not-local' }
   | { binding: RunLocalInferenceBinding; kind: 'local' }
   | { kind: 'unavailable'; reason: string; remedy?: LocalInferenceRemedy; ownerStep?: string
-      offlineCliLastSeenAt?: Date }
+      offlineCliLastSeenAt?: Date; modelFailureReason?: AgentFailureNoticeKey }
 
 /**
  * What fixes a refused local model, so the notice names the one action that
@@ -115,6 +115,7 @@ const resolveLocalInferenceBinding = async (
   if (!bindingId) {
     return {
       kind: 'unavailable',
+      modelFailureReason: 'local_configuration',
       reason: 'This agent’s local model connection needs to be selected again',
     }
   }
@@ -154,12 +155,14 @@ const resolveLocalInferenceBinding = async (
   if (!binding || !host || !ownerUserId || host.custodianUserId !== ownerUserId) {
     return {
       kind: 'unavailable',
+      modelFailureReason: 'local_configuration',
       reason: 'This agent’s local model connection needs repair',
     }
   }
   if (host.revokedAt || !receiptOnly && host.pausedAt) {
     return {
       kind: 'unavailable',
+      ...(host.pausedAt ? {} : { modelFailureReason: 'local_configuration' }),
       reason: host.pausedAt
         ? 'The selected local host is paused'
         : 'The selected local host was revoked',
@@ -185,6 +188,7 @@ const resolveLocalInferenceBinding = async (
   if (!cliRefusal && !offline && !receiptOnly && !model) {
     return {
       kind: 'unavailable',
+      modelFailureReason: cli ? 'local_cli_changed' : 'local_configuration',
       reason: 'The selected local model is no longer available',
     }
   }
@@ -197,8 +201,8 @@ const resolveLocalInferenceBinding = async (
     ? { agentId: context.agent.id, hostId: binding.hostId, requesterUserId: requesterUserId ?? ownerUserId } : undefined
   if (teamShare && !await localInferenceTeamShareAllows(deps.prisma, { agentId: teamShare.agentId,
     hostId: teamShare.hostId, bindingId: binding.id, organizationId: context.channel.organizationId, teamId })) {
-    if (teamCli) return { kind: 'unavailable', reason: 'This agent needs an approved team Codex connection',
-      remedy: 'choose-again' }
+    if (teamCli) return { kind: 'unavailable', modelFailureReason: 'local_configuration',
+      reason: 'This agent needs an approved team Codex connection', remedy: 'choose-again' }
     return { kind: 'unavailable', reason: 'This agent’s model runs on a computer that is not shared with this team',
       remedy: 'share' }
   }
@@ -235,7 +239,8 @@ const resolveLocalInferenceBinding = async (
       return { kind: 'unavailable', reason: 'This agent’s local model needs its owner signed in to Nessie in this team',
         remedy: 'owner-sign-in' }
     }
-    return { kind: 'unavailable', reason: 'The original local model authority cannot be verified', remedy: 'choose-again' }
+    return { kind: 'unavailable', modelFailureReason: 'local_configuration',
+      reason: 'The original local model authority cannot be verified', remedy: 'choose-again' }
   }
   const policyRefusal = await localInferenceScopePolicyRefusal(deps, context, {
     ownerUserId, entitlements: original.entitlements,

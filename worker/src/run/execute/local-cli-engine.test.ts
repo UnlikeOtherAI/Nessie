@@ -70,11 +70,13 @@ test('each refusal of the engine is said in plain words naming the engine and co
 test('a withdrawn engine says why, and tells only its owner what to do on the computer', () => {
   const off = localCliEngineRefusal(codex, { withdrawnReason: 'switched_off', signedOut: false })
   assert.equal(off?.reason, 'Codex is turned off on Mac mini')
+  assert.equal(off?.modelFailureReason, 'local_configuration')
   const out = localCliEngineRefusal(codex, { withdrawnReason: null, signedOut: true })
   assert.deepEqual(out, { reason: 'Codex on Mac mini is signed out',
-    ownerStep: 'Run `codex` on that computer to sign in' })
-  assert.equal(localCliEngineRefusal(codex, { withdrawnReason: 'not_installed', signedOut: false })?.reason,
-    'Codex is not on Mac mini')
+    ownerStep: 'Run `codex` on that computer to sign in', modelFailureReason: 'local_cli_signed_out' })
+  const missing = localCliEngineRefusal(codex, { withdrawnReason: 'not_installed', signedOut: false })
+  assert.equal(missing?.reason, 'Codex is not on Mac mini')
+  assert.equal(missing?.modelFailureReason, 'local_cli_not_installed')
   assert.equal(localCliEngineRefusal(codex, { withdrawnReason: null, signedOut: false }), null)
 
   const notice = (isOwnerViewing: boolean) => localInferenceUnavailableNotice({ agentId: randomUUID(),

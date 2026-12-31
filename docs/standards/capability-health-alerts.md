@@ -205,9 +205,14 @@ quiet, for hours when a provider's account is out of credit.
 
 - **The failures that count** are the ones no later run repairs by itself
   (`isAgentModelFailure`, `@nessie/schemas` `agent-model-health.ts`): the provider
-  refuses the key, is out of credit or cannot be reached, or the model is gone. A
-  rate limit or a timeout does not count. A team out of its own credits hears from
-  billing, and a person's own local model has `local_inference_health`.
+  refuses the key, is out of credit or cannot be reached, the model is gone, or a
+  local/CLI model stops answering (`local_cli_signed_out`, `local_cli_not_installed`,
+  `local_cli_unsupported`, `local_cli_incomplete`, `local_cli_changed`,
+  `local_configuration`, `local_endpoint_protocol`). A rate limit, a timeout, a
+  deliberate pause/stop, or a transient disconnect does not count. A team out of
+  its own credits hears from billing. A single person's private override on a
+  shared built-in agent, or a board-research override, never taints the shared
+  agent's health row.
 - **The reason is kept** on the agent (`agents.model_health_reason`,
   `model_health_revision`). One conditional UPDATE is the claim
   (`noteAgentModelFailure`, `@nessie/team-admin`): only the first failure since the

@@ -14,11 +14,18 @@ import { noteAgentModelFailure, noteAgentModelWorks } from '../src/agent-model-h
  */
 
 test('only a failure a person has to repair says the model does not answer', () => {
-  for (const reason of ['billing', 'auth_permanent', 'model_not_found', 'provider_connection_unavailable']) {
+  for (const reason of [
+    'billing', 'auth_permanent', 'model_not_found', 'provider_connection_unavailable',
+    'local_cli_signed_out', 'local_cli_not_installed', 'local_cli_unsupported',
+    'local_cli_incomplete', 'local_cli_changed', 'local_configuration', 'local_endpoint_protocol',
+  ]) {
     assert.equal(isAgentModelFailure(reason), true, reason)
   }
-  // The team's own credits are billing's to tell; the rest a later run repairs by itself.
-  for (const reason of ['credits_exhausted', 'rate_limit', 'timeout', 'unknown']) {
+  // The team's own credits are billing's to tell; transient, stopped, or per-turn errors do not count.
+  for (const reason of [
+    'credits_exhausted', 'rate_limit', 'timeout', 'unknown', 'local_cli_stopped',
+    'local_connection_lost', 'local_context_overflow', 'local_endpoint_unavailable', 'local_inference',
+  ]) {
     assert.equal(isAgentModelFailure(reason), false, reason)
   }
 })
@@ -99,6 +106,25 @@ dbTest('the owner hears once per outage, a teammate never, and a run that ends w
     await fail(unowned.id)
     assert.equal(await prisma.userAlert.count({ where: { actorAgentId: unowned.id } }), 0)
     assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: unowned.id } })).modelHealthReason, 'billing')
+
+    // An agent bound to a local/CLI model alerts its owner once when the CLI stops answering and clears on recovery.
+    const localBound = await prisma.agent.create({
+      data: {
+        name: 'CTO', organizationId: org.id, teamId: team.id, ownerUserId: owner.id,
+        provider: 'local/ollama', model: 'cli:codex', localInferenceBindingId: randomUUID(),
+      },
+    })
+    await fail(localBound.id, 'local_cli_stopped')
+    assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: localBound.id } })).modelHealthReason, null)
+    await fail(localBound.id, 'local_cli_incomplete')
+    await fail(localBound.id, 'local_cli_signed_out')
+    const localAlerts = (await visible(owner.id)).filter((row) => row.actorAgentId === localBound.id)
+    assert.equal(localAlerts.length, 1)
+    assert.equal(localAlerts[0]?.eventKey, `agent-model-health:${localBound.id}:1`)
+    assert.deepEqual(localAlerts[0]?.metadata, { reason: 'local_cli_incomplete' })
+    await noteAgentModelWorks(prisma, localBound.id)
+    assert.equal((await visible(owner.id)).filter((row) => row.actorAgentId === localBound.id).length, 0)
+    assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: localBound.id } })).modelHealthReason, null)
   } finally {
     await prisma.agent.deleteMany({ where: { organizationId: org.id } })
     await prisma.organization.delete({ where: { id: org.id } }).catch(() => undefined)

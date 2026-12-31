@@ -11,8 +11,8 @@ import { agentModelHealthAlertKey, isAgentModelFailure, type AgentModelHealthAle
 /**
  * Record that a run failed because the agent's model could not answer. The one
  * conditional UPDATE is the claim: only the first failure since the model last
- * worked passes it, and only that one rings. A person's own local model has its
- * own health (`local_inference_health`) and is left out.
+ * worked passes it, and only that one rings. Local and CLI bindings use this
+ * same owner alert (`local_inference_health` has no writer).
  *
  * `toldUserId` is the person this run already answered with the failure. When
  * they own the agent the bell has nothing to add.
@@ -30,7 +30,6 @@ export const noteAgentModelFailure = async (
       SET model_health_reason = ${input.reason}, model_health_revision = model_health_revision + 1
       WHERE id = ${input.agentId}::uuid
         AND deleted_at IS NULL
-        AND local_inference_binding_id IS NULL
         AND model_health_reason IS NULL
       RETURNING model_health_revision AS "healthRevision", organization_id::text AS "organizationId",
         owner_user_id::text AS "ownerUserId"`))[0]

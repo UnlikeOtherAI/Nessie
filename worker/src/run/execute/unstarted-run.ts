@@ -1,5 +1,5 @@
 import { commitRunFailure } from './failure-commit.js'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { AgentFailureNoticeKey, RunExecuteJobPayload } from '@nessie/schemas'
 import type { Prisma } from '@prisma/client'
 import { finishAgentActivity, publishAfterCommit, publishTerminalStatus } from './terminal-publication.js'
 import { applyRunReplyBookkeeping } from './lifecycle.js'
@@ -7,12 +7,15 @@ import { publishMessageCreated } from './realtime.js'
 import { drainPendingThreadMessagesBestEffort } from '../thread-serialization.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { createAgentMessage } from './agent-message.js'
+import { noteModelFailure } from './model-health.js'
 import { enqueueInteractiveReplyPush } from './reply-push.js'
 import { postSubscriptionReplacementCard, type SubscriptionReplacementCard } from './subscription-replacement-card.js'
 
 type UnstartedRunOptions = {
   replacementCard?: SubscriptionReplacementCard
   beforeTerminalization?: (tx: Prisma.TransactionClient) => Promise<void>
+  /** When set, records the model-health alert and `run.failed` class for stall detection. */
+  modelFailureReason?: AgentFailureNoticeKey
   /**
    * Server-authored metadata for a terminal notice.  Local-device admission
    * uses this for its single, authorized restart doorway after a host repair;
@@ -34,6 +37,9 @@ export const terminalizeUnstartedRun = async (
   options: UnstartedRunOptions,
 ): Promise<void> => {
   if (!await commitRunFailure(deps, payload, context, options.beforeTerminalization)) return
+  if (options.modelFailureReason) {
+    await noteModelFailure(deps, payload, context, options.modelFailureReason)
+  }
   let replyPushMessage: { content: string; contentVisibility: 'generic' | 'full'; id: string } | undefined
   if (!context.conversationReturn) {
     const notice = `⚠️ ${reason} — this request was not run.`
@@ -61,6 +67,15 @@ export const terminalizeUnstartedRun = async (
   await publishTerminalStatus(deps, context, 'failed',
     !context.conversationReturn && context.recoverFromToken !== undefined)
   await finishAgentActivity(deps, context, 'idle', false)
+  if (options.modelFailureReason) {
+    await deps.prisma.taskEvent.create({
+      data: {
+        eventType: 'run.failed',
+        payload: { message: reason, reason: options.modelFailureReason },
+        taskId: context.task.id,
+      },
+    })
+  }
   // The run never claimed the model but still held the (agent,
   // thread) slot: release any pended messages as one batched follow-up.
   await drainPendingThreadMessagesBestEffort(deps.prisma, {

@@ -1,9 +1,27 @@
 import { noteAgentModelFailure, noteAgentModelWorks } from '@nessie/team-admin'
-import type { RunExecuteJobPayload } from '@nessie/schemas'
+import type { AgentFailureNoticeKey, RunExecuteJobPayload } from '@nessie/schemas'
 import { resolveEffectiveUserId } from '../pa-tools/access.js'
-import type { FailoverReason } from '../error-classification.js'
 import { isInteractiveRun } from './continuation.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
+
+/**
+ * A run using a single person's private choice on a shared built-in agent, or
+ * a sponsor's local authority for board research, does not speak for the
+ * shared agent's own configured model.
+ */
+const isPerRunModelOverride = (context: RunContext): boolean =>
+  Boolean(context.boardResearchWorkId)
+  || Boolean(
+    context.agent.systemManaged && (
+      context.run.localInferenceBindingId
+      || context.run.modelSubscriptionId
+      || context.run.personalInferenceSnapshot
+      || context.agent.localInferenceBindingId
+      || context.agent.modelSubscriptionId
+      || context.agent.provider === 'local/ollama'
+      || context.agent.provider === 'executor/chatgpt'
+    ),
+  )
 
 /**
  * The run's end tells the agent's model health
@@ -11,8 +29,9 @@ import type { ExecutionDependencies, RunContext } from './types.js'
  * Neither call may decide how the run ends: the next run says it again.
  */
 export const noteModelFailure = async (
-  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext, reason: FailoverReason,
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext, reason: AgentFailureNoticeKey,
 ): Promise<void> => {
+  if (isPerRunModelOverride(context)) return
   try {
     await noteAgentModelFailure(deps.prisma, {
       agentId: context.agent.id,
@@ -25,6 +44,7 @@ export const noteModelFailure = async (
 }
 
 export const noteModelWorks = async (deps: ExecutionDependencies, context: RunContext): Promise<void> => {
+  if (isPerRunModelOverride(context)) return
   try {
     await noteAgentModelWorks(deps.prisma, context.agent.id)
   } catch (error) {
