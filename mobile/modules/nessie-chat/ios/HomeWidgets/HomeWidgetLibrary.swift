@@ -50,10 +50,10 @@ import WidgetKit
     connect()
   }
 
-  func save(_ design: HomeWidgetDesign, as earlier: HomeWidgetRecord?, picture: (name: String, data: Data)?,
-            keepsPicture: Bool, for api: ChatAPI, team: String) throws -> HomeWidgetRecord {
+  func save(_ design: HomeWidgetDesign, as earlier: HomeWidgetRecord, picture: (name: String, data: Data)?,
+            keepsPicture: Bool) throws -> HomeWidgetRecord {
     guard let store else { throw CocoaError(.fileNoSuchFile) }
-    var record = earlier ?? HomeWidgetRecord(userID: api.userID, teamID: api.teamID, teamName: team, design: design)
+    var record = earlier
     record.design = design
     record.updatedAt = .now
     if let picture {

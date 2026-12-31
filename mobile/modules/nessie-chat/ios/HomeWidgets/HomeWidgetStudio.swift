@@ -66,7 +66,7 @@ import Foundation
     activity = .thinking
     var body: [String: Any] = [
       "messages": messages.suffix(60).map { ["role": $0.mine ? "user" : "assistant", "content": $0.words] },
-      "hasPicture": picture != nil, "timeZone": TimeZone.current.identifier, "language": language,
+      "hasPicture": picture != nil, "timeZone": TimeZone.current.identifier, "language": language
     ]
     body["design"] = design.flatMap { try? JSONSerialization.jsonObject(with: $0.document) }
     stream = Task { @MainActor in
@@ -89,7 +89,8 @@ import Foundation
   func save(team: String) throws {
     guard let design else { return }
     _ = try HomeWidgetLibrary.shared.save(
-      design, as: record, picture: painted, keepsPicture: picture != nil, for: api, team: team)
+      design, as: record ?? HomeWidgetRecord(userID: api.userID, teamID: api.teamID, teamName: team, design: design),
+      picture: painted, keepsPicture: picture != nil)
     isChanged = false
   }
 

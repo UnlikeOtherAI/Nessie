@@ -34,7 +34,7 @@ struct HomeWidgetRecord: Identifiable {
   var data: Data? {
     var fields: [String: Any] = [
       "format": 1, "id": id, "userId": userID, "teamId": teamID, "teamName": teamName,
-      "updatedAt": (updatedAt.timeIntervalSince1970 * 1000).rounded(),
+      "updatedAt": (updatedAt.timeIntervalSince1970 * 1000).rounded()
     ]
     fields["picture"] = picture
     fields["design"] = design.flatMap { try? JSONSerialization.jsonObject(with: $0.document) }
@@ -149,7 +149,7 @@ struct HomeWidgetStore {
     guard let data = try? JSONEncoder().encode(feed) else { return false }
     let fields: [String: Any] = [
       kSecValueData as String: data,
-      kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+      kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
     ]
     var status = SecItemUpdate(item(user, team) as CFDictionary, fields as CFDictionary)
     if status == errSecItemNotFound {
@@ -164,7 +164,7 @@ struct HomeWidgetStore {
     [
       kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "works.nessie.home-widgets",
       kSecAttrAccount as String: user + "." + team, kSecAttrAccessGroup as String: group,
-      kSecUseDataProtectionKeychain as String: true,
+      kSecUseDataProtectionKeychain as String: true
     ]
   }
 }

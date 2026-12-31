@@ -5,10 +5,15 @@ enum HomeWidgetScalar: Equatable {
   case text(String), number(Double), flag(Bool), none
 
   init(_ json: HomeWidgetJSON) {
-    if let text = json.text { self = .text(text) }
-    else if let flag = json.flag { self = .flag(flag) }
-    else if let number = json.number { self = .number(number) }
-    else { self = .none }
+    if let text = json.text {
+      self = .text(text)
+    } else if let flag = json.flag {
+      self = .flag(flag)
+    } else if let number = json.number {
+      self = .number(number)
+    } else {
+      self = .none
+    }
   }
 
   var isThere: Bool {
@@ -205,9 +210,9 @@ struct HomeWidgetValues {
   }
 
   private func number(_ template: String) -> Double? {
-    let found = Self.pieces(template, plain: { Double($0.trimmingCharacters(in: .whitespaces)) }) { piece in
+    let found = Self.pieces(template, plain: { Double($0.trimmingCharacters(in: .whitespaces)) }, value: { piece in
       scalar(piece.source, piece.key)?.number
-    }
+    })
     return found.compactMap { $0 }.first
   }
 }
