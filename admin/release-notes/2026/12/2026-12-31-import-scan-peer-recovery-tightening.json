@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Tighten 12-hour idle backoff automatically when a peer Computer blocking import verification recovers",
+  "changes": [
+    "Record recoverable peer outage snapshots (environmentId, machineId, status, activeConnectionEpoch, paused) on intent.importScanUnavailable when dev_thread_read({ imports: true }) is incomplete on a released PR writer, and clear the marker on the next complete scan, settlement, or relink.",
+    "Include recoveredImportPeerSql in pendingSettlementCondition so runTicketWorkSweep keeps tickets quietly in 12-hour backoff while a blocking peer stays down, then automatically pulls the reminder back inside 60 minutes once any blocking peer reconnects or returns online and unpaused."
+  ]
+}

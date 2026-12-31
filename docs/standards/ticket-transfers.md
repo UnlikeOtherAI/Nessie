@@ -71,7 +71,13 @@ with bounded concurrency and stay fail-closed when any eligible sibling Computer
 verified; `dev_thread_read({ imports: true })` surfaces scoped `unavailableSources`
 (`{ environmentId, machineId, reason }`, omitting IDs as `null` for `access_unavailable` peers the
 agent cannot access) and names the blocking environment(s) in `notice` without leaking raw upstream
-errors, secrets, or foreign repository metadata.
+errors, secrets, or foreign repository metadata. On released PR-carrying writers, recoverable peer
+outages (`offline`, `turned_off`, `owner_paused`, `work_paused`, `computer_unavailable`,
+`t3_unreachable`, `t3_invalid_response`, `scan_failed`) are also snapshot on
+`intent.importScanUnavailable` (and cleared on the next complete scan or settlement) so `Review`
+tickets stay calmly in 12-hour backoff while the peer stays down, then automatically tighten back
+inside 60 minutes once any blocking peer reconnects (`active_connection_epoch` advances) or returns
+online and unpaused.
 
 A session whose latest run was cancelled before starting (`status: 'cancelled'`,
 `startedAt: null`, `activeRunId: null`, unique latest run entry, and no active or queued runs) is

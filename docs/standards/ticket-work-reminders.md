@@ -17,8 +17,9 @@ any work units — already-notified failed checks on the current PR head with no
 outbox allow backoff while any pending, unknown, incomplete, or newly failed check
 tightens), no merged PR awaiting closure, no active native or pending T3 reviewers, and
 no pending settlements. Leaving either state (unblocking, an answer, newly failing or
-pending checks, active sessions, or a merge) pulls any reminder beyond 60 minutes back
-inside the hourly window.
+pending checks, active sessions, a merge, or recovery of a peer Computer that previously
+blocked a released import scan) pulls any reminder beyond 60 minutes back inside the
+hourly window.
 After a single failed wake (for example a brief local-host offline blip), both idle states
 retry hourly instead of backing off 12 hours; two consecutive failures restore 12-hour backoff
 so persistent outages do not spam hourly notices.

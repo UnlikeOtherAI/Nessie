@@ -5,7 +5,7 @@ import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authori
 import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { sessionHistoryKey } from '../control/ticket-session-history.js'
 import { confirmImport, discoverImports, importBinding, selectImport, type Candidate, type Discovery,
-  type Scan, type UnavailableImportSource } from './dev-ticket-import.js'
+  type ImportSourceUnavailableReason, type Scan, type UnavailableImportSource } from './dev-ticket-import.js'
 import { importPulls, otherWork, verifyRetiredPulls, type FollowUp } from './dev-ticket-linked-pulls.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { canResumeImport, resumeFollowUp } from './dev-ticket-follow-up.js'
@@ -13,6 +13,57 @@ import { identity, idlePage, importReference, pullLinks } from './dev-ticket-imp
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const retry = 'Verify Computer pairing, access and import history, then inspect again. Do not launch another writer.'
+
+const RECOVERABLE_IMPORT_REASONS = new Set<ImportSourceUnavailableReason>([
+  'offline', 'turned_off', 'owner_paused', 'work_paused',
+  'computer_unavailable', 't3_unreachable', 't3_invalid_response', 'scan_failed',
+])
+
+async function clearImportScanUnavailable(db: Discovery['db'], writer: Discovery['writer']) {
+  if (!writer.intent.importScanUnavailable) return
+  await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importScanUnavailable'
+    WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL`
+  writer.intent.importScanUnavailable = undefined
+}
+
+// Track recoverable sibling Computer outages on released PR writers so the sweep
+// can tighten 12h idle backoff once a blocking peer reconnects or unpauses.
+async function recordImportScanAvailability(db: Discovery['db'], writer: Discovery['writer'], scan: Scan) {
+  if (!writer.releasedAt || !writer.prNumber || writer.workUnitId || writer.intent.importSuccessor) return
+  if (!scan.incomplete) return clearImportScanUnavailable(db, writer)
+  const byEnv = new Map<string, { machineId: string; reasons: Set<ImportSourceUnavailableReason> }>()
+  for (const source of scan.unavailableSources) {
+    if (!source.environmentId || !source.machineId || !RECOVERABLE_IMPORT_REASONS.has(source.reason)) continue
+    const entry = byEnv.get(source.environmentId)
+    if (entry) entry.reasons.add(source.reason)
+    else byEnv.set(source.environmentId, { machineId: source.machineId, reasons: new Set([source.reason]) })
+  }
+  if (!byEnv.size) return clearImportScanUnavailable(db, writer)
+  const machineIds = [...new Set([...byEnv.values()].map(entry => entry.machineId))]
+  const executors = await db.executor.findMany({
+    where: { id: { in: machineIds }, organizationId: writer.organizationId, removedAt: null },
+    select: { id: true, status: true, activeConnectionEpoch: true, devPausedAt: true, ownerPausedAt: true },
+  })
+  const byMachine = new Map(executors.map(row => [row.id, row]))
+  const peers = [...byEnv.entries()].flatMap(([environmentId, { machineId, reasons }]) => {
+    const ex = byMachine.get(machineId)
+    if (!ex) return []
+    const status = reasons.has('offline') && ex.status === 'online'
+      ? 'offline'
+      : reasons.has('turned_off') && ex.status === 'online'
+        ? 'paused'
+        : ex.status
+    const paused = Boolean(ex.devPausedAt || ex.ownerPausedAt
+      || reasons.has('owner_paused') || reasons.has('work_paused'))
+    return [{ environmentId, machineId, status, epoch: ex.activeConnectionEpoch.toString(), paused }]
+  })
+  if (!peers.length) return clearImportScanUnavailable(db, writer)
+  const recorded = { at: new Date().toISOString(), peers }
+  await db.$executeRaw`UPDATE dev_ticket_writers
+    SET intent = intent || ${JSON.stringify({ importScanUnavailable: recorded })}::jsonb
+    WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL`
+  writer.intent.importScanUnavailable = recorded
+}
 
 function unavailableNotice(sources: readonly UnavailableImportSource[]) {
   if (!sources.length) return retry
@@ -74,6 +125,7 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
   if (recorded && recorded.token === deps.writer.intent.importAttempt?.token) {
     const target = await mergedWriterTarget(deps.db, deps.writer, deps.link, true)
     if (target?.triggerId === deps.triggerId && target.sha === recorded.sha) {
+      await clearImportScanUnavailable(deps.db, deps.writer)
       return { sessionId: deps.writer.id, candidates: [], incomplete: false, status: 'settled',
         notice: 'Settlement was confirmed for the selected import at this merge.' }
     }
@@ -107,6 +159,7 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
             const current = await confirmImport(deps.db, deps, c, false)
             if (!idlePage(current) || !current.thread.settled || current.thread.settledAt !== recorded.settledAt
               || pullLinks(current.thread) !== pullLinks(t)) throw new Error(retry)
+            await clearImportScanUnavailable(deps.db, deps.writer)
             return { sessionId: deps.writer.id, candidates: [], incomplete: false, status: 'settled',
               notice: 'T3 still reports the selected settlement. No open branch PR was found.' }
           }
@@ -137,6 +190,7 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
     || (!scan.incomplete && !candidates.length && Boolean(await deps.db.devTicketSessionHistory.count({
       where: { taskId: deps.writer.taskId, writerId: deps.writer.id, role: 'import' },
     })))
+  await recordImportScanAvailability(deps.db, deps.writer, scan)
   const cleanNone = !scan.incomplete && !hasKnownImport
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
     ...(scan.unavailableSources.length ? { unavailableSources: scan.unavailableSources } : {}),
@@ -190,7 +244,8 @@ export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discove
     const selection = { importToken: token, ...(target ? { importCleanup: { token, sha: target.sha,
       pulls: pullLinks(c.page.thread) } } : {}) }
     const changed = await tx.$executeRaw`UPDATE dev_ticket_writers SET checked_at = NULL,
-      intent = (intent - 'importCleanup' - 'importAttempt') || ${JSON.stringify(selection)}::jsonb
+      intent = (intent - 'importCleanup' - 'importAttempt' - 'importScanUnavailable')
+        || ${JSON.stringify(selection)}::jsonb
       WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL AND withdrawn_at IS NOT NULL
         AND intent->'importCleanup' IS NOT DISTINCT FROM ${writer.intent.importCleanup
           ? JSON.stringify(writer.intent.importCleanup) : null}::jsonb
