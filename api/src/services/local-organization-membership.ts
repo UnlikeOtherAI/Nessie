@@ -139,9 +139,6 @@ export const setOrganizationMemberDeactivated = async (
       await transaction.userPushSurfacePresence.deleteMany({
         where: { userId: input.userId },
       })
-      await transaction.homeWidgetDesign.deleteMany({
-        where: { organizationId: input.organizationId, userId: input.userId },
-      })
     }
   }, AUTH_LOCK_TRANSACTION_OPTIONS)
 }

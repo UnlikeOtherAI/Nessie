@@ -32,7 +32,7 @@ const goneSignal = (reply: FastifyReply): AbortSignal => {
   return gone.signal
 }
 
-/** Home Screen widgets (docs/standards/home-widgets.md). */
+/** Home Screen widgets for iPhone and iPad (docs/standards/home-widgets.md). */
 export const registerHomeWidgetRoutes = (app: FastifyInstance, deps: RouteDeps, contexts: McpToolContexts): void => {
   const { prisma, requireActorContext, requireUserActor, config, ledgerIdentity, sharedModelClient } = deps
   const reader = createHomeWidgetReader(deps, contexts)

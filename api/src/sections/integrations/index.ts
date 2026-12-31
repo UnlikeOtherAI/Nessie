@@ -6,7 +6,6 @@ import { registerAppRoutes } from '../../routes/apps.js'
 import { registerCapabilityRoutes } from '../../routes/capabilities.js'
 import { registerDashboardRoutes } from '../../routes/dashboards.js'
 import { registerExternalAgentRoutes } from '../../routes/external-agent.js'
-import { registerHomeWidgetDesignRoutes } from '../../routes/home-widget-designs.js'
 import { registerHomeWidgetRoutes } from '../../routes/home-widgets.js'
 import { registerIntegrationRoutes } from '../../routes/integrations.js'
 import { registerKelpieRoutes } from '../../routes/kelpie.js'
@@ -39,7 +38,6 @@ export function registerSection(app: FastifyInstance, context: Context): void {
   registerToolRoutes(app, deps)
   const mcpContexts = registerMcpEndpointRoutes(app, deps, spreadsheetContext, clients.mcpClients, undefined, memories)
   registerHomeWidgetRoutes(app, deps, mcpContexts)
-  registerHomeWidgetDesignRoutes(app, deps)
   registerKelpieRoutes(app, deps, resumeKelpie, kelpieToolPolicyAllows)
   registerKelpieHousekeeping(app, deps, resumeKelpie)
   registerCapabilityRoutes(app, deps)
