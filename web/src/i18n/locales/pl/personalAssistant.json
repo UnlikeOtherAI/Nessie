@@ -41,7 +41,7 @@
   "channel": {
     "title": "Dodaj swojego asystenta do kanału",
     "steps": [
-      "Otwórz kanał, do którego należysz, i wybierz <strong>Szczegóły</strong> → <strong>Agenci</strong>.",
+      "Otwórz kanał, do którego należysz, i wybierz <strong>Szczegóły</strong> → <strong>Członkowie</strong>.",
       "Naciśnij <strong>Dodaj mojego asystenta</strong>. Osoby z kanału mogą teraz przekazać mu zadanie.",
       "Aby go usunąć, naciśnij obok niego <strong>Usuń z kanału</strong>."
     ],

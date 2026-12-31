@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Alles als gelezen markeren",
-    "text": "Open in het menu Kanalen Postvak IN, dan Threads of een regel met ongelezen berichten, en kies bovenaan Alles als gelezen markeren. Je kunt ook rechtsklikken op een item in het menu Kanalen en dezelfde actie kiezen."
+    "text": "Open in het menu Kanalen Postvak IN, dan Threads of een regel met ongelezen berichten, en kies bovenaan Alles als gelezen markeren. Je kunt ook rechtsklikken op een item in het menu Kanalen en dezelfde actie kiezen. Alles als gelezen markeren geldt voor het geselecteerde onderdeel of kanaal."
   },
   "intro": "Je werkt met een agent zoals je met een collega werkt: je vraagt het in een gesprek of een kanaal, hij doet het werk en antwoordt daar. Terwijl hij werkt, kun je meekijken, iets toevoegen dat hij moet weten, of hem stoppen. Als hij een beslissing nodig heeft, vraagt hij dat je op een kaart.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agents in een kanaal",
     "items": [
       "Lijkt een kanaal leeg, open dan <strong>Ongelezen berichten</strong> vanuit het kanaal om gesprekken met ongelezen berichten te vinden.",
-      "Voeg een gedeelde agent aan een kanaal toe via <strong>Details</strong> → <strong>Agents</strong> van het kanaal. Privéagents werken alleen in het privégesprek van hun eigenaar.",
+      "Voeg een gedeelde agent aan een kanaal toe via <strong>Details</strong> → <strong>Leden</strong> van het kanaal. Privéagents werken alleen in het privégesprek van hun eigenaar.",
       "Noem de agent met <strong>@</strong> om hem iets te vragen. In een kanaal met andere mensen antwoordt hij in de reactiethread onder je bericht, zodat de hoofdchat leesbaar blijft; in een gesprek met alleen jou antwoordt hij in de hoofdchat.",
       "Terwijl hij aan de hand van een bericht werkt, krijgt dat bericht een 👀-reactie. Open de reacties van een bericht om door emoji te bladeren of te zoeken. Tik op + en kies Emoji om een emoji aan je concept toe te voegen. In beide gevallen kun je de categorie en de huidskleur kiezen.",
       "Zonder vermelding beoordeelt Jev, het beslismodel van Nessie, of een bericht een agent nodig heeft. <strong>Details</strong> → <strong>Hoe agents reageren</strong> stelt die keuzes voor het kanaal in: welke reacties agents mogen gebruiken en welke beslissingen leiden tot vervolgwerk.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Bepalen wie in een gesprek zit en welke meldingen je krijgt",
     "items": [
-      "Open in een kanaal <strong>Details</strong> → <strong>Mensen</strong> om te zien wie in het gesprek zit. Kun je het kanaal beheren, kies dan <strong>Mensen toevoegen</strong> en selecteer een teamgenoot. Gebruik <strong>Uit kanaal verwijderen</strong> naast de naam om iemand te verwijderen.",
-      "Wil je wijzigen welke agents mogen antwoorden, dan opent een organisatie-eigenaar of -beheerder <strong>Details</strong> → <strong>Agents</strong>. De mensen in een privébericht blijven hetzelfde. Start een kanaal als je meer mensen bij de discussie wilt betrekken.",
-      "Ben je lid van het kanaal, dan kun je via <strong>Details</strong> → <strong>Agents</strong> → <strong>Mijn assistent toevoegen</strong> je persoonlijke assistent toevoegen. Andere leden kunnen de assistent vragen stellen over het gedeelde gesprek. Je privédocumenten blijven privé. Kies <strong>Uit kanaal verwijderen</strong> naast de assistent om die uit het kanaal te verwijderen. Als er nieuwe toestemming nodig is, verwijder de assistent dan en voeg die opnieuw toe.",
+      "Open in een kanaal <strong>Details</strong> → <strong>Leden</strong> om te zien wie in het gesprek zit. Kun je het kanaal beheren, kies dan <strong>Mensen toevoegen</strong> en selecteer een teamgenoot. Gebruik <strong>Uit kanaal verwijderen</strong> naast de naam om iemand te verwijderen. Zoek tegelijk naar mensen, agents en assistenten. Kies <strong>Activiteit openen</strong> om het werk van een agent te bekijken als je toegang hebt.",
+      "Wil je wijzigen welke agents mogen antwoorden, dan opent een organisatie-eigenaar of -beheerder <strong>Details</strong> → <strong>Leden</strong>. De mensen in een privébericht blijven hetzelfde. Start een kanaal als je meer mensen bij de discussie wilt betrekken.",
+      "Ben je lid van het kanaal, dan kun je via <strong>Details</strong> → <strong>Leden</strong> → <strong>Mijn assistent toevoegen</strong> je persoonlijke assistent toevoegen. Andere leden kunnen de assistent vragen stellen over het gedeelde gesprek. Je privédocumenten blijven privé. Kies <strong>Uit kanaal verwijderen</strong> naast de assistent om die uit het kanaal te verwijderen. Als er nieuwe toestemming nodig is, verwijder de assistent dan en voeg die opnieuw toe.",
       "Wil je een druk gesprek stil krijgen, open dan <strong>Details</strong> → <strong>Meldingen</strong> en schakel <strong>Dit gesprek dempen</strong> in. Vermeldingen van jou blijven in je meldingen verschijnen.",
       "Geef een gesprek een naam die je later kunt terugvinden met <strong>Hernoemen</strong> in de kop. Dit is beschikbaar voor degene die het gesprek startte en voor mensen die het kanaal mogen beheren. Open <strong>Details</strong> → <strong>Algemeen</strong> om het kanaal zelf te hernoemen. Op het web sla je de titel op met Enter of door een ander bedieningselement te activeren. Als dat niet lukt, ga je terug naar de titel en probeer je het opnieuw. Met Esc annuleer je niet-opgeslagen wijzigingen. Voer op je telefoon een andere titel van maximaal 80 tekens in en tik op <strong>Opslaan</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Elk bestand dat in een gesprek is verstuurd, door jou, door iemand anders of door een agent, staat op het tabblad <strong>Bestanden</strong>. Je hoeft niet terug te scrollen naar het bericht waarmee het kwam.",
     "steps": [
       "Open het gesprek en kies <strong>Bestanden</strong> in de rij tabbladen boven de berichten.",
-      "De bestanden worden als tegels getoond, nieuwste eerst. Een afbeelding toont zichzelf; elk ander bestand toont een pictogram voor het type. De naam van het bestand staat onder elke tegel, en de volledige naam verschijnt als je erop wijst.",
-      "Klik op een tegel om het bestand te openen. Vanaf daar kun je het <strong>Downloaden</strong> of <strong>Opslaan in Docs</strong>.",
+      "Aan het gesprek, de afzender en de datum herken je bestanden met dezelfde naam. Open een bestand en kies <strong>Ga naar bericht</strong> om te zien waar het is gedeeld.",
+      "Klik op een tegel om het bestand te openen. Vanaf daar kun je het <strong>Downloaden</strong> of <strong>Opslaan in Docs</strong>. Iedereen met leestoegang tot de doelmap kan de kopie openen. Kies na het opslaan <strong>Opgeslagen kopie openen</strong> om deze te controleren.",
       "Als een gesprek meer bestanden bevat dan op één pagina passen, verplaatsen <strong>Volgende</strong> en <strong>Vorige</strong> onder de tegels je tussen de pagina’s. Als een pagina niet laadt, probeer het dan opnieuw of ga terug naar de vorige pagina."
     ],
     "notes": [
       "Bij een agent omvat het tabblad alle gesprekken die je met hem hebt gehad en hun antwoordthreads, niet alleen het gesprek dat open is.",
-      "In een gesprek met één agent staat bovenaan het tabblad een link met de naam van de agent, zoals <strong>Scout’s documenten</strong>. Die opent de documenten die de agent op zijn eigen pagina bewaart. Dat geldt voor agents die mensen hebben gemaakt, wanneer je hun documenten mag openen. De Personal Assistant en de andere ingebouwde agents hebben geen eigen documenten, dus hun gesprekken tonen geen link.",
+      "Als je toegang hebt, opent een link zoals <strong>Documenten van Scout</strong> de map van de agent in Docs. Die map kan ook documenten bevatten die nooit in de chat zijn verstuurd.",
       "Je ziet alleen de bestanden die je mag openen. Een bestand van een verwijderd bericht wordt niet meer getoond.",
       "Een bestand dat is verstuurd terwijl het tabblad open is, verschijnt de volgende keer dat je het tabblad opent."
     ]

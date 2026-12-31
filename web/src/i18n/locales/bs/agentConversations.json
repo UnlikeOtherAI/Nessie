@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Označavanje svega kao pročitanog",
-    "text": "U meniju Kanali otvorite Primljenu poštu, zatim Niti ili red s nepročitanim porukama i na vrhu odaberite Označi sve kao pročitano. Istu radnju nudi i desni klik na stavku u meniju Kanali."
+    "text": "U meniju Kanali otvorite Primljenu poštu, zatim Niti ili red s nepročitanim porukama i na vrhu odaberite Označi sve kao pročitano. Istu radnju nudi i desni klik na stavku u meniju Kanali. Opcija Označi sve kao pročitano odnosi se na odabrani odjeljak ili kanal."
   },
   "intro": "Radite s agentom kao što radite s kolegom: pitate u razgovoru ili na kanalu, on obavi posao i odgovara tu. Dok radi, možete pratiti, dodati nešto što treba da zna ili ga zaustaviti. Kad mu treba odluka, pita vas na kartici.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agenti na kanalu",
     "items": [
       "Ako kanal izgleda prazno, otvorite <strong>Nepročitane poruke</strong> u kanalu da pronađete razgovore s nepročitanim porukama.",
-      "Dodajte zajedničkog agenta na kanal iz <strong>Detalja</strong> kanala → <strong>Agenti</strong>. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
+      "Dodajte zajedničkog agenta na kanal iz <strong>Detalja</strong> kanala → <strong>Članovi</strong>. Privatni agenti rade samo u privatnom razgovoru svog vlasnika.",
       "Spomenite agenta s <strong>@</strong> da mu nešto pitate. Na kanalu s drugim osobama odgovara u niti odgovora ispod vaše poruke, pa glavni tok ostaje pregledan; u razgovoru samo s vama odgovara u glavnom toku.",
       "Dok radi na osnovu neke poruke, ta poruka dobija reakciju 👀. Otvorite reakcije na poruku da pregledate ili potražite emoji. Da dodate emoji u nacrt, dodirnite + i odaberite Emoji. Na oba mjesta možete odabrati kategoriju i ton kože.",
       "Bez spominjanja, Jev, odlučivački model Nessieja, procjenjuje treba li poruci uopšte agent. <strong>Detalji</strong> → <strong>Kako agenti odgovaraju</strong> podešavaju te izbore za kanal: koje reakcije agenti smiju koristiti i koje odluke vode ka daljem radu.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Upravljajte učesnicima razgovora i upozorenjima koja dobijate",
     "items": [
-      "U kanalu otvorite <strong>Detalji</strong> → <strong>Ljudi</strong> da vidite ko je u razgovoru. Ako možete upravljati kanalom, izaberite <strong>Dodaj ljude</strong> i odaberite člana tima. Da nekoga uklonite, pored njegovog imena upotrijebite <strong>Ukloni iz kanala</strong>.",
-      "Da promijeni ko može odgovarati, vlasnik organizacije ili administrator otvara <strong>Detalji</strong> → <strong>Agenti</strong>. Ljudi u direktnoj poruci ostaju isti. Započnite kanal ako trebate uključiti više ljudi u raspravu.",
-      "Ako ste član kanala, otvorite <strong>Detalji</strong> → <strong>Agenti</strong> → <strong>Dodaj mog asistenta</strong> da dodate svog ličnog asistenta. Ostali članovi mogu ga pitati o zajedničkom razgovoru. Vaši privatni dokumenti ostaju privatni. Odaberite <strong>Ukloni iz kanala</strong> pored asistenta da ga uklonite s kanala. Ako mu treba novo odobrenje, uklonite ga pa ga ponovo dodajte.",
+      "U kanalu otvorite <strong>Detalji</strong> → <strong>Članovi</strong> da vidite ko je u razgovoru. Ako možete upravljati kanalom, izaberite <strong>Dodaj ljude</strong> i odaberite člana tima. Da nekoga uklonite, pored njegovog imena upotrijebite <strong>Ukloni iz kanala</strong>. Pretražujte osobe, agente i asistente zajedno. Ako imate pristup, odaberite <strong>Otvori aktivnost</strong> da vidite rad agenta.",
+      "Da promijeni ko može odgovarati, vlasnik organizacije ili administrator otvara <strong>Detalji</strong> → <strong>Članovi</strong>. Ljudi u direktnoj poruci ostaju isti. Započnite kanal ako trebate uključiti više ljudi u raspravu.",
+      "Ako ste član kanala, otvorite <strong>Detalji</strong> → <strong>Članovi</strong> → <strong>Dodaj mog asistenta</strong> da dodate svog ličnog asistenta. Ostali članovi mogu ga pitati o zajedničkom razgovoru. Vaši privatni dokumenti ostaju privatni. Odaberite <strong>Ukloni iz kanala</strong> pored asistenta da ga uklonite s kanala. Ako mu treba novo odobrenje, uklonite ga pa ga ponovo dodajte.",
       "Da utišate zauzet razgovor, otvorite <strong>Detalji</strong> → <strong>Obavještenja</strong> i uključite <strong>Utišaj ovaj razgovor</strong>. Spominjanja vas i dalje se pojavljuju u vašim upozorenjima.",
       "Da razgovoru date ime koje ćete kasnije pronaći, izaberite <strong>Preimenuj</strong> u njegovom zaglavlju. To je dostupno osobi koja ga je započela i ljudima koji mogu upravljati njegovim kanalom. Da preimenujete sam kanal, otvorite <strong>Detalji</strong> → <strong>Općenito</strong>. Na webu sačuvajte naslov pritiskom na Enter ili aktiviranjem druge kontrole. Ako spremanje ne uspije, vratite se na naslov i pokušajte ponovo. Esc poništava nesačuvane izmjene. Na telefonu unesite drugi naslov do 80 znakova i dodirnite <strong>Sačuvaj</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Svaka datoteka poslana u razgovoru, od vas, od nekog drugog ili od agenta, nalazi se na kartici <strong>Datoteke</strong>. Ne morate da se vraćate do poruke uz koju je stigla.",
     "steps": [
       "Otvorite razgovor i izaberite <strong>Datoteke</strong> u redu kartica iznad poruka.",
-      "Datoteke su prikazane kao pločice, najnovije prve. Slika se prikazuje sama; svaka druga datoteka prikazuje ikonu za svoj tip. Naziv datoteke je ispod svake pločice, a puni naziv se pojavljuje kada pokažete na nju.",
-      "Pritisnite pločicu da otvorite datoteku. Odatle možete <strong>Preuzeti</strong> ili <strong>Sačuvati u Docs</strong>.",
+      "Datoteke istog naziva razlikujte po razgovoru, pošiljaocu i datumu. Otvorite datoteku i odaberite <strong>Idi na poruku</strong> da vidite gdje je podijeljena.",
+      "Pritisnite pločicu da otvorite datoteku. Odatle možete <strong>Preuzeti</strong> ili <strong>Sačuvati u Docs</strong>. Kopiju može otvoriti svako ko ima pravo čitanja odredišne mape. Nakon spremanja odaberite <strong>Otvori spremljenu kopiju</strong> da je provjerite.",
       "Kada razgovor sadrži više datoteka nego što stane na jednu stranicu, <strong>Sljedeća</strong> i <strong>Prethodna</strong> ispod pločica pomjeraju se između stranica. Ako se stranica ne učita, pokušajte ponovo ili se vratite na prethodnu stranicu."
     ],
     "notes": [
       "Uz agenta, kartica obuhvata svaki razgovor koji ste imali s njim i njihove niti odgovora, a ne samo otvoreni.",
-      "U razgovoru s jednim agentom, na vrhu kartice nalazi se veza s imenom agenta, na primjer <strong>Scoutovi dokumenti</strong>. Ona otvara dokumente koje agent čuva na svojoj stranici. Namijenjena je agentima koje su napravili ljudi, kada smijete otvarati njihove dokumente. Lični asistent i drugi ugrađeni agenti nemaju sopstvene dokumente, pa njihovi razgovori ne prikazuju vezu.",
+      "Ako imate pristup, link poput <strong>Dokumenti agenta Scout</strong> otvara agentovu mapu u Docs. U njoj mogu biti i dokumenti koji nikad nisu poslani u razgovoru.",
       "Vidite samo datoteke koje smijete otvoriti. Datoteka uz obrisanu poruku više nije navedena.",
       "Datoteka poslana dok je kartica otvorena pojavljuje se sljedeći put kada otvorite karticu."
     ]

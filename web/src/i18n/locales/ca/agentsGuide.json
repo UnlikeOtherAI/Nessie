@@ -375,7 +375,7 @@
     "title": "Qui el pot fer servir i qui el pot canviar",
     "items": [
       "<strong>Privat</strong> — només tu pots veure l'agent i enviar-li missatges, i només treballa a la teva conversa privada amb ell.",
-      "<strong>Compartit</strong> — l'agent pot treballar en canals compartits. Les persones que poden veure aquests canals el poden trobar; les que hi poden publicar li poden adreçar missatges. Afegeix-lo a un canal des de <strong>Detalls</strong> → <strong>Agents</strong> del canal.",
+      "<strong>Compartit</strong> — l'agent pot treballar en canals compartits. Les persones que poden veure aquests canals el poden trobar; les que hi poden publicar li poden adreçar missatges. Afegeix-lo a un canal des de <strong>Detalls</strong> → <strong>Membres</strong> del canal.",
       "Si un agent és privat o compartit s'escull en crear-lo i després no es pot canviar."
     ],
     "ownershipIntro": "Obre <strong>Avançat</strong> → <strong>Accés</strong> → <strong>Qui ho pot canviar</strong> per veure qui administra l'agent:",

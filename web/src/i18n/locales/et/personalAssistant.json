@@ -41,7 +41,7 @@
   "channel": {
     "title": "Lisa oma assistent kanalisse",
     "steps": [
-      "Ava kanal, mille liige oled, ja vali <strong>Üksikasjad</strong> → <strong>Agendid</strong>.",
+      "Ava kanal, mille liige oled, ja vali <strong>Üksikasjad</strong> → <strong>Liikmed</strong>.",
       "Vajuta <strong>Lisa minu assistent</strong>. Kanali inimesed saavad nüüd talle ülesande anda.",
       "Et ta välja võtta, vajuta selle kõrval <strong>Remove from channel</strong>."
     ],

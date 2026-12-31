@@ -51,7 +51,7 @@
       "L’esecuzione è <strong>Completato</strong>, e le tre righe dell’agente sulla pagina compaiono nel tuo canale. Se l’esecuzione non è riuscita:"
     ],
     "items": [
-      "Se il passaggio dell’agente dice <strong>L’obiettivo dell’attività dell’agente non è disponibile per questa esecuzione del workflow.</strong>, l’agente non è in quel canale. Aggiungilo da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale, poi esegui di nuovo.",
+      "Se il passaggio dell’agente dice <strong>L’obiettivo dell’attività dell’agente non è disponibile per questa esecuzione del workflow.</strong>, l’agente non è in quel canale. Aggiungilo da <strong>Dettagli</strong> → <strong>Membri</strong> del canale, poi esegui di nuovo.",
       "Se il passaggio Web Fetch è fallito, controlla che l’indirizzo in <strong>URL</strong> si apra senza accesso. L’errore è sul passaggio; vedi <failed>Correggi un’esecuzione non riuscita o bloccata</failed>."
     ]
   },

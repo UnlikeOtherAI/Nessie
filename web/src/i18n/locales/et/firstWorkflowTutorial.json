@@ -51,7 +51,7 @@
       "Käivitus on <strong>Lõpetatud</strong> ja agendi kolm rida lehe kohta ilmuvad sinu kanalisse. Kui käivitus ebaõnnestus:"
     ],
     "items": [
-      "Kui agendi samm ütleb <strong>Agendi ülesande sihtmärk ei ole selle töövoo käivituse jaoks saadaval.</strong>, ei ole agent selles kanalis. Lisa ta kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> kaudu ja käivita seejärel uuesti.",
+      "Kui agendi samm ütleb <strong>Agendi ülesande sihtmärk ei ole selle töövoo käivituse jaoks saadaval.</strong>, ei ole agent selles kanalis. Lisa ta kanali <strong>Üksikasjad</strong> → <strong>Liikmed</strong> kaudu ja käivita seejärel uuesti.",
       "Kui Veebi toomise samm ebaõnnestus, kontrolli, et aadress jaotises <strong>URL</strong> avaneb ilma sisselogimiseta. Viga on sammul; vaata <failed>Ebaõnnestunud või blokeeritud käivituse parandamine</failed>."
     ]
   },

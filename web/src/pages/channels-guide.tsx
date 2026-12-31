@@ -5,6 +5,7 @@ import { GuideSections, type GuideSectionSpec } from './guide-section';
 const tags = linkTags({
   agentChat: '/docs/agent-conversations',
   calls: '/docs/calls',
+  files: '/docs/agent-conversations#files',
   guests: '/docs/people#invite-a-guest',
   mention: '/docs/agent-conversations#mention-a-teammate',
   mute: '/docs/your-settings#mute-a-conversation',

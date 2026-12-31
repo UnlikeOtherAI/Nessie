@@ -41,7 +41,7 @@
   "channel": {
     "title": "Adja hozzá asszisztensét egy csatornához",
     "steps": [
-      "Nyisson meg egy csatornát, amelynek tagja, és válassza a <strong>Részletek</strong> → <strong>Ügynökök</strong> lehetőséget.",
+      "Nyisson meg egy csatornát, amelynek tagja, és válassza a <strong>Részletek</strong> → <strong>Tagok</strong> lehetőséget.",
       "Nyomja meg a <strong>Saját asszisztens hozzáadása</strong> gombot. A csatorna tagjai mostantól feladatot adhatnak neki.",
       "Ha ki szeretné venni, nyomja meg mellette az <strong>Eltávolítás a csatornáról</strong> gombot."
     ],

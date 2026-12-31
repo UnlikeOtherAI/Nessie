@@ -51,7 +51,7 @@
       "De run is <strong>Voltooid</strong>, en de drie regels van de agent over de pagina verschijnen in je kanaal. Als de run is mislukt:"
     ],
     "items": [
-      "Als de agentstap zegt <strong>Agenttaak is niet beschikbaar voor deze workflowrun.</strong>, zit de agent niet in dat kanaal. Voeg hem toe via <strong>Details</strong> → <strong>Agents</strong> van het kanaal en laat de run daarna opnieuw lopen.",
+      "Als de agentstap zegt <strong>Agenttaak is niet beschikbaar voor deze workflowrun.</strong>, zit de agent niet in dat kanaal. Voeg hem toe via <strong>Details</strong> → <strong>Leden</strong> van het kanaal en laat de run daarna opnieuw lopen.",
       "Als de Web Fetch-stap is mislukt, controleer dan of het adres bij <strong>URL</strong> opent zonder dat je moet inloggen. De fout staat bij de stap; zie <failed>Een mislukte of geblokkeerde run oplossen</failed>."
     ]
   },

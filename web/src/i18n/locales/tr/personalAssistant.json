@@ -41,7 +41,7 @@
   "channel": {
     "title": "Asistanınızı bir kanala ekleyin",
     "steps": [
-      "Üyesi olduğunuz bir kanalı açın ve <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> seçeneğini seçin.",
+      "Üyesi olduğunuz bir kanalı açın ve <strong>Ayrıntılar</strong> → <strong>Üyeler</strong> seçeneğini seçin.",
       "<strong>Asistanımı ekle</strong> düğmesine basın. Kanaldaki kişiler artık ona bir görev verebilir.",
       "Onu çıkarmak için yanındaki <strong>Remove from channel</strong> düğmesine basın."
     ],

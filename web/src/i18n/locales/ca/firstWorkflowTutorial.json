@@ -51,7 +51,7 @@
       "L'execució és <strong>Completada</strong>, i les tres línies de l'agent sobre la pàgina apareixen al teu canal. Si l'execució ha fallat:"
     ],
     "items": [
-      "Si el pas de l'agent diu <strong>La destinació de tasca de l’agent no està disponible per a aquesta execució del flux de treball.</strong>, l'agent no és en aquest canal. Afegeix-lo des de <strong>Detalls</strong> → <strong>Agents</strong> del canal, i després torna a executar.",
+      "Si el pas de l'agent diu <strong>La destinació de tasca de l’agent no està disponible per a aquesta execució del flux de treball.</strong>, l'agent no és en aquest canal. Afegeix-lo des de <strong>Detalls</strong> → <strong>Membres</strong> del canal, i després torna a executar.",
       "Si el pas Web Fetch ha fallat, comprova que l'adreça a <strong>URL</strong> s'obre sense iniciar sessió. L'error és al pas; vegeu <failed>Corregeix una execució fallida o bloquejada</failed>."
     ]
   },

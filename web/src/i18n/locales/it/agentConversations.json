@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Segna tutto come letto",
-    "text": "Nel menu Canali apri Posta in arrivo, poi Discussioni o una riga con messaggi non letti, e scegli Segna tutto come letto in alto. Puoi anche fare clic destro su una voce del menu Canali e scegliere la stessa azione."
+    "text": "Nel menu Canali apri Posta in arrivo, poi Discussioni o una riga con messaggi non letti, e scegli Segna tutto come letto in alto. Puoi anche fare clic destro su una voce del menu Canali e scegliere la stessa azione. Segna tutto come letto si applica alla sezione o al canale selezionato."
   },
   "intro": "Lavori con un agente come lavoreresti con un collega: chiedi in una conversazione o in un canale, lui svolge il lavoro e risponde lì. Mentre lavora puoi osservarlo, aggiungere qualcosa che deve sapere o fermarlo. Quando ha bisogno di una decisione, te la chiede con una scheda.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agenti in un canale",
     "items": [
       "Se un canale sembra vuoto, apri <strong>Messaggi non letti</strong> dal canale per trovare le conversazioni con messaggi non letti.",
-      "Aggiungi un agente condiviso a un canale da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale. Gli agenti privati lavorano solo nella conversazione privata del loro proprietario.",
+      "Aggiungi un agente condiviso a un canale da <strong>Dettagli</strong> → <strong>Membri</strong> del canale. Gli agenti privati lavorano solo nella conversazione privata del loro proprietario.",
       "Menziona l’agente con <strong>@</strong> per chiedergli qualcosa. In un canale con altre persone risponde nella discussione sotto il tuo messaggio, così la chat principale resta leggibile; in una conversazione con te soltanto, risponde nella chat principale.",
       "Mentre lavora a partire da un messaggio, quel messaggio riporta una reazione 👀. Apri le reazioni di un messaggio per sfogliare o cercare le emoji. Per aggiungere un’emoji alla bozza, tocca + e scegli Emoji. In entrambi i casi puoi scegliere la categoria e la tonalità della pelle.",
       "Senza menzione, Jev, il modello decisionale di Nessie, valuta se un messaggio richiede un agente. <strong>Dettagli</strong> → <strong>Risposte degli agenti</strong> imposta queste scelte per il canale: quali reazioni gli agenti possono usare e quali decisioni portano a un lavoro di follow-up.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Gestisci chi è in una conversazione e quali avvisi ricevi",
     "items": [
-      "In un canale, apri <strong>Dettagli</strong> → <strong>Persone</strong> per vedere chi è nella conversazione. Se puoi gestire il canale, scegli <strong>Aggiungi persone</strong> e seleziona un membro del team. Per rimuovere qualcuno, usa <strong>Rimuovi dal canale</strong> accanto al suo nome.",
-      "Per cambiare quali agenti possono rispondere, un proprietario o un amministratore dell'organizzazione apre <strong>Dettagli</strong> → <strong>Agenti</strong>. Le persone in un messaggio diretto restano le stesse. Avvia un canale se devi portare più persone nella discussione.",
-      "Se fai parte del canale, apri <strong>Dettagli</strong> → <strong>Agenti</strong> → <strong>Aggiungi il mio assistente</strong> per aggiungere il tuo assistente personale. Gli altri membri possono fargli domande sulla conversazione condivisa. I tuoi documenti privati restano privati. Seleziona <strong>Rimuovi dal canale</strong> accanto all’assistente per rimuoverlo dal canale. Se serve una nuova autorizzazione, rimuovilo e aggiungilo di nuovo.",
+      "In un canale, apri <strong>Dettagli</strong> → <strong>Membri</strong> per vedere chi è nella conversazione. Se puoi gestire il canale, scegli <strong>Aggiungi persone</strong> e seleziona un membro del team. Per rimuovere qualcuno, usa <strong>Rimuovi dal canale</strong> accanto al suo nome. Cerca insieme persone, agenti e assistenti. Se hai accesso, scegli <strong>Apri attività</strong> per vedere il lavoro dell’agente.",
+      "Per cambiare quali agenti possono rispondere, un proprietario o un amministratore dell'organizzazione apre <strong>Dettagli</strong> → <strong>Membri</strong>. Le persone in un messaggio diretto restano le stesse. Avvia un canale se devi portare più persone nella discussione.",
+      "Se fai parte del canale, apri <strong>Dettagli</strong> → <strong>Membri</strong> → <strong>Aggiungi il mio assistente</strong> per aggiungere il tuo assistente personale. Gli altri membri possono fargli domande sulla conversazione condivisa. I tuoi documenti privati restano privati. Seleziona <strong>Rimuovi dal canale</strong> accanto all’assistente per rimuoverlo dal canale. Se serve una nuova autorizzazione, rimuovilo e aggiungilo di nuovo.",
       "Per silenziar una conversazione frenetica, apri <strong>Dettagli</strong> → <strong>Notifiche</strong> e attiva <strong>Silenzia questa conversazione</strong>. I menzioni di te compaiono ancora nei tuoi avvisi.",
       "Per dare a una conversazione un nome che puoi trovare in seguito, scegli <strong>Rinomina</strong> nell'intestazione. È disponibile per la persona che l'ha avviata e per le persone che possono gestire il suo canale. Per rinominare il canale stesso, apri <strong>Dettagli</strong> → <strong>Generale</strong>. Sul web, premi Invio o attiva un altro comando per salvare il titolo. Se il salvataggio non riesce, torna al titolo e riprova. Esc annulla le modifiche non salvate. Sul telefono, inserisci un titolo diverso di massimo 80 caratteri e tocca <strong>Salva</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Ogni file inviato in una conversazione, da te, da qualcun altro o da un agente, si trova nella sua scheda <strong>File</strong>. Non devi scorrere fino al messaggio a cui era allegato.",
     "steps": [
       "Apri la conversazione e scegli <strong>File</strong> nella riga di schede sopra i messaggi.",
-      "I file sono mostrati come riquadri, dal più recente. Un’immagine si mostra da sola; ogni altro file mostra un’icona del proprio tipo. Il nome del file è sotto ogni riquadro, e il nome completo compare quando ci passi sopra con il puntatore.",
-      "Premi un riquadro per aprire il file. Da lì puoi scegliere <strong>Scarica</strong> o <strong>Salva in Documenti</strong>.",
+      "La conversazione, il mittente e la data aiutano a distinguere i file con lo stesso nome. Apri un file e scegli <strong>Vai al messaggio</strong> per vedere dove è stato condiviso.",
+      "Premi un riquadro per aprire il file. Da lì puoi scegliere <strong>Scarica</strong> o <strong>Salva in Documenti</strong>. Chi può leggere la cartella di destinazione può aprire la copia. Dopo il salvataggio scegli <strong>Apri copia salvata</strong> per controllarla.",
       "Quando una conversazione contiene più file di quanti ne entrino in una pagina, <strong>Successiva</strong> e <strong>Precedente</strong> sotto i riquadri spostano tra le pagine. Se una pagina non si carica, riprova o torna alla pagina precedente."
     ],
     "notes": [
       "Con un agente, la scheda copre ogni conversazione che hai avuto con lui e i loro thread di risposta, non solo quella aperta.",
-      "In una conversazione con un solo agente, in cima alla scheda compare un collegamento con il nome dell’agente, come <strong>Documenti di Scout</strong>. Apre i documenti che l’agente conserva nella sua pagina. È presente per gli agenti creati dalle persone, quando puoi aprire i loro documenti. L’Assistente personale e gli altri agenti integrati non conservano documenti propri, quindi le loro conversazioni non mostrano alcun collegamento.",
+      "Se hai accesso, un link come <strong>Documenti di Scout</strong> apre la cartella dell’agente in Documenti. Può contenere anche documenti mai inviati in chat.",
       "Vedi solo i file che puoi aprire. Un file allegato a un messaggio eliminato non compare più nell’elenco.",
       "Un file inviato mentre la scheda è aperta compare la volta successiva che apri la scheda."
     ]

@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Immarka kollox bħala moqri",
-    "text": "Fil-menu Kanali, iftaħ il-Kaxxa tad-dħul, imbagħad Ħjut jew ringiela b’messaġġi mhux moqrija, u agħżel Immarka kollox bħala moqri fuq. Tista’ wkoll tikklikkja bil-lemin fuq oġġett fil-menu Kanali u tagħżel l-istess azzjoni."
+    "text": "Fil-menu Kanali, iftaħ il-Kaxxa tad-dħul, imbagħad Ħjut jew ringiela b’messaġġi mhux moqrija, u agħżel Immarka kollox bħala moqri fuq. Tista’ wkoll tikklikkja bil-lemin fuq oġġett fil-menu Kanali u tagħżel l-istess azzjoni. Immarka kollox bħala moqri japplika għat-taqsima jew għall-kanal magħżul."
   },
   "intro": "Taħdem ma’ aġent bl-istess mod kif taħdem ma’ kollega: tistaqsi f’konversazzjoni jew f’kanal, hu jagħmel ix-xogħol u jwieġeb hemm. Waqt li jaħdem tista’ tara x’qed jagħmel, iżżid xi ħaġa li għandu jkun jaf, jew twaqqfu. Meta jkollu bżonn deċiżjoni, jistaqsik permezz ta’ kartuna.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Aġenti f’kanal",
     "items": [
       "Jekk kanal jidher vojt, iftaħ <strong>Messaġġi mhux moqrija</strong> mill-kanal biex issib il-konversazzjonijiet b’messaġġi mhux moqrija.",
-      "Iżid aġent kondiviż għal kanal mill-<strong>Dettalji</strong> → <strong>Aġenti</strong> tal-kanal. L-aġenti privati jaħdmu biss fil-konversazzjoni privata tas-sid tagħhom.",
+      "Iżid aġent kondiviż għal kanal mill-<strong>Dettalji</strong> → <strong>Membri</strong> tal-kanal. L-aġenti privati jaħdmu biss fil-konversazzjoni privata tas-sid tagħhom.",
       "Issemmi l-aġent b’<strong>@</strong> biex tistaqsih xi ħaġa. F’kanal ma’ nies oħra, iwieġeb fil-thread tar-replies taħt il-messaġġ tiegħek, sabiex iċ-chat ewlieni jibqa’ jinqara; f’konversazzjoni ma’ tiegħek biss, iwieġeb fiċ-chat ewlieni.",
       "Waqt li jaħdem fuq messaġġ, dak il-messaġġ jieħu reazzjoni 👀. Iftaħ ir-reazzjonijiet ta’ messaġġ biex tfittex jew tħares lejn l-emoji. Biex iżżid emoji mal-abbozz, agħfas + u agħżel Emoji. Fiż-żewġ każijiet tista’ tagħżel il-kategorija u t-ton tal-ġilda.",
       "Mingħajr mention, Jev, il-mudell ta’ Nessie għad-deċiżjonijiet, jiddeċiedi jekk messaġġ għandux bżonn aġent. <strong>Dettalji</strong> → <strong>Kif jirrispondu l-aġenti</strong> jiffissa dawk l-għażliet għall-kanal: liema reazzjonijiet jistgħu jużaw l-aġenti, u liema deċiżjonijiet iwasslu għal xogħol segwit.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Immaniġġja min jinsab f’konverżazzjoni u liema twissijiet tirċievi",
     "items": [
-      "F’kanal, iftaħ <strong>Dettalji</strong> → <strong>Nies</strong> biex tara min jinsab fil-konverżazzjoni. Jekk tista’ timmaniġġja l-kanal, agħżel <strong>Żid nies</strong> u agħżel membru tat-tim. Biex tneħħi lil xi ħadd, uża <strong>Neħħi mill-kanal</strong> ħdejn ismu.",
-      "Biex tibdel liema aġenti jistgħu jwieġbu, sid jew amministratur tal-organizzazzjoni jiftaħ <strong>Dettalji</strong> → <strong>Aġenti</strong>. In-nies f’messaġġ dirett jibqgħu l-istess. Ibda kanal jekk għandek bżonn iddaħħal aktar nies fid-diskussjoni.",
-      "Jekk int membru tal-kanal, iftaħ <strong>Dettalji</strong> → <strong>Aġenti</strong> → <strong>Żid l-assistent tiegħi</strong> biex iżżid l-assistent personali tiegħek. Membri oħra jistgħu jistaqsuh dwar il-konverżazzjoni kondiviża. Id-dokumenti privati tiegħek jibqgħu privati. Agħżel <strong>Neħħi mill-kanal</strong> ħdejn l-assistent biex tneħħih mill-kanal. Jekk ikollu bżonn awtorizzazzjoni ġdida, neħħih u żidu mill-ġdid.",
+      "F’kanal, iftaħ <strong>Dettalji</strong> → <strong>Membri</strong> biex tara min jinsab fil-konverżazzjoni. Jekk tista’ timmaniġġja l-kanal, agħżel <strong>Żid nies</strong> u agħżel membru tat-tim. Biex tneħħi lil xi ħadd, uża <strong>Neħħi mill-kanal</strong> ħdejn ismu. Fittex persuni, aġenti u assistenti flimkien. Jekk għandek aċċess, agħżel <strong>Iftaħ l-attività</strong> biex tara x-xogħol tal-aġent.",
+      "Biex tibdel liema aġenti jistgħu jwieġbu, sid jew amministratur tal-organizzazzjoni jiftaħ <strong>Dettalji</strong> → <strong>Membri</strong>. In-nies f’messaġġ dirett jibqgħu l-istess. Ibda kanal jekk għandek bżonn iddaħħal aktar nies fid-diskussjoni.",
+      "Jekk int membru tal-kanal, iftaħ <strong>Dettalji</strong> → <strong>Membri</strong> → <strong>Żid l-assistent tiegħi</strong> biex iżżid l-assistent personali tiegħek. Membri oħra jistgħu jistaqsuh dwar il-konverżazzjoni kondiviża. Id-dokumenti privati tiegħek jibqgħu privati. Agħżel <strong>Neħħi mill-kanal</strong> ħdejn l-assistent biex tneħħih mill-kanal. Jekk ikollu bżonn awtorizzazzjoni ġdida, neħħih u żidu mill-ġdid.",
       "Biex tikkalma konverżazzjoni impenjattiva, iftaħ <strong>Dettalji</strong> → <strong>Notifiki</strong> u ixgħel <strong>Sieket din il-konverżazzjoni</strong>. Semmi tiegħek xorta jidher fit-twissijiet tiegħek.",
       "Biex tagħti isem lill-konverżazzjoni li tista’ ssib aktar tard, agħżel <strong>Semmi mill-ġdid</strong> fl-intestatura tagħha. Dan ikun disponibbli għall-persuna li bdiet il-konverżazzjoni u għal min jista’ jimmaniġġja l-kanal tagħha. Biex tibdel isem il-kanal innifsu, iftaħ <strong>Dettalji</strong> → <strong>Ġenerali</strong>. Fuq il-web, agħfas Enter jew attiva kontroll ieħor biex issalva t-titlu. Jekk ma jiġix salvat, erġa’ lura għat-titlu u pprova mill-ġdid. Esc iħassar il-bidliet li għadek ma ssejvjajtx. Fuq il-mowbajl, daħħal titlu differenti ta’ mhux aktar minn 80 karattru u tektek <strong>Issejvja</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Kull fajl mibgħut f’konversazzjoni, minnek, minn xi ħadd ieħor jew minn aġent, jinsab fit-tab tiegħu <strong>Fajls</strong>. Ma jkollokx għalfejn tiskrolla lura sal-messaġġ li ġie miegħu.",
     "steps": [
       "Iftaħ il-konversazzjoni u agħżel <strong>Fajls</strong> fil-ringiela tat-tabs ta’ fuq il-messaġġi.",
-      "Il-fajls jidhru f’bloċċi, l-iktar ġodda l-ewwel. Stampa turi ruħha; kull fajl ieħor juri ikona tat-tip tiegħu. L-isem tal-fajl jinsab taħt kull blokk, u l-isem sħiħ jidher meta tqiegħed il-puntatur fuqu.",
-      "Agħfas blokk biex tiftaħ il-fajl. Minn hemm tista’ <strong>Tniżżlu</strong> jew <strong>Issejvjah f’Docs</strong>.",
+      "Agħraf fajls bl-istess isem mill-konversazzjoni, minn min bagħathom u mid-data. Iftaħ fajl u agħżel <strong>Mur fil-messaġġ</strong> biex tara fejn inqasam.",
+      "Agħfas blokk biex tiftaħ il-fajl. Minn hemm tista’ <strong>Tniżżlu</strong> jew <strong>Issejvjah f’Docs</strong>. Kull min jista’ jaqra l-fowlder tad-destinazzjoni jista’ jiftaħ il-kopja. Wara li tissejvjaha, agħżel <strong>Iftaħ il-kopja ssejvjata</strong> biex tiċċekkjaha.",
       "Meta konversazzjoni jkollha aktar fajls milli jidhru f’paġna waħda, <strong>Li jmiss</strong> u <strong>Ta’ qabel</strong> taħt il-bloċċi jmorru bejn il-paġni. Jekk paġna ma titgħabbiex, erġa’ pprova jew mur lura għall-paġna ta’ qabel."
     ],
     "notes": [
       "Ma’ aġent, it-tab jkopri kull konversazzjoni li kellek miegħu u t-threads tat-tweġibiet tagħhom, mhux biss dik miftuħa.",
-      "F’konversazzjoni ma’ aġent wieħed, link bl-isem tal-aġent, bħal <strong>Id-dokumenti ta’ Scout</strong>, jinsab fil-quċċata tat-tab. Jiftaħ id-dokumenti li l-aġent iżomm fuq il-paġna tiegħu. Dan hemm għall-aġenti li għamlu n-nies, meta tkun tista’ tiftaħ id-dokumenti tagħhom. L-Assistent Personali u l-aġenti integrati l-oħra ma jżommu l-ebda dokument tagħhom infushom, għalhekk il-konversazzjonijiet tagħhom ma jurux link.",
+      "Jekk għandek aċċess, link bħal <strong>Id-dokumenti ta’ Scout</strong> tiftaħ il-fowlder tal-aġent f’Docs. Jista’ jkun fih dokumenti li qatt ma ntbagħtu fiċ-chat.",
       "Tara biss il-fajls li tista’ tiftaħ. Fajl f’messaġġ imħassar ma jibqax jidher fil-lista.",
       "Fajl mibgħut waqt li t-tab ikun miftuħ jidher l-ewwel darba li terġa’ tiftaħ it-tab."
     ]

@@ -51,7 +51,7 @@
       "Körningen är <strong>Slutförd</strong>, och agentens tre rader om sidan visas i din kanal. Om körningen misslyckades:"
     ],
     "items": [
-      "Om agentsteget säger <strong>Agentuppgiftens mål är inte tillgängligt för den här arbetsflödeskörningen.</strong>, är agenten inte i kanalen. Lägg till den under kanalens <strong>Detaljer</strong> → <strong>Agenter</strong> och kör sedan igen.",
+      "Om agentsteget säger <strong>Agentuppgiftens mål är inte tillgängligt för den här arbetsflödeskörningen.</strong>, är agenten inte i kanalen. Lägg till den under kanalens <strong>Detaljer</strong> → <strong>Medlemmar</strong> och kör sedan igen.",
       "Om steget Webbhämtning misslyckades, kontrollera att adressen under <strong>URL</strong> öppnas utan inloggning. Felet finns på steget; se <failed>Åtgärda en misslyckad eller blockerad körning</failed>."
     ]
   },

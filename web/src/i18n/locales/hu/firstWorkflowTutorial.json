@@ -51,7 +51,7 @@
       "A futás <strong>Befejezett</strong> állapotú, és az ügynök oldalról szóló három sora megjelenik a csatornában. Ha a futás hibás lett:"
     ],
     "items": [
-      "Ha az ügynök-lépésen ez áll: <strong>Az ügynöki feladat célja nem érhető el ehhez a munkafolyamat-futáshoz.</strong>, az ügynök nincs azon a csatornán. Adja hozzá a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából, majd futtassa újra.",
+      "Ha az ügynök-lépésen ez áll: <strong>Az ügynöki feladat célja nem érhető el ehhez a munkafolyamat-futáshoz.</strong>, az ügynök nincs azon a csatornán. Adja hozzá a csatorna <strong>Részletek</strong> → <strong>Tagok</strong> menüpontjából, majd futtassa újra.",
       "Ha a Webes lekérés lépés hibázott, ellenőrizze, hogy az <strong>URL</strong> mezőben lévő cím bejelentkezés nélkül megnyílik-e. A hiba a lépésen látszik; lásd: <failed>Hibás vagy blokkolt futás javítása</failed>."
     ]
   },

@@ -375,7 +375,7 @@
     "title": "Kas gali juo naudotis ir kas gali jį keisti",
     "items": [
       "<strong>Privatus</strong> — tik jūs galite matyti agentą ir rašyti jam, o jis dirba tik jūsų privačiame pokalbyje su juo.",
-      "<strong>Bendras</strong> — agentas gali dirbti bendruose kanaluose. Žmonės, kurie mato tuos kanalus, gali jį rasti; žmonės, kurie gali ten rašyti, gali jam kreiptis. Pridėkite jį į kanalą iš kanalo <strong>Išsami informacija</strong> → <strong>Agentai</strong>.",
+      "<strong>Bendras</strong> — agentas gali dirbti bendruose kanaluose. Žmonės, kurie mato tuos kanalus, gali jį rasti; žmonės, kurie gali ten rašyti, gali jam kreiptis. Pridėkite jį į kanalą iš kanalo <strong>Išsami informacija</strong> → <strong>Nariai</strong>.",
       "Ar agentas privatus, ar bendras, pasirenkama kuriant, ir vėliau to pakeisti negalima."
     ],
     "ownershipIntro": "Atidarykite <strong>Išplėstinė</strong> → <strong>Prieiga</strong> → <strong>Kas gali jį keisti</strong>, kad pamatytumėte, kas valdo agentą:",

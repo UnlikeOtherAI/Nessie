@@ -41,7 +41,7 @@
   "channel": {
     "title": "Afegeix el teu assistent a un canal",
     "steps": [
-      "Obre un canal del qual formes part i tria <strong>Detalls</strong> → <strong>Agents</strong>.",
+      "Obre un canal del qual formes part i tria <strong>Detalls</strong> → <strong>Membres</strong>.",
       "Prem <strong>Afegeix el meu assistent</strong>. Les persones del canal ja li poden encarregar una tasca.",
       "Per treure’l, prem <strong>Elimina del canal</strong> al costat seu."
     ],

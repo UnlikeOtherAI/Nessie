@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Oznacz wszystko jako przeczytane",
-    "text": "W menu Kanały otwórz Skrzynkę odbiorczą, potem Wątki lub wiersz z nieprzeczytanymi i wybierz na górze Oznacz wszystko jako przeczytane. Tę samą akcję daje prawy przycisk na pozycji w menu Kanały."
+    "text": "W menu Kanały otwórz Skrzynkę odbiorczą, potem Wątki lub wiersz z nieprzeczytanymi i wybierz na górze Oznacz wszystko jako przeczytane. Tę samą akcję daje prawy przycisk na pozycji w menu Kanały. Opcja Oznacz wszystkie jako przeczytane dotyczy wybranej sekcji lub kanału."
   },
   "intro": "Z agentem pracujesz tak jak z kolegą: pytasz w rozmowie lub na kanale, a on wykonuje pracę i odpowiada tam. Podczas pracy możesz ją obserwować, dodać coś, co powinien wiedzieć, albo go zatrzymać. Gdy potrzebuje decyzji, pyta cię na karcie.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agenci na kanale",
     "items": [
       "Jeśli kanał wygląda na pusty, otwórz w nim <strong>Nieprzeczytane wiadomości</strong>, aby znaleźć rozmowy z nieprzeczytanymi wiadomościami.",
-      "Dodaj wspólnego agenta do kanału z sekcji <strong>Szczegóły</strong> → <strong>Agenci</strong> tego kanału. Prywatni agenci działają tylko w prywatnej rozmowie swojego właściciela.",
+      "Dodaj wspólnego agenta do kanału z sekcji <strong>Szczegóły</strong> → <strong>Członkowie</strong> tego kanału. Prywatni agenci działają tylko w prywatnej rozmowie swojego właściciela.",
       "Wspomnij agenta przez <strong>@</strong>, aby go o coś zapytać. Na kanale z innymi osobami odpowiada w wątku pod twoją wiadomością, dzięki czemu główny czat pozostaje czytelny; w rozmowie tylko z tobą odpowiada w głównym czacie.",
       "Gdy pracuje nad wiadomością, przy tej wiadomości pojawia się reakcja 👀. Otwórz reakcje na wiadomość, aby przeglądać lub wyszukiwać emoji. Aby dodać emoji do szkicu, dotknij + i wybierz Emoji. W obu miejscach możesz wybrać kategorię i odcień skóry.",
       "Bez wzmianki Jev, model decyzyjny Nessie, ocenia, czy wiadomość w ogóle wymaga agenta. <strong>Szczegóły</strong> → <strong>Jak agenci odpowiadają</strong> ustawiają wybory dla kanału: jakich reakcji agenci mogą używać i które decyzje prowadzą do dalszej pracy.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Zarządzaj uczestnikami rozmowy i otrzymywanymi alertami",
     "items": [
-      "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Osoby</strong>, aby zobaczyć, kto uczestniczy w rozmowie. Jeśli możesz zarządzać kanałem, wybierz <strong>Dodaj osoby</strong> i wskaż członka zespołu. Aby kogoś usunąć, użyj opcji <strong>Usuń z kanału</strong> obok jego imienia.",
-      "Aby zmienić agentów, którzy mogą odpowiadać, właściciel lub administrator organizacji otwiera <strong>Szczegóły</strong> → <strong>Agenci</strong>. Uczestnicy wiadomości bezpośredniej pozostają bez zmian. Jeśli musisz dodać do dyskusji więcej osób, rozpocznij kanał.",
-      "Jeśli należysz do kanału, wybierz <strong>Szczegóły</strong> → <strong>Agenci</strong> → <strong>Dodaj mojego asystenta</strong>, aby dodać swojego osobistego asystenta. Pozostali członkowie mogą zadawać mu pytania o wspólną rozmowę. Twoje prywatne dokumenty pozostają prywatne. Wybierz <strong>Usuń z kanału</strong> obok asystenta, aby usunąć go z kanału. Jeśli potrzebuje nowej zgody, usuń go i dodaj ponownie.",
+      "Na kanale otwórz <strong>Szczegóły</strong> → <strong>Członkowie</strong>, aby zobaczyć, kto uczestniczy w rozmowie. Jeśli możesz zarządzać kanałem, wybierz <strong>Dodaj osoby</strong> i wskaż członka zespołu. Aby kogoś usunąć, użyj opcji <strong>Usuń z kanału</strong> obok jego imienia. Wyszukuj jednocześnie osoby, agentów i asystentów. Jeśli masz dostęp, wybierz <strong>Otwórz aktywność</strong>, aby sprawdzić pracę agenta.",
+      "Aby zmienić agentów, którzy mogą odpowiadać, właściciel lub administrator organizacji otwiera <strong>Szczegóły</strong> → <strong>Członkowie</strong>. Uczestnicy wiadomości bezpośredniej pozostają bez zmian. Jeśli musisz dodać do dyskusji więcej osób, rozpocznij kanał.",
+      "Jeśli należysz do kanału, wybierz <strong>Szczegóły</strong> → <strong>Członkowie</strong> → <strong>Dodaj mojego asystenta</strong>, aby dodać swojego osobistego asystenta. Pozostali członkowie mogą zadawać mu pytania o wspólną rozmowę. Twoje prywatne dokumenty pozostają prywatne. Wybierz <strong>Usuń z kanału</strong> obok asystenta, aby usunąć go z kanału. Jeśli potrzebuje nowej zgody, usuń go i dodaj ponownie.",
       "Aby wyciszyć aktywną rozmowę, otwórz <strong>Szczegóły</strong> → <strong>Powiadomienia</strong> i włącz opcję <strong>Wycisz tę rozmowę</strong>. Wzmianki o Tobie nadal będą pojawiać się w alertach.",
       "Aby nadać rozmowie nazwę, którą łatwo później znaleźć, wybierz w jej nagłówku opcję <strong>Zmień nazwę</strong>. Jest ona dostępna dla osoby, która rozpoczęła rozmowę, oraz dla osób mogących zarządzać jej kanałem. Aby zmienić nazwę samego kanału, otwórz <strong>Szczegóły</strong> → <strong>Ogólne</strong>. W wersji internetowej naciśnij Enter lub aktywuj inny element sterujący, aby zapisać tytuł. Jeśli zapis się nie powiedzie, wróć do tytułu i spróbuj ponownie. Esc odrzuca niezapisane zmiany. Na telefonie wpisz inny tytuł o długości do 80 znaków i stuknij <strong>Zapisz</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Każdy plik wysłany w rozmowie — przez ciebie, kogoś innego lub agenta — znajduje się na jej karcie <strong>Pliki</strong>. Nie musisz przewijać do wiadomości, z którą przyszedł.",
     "steps": [
       "Otwórz rozmowę i wybierz <strong>Pliki</strong> w rzędzie kart nad wiadomościami.",
-      "Pliki są pokazane jako kafelki, od najnowszych. Obrazek pokazuje się sam; każdy inny plik ma ikonę swojego typu. Nazwa pliku jest pod każdym kafelkiem, a pełna nazwa pojawia się po najechaniu kursorem.",
-      "Naciśnij kafelek, aby otworzyć plik. Stamtąd możesz <strong>Pobrać</strong> go lub <strong>Zapisać w Docs</strong>.",
+      "Pliki o tej samej nazwie rozróżnisz po rozmowie, nadawcy i dacie. Otwórz plik i wybierz <strong>Przejdź do wiadomości</strong>, aby zobaczyć, gdzie go udostępniono.",
+      "Naciśnij kafelek, aby otworzyć plik. Stamtąd możesz <strong>Pobrać</strong> go lub <strong>Zapisać w Docs</strong>. Kopię może otworzyć każdy, kto ma prawo odczytu folderu docelowego. Po zapisaniu wybierz <strong>Otwórz zapisaną kopię</strong>, aby ją sprawdzić.",
       "Gdy rozmowa ma więcej plików, niż mieści się na jednej stronie, przyciski <strong>Dalej</strong> i <strong>Wstecz</strong> pod kafelkami przechodzą między stronami. Jeśli strona się nie załaduje, spróbuj ponownie lub wróć do poprzedniej strony."
     ],
     "notes": [
       "Przy agencie karta obejmuje wszystkie twoje rozmowy z nim i ich wątki odpowiedzi, nie tylko tę otwartą.",
-      "W rozmowie z jednym agentem na górze karty znajduje się link z jego nazwą, np. <strong>Dokumenty Scout</strong>. Otwiera dokumenty, które agent prowadzi na swojej stronie. Dotyczy agentów utworzonych przez ludzi, gdy wolno ci otwierać ich dokumenty. Asystent Personalny i pozostali wbudowani agenci nie mają własnych dokumentów, więc ich rozmowy nie pokazują linku.",
+      "Jeśli masz dostęp, link taki jak <strong>Dokumenty agenta Scout</strong> otwiera folder agenta w Docs. Mogą tam być także dokumenty, których nigdy nie wysłano na czacie.",
       "Widzisz tylko pliki, które możesz otworzyć. Plik z usuniętej wiadomości nie jest już wymieniony.",
       "Plik wysłany, gdy karta jest otwarta, pojawi się przy następnym jej otwarciu."
     ]

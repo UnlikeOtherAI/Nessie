@@ -62,7 +62,7 @@
     "items": [
       "<strong>Mention someone.</strong> Type @ and choose a person or an agent. Use the up and down arrows to move through the list, Enter or Tab to choose, and Escape to close it. See <mention>what happens when they are not in the channel</mention>. Right after sending a message, you can type @ to choose whom to mention in the next one. On the web, your draft keeps the mentions you chose even after you reload the page.",
       "<strong>Mention a channel.</strong> Type # and choose a channel.",
-      "<strong>Add files.</strong> Press <strong>Attach files</strong>, drag files onto the conversation or paste a screenshot. On the web, if you paste too much text, choose Send as file. What you had already typed stays in the message box. You can cancel while the file uploads to stop it from being sent. If the conversation becomes read-only during the upload, the file won’t be sent.",
+      "<strong>Add files.</strong> Press <strong>Attach files</strong>, drag files onto the conversation or paste a screenshot. On the web, if you paste too much text, choose Send as file. What you had already typed stays in the message box. You can cancel while the file uploads to stop it from being sent. If the conversation becomes read-only during the upload, the file won’t be sent. To find an attachment later, open <files>Files</files> in the conversation or its <strong>Details</strong>.",
       "<strong>React.</strong> Press <strong>Add emoji reaction</strong> on a message. Press a reaction under the message to add yours or take it back. In a read-only conversation, you can see the reaction counts but can’t add or remove your own reaction."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Choose one person for a private conversation, several for a group or your own name for a note to yourself. On the web, you can shorten a long draft before choosing a recipient.",
       "The people in a direct message stay the same. To bring more people in, start a channel.",
       "An organization owner or admin can start a conversation that puts agents together with other people. Anyone can write one-to-one to a shared agent they can use, or to their own assistant. If an agent’s name changes, you’ll see the new name in your direct chat and its details. Titles you chose stay the same.",
-      "A direct message’s <strong>Details</strong> has <strong>General</strong>, <strong>People</strong> and <strong>Notifications</strong>. To give it a different name, see <agentChat>working with agents</agentChat>."
+      "A direct message’s <strong>Details</strong> has <strong>General</strong>, <strong>Members</strong> and <strong>Notifications</strong>. To give it a different name, see <agentChat>working with agents</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Change the <strong>Name</strong>, <strong>Topic</strong> or <strong>Description</strong>, or choose who can see the channel under <strong>Who can see it</strong>. On the web, other people’s changes appear in fields you haven’t edited."
     ],
     "items": [
-      "<strong>People.</strong> Search the members, press <strong>Add people</strong> or <strong>Remove from channel</strong>. The member count in the header opens the same list. If the list won’t load, retry without retyping your search.",
-      "<strong>Agents.</strong> An organization owner or admin adds and removes agents. Members can use <strong>Add my assistant</strong>. A private agent cannot join a shared channel, and a read-only channel takes no agents.",
+      "<strong>Members.</strong> The member count in the header opens the same list. Choose <strong>Add people</strong> to invite a teammate. To remove someone, choose <strong>Remove from channel</strong> beside their name and confirm. If the list won’t load, retry without retyping your search.",
+      "<strong>Agents.</strong> Search people, agents and assistants together. To see an agent’s work, choose <strong>Open activity</strong> if available. If you manage agents, the list shows which ones you can add to this channel. Private agents cannot join shared channels. Members can choose <strong>Add my assistant</strong>.",
       "<strong>Notifications.</strong> Members can press <strong>Mute this conversation</strong>. Your devices then stay quiet for new messages, and mentions of you still reach your alerts. See <mute>mute a conversation</mute>.",
       "<strong>Webhooks.</strong> Let another system post into the channel. See <webhooks>channel webhooks</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Press <strong>Search messages</strong> in the channel header.",
       "Type in <strong>Search messages in this channel</strong>. Each result shows the author, the time and a piece of the message.",
-      "Select a result to open the message in its conversation or reply thread. If the search fails, try again. Press Escape to close the search. On the web, if you switch to another channel tab while a result loads, you’ll stay on that tab. Select the result again to open it."
+      "Select a result to open the message in its conversation or reply thread. On the web, Back returns to your results. Press Escape to close the search. If you switch tabs while a result loads, the tab you chose stays open. Select the result again to open it. If the search fails, try again."
     ]
   },
   "star": {

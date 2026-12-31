@@ -51,7 +51,7 @@
       "Ajo on <strong>Completed</strong>, ja agentin kolme riviä sivusta näkyvät kanavassasi. Jos ajo epäonnistui:"
     ],
     "items": [
-      "Jos agentti-vaihe sanoo <strong>Agentin tehtävän kohde ei ole käytettävissä tälle työnkulun ajolle.</strong>, agentti ei ole siinä kanavassa. Lisää se kanavan kohdasta <strong>Tiedot</strong> → <strong>Agentit</strong> ja aja uudelleen.",
+      "Jos agentti-vaihe sanoo <strong>Agentin tehtävän kohde ei ole käytettävissä tälle työnkulun ajolle.</strong>, agentti ei ole siinä kanavassa. Lisää se kanavan kohdasta <strong>Tiedot</strong> → <strong>Jäsenet</strong> ja aja uudelleen.",
       "Jos Web Fetch -vaihe epäonnistui, tarkista, että osoite kohdassa <strong>URL</strong> avautuu ilman kirjautumista. Virhe on vaiheessa; katso <failed>Korjaa epäonnistunut tai estetty ajo</failed>."
     ]
   },

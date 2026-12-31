@@ -375,7 +375,7 @@
     "title": "Cine îl poate folosi și cine îl poate modifica",
     "items": [
       "<strong>Privat</strong> — doar dumneavoastră puteți vedea agentul și îi puteți scrie, iar el lucrează doar în conversația dvs. privată cu el.",
-      "<strong>Partajate</strong> — agentul poate lucra în canalele partajate. Persoanele care pot vedea aceste canale îl pot găsi; cele care pot posta acolo îi pot scrie direct. Adăugați-l într-un canal din <strong>Detalii</strong> → <strong>Agenți</strong> al canalului.",
+      "<strong>Partajate</strong> — agentul poate lucra în canalele partajate. Persoanele care pot vedea aceste canale îl pot găsi; cele care pot posta acolo îi pot scrie direct. Adăugați-l într-un canal din <strong>Detalii</strong> → <strong>Membri</strong> al canalului.",
       "Dacă un agent este privat sau partajat se alege la creare și nu mai poate fi schimbat ulterior."
     ],
     "ownershipIntro": "Deschideți <strong>Advanced</strong> → <strong>Access</strong> → <strong>Cine îl poate schimba</strong> pentru a vedea cine administrează agentul:",

@@ -41,7 +41,7 @@
   "channel": {
     "title": "أضف مساعدك إلى قناة",
     "steps": [
-      "افتح قناة أنت عضو فيها واختر <strong>Details</strong> → <strong>الوكلاء</strong>.",
+      "افتح قناة أنت عضو فيها واختر <strong>Details</strong> → <strong>الأعضاء</strong>.",
       "اضغط <strong>Add my assistant</strong>. يستطيع الأشخاص في القناة الآن أن يسلموه مهمة.",
       "لإخراجه، اضغط <strong>Remove from channel</strong> بجانبه."
     ],

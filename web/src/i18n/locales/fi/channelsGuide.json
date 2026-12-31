@@ -62,7 +62,7 @@
     "items": [
       "<strong>Mainitse joku.</strong> Kirjoita @ ja valitse henkilö tai agentti. Siirry luettelossa nuolilla ylös ja alas, valitse Enter- tai Sarkain-näppäimellä ja sulje Escape-näppäimellä. Katso <mention>mitä tapahtuu, kun he eivät ole kanavassa</mention>. Heti viestin lähettämisen jälkeen voit kirjoittaa @ ja valita, kenet mainitset seuraavassa viestissä. Verkossa valitsemasi maininnat säilyvät luonnoksessa, vaikka lataat sivun uudelleen.",
       "<strong>Mainitse kanava.</strong> Kirjoita # ja valitse kanava.",
-      "<strong>Lisää tiedostoja.</strong> Paina <strong>Liitä tiedostot</strong>, vedä tiedostot keskusteluun tai liitä kuvakaappaus. Verkkosovelluksessa voit lähettää liittämäsi pitkän tekstin tiedostona. Aiemmin kirjoittamasi teksti jää viestikenttään. Voit perua tiedoston lähettämisen, kun sitä ladataan palvelimelle. Jos keskustelu muuttuu vain luku -tilaan latauksen aikana, tiedostoa ei lähetetä.",
+      "<strong>Lisää tiedostoja.</strong> Paina <strong>Liitä tiedostot</strong>, vedä tiedostot keskusteluun tai liitä kuvakaappaus. Verkkosovelluksessa voit lähettää liittämäsi pitkän tekstin tiedostona. Aiemmin kirjoittamasi teksti jää viestikenttään. Voit perua tiedoston lähettämisen, kun sitä ladataan palvelimelle. Jos keskustelu muuttuu vain luku -tilaan latauksen aikana, tiedostoa ei lähetetä. Löydät aiemman liitteen avaamalla kohdan <files>Tiedostot</files> keskustelussa tai sen kohdasta <strong>Tiedot</strong>.",
       "<strong>Reagoi.</strong> Paina viestissä <strong>Lisää emoji-reaktio</strong>. Paina viestin alla olevaa reaktiota lisätäksesi oman tai poistaaksesi sen. Jos sinulla on keskusteluun vain lukuoikeus, näet reaktioiden määrän, mutta et voi lisätä tai poistaa omaa reaktiotasi."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Valitse kahdenkeskiseen keskusteluun yksi henkilö, ryhmään useita tai itsellesi osoitettuun muistiinpanoon oma nimesi. Verkkoversiossa voit lyhentää pitkää luonnosta ennen vastaanottajan valintaa.",
       "Yksityisviestin ihmiset pysyvät samoina. Jos haluat tuoda mukaan lisää ihmisiä, aloita kanava.",
       "Organisaation omistaja tai ylläpitäjä voi aloittaa keskustelun, jossa agentit ovat muiden ihmisten kanssa. Kuka tahansa voi kirjoittaa kahdenkeskisesti jaetulle agentille, jota hän voi käyttää, tai omalle avustajalleen. Jos agentin nimi muuttuu, näet uuden nimen kahdenkeskisessä keskustelussa ja sen tiedoissa. Valitsemasi otsikot säilyvät.",
-      "Yksityisviestin <strong>Tiedot</strong>-osiossa on <strong>Yleiset</strong>, <strong>Ihmiset</strong> ja <strong>Ilmoitukset</strong>. Jos haluat antaa sille toisen nimen, katso <agentChat>työskentely agenttien kanssa</agentChat>."
+      "Yksityisviestin <strong>Tiedot</strong>-osiossa on <strong>Yleiset</strong>, <strong>Jäsenet</strong> ja <strong>Ilmoitukset</strong>. Jos haluat antaa sille toisen nimen, katso <agentChat>työskentely agenttien kanssa</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Muuta <strong>Nimi</strong>, <strong>Aihe</strong> tai <strong>Kuvaus</strong>, tai valitse kohdassa <strong>Kuka voi nähdä sen</strong>, kuka voi nähdä kanavan. Verkkoversiossa muiden tekemät muutokset näkyvät kentissä, joita et ole muokannut."
     ],
     "items": [
-      "<strong>Ihmiset.</strong> Hae jäseniä, paina <strong>Lisää henkilöitä</strong> tai <strong>Poista kanavasta</strong>. Yläpalkin jäsenmäärä avaa saman luettelon. Jos luettelo ei lataudu, yritä uudelleen. Hakusanasi säilyy.",
-      "<strong>Agentit.</strong> Organisaation omistaja tai ylläpitäjä lisää ja poistaa agentteja. Jäsenet voivat käyttää kohtaa <strong>Lisää avustajani</strong>. Yksityinen agentti ei voi liittyä jaettuun kanavaan, eikä vain luku -kanavaan voi lisätä agentteja.",
+      "<strong>Jäsenet.</strong> Hae jäseniä, paina <strong>Lisää henkilöitä</strong> tai <strong>Poista kanavasta</strong>. Yläpalkin jäsenmäärä avaa saman luettelon. Jos luettelo ei lataudu, yritä uudelleen. Hakusanasi säilyy.",
+      "<strong>Agentit.</strong> Organisaation omistaja tai ylläpitäjä lisää ja poistaa agentteja. Jäsenet voivat käyttää kohtaa <strong>Lisää avustajani</strong>. Yksityinen agentti ei voi liittyä jaettuun kanavaan, eikä vain luku -kanavaan voi lisätä agentteja. Hae henkilöitä, agentteja ja avustajia samalla haulla. Jos sinulla on käyttöoikeus, näet agentin työn valitsemalla <strong>Avaa toiminta</strong>.",
       "<strong>Ilmoitukset.</strong> Jäsenet voivat painaa <strong>Mykistä tämä keskustelu</strong>. Laitteesi pysyvät sen jälkeen hiljaa uusille viesteille, ja maininnat sinusta tulevat silti hälytyksiisi. Katso <mute>mykistä keskustelu</mute>.",
       "<strong>Webhookit.</strong> Anna toisen järjestelmän lähettää viestejä kanavaan. Katso <webhooks>kanavan webhookit</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Paina yläpalkista <strong>Hae viestejä</strong>.",
       "Kirjoita kenttään <strong>Hae viestejä tästä kanavasta</strong>. Jokainen tulos näyttää kirjoittajan, ajan ja osan viestistä.",
-      "Valitse hakutulos, niin viesti avautuu omassa keskustelussaan tai vastausketjussaan. Jos haku epäonnistuu, yritä uudelleen. Sulje haku painamalla Esc. Jos vaihdat välilehteä verkossa hakutuloksen latautuessa, tulos ei avaudu. Avaa se valitsemalla se uudelleen."
+      "Valitse hakutulos, niin viesti avautuu omassa keskustelussaan tai vastausketjussaan. Jos haku epäonnistuu, yritä uudelleen. Sulje haku painamalla Esc. Jos vaihdat välilehteä verkossa hakutuloksen latautuessa, tulos ei avaudu. Avaa se valitsemalla se uudelleen. Verkossa Takaisin-painike palauttaa sinut hakutuloksiin."
     ]
   },
   "star": {

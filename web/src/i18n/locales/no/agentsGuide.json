@@ -375,7 +375,7 @@
     "title": "Hvem som kan bruke den, og hvem som kan endre den",
     "items": [
       "<strong>Privat</strong> — bare du kan se og sende meldinger til agenten, og den jobber bare i din private samtale med den.",
-      "<strong>Delt</strong> — agenten kan jobbe i delte kanaler. Folk som kan se disse kanalene, kan finne den; folk som kan legge ut der, kan henvende seg til den. Legg den til i en kanal fra kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>.",
+      "<strong>Delt</strong> — agenten kan jobbe i delte kanaler. Folk som kan se disse kanalene, kan finne den; folk som kan legge ut der, kan henvende seg til den. Legg den til i en kanal fra kanalens <strong>Detaljer</strong> → <strong>Medlemmer</strong>.",
       "Om en agent er privat eller delt, velges når den opprettes, og kan ikke endres etterpå."
     ],
     "ownershipIntro": "Åpne <strong>Avansert</strong> → <strong>Tilgang</strong> → <strong>Hvem kan endre den</strong> for å se hvem som administrerer agenten:",

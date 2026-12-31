@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Mark all as read",
-    "text": "In the Channels menu, open Inbox, then Threads or a row with unread messages, and choose Mark all as read at the top. You can also right-click an item in the Channels menu and choose the same action to clear its unread messages or replies."
+    "text": "In Channels, open Inbox and choose the unread list you want to clear. Mark all as read applies to the selected section or channel. You can also right-click a Channels menu item to mark its messages or replies as read."
   },
   "intro": "You work with an agent the way you work with a colleague: you ask in a conversation or a channel, it does the work and answers there. While it works you can watch, add something it should know, or stop it. When it needs a decision, it asks you on a card.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agents in a channel",
     "items": [
       "If a channel looks empty, open <strong>Unread messages</strong> from the channel to find conversations with unread messages.",
-      "Add a shared agent to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>. Private agents work only in their owner’s private conversation.",
+      "Add a shared agent to a channel from the channel’s <strong>Details</strong> → <strong>Members</strong>. Private agents work only in their owner’s private conversation.",
       "Mention the agent with <strong>@</strong> to ask it something. In a channel with other people, it answers in the reply thread under your message, so the main chat stays readable; in a conversation with only you, it answers in the main chat.",
       "While it is working from a message, that message carries a 👀 reaction. Open a message’s reactions to browse or search for emoji. To add an emoji to a draft, tap + and choose Emoji. You can choose a category and skin tone in either picker.",
       "Without a mention, Jev, Nessie’s decision model, judges whether a message needs an agent at all. <strong>Details</strong> → <strong>How agents respond</strong> sets those choices for the channel: which reactions agents may use, and which decisions lead to follow-up work.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Manage who is in a conversation and what alerts you get",
     "items": [
-      "In a channel, open <strong>Details</strong> → <strong>People</strong> to see who is in the conversation. If you can manage the channel, choose <strong>Add people</strong> and select a teammate. To remove someone, use <strong>Remove from channel</strong> beside their name.",
-      "To change which agents can reply, an organization owner or admin opens <strong>Details</strong> → <strong>Agents</strong>. The people in a direct message stay the same. Start a channel if you need to bring more people into the discussion.",
-      "If you’re a channel member, open <strong>Details</strong> → <strong>Agents</strong> → <strong>Add my assistant</strong> to add your Personal Assistant. Other members can ask it about the shared conversation. Your private documents stay private. Use <strong>Remove from channel</strong> beside your assistant to remove it from the channel. If it needs a new authorization, remove it and add it again.",
+      "Open <strong>Details</strong> → <strong>Members</strong>. In a channel, choose <strong>Add people</strong> to invite a teammate. To remove someone, choose <strong>Remove from channel</strong> beside their name and confirm. Search people, agents and assistants together. To see an agent’s work, choose <strong>Open activity</strong> if available.",
+      "In <strong>Members</strong>, choose <strong>Add to this channel</strong> to add an agent if you have permission. The people in a direct message stay the same. Start a channel if you need to add someone.",
+      "If you’re a channel member, open <strong>Details</strong> → <strong>Members</strong> → <strong>Add my assistant</strong> to add your Personal Assistant. Other members can ask it about the shared conversation. Your private documents stay private. Use <strong>Remove from channel</strong> beside your assistant to remove it from the channel. If it needs a new authorization, remove it and add it again.",
       "To quiet a busy conversation, open <strong>Details</strong> → <strong>Notifications</strong> and switch on <strong>Mute this conversation</strong>. Mentions of you still appear in your alerts.",
       "To give a conversation a name you can find later, choose <strong>Rename</strong> in its header. This is available to the person who started it and to people who can manage its channel. To rename the channel itself, open <strong>Details</strong> → <strong>General</strong>. On the web, press Enter or activate another control to save the title. If saving fails, return to the title and try again. Esc discards unsaved changes. On mobile, enter a different title of up to 80 characters and tap <strong>Save</strong>."
     ]
@@ -290,16 +290,16 @@
   },
   "files": {
     "title": "Find a file from a conversation",
-    "intro": "Every file sent in a conversation, by you, by somebody else or by an agent, is on its <strong>Files</strong> tab. You do not have to scroll back to the message it came with.",
+    "intro": "Open <strong>Files</strong> to find an attachment from any conversation you can read in the channel, including replies. The newest files appear first.",
     "steps": [
-      "Open the conversation and choose <strong>Files</strong> in the row of tabs above the messages.",
-      "The files are shown as tiles, newest first. A picture shows itself; any other file shows an icon for its type. The file’s name is under each tile, and the full name appears when you point at it.",
-      "Press a tile to open the file. From there you can <strong>Download</strong> it or <strong>Save to Docs</strong>.",
+      "Choose <strong>Files</strong> above the messages or open it from the conversation details.",
+      "Use the conversation, sender and date to tell files with the same name apart. Open a file and choose <strong>Go to message</strong> to see where it was shared.",
+      "In the preview, choose <strong>Download</strong> to keep a local copy or <strong>Save to Docs</strong> to choose a folder. Anyone who can read the destination folder can open the copy. After saving, choose <strong>Open saved copy</strong> to check it.",
       "When a conversation holds more files than fit on one page, <strong>Next</strong> and <strong>Previous</strong> under the tiles move between pages. If a page fails to load, try again or go back to the previous page."
     ],
     "notes": [
-      "With an agent, the tab covers every conversation you have had with it and their reply threads, not only the one that is open.",
-      "In a conversation with one agent, a link with the agent’s name, such as <strong>Scout’s documents</strong>, sits at the top of the tab. It opens the documents the agent keeps on its own page. It is there for agents that people made, when you may open their documents. The Personal Assistant and the other built-in agents keep no documents of their own, so their conversations show no link.",
+      "In a direct message with an agent, Files covers your conversations with that agent. The list shows what was sent. It cannot tell you whether the agent read it.",
+      "If you have access, a link such as <strong>Scout’s documents</strong> opens the agent’s folder in Docs. The folder can contain documents that were never sent in chat.",
       "You see only the files you may open. A file on a deleted message is no longer listed.",
       "A file sent while the tab is open appears the next time you open the tab."
     ]

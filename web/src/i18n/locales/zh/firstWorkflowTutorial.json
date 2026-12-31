@@ -51,7 +51,7 @@
       "运行显示<strong>已完成</strong>，且智能体关于该页面的三行内容会出现在你的频道中。如果运行失败："
     ],
     "items": [
-      "如果智能体步骤显示<strong>智能体任务目标对此工作流运行不可用。</strong>，说明该智能体不在该频道中。请从频道的<strong>Details</strong> → <strong>智能体</strong>中将其添加，然后重新运行。",
+      "如果智能体步骤显示<strong>智能体任务目标对此工作流运行不可用。</strong>，说明该智能体不在该频道中。请从频道的<strong>Details</strong> → <strong>成员</strong>中将其添加，然后重新运行。",
       "如果 Web Fetch 步骤失败，请检查<strong>URL</strong>中的地址无需登录即可打开。错误信息会显示在该步骤上；参见<failed>修复失败或被阻止的运行</failed>。"
     ]
   },

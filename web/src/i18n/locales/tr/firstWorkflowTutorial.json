@@ -51,7 +51,7 @@
       "Çalıştırma <strong>Tamamlandı</strong> olur ve ajanın sayfa hakkındaki üç satırı kanalınızda görünür. Çalıştırma başarısız olduysa:"
     ],
     "items": [
-      "Ajan adımı <strong>Bu iş akışı çalıştırması için ajan görev hedefi kullanılamıyor.</strong> diyorsa, ajan o kanalda değildir. Kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden ekleyin, ardından yeniden çalıştırın.",
+      "Ajan adımı <strong>Bu iş akışı çalıştırması için ajan görev hedefi kullanılamıyor.</strong> diyorsa, ajan o kanalda değildir. Kanalın <strong>Ayrıntılar</strong> → <strong>Üyeler</strong> bölümünden ekleyin, ardından yeniden çalıştırın.",
       "Web Fetch adımı başarısız olduysa, <strong>URL</strong> alanındaki adresin oturum açmadan açıldığını denetleyin. Hata adımda yazılıdır; bkz. <failed>Başarısız veya engellenen bir çalıştırmayı düzeltin</failed>."
     ]
   },

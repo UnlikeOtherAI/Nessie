@@ -62,7 +62,7 @@
     "items": [
       "<strong>Përmend dikë.</strong> Shkruaj @ dhe zgjidh një person ose një agjent. Përdor shigjetat lart dhe poshtë për të lëvizur në listë, Enter ose Tab për të zgjedhur, dhe Escape për ta mbyllur. Shih <mention>çfarë ndodh kur ata nuk janë në kanal</mention>. Menjëherë pasi të dërgosh një mesazh, mund të shkruash @ për të zgjedhur kë të përmendësh në mesazhin tjetër. Në ueb, përmendjet që zgjodhe mbeten në draft edhe pasi të ringarkosh faqen.",
       "<strong>Përmend një kanal.</strong> Shkruaj # dhe zgjidh një kanal.",
-      "<strong>Shto skedarë.</strong> Shtyp <strong>Bashkëngjit skedarët</strong>, tërhiqi skedarët mbi bisedë ose ngjit një pamje ekrani. Në ueb mund ta dërgosh si skedar një tekst të gjatë që ngjit. Ajo që ke shkruar më parë mbetet në fushën e mesazhit. Mund ta anulosh dërgimin ndërsa skedari po ngarkohet. Nëse gjatë ngarkimit biseda kalon në modalitetin vetëm për lexim, skedari nuk do të dërgohet.",
+      "<strong>Shto skedarë.</strong> Shtyp <strong>Bashkëngjit skedarët</strong>, tërhiqi skedarët mbi bisedë ose ngjit një pamje ekrani. Në ueb mund ta dërgosh si skedar një tekst të gjatë që ngjit. Ajo që ke shkruar më parë mbetet në fushën e mesazhit. Mund ta anulosh dërgimin ndërsa skedari po ngarkohet. Nëse gjatë ngarkimit biseda kalon në modalitetin vetëm për lexim, skedari nuk do të dërgohet. Për të gjetur përsëri një bashkëngjitje, hapni <files>Skedarët</files> në bisedë ose nga <strong>Detajet</strong>.",
       "<strong>Reago.</strong> Shtyp <strong>Shto reagim emoji</strong> mbi një mesazh. Shtyp një reagim nën mesazh për ta shtuar tënden ose për ta hequr. Në një bisedë vetëm për lexim, sheh numrin e reagimeve, por nuk mund ta shtosh ose ta heqësh reagimin tënd."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Zgjidhni një person për bisedë private, disa për grup ose emrin tuaj për një shënim për vete. Në ueb mund ta shkurtoni një draft të gjatë para se të zgjidhni marrësin.",
       "Personat në një mesazh direkt mbeten të njëjtë. Për të sjellë më shumë njerëz, nis një kanal.",
       "Një pronar ose administrator i organizatës mund të nisë një bisedë që bashkon agjentë me persona të tjerë. Çdokush mund t'i shkruajë një-për-një një agjenti të përbashkët që mund ta përdorë, ose asistentit të vet. Nëse ndryshon emri i agjentit, në bisedën e drejtpërdrejtë dhe në hollësitë e saj do të shfaqet emri i ri. Titujt që keni zgjedhur mbeten të njëjtë.",
-      "<strong>Detajet</strong> e një mesazhi direkt kanë <strong>Të përgjithshme</strong>, <strong>Personat</strong> dhe <strong>Njoftimet</strong>. Për t'i dhënë një emër tjetër, shih <agentChat>punën me agjentët</agentChat>."
+      "<strong>Detajet</strong> e një mesazhi direkt kanë <strong>Të përgjithshme</strong>, <strong>Anëtarët</strong> dhe <strong>Njoftimet</strong>. Për t'i dhënë një emër tjetër, shih <agentChat>punën me agjentët</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Ndrysho <strong>Emrin</strong>, <strong>Temën</strong> ose <strong>Përshkrimin</strong>, ose zgjidh kush mund ta shohë kanalin te <strong>Kush e sheh</strong>. Në ueb, ndryshimet e të tjerëve shfaqen në fushat që nuk keni redaktuar."
     ],
     "items": [
-      "<strong>Persona.</strong> Kërko anëtarët, shtyp <strong>Shto persona</strong> ose <strong>Hiq nga kanali</strong>. Numri i anëtarëve në krye hap të njëjtën listë. Nëse lista nuk ngarkohet, provo sërish pa e shkruar përsëri kërkimin.",
-      "<strong>Agjentët.</strong> Një pronar ose administrator i organizatës shton dhe heq agjentë. Anëtarët mund të përdorin <strong>Shto asistentin tim</strong>. Një agjent privat nuk mund t'i bashkohet një kanali të përbashkët, dhe një kanal vetëm për lexim nuk pranon agjentë.",
+      "<strong>Anëtarët.</strong> Kërko anëtarët, shtyp <strong>Shto persona</strong> ose <strong>Hiq nga kanali</strong>. Numri i anëtarëve në krye hap të njëjtën listë. Nëse lista nuk ngarkohet, provo sërish pa e shkruar përsëri kërkimin.",
+      "<strong>Agjentët.</strong> Një pronar ose administrator i organizatës shton dhe heq agjentë. Anëtarët mund të përdorin <strong>Shto asistentin tim</strong>. Një agjent privat nuk mund t'i bashkohet një kanali të përbashkët, dhe një kanal vetëm për lexim nuk pranon agjentë. Kërkoni njëkohësisht persona, agjentë dhe asistentë. Nëse keni qasje, zgjidhni <strong>Hap aktivitetin</strong> për të parë punën e agjentit.",
       "<strong>Njoftimet.</strong> Anëtarët mund të shtypin <strong>Hesht këtë bisedë</strong>. Pajisjet e tua qëndrojnë atëherë në heshtje për mesazhe të reja, dhe përmendjet e tua arrijnë prapë te njoftimet e tua. Shih <mute>heshtja e një bisede</mute>.",
       "<strong>Webhook-et.</strong> Lejo një sistem tjetër të postojë në kanal. Shih <webhooks>webhook-et e kanalit</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Shtyp <strong>Kërko mesazhet</strong> në krye të kanalit.",
       "Shkruaj te <strong>Kërko mesazhet në këtë kanal</strong>. Çdo rezultat tregon autorin, orën dhe një pjesë të mesazhit.",
-      "Zgjidh një rezultat për të hapur mesazhin në bisedën ose vargun e përgjigjeve ku bën pjesë. Nëse kërkimi dështon, provo përsëri. Shtyp Esc për të mbyllur kërkimin. Në ueb, nëse ndërroni skedën gjatë ngarkimit të një rezultati, ai nuk do të hapet. Zgjidheni sërish për ta hapur."
+      "Zgjidh një rezultat për të hapur mesazhin në bisedën ose vargun e përgjigjeve ku bën pjesë. Nëse kërkimi dështon, provo përsëri. Shtyp Esc për të mbyllur kërkimin. Në ueb, nëse ndërroni skedën gjatë ngarkimit të një rezultati, ai nuk do të hapet. Zgjidheni sërish për ta hapur. Në ueb, butoni Prapa ju kthen te rezultatet."
     ]
   },
   "star": {

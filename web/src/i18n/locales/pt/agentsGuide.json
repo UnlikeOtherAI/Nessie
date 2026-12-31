@@ -375,7 +375,7 @@
     "title": "Quem o pode usar e quem o pode alterar",
     "items": [
       "<strong>Privado</strong> — só você pode ver e enviar mensagens ao agente, e ele trabalha apenas na sua conversa privada consigo.",
-      "<strong>Partilhado</strong> — o agente pode trabalhar em canais partilhados. As pessoas que podem ver esses canais conseguem encontrá-lo; as que podem publicar neles conseguem dirigir-se-lhe. Adicione-o a um canal em <strong>Detalhes</strong> → <strong>Agentes</strong> do canal.",
+      "<strong>Partilhado</strong> — o agente pode trabalhar em canais partilhados. As pessoas que podem ver esses canais conseguem encontrá-lo; as que podem publicar neles conseguem dirigir-se-lhe. Adicione-o a um canal em <strong>Detalhes</strong> → <strong>Membros</strong> do canal.",
       "Se um agente é privado ou partilhado escolhe-se quando é criado e não pode ser alterado depois."
     ],
     "ownershipIntro": "Abra <strong>Avançado</strong> → <strong>Acesso</strong> → <strong>Quem pode alterá-lo</strong> para ver quem gerencia o agente:",

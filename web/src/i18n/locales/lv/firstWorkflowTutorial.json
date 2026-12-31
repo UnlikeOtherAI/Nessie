@@ -51,7 +51,7 @@
       "Palaišana ir <strong>Pabeigts</strong>, un aģenta trīs rindas par lapu parādās jūsu kanālā. Ja palaišana neizdevās:"
     ],
     "items": [
-      "Ja aģenta solis rāda <strong>Aģenta uzdevuma mērķis šai darbplūsmas palaišanai nav pieejams.</strong>, aģents nav šajā kanālā. Pievienojiet to no kanāla <strong>Details</strong> → <strong>Aģenti</strong> un palaidiet vēlreiz.",
+      "Ja aģenta solis rāda <strong>Aģenta uzdevuma mērķis šai darbplūsmas palaišanai nav pieejams.</strong>, aģents nav šajā kanālā. Pievienojiet to no kanāla <strong>Details</strong> → <strong>Dalībnieki</strong> un palaidiet vēlreiz.",
       "Ja Tīmekļa ielādes solis neizdevās, pārbaudiet, vai adrese laukā <strong>URL</strong> atveras bez pierakstīšanās. Kļūda ir uz paša soļa; skatiet <failed>Izlabojiet neizdevušos vai bloķētu palaišanu</failed>."
     ]
   },

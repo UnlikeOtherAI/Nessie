@@ -62,7 +62,7 @@
     "items": [
       "<strong>Pieminēt kādu.</strong> Ierakstiet @ un izvēlieties cilvēku vai aģentu. Lai pārvietotos sarakstā, izmantojiet augšup un lejup bultiņas, lai izvēlētos, — Enter vai Tab, un lai to aizvērtu, — Escape. Skatiet <mention>kas notiek, ja viņi nav kanālā</mention>. Uzreiz pēc ziņas nosūtīšanas varat ierakstīt @ un izvēlēties, kuru pieminēt nākamajā ziņā. Tīmekļa versijā izvēlētie pieminējumi saglabājas melnrakstā arī pēc lapas pārlādes.",
       "<strong>Pieminēt kanālu.</strong> Ierakstiet # un izvēlieties kanālu.",
-      "<strong>Pievienot failus.</strong> Nospiediet <strong>Pievienot failus</strong>, velciet failus uz sarunu vai ielīmējiet ekrānuzņēmumu. Tīmekļa lietotnē garu ielīmētu tekstu varat nosūtīt kā failu. Iepriekš ievadītais teksts paliek ziņojuma laukā. Kamēr fails tiek augšupielādēts, varat atcelt tā nosūtīšanu. Ja augšupielādes laikā saruna kļūst pieejama tikai lasīšanai, fails netiks nosūtīts.",
+      "<strong>Pievienot failus.</strong> Nospiediet <strong>Pievienot failus</strong>, velciet failus uz sarunu vai ielīmējiet ekrānuzņēmumu. Tīmekļa lietotnē garu ielīmētu tekstu varat nosūtīt kā failu. Iepriekš ievadītais teksts paliek ziņojuma laukā. Kamēr fails tiek augšupielādēts, varat atcelt tā nosūtīšanu. Ja augšupielādes laikā saruna kļūst pieejama tikai lasīšanai, fails netiks nosūtīts. Lai atkal atrastu pielikumu, sarunā vai sadaļā <strong>Informācija</strong> atveriet <files>Faili</files>.",
       "<strong>Reaģēt.</strong> Nospiediet <strong>Pievienot emoji reakciju</strong> uz ziņojuma. Nospiediet reakciju zem ziņojuma, lai pievienotu savu vai to atsauktu. Tikai lasāmā sarunā varat redzēt reakciju skaitu, bet nevarat pievienot vai noņemt savu reakciju."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Privātai sarunai izvēlieties vienu cilvēku, grupai – vairākus, bet piezīmei sev – savu vārdu. Tīmekļa versijā garu melnrakstu varat saīsināt pirms adresāta izvēles.",
       "Cilvēki tiešajā ziņā paliek tie paši. Lai pievienotu vēl cilvēkus, sāciet kanālu.",
       "Organizācijas īpašnieks vai administrators var sākt sarunu, kurā kopā ir aģenti un citi cilvēki. Ikviens var rakstīt savstarpēji ar kopīgu aģentu, ko var izmantot, vai ar savu asistentu. Ja mainās aģenta vārds, privātajā sarunā un tās informācijā redzēsiet jauno vārdu. Jūsu izvēlētie nosaukumi nemainīsies.",
-      "Tiešās ziņas <strong>Details</strong> ir <strong>General</strong>, <strong>People</strong> un <strong>Notifications</strong>. Lai tai dotu citu nosaukumu, skatiet <agentChat>darbs ar aģentiem</agentChat>."
+      "Tiešās ziņas <strong>Details</strong> ir <strong>General</strong>, <strong>Dalībnieki</strong> un <strong>Notifications</strong>. Lai tai dotu citu nosaukumu, skatiet <agentChat>darbs ar aģentiem</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Mainiet <strong>Nosaukumu</strong>, <strong>Tēmu</strong> vai <strong>Aprakstu</strong> vai sadaļā <strong>Who can see it</strong> izvēlieties, kas var redzēt kanālu. Tīmekļa versijā citu veiktās izmaiņas redzamas laukos, kurus neesat rediģējis."
     ],
     "items": [
-      "<strong>Cilvēki.</strong> Meklējiet dalībniekus, nospiediet <strong>Pievienot cilvēkus</strong> vai <strong>Remove from channel</strong>. Dalībnieku skaits galvenē atver to pašu sarakstu. Ja saraksts netiek ielādēts, mēģiniet vēlreiz. Meklētais vārds paliks laukā.",
-      "<strong>Aģenti.</strong> Organizācijas īpašnieks vai administrators pievieno un noņem aģentus. Dalībnieki var izmantot <strong>Add my assistant</strong>. Privātais aģents nevar pievienoties koplietotam kanālam, un kanāls tikai lasīšanai aģentus nepieņem.",
+      "<strong>Dalībnieki.</strong> Meklējiet dalībniekus, nospiediet <strong>Pievienot cilvēkus</strong> vai <strong>Remove from channel</strong>. Dalībnieku skaits galvenē atver to pašu sarakstu. Ja saraksts netiek ielādēts, mēģiniet vēlreiz. Meklētais vārds paliks laukā.",
+      "<strong>Aģenti.</strong> Organizācijas īpašnieks vai administrators pievieno un noņem aģentus. Dalībnieki var izmantot <strong>Add my assistant</strong>. Privātais aģents nevar pievienoties koplietotam kanālam, un kanāls tikai lasīšanai aģentus nepieņem. Meklējiet cilvēkus, aģentus un asistentus vienlaikus. Ja jums ir piekļuve, izvēlieties <strong>Atvērt aktivitāti</strong>, lai redzētu aģenta darbu.",
       "<strong>Notifications.</strong> Dalībnieki var nospiest <strong>Mute this conversation</strong>. Tad jūsu ierīces paliek klusas jaunām ziņām, bet pieminējumi par jums joprojām sasniedz jūsu brīdinājumus. Skatiet <mute>izslēgt sarunas skaņu</mute>.",
       "<strong>Webhook.</strong> Ļauj citai sistēmai ierakstīt kanālā. Skatiet <webhooks>kanāla webhook</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Kanāla galvenē nospiediet <strong>Meklēt ziņojumus</strong>.",
       "Rakstiet laukā <strong>Meklēt ziņojumus šajā kanālā</strong>. Katrs rezultāts rāda autoru, laiku un ziņojuma daļu.",
-      "Izvēlieties rezultātu, lai atvērtu ziņojumu attiecīgajā sarunā vai atbilžu pavedienā. Ja meklēšana neizdodas, mēģiniet vēlreiz. Lai aizvērtu meklēšanu, nospiediet Esc. Ja tīmeklī rezultāta ielādes laikā pārslēgsiet cilni, rezultāts netiks atvērts. Lai to atvērtu, atlasiet to vēlreiz."
+      "Izvēlieties rezultātu, lai atvērtu ziņojumu attiecīgajā sarunā vai atbilžu pavedienā. Ja meklēšana neizdodas, mēģiniet vēlreiz. Lai aizvērtu meklēšanu, nospiediet Esc. Ja tīmeklī rezultāta ielādes laikā pārslēgsiet cilni, rezultāts netiks atvērts. Lai to atvērtu, atlasiet to vēlreiz. Tīmeklī poga Atpakaļ atgriež jūs pie meklēšanas rezultātiem."
     ]
   },
   "star": {

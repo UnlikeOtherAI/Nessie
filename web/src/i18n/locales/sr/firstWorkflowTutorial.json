@@ -51,7 +51,7 @@
       "Izvršavanje je <strong>Završeno</strong>, a tri reda agenta o stranici se pojavljuju u vašem kanalu. Ako je izvršavanje palo:"
     ],
     "items": [
-      "Ako korak agenta kaže <strong>Cilj zadatka agenta nije dostupan za ovo izvršavanje toka rada.</strong>, agent nije u tom kanalu. Dodajte ga iz <strong>Detalji</strong> → <strong>Agenti</strong> kanala, zatim ponovo pokrenite.",
+      "Ako korak agenta kaže <strong>Cilj zadatka agenta nije dostupan za ovo izvršavanje toka rada.</strong>, agent nije u tom kanalu. Dodajte ga iz <strong>Detalji</strong> → <strong>Članovi</strong> kanala, zatim ponovo pokrenite.",
       "Ako je korak Veb preuzimanje pao, proverite da se adresa u <strong>URL</strong> otvara bez prijave. Greška je na koraku; pogledajte <failed>Popravite neuspešno ili blokirano izvršavanje</failed>."
     ]
   },

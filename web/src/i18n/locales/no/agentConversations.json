@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Merk alt som lest",
-    "text": "Åpne Innboks i Kanaler-menyen, deretter Tråder eller en rad med uleste meldinger, og velg Merk alle som lest øverst. Du kan også høyreklikke på et element i Kanaler-menyen og velge samme handling."
+    "text": "Åpne Innboks i Kanaler-menyen, deretter Tråder eller en rad med uleste meldinger, og velg Merk alle som lest øverst. Du kan også høyreklikke på et element i Kanaler-menyen og velge samme handling. Merk alle som lest gjelder den valgte delen eller kanalen."
   },
   "intro": "Du jobber med en agent slik du jobber med en kollega: du spør i en samtale eller en kanal, den gjør jobben og svarer der. Mens den jobber, kan du følge med, legge til noe den bør vite, eller stoppe den. Når den trenger en avgjørelse, spør den deg på et kort.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agenter i en kanal",
     "items": [
       "Hvis en kanal ser tom ut, åpner du <strong>Uleste meldinger</strong> i kanalen for å finne samtaler med uleste meldinger.",
-      "Legg en delt agent til i en kanal fra kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Private agenter jobber bare i eierens private samtale.",
+      "Legg en delt agent til i en kanal fra kanalens <strong>Detaljer</strong> → <strong>Medlemmer</strong>. Private agenter jobber bare i eierens private samtale.",
       "Nevn agenten med <strong>@</strong> for å spørre den om noe. I en kanal med andre folk svarer den i svartråden under meldingen din, slik at hovedchatten fortsatt er lesbar. I en samtale med bare deg svarer den i hovedchatten.",
       "Mens den jobber ut fra en melding, får meldingen en 👀-reaksjon. Åpne reaksjonene på en melding for å bla gjennom eller søke etter emoji. Trykk på + og velg Emoji for å legge til en emoji i utkastet. Begge steder kan du velge kategori og hudtone.",
       "Uten en nevning avgjør Jev, Nessies beslutningsmodell, om en melding i det hele tatt trenger en agent. <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong> setter disse valgene for kanalen: hvilke reaksjoner agenter kan bruke, og hvilke avgjørelser som fører til oppfølgingsarbeid.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Administrer hvem som er med i en samtale, og hvilke varsler du får",
     "items": [
-      "I en kanal åpner du <strong>Detaljer</strong> → <strong>Personer</strong> for å se hvem som er med i samtalen. Hvis du kan administrere kanalen, velger du <strong>Legg til personer</strong> og velger en lagkamerat. For å fjerne noen bruker du <strong>Fjern fra kanal</strong> ved siden av navnet.",
-      "Hvis du vil endre hvilke agenter som kan svare, åpner en organisasjonseier eller administrator <strong>Detaljer</strong> → <strong>Agenter</strong>. Personene i en direktemelding forblir de samme. Start en kanal hvis du trenger å ta med flere personer i diskusjonen.",
-      "Hvis du er medlem av kanalen, åpner du <strong>Detaljer</strong> → <strong>Agenter</strong> → <strong>Legg til assistenten min</strong> for å legge til din personlige assistent. Andre medlemmer kan spørre den om den felles samtalen. De private dokumentene dine forblir private. Velg <strong>Fjern fra kanal</strong> ved siden av assistenten for å fjerne den fra kanalen. Hvis den trenger en ny godkjenning, fjerner du den og legger den til på nytt.",
+      "I en kanal åpner du <strong>Detaljer</strong> → <strong>Medlemmer</strong> for å se hvem som er med i samtalen. Hvis du kan administrere kanalen, velger du <strong>Legg til personer</strong> og velger en lagkamerat. For å fjerne noen bruker du <strong>Fjern fra kanal</strong> ved siden av navnet. Søk etter personer, agenter og assistenter samtidig. Velg <strong>Åpne aktivitet</strong> for å se agentens arbeid hvis du har tilgang.",
+      "Hvis du vil endre hvilke agenter som kan svare, åpner en organisasjonseier eller administrator <strong>Detaljer</strong> → <strong>Medlemmer</strong>. Personene i en direktemelding forblir de samme. Start en kanal hvis du trenger å ta med flere personer i diskusjonen.",
+      "Hvis du er medlem av kanalen, åpner du <strong>Detaljer</strong> → <strong>Medlemmer</strong> → <strong>Legg til assistenten min</strong> for å legge til din personlige assistent. Andre medlemmer kan spørre den om den felles samtalen. De private dokumentene dine forblir private. Velg <strong>Fjern fra kanal</strong> ved siden av assistenten for å fjerne den fra kanalen. Hvis den trenger en ny godkjenning, fjerner du den og legger den til på nytt.",
       "Hvis du vil dempe en travel samtale, åpner du <strong>Detaljer</strong> → <strong>Varsler</strong> og slår på <strong>Demp denne samtalen</strong>. Omtaler av deg vises fortsatt i varslene dine.",
       "Hvis du vil gi en samtale et navn du kan finne igjen senere, velger du <strong>Gi nytt navn</strong> i toppteksten. Dette er tilgjengelig for personen som startet den, og for personer som kan administrere kanalen. Hvis du vil gi selve kanalen nytt navn, åpner du <strong>Detaljer</strong> → <strong>Generelt</strong>. På nettet lagrer du tittelen ved å trykke på Enter eller aktivere en annen kontroll. Hvis lagringen mislykkes, går du tilbake til tittelen og prøver igjen. Esc forkaster endringer som ikke er lagret. På mobilen skriver du inn en annen tittel på opptil 80 tegn og trykker på <strong>Lagre</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Hver fil som er sendt i en samtale, av deg, av noen andre eller av en agent, ligger under fanen <strong>Filer</strong>. Du må ikke bla tilbake til meldingen den kom med.",
     "steps": [
       "Åpne samtalen og velg <strong>Filer</strong> i raden med faner over meldingene.",
-      "Filene vises som fliser, nyeste først. Et bilde viser seg selv; alle andre filer viser et ikon for sin type. Filens navn står under hver flis, og hele navnet vises når du peker på den.",
-      "Trykk på en flis for å åpne filen. Derfra kan du <strong>Laste ned</strong> den eller <strong>Lagre i Docs</strong>.",
+      "Bruk samtalen, avsenderen og datoen til å skille filer med samme navn. Åpne en fil og velg <strong>Gå til melding</strong> for å se hvor den ble delt.",
+      "Trykk på en flis for å åpne filen. Derfra kan du <strong>Laste ned</strong> den eller <strong>Lagre i Docs</strong>. Alle med lesetilgang til målmappen kan åpne kopien. Velg <strong>Åpne lagret kopi</strong> etter lagring for å kontrollere den.",
       "Når en samtale har flere filer enn det får plass til på én side, flytter <strong>Neste</strong> og <strong>Forrige</strong> under flisene deg mellom sidene. Hvis en side ikke lastes inn, kan du prøve igjen eller gå tilbake til forrige side."
     ],
     "notes": [
       "For en agent dekker fanen alle samtalene du har hatt med den og svartrådene deres, ikke bare den som er åpen.",
-      "I en samtale med én agent står en lenke med agentens navn, for eksempel <strong>Scouts dokumenter</strong>, øverst på fanen. Den åpner dokumentene agenten har på sin egen side. Det gjelder agenter som mennesker har laget, når du har lov til å åpne dokumentene deres. Den personlige assistenten og de andre innebygde agentene har ingen egne dokumenter, så samtalene deres viser ingen lenke.",
+      "Hvis du har tilgang, åpner en lenke som <strong>Scouts dokumenter</strong> agentens mappe i Docs. Den kan inneholde dokumenter som aldri ble sendt i chatten.",
       "Du ser bare filene du har lov til å åpne. En fil på en slettet melding vises ikke lenger.",
       "En fil som sendes mens fanen er åpen, vises neste gang du åpner fanen."
     ]

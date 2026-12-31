@@ -41,7 +41,7 @@
   "channel": {
     "title": "Pridėkite savo asistentą į kanalą",
     "steps": [
-      "Atidarykite kanalą, kuriame esate, ir pasirinkite <strong>Išsami informacija</strong> → <strong>Agentai</strong>.",
+      "Atidarykite kanalą, kuriame esate, ir pasirinkite <strong>Išsami informacija</strong> → <strong>Nariai</strong>.",
       "Paspauskite <strong>Pridėti mano asistentą</strong>. Kanalo dalyviai dabar gali jam perduoti užduotį.",
       "Norėdami jį pašalinti, paspauskite šalia jo esantį mygtuką <strong>Pašalinti iš kanalo</strong>."
     ],

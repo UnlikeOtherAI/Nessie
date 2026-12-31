@@ -51,7 +51,7 @@
       "Beh je <strong>Dokončené</strong> a tri riadky agenta o stránke sa objavia vo vašom kanáli. Ak beh zlyhal:"
     ],
     "items": [
-      "Ak krok agenta hovorí <strong>Cieľ úlohy agenta nie je pre tento beh pracovného postupu dostupný.</strong>, agent nie je v tom kanáli. Pridajte ho z <strong>Podrobnosti</strong> → <strong>Agenti</strong> v kanáli a potom spustite beh znova.",
+      "Ak krok agenta hovorí <strong>Cieľ úlohy agenta nie je pre tento beh pracovného postupu dostupný.</strong>, agent nie je v tom kanáli. Pridajte ho z <strong>Podrobnosti</strong> → <strong>Členovia</strong> v kanáli a potom spustite beh znova.",
       "Ak krok Webové načítanie zlyhal, skontrolujte, že adresa v <strong>URL</strong> sa otvorí bez prihlásenia. Chyba je na kroku; pozri <failed>Oprava zlyhaného alebo zablokovaného behu</failed>."
     ]
   },

@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Marcar todo como leído",
-    "text": "En el menú Canales, abre la Bandeja de entrada, luego Hilos o una fila con mensajes sin leer, y elige Marcar todo como leído arriba. También puedes hacer clic derecho en un elemento del menú Canales y elegir la misma acción."
+    "text": "En el menú Canales, abre la Bandeja de entrada, luego Hilos o una fila con mensajes sin leer, y elige Marcar todo como leído arriba. También puedes hacer clic derecho en un elemento del menú Canales y elegir la misma acción. Marcar todo como leído se aplica a la sección o al canal que hayas seleccionado."
   },
   "intro": "Trabajas con un agente como trabajarías con un compañero: se lo pides en una conversación o en un canal, hace el trabajo y responde allí. Mientras trabaja puedes mirar, añadir algo que debería saber o detenerlo. Cuando necesita que decidas algo, te lo pregunta en una tarjeta.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agentes en un canal",
     "items": [
       "Si un canal parece vacío, abre <strong>Mensajes sin leer</strong> desde el canal para encontrar las conversaciones con mensajes sin leer.",
-      "Añade un agente compartido a un canal desde <strong>Detalles</strong> → <strong>Agentes</strong> del canal. Los agentes privados solo trabajan en la conversación privada de su propietario.",
+      "Añade un agente compartido a un canal desde <strong>Detalles</strong> → <strong>Miembros</strong> del canal. Los agentes privados solo trabajan en la conversación privada de su propietario.",
       "Menciona al agente con <strong>@</strong> para preguntarle algo. En un canal con otras personas, responde en el hilo de respuestas debajo de tu mensaje, para que el chat principal siga siendo legible; en una conversación en la que solo estás tú, responde en el chat principal.",
       "Mientras trabaja a partir de un mensaje, ese mensaje lleva una reacción 👀. Abre las reacciones de un mensaje para explorar o buscar emojis. Para añadir un emoji al borrador, toca + y elige Emoji. En ambos casos puedes elegir la categoría y el tono de piel.",
       "Sin mención, Jev, el modelo de decisión de Nessie, valora si un mensaje necesita un agente. <strong>Detalles</strong> → <strong>Respuestas de los agentes</strong> fija esas opciones para el canal: qué reacciones pueden usar los agentes y qué decisiones dan lugar a trabajo de seguimiento.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Gestiona quién participa en una conversación y qué avisos recibes",
     "items": [
-      "En un canal, abre <strong>Detalles</strong> → <strong>Personas</strong> para ver quién participa en la conversación. Si puedes gestionar el canal, elige <strong>Añadir personas</strong> y selecciona a un miembro del equipo. Para quitar a alguien, usa <strong>Quitar del canal</strong> junto a su nombre.",
-      "Para cambiar qué agentes pueden responder, el propietario o administrador de la organización abre <strong>Detalles</strong> → <strong>Agentes</strong>. Las personas de un mensaje directo no cambian. Inicia un canal si necesitas incluir a más personas en la conversación.",
-      "Si eres miembro del canal, abre <strong>Detalles</strong> → <strong>Agentes</strong> → <strong>Añadir mi asistente</strong> para añadir a tu asistente personal. Los demás miembros pueden preguntarle sobre la conversación compartida. Tus documentos privados siguen siendo privados. Usa <strong>Quitar del canal</strong> junto al asistente para quitarlo del canal. Si necesita una nueva autorización, quítalo y vuelve a añadirlo.",
+      "En un canal, abre <strong>Detalles</strong> → <strong>Miembros</strong> para ver quién participa en la conversación. Si puedes gestionar el canal, elige <strong>Añadir personas</strong> y selecciona a un miembro del equipo. Para quitar a alguien, usa <strong>Quitar del canal</strong> junto a su nombre. Busca personas, agentes y asistentes a la vez. Si tienes acceso, elige <strong>Abrir actividad</strong> para ver el trabajo del agente.",
+      "Para cambiar qué agentes pueden responder, el propietario o administrador de la organización abre <strong>Detalles</strong> → <strong>Miembros</strong>. Las personas de un mensaje directo no cambian. Inicia un canal si necesitas incluir a más personas en la conversación.",
+      "Si eres miembro del canal, abre <strong>Detalles</strong> → <strong>Miembros</strong> → <strong>Añadir mi asistente</strong> para añadir a tu asistente personal. Los demás miembros pueden preguntarle sobre la conversación compartida. Tus documentos privados siguen siendo privados. Usa <strong>Quitar del canal</strong> junto al asistente para quitarlo del canal. Si necesita una nueva autorización, quítalo y vuelve a añadirlo.",
       "Para silenciar una conversación activa, abre <strong>Detalles</strong> → <strong>Notificaciones</strong> y activa <strong>Silenciar esta conversación</strong>. Las menciones a tu nombre seguirán apareciendo en tus avisos.",
       "Para ponerle un nombre a una conversación y encontrarla más tarde, elige <strong>Cambiar nombre</strong> en su encabezado. Esta opción está disponible para quien la inició y para las personas que pueden gestionar su canal. Para cambiar el nombre del canal, abre <strong>Detalles</strong> → <strong>General</strong>. En la web, pulsa Intro o activa otro control para guardar el título. Si no se guarda, vuelve al título e inténtalo de nuevo. Esc descarta los cambios sin guardar. En el móvil, escribe un título diferente de hasta 80 caracteres y toca <strong>Guardar</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Cada archivo enviado en una conversación, por ti, por otra persona o por un agente, está en su pestaña <strong>Archivos</strong>. No tienes que volver atrás hasta el mensaje con el que llegó.",
     "steps": [
       "Abre la conversación y elige <strong>Archivos</strong> en la fila de pestañas sobre los mensajes.",
-      "Los archivos se muestran como mosaicos, del más reciente al más antiguo. Una imagen se muestra por sí misma; cualquier otro archivo muestra un icono de su tipo. El nombre del archivo aparece bajo cada mosaico, y el nombre completo se ve al señalarlo.",
-      "Pulsa un mosaico para abrir el archivo. Desde ahí puedes elegir <strong>Descargar</strong> o <strong>Guardar en Documentos</strong>.",
+      "La conversación, el remitente y la fecha te permiten distinguir archivos con el mismo nombre. Abre un archivo y elige <strong>Ir al mensaje</strong> para ver dónde se compartió.",
+      "Pulsa un mosaico para abrir el archivo. Desde ahí puedes elegir <strong>Descargar</strong> o <strong>Guardar en Documentos</strong>. Cualquiera que pueda leer la carpeta de destino podrá abrir la copia. Después de guardarla, elige <strong>Abrir la copia guardada</strong> para revisarla.",
       "Cuando una conversación tiene más archivos de los que caben en una página, <strong>Siguiente</strong> y <strong>Anterior</strong>, bajo los mosaicos, permiten moverse entre páginas. Si una página no se carga, vuelve a intentarlo o regresa a la página anterior."
     ],
     "notes": [
       "Con un agente, la pestaña abarca todas las conversaciones que has tenido con él y sus hilos de respuesta, no solo la que está abierta.",
-      "En una conversación con un agente, en la parte superior de la pestaña aparece un enlace con el nombre del agente, como <strong>Documentos de Scout</strong>. Abre los documentos que el agente guarda en su propia página. Está pensado para los agentes creados por personas, cuando puedes abrir sus documentos. El Asistente personal y los demás agentes integrados no tienen documentos propios, así que sus conversaciones no muestran ningún enlace.",
+      "Si tienes acceso, un enlace como <strong>Documentos de Scout</strong> abre la carpeta del agente en Documentos. Puede contener documentos que nunca se enviaron por el chat.",
       "Solo ves los archivos que puedes abrir. Un archivo de un mensaje eliminado ya no aparece en la lista.",
       "Un archivo enviado mientras la pestaña está abierta aparece la próxima vez que abras la pestaña."
     ]

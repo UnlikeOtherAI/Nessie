@@ -62,7 +62,7 @@
     "items": [
       "<strong>Zmínka o člověku.</strong> Napište @ a zvolte osobu nebo agenta. Šipkami nahoru a dolů procházíte seznam, Enter nebo Tab volí a Escape jej zavře. Viz <mention>co se stane, když nejsou v kanálu</mention>. Hned po odeslání zprávy můžete napsat @ a vybrat, koho zmíníte v další zprávě. Na webu zůstanou vybrané zmínky v rozepsané zprávě i po obnovení stránky.",
       "<strong>Zmínka o kanálu.</strong> Napište # a zvolte kanál.",
-      "<strong>Přidání souborů.</strong> Stiskněte <strong>Připojit soubory</strong>, přetáhněte soubory do konverzace nebo vložte snímek obrazovky. Pokud na webu vložíte příliš dlouhý text, zvolte Odeslat jako soubor. Rozepsaná zpráva zůstane v poli. Během nahrávání můžete odeslání souboru zrušit. Pokud se během nahrávání přepne konverzace do režimu jen pro čtení, soubor se neodešle.",
+      "<strong>Přidání souborů.</strong> Stiskněte <strong>Připojit soubory</strong>, přetáhněte soubory do konverzace nebo vložte snímek obrazovky. Pokud na webu vložíte příliš dlouhý text, zvolte Odeslat jako soubor. Rozepsaná zpráva zůstane v poli. Během nahrávání můžete odeslání souboru zrušit. Pokud se během nahrávání přepne konverzace do režimu jen pro čtení, soubor se neodešle. Dříve odeslanou přílohu najdete na kartě <files>Soubory</files> v konverzaci nebo přes <strong>Podrobnosti</strong>.",
       "<strong>Reakce.</strong> Na zprávu stiskněte <strong>Přidat reakci emoji</strong>. Stiskněte reakci pod zprávou, abyste přidali svou, nebo ji vzali zpět. V konverzaci jen pro čtení vidíte počet reakcí, ale vlastní reakci nemůžete přidat ani odebrat."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Pro soukromou konverzaci vyberte jednoho člověka, pro skupinu více lidí a pro poznámku sobě vlastní jméno. Na webu můžete dlouhý koncept zkrátit ještě před výběrem příjemce.",
       "Lidé v přímé zprávě zůstávají stejní. Chcete-li přizvat další lidi, založte kanál.",
       "Vlastník nebo správce organizace může založit konverzaci, ve které jsou agenti spolu s jinými lidmi. Každý může psát jeden na jednoho sdílenému agentovi, kterého smí používat, nebo svému vlastnímu asistentovi. Když se změní jméno agenta, v přímém chatu i v jeho podrobnostech uvidíte nové jméno. Vámi zvolené názvy zůstanou stejné.",
-      "Záložka <strong>Podrobnosti</strong> přímé zprávy má <strong>Obecné</strong>, <strong>Lidé</strong> a <strong>Oznámení</strong>. Chcete-li jí dát jiný název, viz <agentChat>práce s agenty</agentChat>."
+      "Záložka <strong>Podrobnosti</strong> přímé zprávy má <strong>Obecné</strong>, <strong>Členové</strong> a <strong>Oznámení</strong>. Chcete-li jí dát jiný název, viz <agentChat>práce s agenty</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Změňte <strong>Název</strong>, <strong>Téma</strong> nebo <strong>Popis</strong>, nebo zvolte, kdo kanál uvidí, v části <strong>Kdo to může vidět</strong>. Na webu se změny ostatních zobrazí v polích, která jste neupravili."
     ],
     "items": [
-      "<strong>Lidé.</strong> Vyhledejte členy, stiskněte <strong>Přidat lidi</strong> nebo <strong>Odebrat z kanálu</strong>. Počet členů v záhlaví otevře stejný seznam. Pokud se seznam nenačte, zkuste to znovu. Hledaný výraz zůstane v poli.",
-      "<strong>Agenti.</strong> Vlastník nebo správce organizace přidává a odebírá agenty. Členové mohou použít <strong>Přidat mého asistenta</strong>. Soukromý agent se nemůže připojit ke sdílenému kanálu a kanál jen pro čtení nepřijímá žádné agenty.",
+      "<strong>Členové.</strong> Vyhledejte členy, stiskněte <strong>Přidat lidi</strong> nebo <strong>Odebrat z kanálu</strong>. Počet členů v záhlaví otevře stejný seznam. Pokud se seznam nenačte, zkuste to znovu. Hledaný výraz zůstane v poli.",
+      "<strong>Agenti.</strong> Vlastník nebo správce organizace přidává a odebírá agenty. Členové mohou použít <strong>Přidat mého asistenta</strong>. Soukromý agent se nemůže připojit ke sdílenému kanálu a kanál jen pro čtení nepřijímá žádné agenty. Lidi, agenty i asistenty můžete hledat společně. Pokud máte přístup, zvolte u agenta <strong>Otevřít aktivitu</strong> a podívejte se na jeho práci.",
       "<strong>Oznámení.</strong> Členové mohou stisknout <strong>Ztlumit tuto konverzaci</strong>. Vaše zařízení pak zůstanou tichá pro nové zprávy, zmínky o vás se ale stále dostanou k vašim upozorněním. Viz <mute>ztlumení konverzace</mute>.",
       "<strong>Webhooky.</strong> Nechte jiný systém psát do kanálu. Viz <webhooks>webhooky kanálu</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Stiskněte <strong>Hledat zprávy</strong> v záhlaví kanálu.",
       "Pište do pole <strong>Hledat zprávy v tomto kanálu</strong>. U každého výsledku je vidět autor, čas a kus zprávy.",
-      "Vyberte výsledek a zpráva se otevře v příslušné konverzaci nebo vláknu odpovědí. Pokud se vyhledávání nezdaří, zkuste to znovu. Vyhledávání zavřete klávesou Esc. Pokud na webu během načítání výsledku přepnete kartu, výsledek se neotevře. Otevřete ho opětovným výběrem."
+      "Vyberte výsledek a zpráva se otevře v příslušné konverzaci nebo vláknu odpovědí. Pokud se vyhledávání nezdaří, zkuste to znovu. Vyhledávání zavřete klávesou Esc. Pokud na webu během načítání výsledku přepnete kartu, výsledek se neotevře. Otevřete ho opětovným výběrem. Na webu se tlačítkem Zpět vrátíte k výsledkům."
     ]
   },
   "star": {

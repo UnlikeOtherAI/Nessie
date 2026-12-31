@@ -62,7 +62,7 @@
     "items": [
       "<strong>Jemanden erwähnen.</strong> Tippen Sie @ und wählen Sie eine Person oder einen Agenten. Mit den Pfeiltasten nach oben und unten bewegen Sie sich durch die Liste, mit der Eingabetaste oder Tab wählen Sie aus, und mit Esc schließen Sie sie. Siehe <mention>was passiert, wenn sie nicht im Kanal sind</mention>. Direkt nach dem Senden einer Nachricht können Sie @ eingeben und auswählen, wen Sie in der nächsten Nachricht erwähnen möchten. In der Web-App bleiben die ausgewählten Erwähnungen im Entwurf erhalten, auch wenn Sie die Seite neu laden.",
       "<strong>Einen Kanal erwähnen.</strong> Tippen Sie # und wählen Sie einen Kanal.",
-      "<strong>Dateien anhängen.</strong> Drücken Sie <strong>Dateien anhängen</strong>, ziehen Sie Dateien in die Unterhaltung oder fügen Sie einen Screenshot ein. Wenn Sie im Web einen zu langen Text einfügen, wählen Sie „Als Datei senden“. Ihr bisheriger Entwurf bleibt im Nachrichtenfeld. Während die Datei hochgeladen wird, können Sie den Versand abbrechen. Wenn du während des Hochladens nur noch Leserechte für die Unterhaltung hast, wird die Datei nicht gesendet.",
+      "<strong>Dateien anhängen.</strong> Drücken Sie <strong>Dateien anhängen</strong>, ziehen Sie Dateien in die Unterhaltung oder fügen Sie einen Screenshot ein. Wenn Sie im Web einen zu langen Text einfügen, wählen Sie „Als Datei senden“. Ihr bisheriger Entwurf bleibt im Nachrichtenfeld. Während die Datei hochgeladen wird, können Sie den Versand abbrechen. Wenn du während des Hochladens nur noch Leserechte für die Unterhaltung hast, wird die Datei nicht gesendet. Bereits verschickte Anhänge finden Sie unter <files>Dateien</files> im Gespräch oder über <strong>Details</strong>.",
       "<strong>Reagieren.</strong> Drücken Sie auf einer Nachricht <strong>Emoji-Reaktion hinzufügen</strong>. Drücken Sie eine Reaktion unter der Nachricht, um Ihre hinzuzufügen oder zurückzunehmen. Wenn Sie eine Unterhaltung nur lesen können, sehen Sie die Anzahl der Reaktionen, können aber keine eigene hinzufügen oder entfernen."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Wählen Sie eine Person für ein Einzelgespräch, mehrere für eine Gruppe oder Ihren eigenen Namen für eine Notiz an sich selbst. Im Web können Sie einen langen Entwurf vor der Empfängerauswahl kürzen.",
       "Die Personen in einer Direktnachricht bleiben gleich. Um weitere Personen hinzuzuholen, legen Sie einen Kanal an.",
       "Ein Inhaber oder Administrator der Organisation kann eine Unterhaltung starten, in der Agenten mit anderen Personen zusammenarbeiten. Jede Person kann einem gemeinsamen Agenten, den sie nutzen darf, oder ihrem eigenen Assistenten einzeln schreiben. Wenn sich der Name eines Agenten ändert, erscheint der neue Name im direkten Chat und in den Chatdetails. Ihre eigenen Titel bleiben erhalten.",
-      "Unter <strong>Details</strong> einer Direktnachricht finden Sie <strong>Allgemein</strong>, <strong>Personen</strong> und <strong>Benachrichtigungen</strong>. Um ihr einen anderen Namen zu geben, siehe <agentChat>Arbeiten mit Agenten</agentChat>."
+      "Unter <strong>Details</strong> einer Direktnachricht finden Sie <strong>Allgemein</strong>, <strong>Mitglieder</strong> und <strong>Benachrichtigungen</strong>. Um ihr einen anderen Namen zu geben, siehe <agentChat>Arbeiten mit Agenten</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Ändern Sie den <strong>Namen</strong>, das <strong>Thema</strong> oder die <strong>Beschreibung</strong> oder wählen Sie unter <strong>Wer kann es sehen</strong>, wer den Kanal sehen kann. In der Webversion sehen Sie Änderungen anderer in den Feldern, die Sie nicht bearbeitet haben."
     ],
     "items": [
-      "<strong>Personen.</strong> Suchen Sie nach Mitgliedern, drücken Sie <strong>Personen hinzufügen</strong> oder <strong>Aus Kanal entfernen</strong>. Die Mitgliederzahl im Kopfbereich öffnet dieselbe Liste. Wenn die Liste nicht geladen wird, versuchen Sie es erneut. Ihr Suchbegriff bleibt erhalten.",
-      "<strong>Agenten.</strong> Ein Inhaber oder Administrator der Organisation fügt Agenten hinzu und entfernt sie. Mitglieder können <strong>Meinen Assistenten hinzufügen</strong> verwenden. Ein privater Agent kann keinem gemeinsamen Kanal beitreten, und ein schreibgeschützter Kanal nimmt keine Agenten auf.",
+      "<strong>Mitglieder.</strong> Suchen Sie nach Mitgliedern, drücken Sie <strong>Personen hinzufügen</strong> oder <strong>Aus Kanal entfernen</strong>. Die Mitgliederzahl im Kopfbereich öffnet dieselbe Liste. Wenn die Liste nicht geladen wird, versuchen Sie es erneut. Ihr Suchbegriff bleibt erhalten.",
+      "<strong>Agenten.</strong> Ein Inhaber oder Administrator der Organisation fügt Agenten hinzu und entfernt sie. Mitglieder können <strong>Meinen Assistenten hinzufügen</strong> verwenden. Ein privater Agent kann keinem gemeinsamen Kanal beitreten, und ein schreibgeschützter Kanal nimmt keine Agenten auf. Suchen Sie gleichzeitig nach Personen, Agenten und Assistenten. Über <strong>Aktivität öffnen</strong> sehen Sie die Arbeit des Agenten, sofern Sie Zugriff haben.",
       "<strong>Benachrichtigungen.</strong> Mitglieder können <strong>Diese Unterhaltung stummschalten</strong> drücken. Ihre Geräte bleiben dann bei neuen Nachrichten still, und Erwähnungen von Ihnen erreichen trotzdem Ihre Benachrichtigungen. Siehe <mute>eine Unterhaltung stummschalten</mute>.",
       "<strong>Webhooks.</strong> Lassen Sie ein anderes System in den Kanal schreiben. Siehe <webhooks>Kanal-Webhooks</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Drücken Sie im Kopfbereich des Kanals <strong>Nachrichten suchen</strong>.",
       "Tippen Sie in <strong>Nachrichten in diesem Kanal suchen</strong>. Jedes Ergebnis zeigt den Verfasser, die Uhrzeit und einen Ausschnitt der Nachricht.",
-      "Wählen Sie ein Ergebnis aus, um die Nachricht in der zugehörigen Unterhaltung oder im Antwort-Thread zu öffnen. Falls die Suche fehlschlägt, versuchen Sie es erneut. Mit Esc schließen Sie die Suche. Wenn Sie im Web während des Ladens den Tab wechseln, bleibt das Ergebnis geschlossen. Wählen Sie es erneut aus, um es zu öffnen."
+      "Wählen Sie ein Ergebnis aus, um die Nachricht in der zugehörigen Unterhaltung oder im Antwort-Thread zu öffnen. Falls die Suche fehlschlägt, versuchen Sie es erneut. Mit Esc schließen Sie die Suche. Wenn Sie im Web während des Ladens den Tab wechseln, bleibt das Ergebnis geschlossen. Wählen Sie es erneut aus, um es zu öffnen. Im Web gelangen Sie mit Zurück wieder zu den Ergebnissen."
     ]
   },
   "star": {

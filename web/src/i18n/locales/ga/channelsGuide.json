@@ -62,7 +62,7 @@
     "items": [
       "<strong>Luaigh duine.</strong> Clóscríobh @ agus roghnaigh duine nó gníomhaire. Úsáid na saigheada suas agus síos chun bogadh tríd an liosta, Enter nó Tab chun roghnú, agus Escape chun é a dhúnadh. Féach <mention>cad a tharlaíonn nuair nach bhfuil siad sa chainéal</mention>. Díreach tar éis duit teachtaireacht a sheoladh, is féidir leat @ a chlóscríobh chun a roghnú cé a luafaidh tú sa chéad teachtaireacht eile. Ar an ngréasán, coinníonn do dhréacht na tagairtí a roghnaigh tú fiú má athlódálann tú an leathanach.",
       "<strong>Luaigh cainéal.</strong> Clóscríobh # agus roghnaigh cainéal.",
-      "<strong>Cuir comhaid leis.</strong> Brúigh <strong>Ceangail comhaid</strong>, tarraing comhaid ar an gcomhrá nó greamaigh scáileán-íomhá. Ar an ngréasán, is féidir leat téacs fada a ghreamaíonn tú a sheoladh mar chomhad. Fanann an méid a bhí scríofa agat cheana i mbosca na teachtaireachta. Is féidir leat an seoladh a chealú agus an comhad á uaslódáil. Má éiríonn an comhrá inléite amháin le linn an uaslódála, ní sheolfar an comhad.",
+      "<strong>Cuir comhaid leis.</strong> Brúigh <strong>Ceangail comhaid</strong>, tarraing comhaid ar an gcomhrá nó greamaigh scáileán-íomhá. Ar an ngréasán, is féidir leat téacs fada a ghreamaíonn tú a sheoladh mar chomhad. Fanann an méid a bhí scríofa agat cheana i mbosca na teachtaireachta. Is féidir leat an seoladh a chealú agus an comhad á uaslódáil. Má éiríonn an comhrá inléite amháin le linn an uaslódála, ní sheolfar an comhad. Chun ceangaltán a aimsiú arís, oscail <files>Comhaid</files> sa chomhrá nó trí <strong>Sonraí</strong>.",
       "<strong>Freagair le emoji.</strong> Brúigh <strong>Cuir emoji freagra leis</strong> ar theachtaireacht. Brúigh freagra faoin teachtaireacht chun do cheann a chur leis nó a bhaint siar. I gcomhrá inléite amháin, is féidir leat líon na bhfreagraí le emoji a fheiceáil, ach ní féidir leat do cheann féin a chur leis ná a bhaint."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Roghnaigh duine amháin le haghaidh comhrá príobháideach, roinnt daoine le haghaidh grúpa nó d’ainm féin le haghaidh nóta chugat féin. Ar an ngréasán, is féidir leat dréacht fada a ghiorrú sula roghnaíonn tú faighteoir.",
       "Fanann na daoine i dteachtaireacht dhíreach mar a bhí. Chun níos mó daoine a thabhairt isteach, tosaigh cainéal.",
       "Is féidir le húinéir nó riarthóir na heagraíochta comhrá a thosú a chuireann gníomhaithe le daoine eile le chéile. Is féidir le duine ar bith teachtaireacht aonair a scríobh do ghníomhaire roinnte is féidir leis an duine úsáid, nó dá chúntóir féin. Má athraíonn ainm gníomhaire, feicfidh tú an t-ainm nua i do chomhrá díreach leis agus i sonraí an chomhrá. Fanfaidh na teidil a roghnaigh tú mar a bhí.",
-      "Tá <strong>Sonraí</strong> ag teachtaireacht dhíreach le <strong>Ginearálta</strong>, <strong>Daoine</strong> agus <strong>Fógraí</strong>. Chun ainm eile a thabhairt dó, féach <agentChat>oibriú le gníomhaithe</agentChat>."
+      "Tá <strong>Sonraí</strong> ag teachtaireacht dhíreach le <strong>Ginearálta</strong>, <strong>Baill</strong> agus <strong>Fógraí</strong>. Chun ainm eile a thabhairt dó, féach <agentChat>oibriú le gníomhaithe</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Athraigh an <strong>Ainm</strong>, an <strong>Ábhar</strong> nó an <strong>Cur síos</strong>, nó roghnaigh cé is féidir leis an gcainéal a fheiceáil faoi <strong>Cé is féidir leis é a fheiceáil</strong>. Ar an ngréasán, feictear athruithe daoine eile sna réimsí nár chuir tú in eagar."
     ],
     "items": [
-      "<strong>Daoine.</strong> Cuardaigh na baill, brúigh <strong>Cuir daoine leis</strong> nó <strong>Bain as an gcainéal</strong>. Osclaíonn líon na mball sa cheanntásc an liosta céanna. Mura lódálann an liosta, bain triail eile as gan do chuardach a chlóscríobh arís.",
-      "<strong>Gníomhairí.</strong> Cuireann agus baineann úinéir nó riarthóir na heagraíochta gníomhairí leis. Is féidir le baill <strong>Cuir mo chúntóir leis</strong> a úsáid. Ní féidir le gníomhaire príobháideach dul isteach i gcainéal roinnte, agus ní ghlacann cainéal léite amháin aon ghníomhaire.",
+      "<strong>Baill.</strong> Cuardaigh na baill, brúigh <strong>Cuir daoine leis</strong> nó <strong>Bain as an gcainéal</strong>. Osclaíonn líon na mball sa cheanntásc an liosta céanna. Mura lódálann an liosta, bain triail eile as gan do chuardach a chlóscríobh arís.",
+      "<strong>Gníomhairí.</strong> Cuireann agus baineann úinéir nó riarthóir na heagraíochta gníomhairí leis. Is féidir le baill <strong>Cuir mo chúntóir leis</strong> a úsáid. Ní féidir le gníomhaire príobháideach dul isteach i gcainéal roinnte, agus ní ghlacann cainéal léite amháin aon ghníomhaire. Cuardaigh daoine, gníomhairí agus cúntóirí le chéile. Má tá rochtain agat, roghnaigh <strong>Oscail gníomhaíocht</strong> chun obair an ghníomhaire a fheiceáil.",
       "<strong>Fógraí.</strong> Is féidir le baill brú ar <strong>Balbhaigh an comhrá seo</strong>. Fanann do ghléasanna ciúin ansin do theachtaireachtaí nua, agus sroicheann luaíochtaí duit d’fholáireamh fós. Féach <mute>balbhaigh comhrá</mute>.",
       "<strong>Crúcaí gréasáin.</strong> Lig do chóras eile postáil isteach sa chainéal. Féach <webhooks>crúcaí gréasáin cainéil</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Brúigh <strong>Cuardaigh teachtaireachtaí</strong> sa cheanntásc cainéil.",
       "Clóscríobh in <strong>Cuardaigh teachtaireachtaí sa chainéal seo</strong>. Taispeánann gach toradh an t-údar, an t-am agus píosa den teachtaireacht.",
-      "Roghnaigh toradh chun an teachtaireacht a oscailt sa chomhrá nó sa snáithe freagraí lena mbaineann sí. Má theipeann ar an gcuardach, bain triail eile as. Brúigh Esc chun an cuardach a dhúnadh. Ar an ngréasán, má athraíonn tú cluaisín agus toradh á luchtú, ní osclófar é. Roghnaigh arís é lena oscailt."
+      "Roghnaigh toradh chun an teachtaireacht a oscailt sa chomhrá nó sa snáithe freagraí lena mbaineann sí. Má theipeann ar an gcuardach, bain triail eile as. Brúigh Esc chun an cuardach a dhúnadh. Ar an ngréasán, má athraíonn tú cluaisín agus toradh á luchtú, ní osclófar é. Roghnaigh arís é lena oscailt. Ar an ngréasán, tugann an cnaipe Ar ais chuig na torthaí arís thú."
     ]
   },
   "star": {

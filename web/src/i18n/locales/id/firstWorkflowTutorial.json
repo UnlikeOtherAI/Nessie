@@ -51,7 +51,7 @@
       "Eksekusi berstatus <strong>Selesai</strong>, dan tiga baris agen tentang halaman itu muncul di saluran Anda. Jika eksekusi gagal:"
     ],
     "items": [
-      "Jika langkah agen menyatakan <strong>Target tugas agen tidak tersedia untuk eksekusi alur kerja ini.</strong>, agen tidak ada di saluran itu. Tambahkan dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran, lalu jalankan lagi.",
+      "Jika langkah agen menyatakan <strong>Target tugas agen tidak tersedia untuk eksekusi alur kerja ini.</strong>, agen tidak ada di saluran itu. Tambahkan dari <strong>Rincian</strong> → <strong>Anggota</strong> pada saluran, lalu jalankan lagi.",
       "Jika langkah Web Fetch gagal, periksa bahwa alamat di <strong>URL</strong> terbuka tanpa masuk. Kesalahannya ada di langkah itu; lihat <failed>Perbaiki eksekusi yang gagal atau diblokir</failed>."
     ]
   },

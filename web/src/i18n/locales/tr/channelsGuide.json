@@ -62,7 +62,7 @@
     "items": [
       "<strong>Birini etiketleyin.</strong> @ yazın ve bir kişi ya da ajan seçin. Listede gezinmek için yukarı ve aşağı oklarını, seçmek için Enter ya da Tab tuşunu, kapatmak için Escape tuşunu kullanın. Kanalda olmayan biri etiketlendiğinde ne olduğu için bkz. <mention>kanalda olmayan biri etiketlendiğinde</mention>. Bir mesaj gönderdikten hemen sonra @ yazarak sonraki mesajda kimi etiketleyeceğinizi seçebilirsiniz. Web’de sayfayı yeniden yükleseniz bile seçtiğiniz bahsetmeler taslakta kalır.",
       "<strong>Bir kanalı etiketleyin.</strong> # yazın ve bir kanal seçin.",
-      "<strong>Dosya ekleyin.</strong> <strong>Dosya ekle</strong>’ye basın, dosyaları sohbete sürükleyin ya da bir ekran görüntüsü yapıştırın. Web uygulamasında yapıştırdığınız metin çok uzunsa dosya olarak gönderebilirsiniz. Önceden yazdıklarınız mesaj kutusunda kalır. Dosya yüklenirken gönderimi iptal edebilirsiniz. Yükleme sırasında konuşma salt okunur hâle gelirse dosya gönderilmez.",
+      "<strong>Dosya ekleyin.</strong> <strong>Dosya ekle</strong>’ye basın, dosyaları sohbete sürükleyin ya da bir ekran görüntüsü yapıştırın. Web uygulamasında yapıştırdığınız metin çok uzunsa dosya olarak gönderebilirsiniz. Önceden yazdıklarınız mesaj kutusunda kalır. Dosya yüklenirken gönderimi iptal edebilirsiniz. Yükleme sırasında konuşma salt okunur hâle gelirse dosya gönderilmez. Eski bir eki bulmak için konuşmadan veya <strong>Ayrıntılar</strong> bölümünden <files>Dosyalar</files> sekmesini açın.",
       "<strong>Tepki verin.</strong> Bir mesajda <strong>Emoji tepkisi ekle</strong>’ye basın. Mesajın altındaki bir tepkiye basarak kendi tepkinizi ekleyin ya da geri alın. Salt okunur bir sohbette tepki sayılarını görebilirsiniz ancak kendi tepkinizi ekleyemez veya kaldıramazsınız."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Bire bir sohbet için bir kişiyi, grup için birden çok kişiyi, kendinize not yazmak için kendi adınızı seçin. Web’de alıcı seçmeden önce uzun bir taslağı kısaltabilirsiniz.",
       "Doğrudan mesajdaki kişiler aynı kalır. Daha fazla kişi eklemek için bir kanal başlatın.",
       "Kuruluş sahibi ya da yöneticisi, ajanları diğer kişilerle bir araya getiren bir sohbet başlatabilir. Herkes, kullanabildiği paylaşılan bir ajanla ya da kendi asistanıyla bire bir yazabilir. Bir ajanın adı değişirse doğrudan sohbette ve sohbet ayrıntılarında yeni adı görürsünüz. Seçtiğiniz başlıklar aynı kalır.",
-      "Bir doğrudan mesajın <strong>Ayrıntılar</strong> bölümünde <strong>Genel</strong>, <strong>Kişiler</strong> ve <strong>Bildirimler</strong> bulunur. Farklı bir ad vermek için bkz. <agentChat>ajanlarla çalışma</agentChat>."
+      "Bir doğrudan mesajın <strong>Ayrıntılar</strong> bölümünde <strong>Genel</strong>, <strong>Üyeler</strong> ve <strong>Bildirimler</strong> bulunur. Farklı bir ad vermek için bkz. <agentChat>ajanlarla çalışma</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "<strong>Ad</strong>, <strong>Konu</strong> ya da <strong>Açıklama</strong>’yı değiştirin ya da <strong>Kimler görebilir</strong> altında kanalı kimin görebileceğini seçin. Web sürümünde, başkalarının yaptığı değişiklikler düzenlemediğiniz alanlarda görünür."
     ],
     "items": [
-      "<strong>Kişiler.</strong> Üyeleri arayın, <strong>Kişi ekle</strong>’ye ya da <strong>Kanaldan çıkar</strong>’a basın. Üstbilgideki üye sayısı aynı listeyi açar. Liste yüklenmezse aramanızı yeniden yazmadan tekrar deneyin.",
-      "<strong>Ajanlar.</strong> Bir kuruluş sahibi ya da yöneticisi ajan ekler ve çıkarır. Üyeler <strong>Asistanımı ekle</strong>’yi kullanabilir. Özel bir ajan paylaşılan bir kanala katılamaz ve salt okunur bir kanal ajan kabul etmez.",
+      "<strong>Üyeler.</strong> Üyeleri arayın, <strong>Kişi ekle</strong>’ye ya da <strong>Kanaldan çıkar</strong>’a basın. Üstbilgideki üye sayısı aynı listeyi açar. Liste yüklenmezse aramanızı yeniden yazmadan tekrar deneyin.",
+      "<strong>Ajanlar.</strong> Bir kuruluş sahibi ya da yöneticisi ajan ekler ve çıkarır. Üyeler <strong>Asistanımı ekle</strong>’yi kullanabilir. Özel bir ajan paylaşılan bir kanala katılamaz ve salt okunur bir kanal ajan kabul etmez. Kişileri, ajanları ve asistanları birlikte arayın. Erişiminiz varsa ajanın çalışmalarını görmek için <strong>Etkinliği aç</strong> seçeneğini kullanın.",
       "<strong>Bildirimler.</strong> Üyeler <strong>Bu sohbeti sessize al</strong>’a basabilir. Cihazlarınız yeni mesajlar için sessiz kalır, ama sizi anan mesajlar uyarılarınıza ulaşır. Bkz. <mute>bir sohbeti sessize alma</mute>.",
       "<strong>Webhook’lar.</strong> Başka bir sistemin kanala mesaj göndermesine izin verin. Bkz. <webhooks>kanal webhook’ları</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Kanal üstbilgisinde <strong>Mesajları ara</strong> düğmesine basın.",
       "<strong>Bu kanaldaki mesajlarda ara</strong> alanına yazın. Her sonuç, yazarı, zamanı ve mesajın bir parçasını gösterir.",
-      "Mesajı ait olduğu konuşmada veya yanıt dizisinde açmak için bir sonuç seçin. Arama başarısız olursa yeniden deneyin. Aramayı kapatmak için Esc tuşuna basın. Web’de bir sonuç yüklenirken sekme değiştirirseniz sonuç açılmaz. Açmak için sonucu yeniden seçin."
+      "Mesajı ait olduğu konuşmada veya yanıt dizisinde açmak için bir sonuç seçin. Arama başarısız olursa yeniden deneyin. Aramayı kapatmak için Esc tuşuna basın. Web’de bir sonuç yüklenirken sekme değiştirirseniz sonuç açılmaz. Açmak için sonucu yeniden seçin. Web’de Geri düğmesi sizi arama sonuçlarına döndürür."
     ]
   },
   "star": {

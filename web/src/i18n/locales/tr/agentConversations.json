@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Tümünü okundu olarak işaretle",
-    "text": "Kanallar menüsünde Gelen Kutusu'nu, ardından İleti dizileri'ni veya okunmamış içeren bir satırı açıp üstten Tümünü okundu olarak işaretle'yi seçin. Kanallar menüsündeki bir öğeye sağ tıklayarak da aynı işlemi seçebilirsiniz."
+    "text": "Kanallar menüsünde Gelen Kutusu'nu, ardından İleti dizileri'ni veya okunmamış içeren bir satırı açıp üstten Tümünü okundu olarak işaretle'yi seçin. Kanallar menüsündeki bir öğeye sağ tıklayarak da aynı işlemi seçebilirsiniz. Tümünü okundu olarak işaretle işlemi seçili bölüm veya kanal için geçerlidir."
   },
   "intro": "Bir ajanla bir meslektaşınızla çalışır gibi çalışırsınız: bir sohbette ya da kanalda sorarsınız, o işi yapar ve yanıtını orada verir. Çalışırken izleyebilir, bilmesi gereken bir şey ekleyebilir ya da onu durdurabilirsiniz. Bir karar gerektiğinde, bunu bir kartta size sorar.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Bir kanaldaki ajanlar",
     "items": [
       "Bir kanal boş görünüyorsa okunmamış mesaj içeren konuşmaları bulmak için kanaldan <strong>Okunmamış mesajlar</strong> bölümünü açın.",
-      "Paylaşılan bir ajanı kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden kanala ekleyin. Özel ajanlar yalnızca sahiplerinin özel sohbetinde çalışır.",
+      "Paylaşılan bir ajanı kanalın <strong>Ayrıntılar</strong> → <strong>Üyeler</strong> bölümünden kanala ekleyin. Özel ajanlar yalnızca sahiplerinin özel sohbetinde çalışır.",
       "Bir şey sormak için ajanı <strong>@</strong> ile anın. Başka kişilerin de bulunduğu bir kanalda ajan, mesajınızın altındaki yanıt dizisinde yanıt verir; böylece ana sohbet okunaklı kalır. Yalnızca sizin bulunduğunuz bir sohbette ise ana sohbette yanıt verir.",
       "Bir mesajdan çalışırken o mesajda 👀 tepkisi görünür. Emojilere göz atmak veya aramak için bir iletinin tepkilerini açın. Taslağa emoji eklemek için + simgesine dokunup Emoji seçeneğini seçin. Her iki yerde de kategoriyi ve cilt tonunu seçebilirsiniz.",
       "Bahsetme olmadan, Nessie’nin karar modeli Jev, bir mesajın hiç ajana ihtiyacı olup olmadığına karar verir. <strong>Ayrıntılar</strong> → <strong>Ajanlar nasıl yanıt verir</strong> bölümü kanal için bu seçimleri belirler: ajanların hangi tepkileri kullanabileceğini ve hangi kararların takip işine yol açacağını.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Bir konuşmada kimlerin olduğunu ve hangi uyarıları alacağınızı yönetin",
     "items": [
-      "Kanalda konuşmada kimlerin olduğunu görmek için <strong>Details</strong> → <strong>People</strong> seçeneklerini açın. Kanalı yönetebiliyorsanız <strong>Add people</strong> seçeneğini belirleyin ve bir ekip arkadaşı seçin. Birini kaldırmak için adının yanındaki <strong>Remove from channel</strong> seçeneğini kullanın.",
-      "Hangi ajanların yanıt verebileceğini değiştirmek için bir kuruluş sahibi veya yöneticisi <strong>Details</strong> → <strong>Agents</strong> seçeneklerini açar. Doğrudan mesajdaki kişiler aynı kalır. Görüşmeye daha fazla kişi eklemeniz gerekiyorsa bir kanal başlatın.",
-      "Kanal üyesiyseniz kişisel asistanınızı eklemek için <strong>Details</strong> → <strong>Agents</strong> → <strong>Asistanımı ekle</strong> yolunu izleyin. Diğer üyeler asistana ortak konuşma hakkında soru sorabilir. Özel belgeleriniz gizli kalır. Asistanı kanaldan çıkarmak için yanındaki <strong>Remove from channel</strong> seçeneğini kullanın. Yeni yetkilendirme gerekiyorsa asistanı kaldırıp yeniden ekleyin.",
+      "Kanalda konuşmada kimlerin olduğunu görmek için <strong>Details</strong> → <strong>Üyeler</strong> seçeneklerini açın. Kanalı yönetebiliyorsanız <strong>Add people</strong> seçeneğini belirleyin ve bir ekip arkadaşı seçin. Birini kaldırmak için adının yanındaki <strong>Remove from channel</strong> seçeneğini kullanın. Kişileri, ajanları ve asistanları birlikte arayın. Erişiminiz varsa ajanın çalışmalarını görmek için <strong>Etkinliği aç</strong> seçeneğini kullanın.",
+      "Hangi ajanların yanıt verebileceğini değiştirmek için bir kuruluş sahibi veya yöneticisi <strong>Details</strong> → <strong>Üyeler</strong> seçeneklerini açar. Doğrudan mesajdaki kişiler aynı kalır. Görüşmeye daha fazla kişi eklemeniz gerekiyorsa bir kanal başlatın.",
+      "Kanal üyesiyseniz kişisel asistanınızı eklemek için <strong>Details</strong> → <strong>Üyeler</strong> → <strong>Asistanımı ekle</strong> yolunu izleyin. Diğer üyeler asistana ortak konuşma hakkında soru sorabilir. Özel belgeleriniz gizli kalır. Asistanı kanaldan çıkarmak için yanındaki <strong>Remove from channel</strong> seçeneğini kullanın. Yeni yetkilendirme gerekiyorsa asistanı kaldırıp yeniden ekleyin.",
       "Yoğun bir konuşmayı sessize almak için <strong>Details</strong> → <strong>Notifications</strong> seçeneklerini açın ve <strong>Mute this conversation</strong> düğmesini etkinleştirin. Sizden bahsedenler uyarılarınızda görünmeye devam eder.",
       "Daha sonra bulabileceğiniz bir konuşmaya ad vermek için üst bilgisindeki <strong>Rename</strong> seçeneğini belirleyin. Bu seçenek, konuşmayı başlatan kişi ve kanalını yönetebilen kişiler için kullanılabilir. Kanalın kendisini yeniden adlandırmak için <strong>Details</strong> → <strong>General</strong> seçeneklerini açın. Web’de başlığı kaydetmek için Enter tuşuna basın veya başka bir denetimi etkinleştirin. Kayıt başarısız olursa başlığa dönüp tekrar deneyin. Esc kaydedilmemiş değişiklikleri iptal eder. Mobil uygulamada en fazla 80 karakterlik farklı bir başlık girip <strong>Kaydet</strong>’e dokunun."
     ]
@@ -293,13 +293,13 @@
     "intro": "Bir sohbette gönderilen her dosya — sizin, başka birinin ya da bir ajanın gönderdiği — <strong>Dosyalar</strong> sekmesinde bulunur. Dosyanın geldiği mesaja geri kaydırmanız gerekmez.",
     "steps": [
       "Sohbeti açın ve mesajların üstündeki sekme satırında <strong>Dosyalar</strong>’ı seçin.",
-      "Dosyalar kutucuk olarak, en yenisi önde gösterilir. Bir resim kendi kendine görünür; diğer her dosya türünü gösteren bir simge gösterir. Dosya adı her kutucuğun altındadır ve üzerine geldiğinizde tam ad görünür.",
-      "Dosyayı açmak için kutucuğa basın. Buradan <strong>İndir</strong> ya da <strong>Belgelere kaydet</strong> seçeneklerini kullanabilirsiniz.",
+      "Aynı adlı dosyaları konuşmaya, gönderene ve tarihe göre ayırt edin. Dosyayı açıp <strong>Mesaja git</strong> seçeneğini kullanarak nerede paylaşıldığını görün.",
+      "Dosyayı açmak için kutucuğa basın. Buradan <strong>İndir</strong> ya da <strong>Belgelere kaydet</strong> seçeneklerini kullanabilirsiniz. Hedef klasörü okuma izni olan herkes kopyayı açabilir. Kaydettikten sonra kontrol etmek için <strong>Kaydedilen kopyayı aç</strong> seçeneğini kullanın.",
       "Bir sohbet tek sayfaya sığmayacak kadar dosya içeriyorsa, kutucukların altındaki <strong>Sonraki</strong> ve <strong>Önceki</strong> sayfalar arasında geçiş yapar. Bir sayfa yüklenmezse tekrar deneyin veya önceki sayfaya dönün."
     ],
     "notes": [
       "Bir ajanla, sekme yalnızca açık olan değil, o ajanla yaptığınız her sohbeti ve yanıt dizilerini kapsar.",
-      "Tek bir ajanla olan bir sohbette, sekmenin en üstünde <strong>Scout’un belgeleri</strong> gibi ajanın adını taşıyan bir bağlantı bulunur. Bu, ajanın kendi sayfasında tuttuğu belgeleri açar. İnsanların oluşturduğu ajanlar için vardır; bu ajanların belgelerini açmanıza izin verildiğinde kullanılır. Kişisel Asistan ve diğer yerleşik ajanların kendi belgeleri yoktur; bu yüzden onların sohbetlerinde bağlantı görünmez.",
+      "Erişiminiz varsa <strong>Scout’un belgeleri</strong> gibi bir bağlantı, Belgeler’de ajanın klasörünü açar. Bu klasörde sohbette hiç gönderilmemiş belgeler de olabilir.",
       "Yalnızca açabileceğiniz dosyaları görürsünüz. Silinmiş bir mesajdaki dosya artık listelenmez.",
       "Sekme açıkken gönderilen bir dosya, sekmeyi bir sonraki açışınızda görünür."
     ]

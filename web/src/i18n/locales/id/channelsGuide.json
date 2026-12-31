@@ -62,7 +62,7 @@
     "items": [
       "<strong>Sebut seseorang.</strong> Ketik @ dan pilih orang atau agen. Gunakan panah atas dan bawah untuk bergerak dalam daftar, Enter atau Tab untuk memilih, dan Escape untuk menutupnya. Lihat <mention>apa yang terjadi jika mereka tidak ada di kanal</mention>. Segera setelah mengirim pesan, Anda bisa mengetik @ untuk memilih siapa yang ingin Anda sebut di pesan berikutnya. Di web, draf tetap menyimpan sebutan yang Anda pilih meskipun halaman dimuat ulang.",
       "<strong>Sebut kanal.</strong> Ketik # dan pilih kanal.",
-      "<strong>Tambahkan berkas.</strong> Tekan <strong>Lampirkan berkas</strong>, seret berkas ke percakapan, atau tempel tangkapan layar. Di web, Anda dapat mengirim teks panjang yang ditempelkan sebagai file. Teks yang sudah Anda ketik tetap ada di kotak pesan. Anda dapat membatalkan pengiriman saat berkas masih diunggah. Jika percakapan menjadi hanya-baca selama pengunggahan, file tidak akan dikirim.",
+      "<strong>Tambahkan berkas.</strong> Tekan <strong>Lampirkan berkas</strong>, seret berkas ke percakapan, atau tempel tangkapan layar. Di web, Anda dapat mengirim teks panjang yang ditempelkan sebagai file. Teks yang sudah Anda ketik tetap ada di kotak pesan. Anda dapat membatalkan pengiriman saat berkas masih diunggah. Jika percakapan menjadi hanya-baca selama pengunggahan, file tidak akan dikirim. Untuk menemukan kembali lampiran, buka <files>Berkas</files> di percakapan atau melalui <strong>Rincian</strong>.",
       "<strong>Beri reaksi.</strong> Tekan <strong>Tambah reaksi emoji</strong> pada sebuah pesan. Tekan reaksi di bawah pesan untuk menambahkan reaksi Anda atau membatalkannya. Dalam percakapan hanya baca, Anda bisa melihat jumlah reaksi, tetapi tidak bisa menambahkan atau menghapus reaksi Anda sendiri."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Pilih satu orang untuk percakapan pribadi, beberapa orang untuk grup, atau nama Anda sendiri untuk membuat catatan pribadi. Di web, Anda dapat mempersingkat draf panjang sebelum memilih penerima.",
       "Orang dalam pesan langsung tetap sama. Untuk mengajak lebih banyak orang, mulailah sebuah kanal.",
       "Pemilik atau admin organisasi dapat memulai percakapan yang mempertemukan agen dengan orang lain. Siapa pun dapat menulis satu lawan satu kepada agen bersama yang boleh mereka gunakan, atau kepada asisten pribadi mereka. Jika nama agen berubah, nama baru muncul di percakapan langsung dan di detailnya. Judul yang Anda pilih tetap sama.",
-      "<strong>Detail</strong> pesan langsung memiliki <strong>Umum</strong>, <strong>Orang</strong> dan <strong>Pemberitahuan</strong>. Untuk memberinya nama lain, lihat <agentChat>bekerja dengan agen</agentChat>."
+      "<strong>Detail</strong> pesan langsung memiliki <strong>Umum</strong>, <strong>Anggota</strong> dan <strong>Pemberitahuan</strong>. Untuk memberinya nama lain, lihat <agentChat>bekerja dengan agen</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Ubah <strong>Nama</strong>, <strong>Topik</strong> atau <strong>Deskripsi</strong>, atau pilih siapa yang dapat melihat kanal di bawah <strong>Siapa yang dapat melihatnya</strong>. Di web, perubahan orang lain muncul di kolom yang belum Anda edit."
     ],
     "items": [
-      "<strong>Orang.</strong> Cari anggotanya, tekan <strong>Tambah orang</strong> atau <strong>Hapus dari kanal</strong>. Jumlah anggota di header membuka daftar yang sama. Jika daftar tidak dimuat, coba lagi tanpa mengetik ulang kata pencarian.",
-      "<strong>Agen.</strong> Pemilik atau admin organisasi menambahkan dan menghapus agen. Anggota dapat memakai <strong>Tambahkan asisten saya</strong>. Agen pribadi tidak dapat bergabung ke kanal bersama, dan kanal hanya-baca tidak menerima agen.",
+      "<strong>Anggota.</strong> Cari anggotanya, tekan <strong>Tambah orang</strong> atau <strong>Hapus dari kanal</strong>. Jumlah anggota di header membuka daftar yang sama. Jika daftar tidak dimuat, coba lagi tanpa mengetik ulang kata pencarian.",
+      "<strong>Agen.</strong> Pemilik atau admin organisasi menambahkan dan menghapus agen. Anggota dapat memakai <strong>Tambahkan asisten saya</strong>. Agen pribadi tidak dapat bergabung ke kanal bersama, dan kanal hanya-baca tidak menerima agen. Cari orang, agen, dan asisten sekaligus. Jika Anda punya akses, pilih <strong>Buka aktivitas</strong> untuk melihat pekerjaan agen.",
       "<strong>Pemberitahuan.</strong> Anggota dapat menekan <strong>Bisukan percakapan ini</strong>. Perangkat Anda kemudian tetap senyap untuk pesan baru, dan sebutan tentang Anda tetap sampai ke peringatan Anda. Lihat <mute>membisukan percakapan</mute>.",
       "<strong>Webhook.</strong> Biarkan sistem lain memposting ke kanal. Lihat <webhooks>webhook kanal</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Tekan <strong>Cari pesan</strong> di header kanal.",
       "Ketik di <strong>Cari pesan di kanal ini</strong>. Setiap hasil menampilkan penulis, waktu, dan sebagian pesan.",
-      "Pilih hasil untuk membuka pesan di percakapan atau utas balasan yang sesuai. Jika pencarian gagal, coba lagi. Tekan Esc untuk menutup pencarian. Di web, jika Anda beralih tab saat hasil sedang dimuat, hasil tersebut tidak akan terbuka. Pilih lagi untuk membukanya."
+      "Pilih hasil untuk membuka pesan di percakapan atau utas balasan yang sesuai. Jika pencarian gagal, coba lagi. Tekan Esc untuk menutup pencarian. Di web, jika Anda beralih tab saat hasil sedang dimuat, hasil tersebut tidak akan terbuka. Pilih lagi untuk membukanya. Di web, tombol Kembali membawa Anda ke hasil pencarian."
     ]
   },
   "star": {

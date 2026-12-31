@@ -62,7 +62,7 @@
     "items": [
       "<strong>Issemmi lil xi ħadd.</strong> Ikteb @ u agħżel persuna jew aġent. Uża l-vleġeġ 'il fuq u 'l isfel biex timxi fil-lista, Enter jew Tab biex tagħżel, u Escape biex tagħlaqha. Ara <mention>x'jiġri meta ma jkunux fil-kanal</mention>. Eżatt wara li tibgħat messaġġ, tista’ tittajpja @ biex tagħżel lil min issemmi fil-messaġġ li jmiss. Fuq il-web, l-abbozz iżomm ir-referenzi li għażilt anke jekk terġa’ ttella’ l-paġna.",
       "<strong>Issemmi kanal.</strong> Ikteb # u agħżel kanal.",
-      "<strong>Żid fajls.</strong> Agħfas <strong>Attakka fajls</strong>, ġorr fajls fuq il-konverżazzjoni jew paste screenshot. Fuq il-web tista’ tibgħat test twil li twaħħal bħala fajl. Dak li kont diġà ktibt jibqa’ fil-kaxxa tal-messaġġ. Waqt li l-fajl ikun qed jittella’, tista’ tikkanċella l-bgħit tiegħu. Jekk il-konverżazzjoni ssir disponibbli għall-qari biss waqt li qed ittella’ l-fajl, dan ma jintbagħatx.",
+      "<strong>Żid fajls.</strong> Agħfas <strong>Attakka fajls</strong>, ġorr fajls fuq il-konverżazzjoni jew paste screenshot. Fuq il-web tista’ tibgħat test twil li twaħħal bħala fajl. Dak li kont diġà ktibt jibqa’ fil-kaxxa tal-messaġġ. Waqt li l-fajl ikun qed jittella’, tista’ tikkanċella l-bgħit tiegħu. Jekk il-konverżazzjoni ssir disponibbli għall-qari biss waqt li qed ittella’ l-fajl, dan ma jintbagħatx. Biex terġa’ ssib dokument mehmuż, iftaħ <files>Fajls</files> fil-konversazzjoni jew minn <strong>Dettalji</strong>.",
       "<strong>Irreaġixxi.</strong> Agħfas <strong>Żid reazzjoni b'emoji</strong> fuq messaġġ. Agħfas reazzjoni taħt il-messaġġ biex iżżid tiegħek jew tneħħih. F’konverżazzjoni li tista’ taqra biss, tista’ tara l-għadd ta’ reazzjonijiet iżda ma tistax iżżid jew tneħħi r-reazzjoni tiegħek."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Agħżel persuna waħda għal konverżazzjoni privata, diversi persuni għal grupp jew ismek għal nota għalik innifsek. Fuq il-web tista’ tqassar abbozz twil qabel tagħżel ir-riċevitur.",
       "In-nies f'messaġġ dirett jibqgħu l-istess. Biex iddaħħal aktar nies, ibda kanal.",
       "Sid jew amministratur tal-organizzazzjoni jista' jibda konverżazzjoni li tqiegħed flimkien aġenti ma' nies oħra. Kulħadd jista' jikteb wiċċ imb'wiċċ lil aġent kondiviż li jista' juża, jew lill-assistent tiegħu stess. Jekk jinbidel isem l-aġent, tara l-isem il-ġdid fiċ-chat dirett u fid-dettalji tiegħu. It-titli li għażilt jibqgħu l-istess.",
-      "Taħt <strong>Dettalji</strong> ta' messaġġ dirett hemm <strong>Ġenerali</strong>, <strong>Persuni</strong> u <strong>Notifiki</strong>. Biex tagħtih isem ieħor, ara <agentChat>naħdmu ma' aġenti</agentChat>."
+      "Taħt <strong>Dettalji</strong> ta' messaġġ dirett hemm <strong>Ġenerali</strong>, <strong>Membri</strong> u <strong>Notifiki</strong>. Biex tagħtih isem ieħor, ara <agentChat>naħdmu ma' aġenti</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Ibdel l-<strong>Isem</strong>, is-<strong>Suġġett</strong> jew id-<strong>Deskrizzjoni</strong>, jew agħżel min jista' jara l-kanal taħt <strong>Min jista' jarah</strong>. Fuq il-web, il-bidliet ta’ ħaddieħor jidhru fl-oqsma li ma editjajtx."
     ],
     "items": [
-      "<strong>Persuni.</strong> Fittex il-membri, agħfas <strong>Żid persuni</strong> jew <strong>Neħħi mill-kanal</strong>. L-għadd tal-membri fil-header jiftaħ l-istess lista. Jekk il-lista ma titgħabbiex, erġa’ pprova mingħajr ma terġa’ tikteb it-terminu tat-tfittxija.",
-      "<strong>Aġenti.</strong> Sid jew amministratur tal-organizzazzjoni jiżdied u jneħħi aġenti. Membri jistgħu jużaw <strong>Żid l-assistent tiegħi</strong>. Aġent privat ma jistax jingħaqad ma' kanal kondiviż, u kanal li jinqara biss ma jaċċettax aġenti.",
+      "<strong>Membri.</strong> Fittex il-membri, agħfas <strong>Żid persuni</strong> jew <strong>Neħħi mill-kanal</strong>. L-għadd tal-membri fil-header jiftaħ l-istess lista. Jekk il-lista ma titgħabbiex, erġa’ pprova mingħajr ma terġa’ tikteb it-terminu tat-tfittxija.",
+      "<strong>Aġenti.</strong> Sid jew amministratur tal-organizzazzjoni jiżdied u jneħħi aġenti. Membri jistgħu jużaw <strong>Żid l-assistent tiegħi</strong>. Aġent privat ma jistax jingħaqad ma' kanal kondiviż, u kanal li jinqara biss ma jaċċettax aġenti. Fittex persuni, aġenti u assistenti flimkien. Jekk għandek aċċess, agħżel <strong>Iftaħ l-attività</strong> biex tara x-xogħol tal-aġent.",
       "<strong>Notifiki.</strong> Membri jistgħu jagħfsu <strong>Sieket din il-konverżazzjoni</strong>. Mbagħad it-tagħmir tiegħek jibqa' kwiet għal messaġġi ġodda, iżda msemmijiet tiegħek xorta jaslu għall-allerti tiegħek. Ara <mute>sieket konverżazzjoni</mute>.",
       "<strong>Webhooks.</strong> Ħalli sistema oħra tibgħat fil-kanal. Ara <webhooks>webhooks tal-kanal</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Agħfas <strong>Fittex messaġġi</strong> fil-header tal-kanal.",
       "Ikteb f'<strong>Fittex messaġġi f'dan il-kanal</strong>. Kull riżultat juri l-awtur, il-ħin u parti mill-messaġġ.",
-      "Agħżel riżultat biex tiftaħ il-messaġġ fil-konverżazzjoni jew fil-ħajta tat-tweġibiet tiegħu. Jekk it-tfittxija tfalli, erġa’ pprova. Agħfas Esc biex tagħlaq it-tfittxija. Fuq il-web, jekk taqleb għal tab oħra waqt li jkun qed jitgħabba riżultat, dan ma jinfetaħx. Erġa’ agħżlu biex tiftħu."
+      "Agħżel riżultat biex tiftaħ il-messaġġ fil-konverżazzjoni jew fil-ħajta tat-tweġibiet tiegħu. Jekk it-tfittxija tfalli, erġa’ pprova. Agħfas Esc biex tagħlaq it-tfittxija. Fuq il-web, jekk taqleb għal tab oħra waqt li jkun qed jitgħabba riżultat, dan ma jinfetaħx. Erġa’ agħżlu biex tiftħu. Fuq il-web, il-buttuna Lura terġa’ tieħdok għar-riżultati."
     ]
   },
   "star": {

@@ -62,7 +62,7 @@
     "items": [
       "<strong>Paminėkite kitą žmogų.</strong> Įveskite @ ir pasirinkite žmogų ar agentą. Sąraše judėkite rodyklėmis aukštyn ir žemyn, pasirinkite Enter arba Tab, o uždarykite Escape. Žr. <mention>kas nutinka, kai jų nėra kanale</mention>. Iškart išsiuntę žinutę galite įvesti @ ir pasirinkti, ką paminėti kitoje žinutėje. Žiniatinklyje juodraštyje išlieka pasirinkti paminėjimai, net jei iš naujo įkeliate puslapį.",
       "<strong>Paminėkite kanalą.</strong> Įveskite # ir pasirinkite kanalą.",
-      "<strong>Pridėkite failus.</strong> Paspauskite <strong>Pridėti failus</strong>, nuvilkite failus į pokalbį arba įklijuokite ekrano nuotrauką. Žiniatinklio programoje ilgą įklijuotą tekstą galite išsiųsti kaip failą. Tai, ką jau buvote parašę, liks žinutės laukelyje. Kol failas įkeliamas, galite atšaukti jo siuntimą. Jei įkeliant failą pokalbį bus galima tik skaityti, failas nebus išsiųstas.",
+      "<strong>Pridėkite failus.</strong> Paspauskite <strong>Pridėti failus</strong>, nuvilkite failus į pokalbį arba įklijuokite ekrano nuotrauką. Žiniatinklio programoje ilgą įklijuotą tekstą galite išsiųsti kaip failą. Tai, ką jau buvote parašę, liks žinutės laukelyje. Kol failas įkeliamas, galite atšaukti jo siuntimą. Jei įkeliant failą pokalbį bus galima tik skaityti, failas nebus išsiųstas. Norėdami vėl rasti priedą, pokalbyje arba skiltyje <strong>Išsami informacija</strong> atverkite <files>Failai</files>.",
       "<strong>Reaguokite.</strong> Ant žinutės paspauskite <strong>Pridėti emoji reakciją</strong>. Paspauskite reakciją po žinute, kad pridėtumėte savo arba ją atšauktumėte. Pokalbyje, kurį galite tik skaityti, matote reakcijų skaičių, bet negalite pridėti ar pašalinti savo reakcijos."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Privačiam pokalbiui pasirinkite vieną žmogų, grupei – kelis, o užrašui sau – savo vardą. Naršyklėje ilgą juodraštį galite sutrumpinti prieš pasirinkdami gavėją.",
       "Tiesioginės žinutės dalyviai lieka tie patys. Norėdami įtraukti daugiau žmonių, pradėkite kanalą.",
       "Organizacijos savininkas ar administratorius gali pradėti pokalbį, į kurį sujungiami agentai ir kiti žmonės. Bet kas gali rašyti dviese bendrinamam agentui, kurį gali naudoti, arba savo asistentui. Pasikeitus agento vardui, tiesioginiame pokalbyje ir jo informacijoje matysite naują vardą. Jūsų pasirinkti pavadinimai išliks.",
-      "Tiesioginės žinutės <strong>Išsami informacija</strong> turi <strong>Bendra</strong>, <strong>Žmonės</strong> ir <strong>Pranešimai</strong>. Norėdami jai duoti kitą pavadinimą, žr. <agentChat>darbas su agentais</agentChat>."
+      "Tiesioginės žinutės <strong>Išsami informacija</strong> turi <strong>Bendra</strong>, <strong>Nariai</strong> ir <strong>Pranešimai</strong>. Norėdami jai duoti kitą pavadinimą, žr. <agentChat>darbas su agentais</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Pakeiskite <strong>Pavadinimą</strong>, <strong>Temą</strong> ar <strong>Aprašymą</strong>, arba skiltyje <strong>Kas gali matyti</strong> pasirinkite, kas gali matyti kanalą. Žiniatinklio versijoje kitų žmonių pakeitimai rodomi laukuose, kurių neredagavote."
     ],
     "items": [
-      "<strong>Žmonės.</strong> Ieškokite narių, paspauskite <strong>Pridėti žmonių</strong> arba <strong>Pašalinti iš kanalo</strong>. Narių skaičius antraštėje atveria tą patį sąrašą. Jei sąrašas neįkeliamas, bandykite dar kartą. Paieškos žodžio iš naujo įvesti nereikės.",
-      "<strong>Agentai.</strong> Agentus prideda ir pašalina organizacijos savininkas ar administratorius. Nariai gali naudoti <strong>Pridėti mano asistentą</strong>. Privatus agentas negali prisijungti prie bendro kanalo, o kanale, kuriame galima tik skaityti, agentų nėra.",
+      "<strong>Nariai.</strong> Ieškokite narių, paspauskite <strong>Pridėti žmonių</strong> arba <strong>Pašalinti iš kanalo</strong>. Narių skaičius antraštėje atveria tą patį sąrašą. Jei sąrašas neįkeliamas, bandykite dar kartą. Paieškos žodžio iš naujo įvesti nereikės.",
+      "<strong>Agentai.</strong> Agentus prideda ir pašalina organizacijos savininkas ar administratorius. Nariai gali naudoti <strong>Pridėti mano asistentą</strong>. Privatus agentas negali prisijungti prie bendro kanalo, o kanale, kuriame galima tik skaityti, agentų nėra. Vienu metu ieškokite žmonių, agentų ir asistentų. Jei turite prieigą, pasirinkite <strong>Atverti veiklą</strong>, kad pamatytumėte agento atliktus darbus.",
       "<strong>Pranešimai.</strong> Nariai gali paspausti <strong>Nutildyti šį pokalbį</strong>. Tada jūsų įrenginiai nebepraneša apie naujas žinutes, bet paminėjimai jūsų pranešimuose vis tiek pasirodo. Žr. <mute>nutildyti pokalbį</mute>.",
       "<strong>Webhook.</strong> Leidžia kitai sistemai rašyti į kanalą. Žr. <webhooks>kanalo webhook</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Kanalo antraštėje paspauskite <strong>Ieškoti žinučių</strong>.",
       "Rašykite lauke <strong>Ieškoti žinučių šiame kanale</strong>. Kiekviename rezultate matote autorių, laiką ir žinutės dalį.",
-      "Pasirinkite rezultatą, kad atvertumėte žinutę jos pokalbyje arba atsakymų gijoje. Jei paieška nepavyko, bandykite dar kartą. Paspauskite Esc, kad užvertumėte paiešką. Jei žiniatinklyje įkeliant rezultatą perjungsite skirtuką, rezultatas neatsidarys. Norėdami atidaryti, pasirinkite jį dar kartą."
+      "Pasirinkite rezultatą, kad atvertumėte žinutę jos pokalbyje arba atsakymų gijoje. Jei paieška nepavyko, bandykite dar kartą. Paspauskite Esc, kad užvertumėte paiešką. Jei žiniatinklyje įkeliant rezultatą perjungsite skirtuką, rezultatas neatsidarys. Norėdami atidaryti, pasirinkite jį dar kartą. Žiniatinklyje mygtukas Atgal grąžina į paieškos rezultatus."
     ]
   },
   "star": {

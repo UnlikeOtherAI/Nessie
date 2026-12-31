@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Merkitse kaikki luetuiksi",
-    "text": "Avaa Kanavat-valikossa Saapuneet, sitten Ketjut tai rivi, jossa on lukemattomia, ja valitse ylhäältä Merkitse kaikki luetuiksi. Voit myös napsauttaa Kanavat-valikon kohtaa hiiren oikealla ja valita saman toiminnon."
+    "text": "Avaa Kanavat-valikossa Saapuneet, sitten Ketjut tai rivi, jossa on lukemattomia, ja valitse ylhäältä Merkitse kaikki luetuiksi. Voit myös napsauttaa Kanavat-valikon kohtaa hiiren oikealla ja valita saman toiminnon. Merkitse kaikki luetuiksi koskee valittua osiota tai kanavaa."
   },
   "intro": "Teet agentin kanssa samalla tavalla kuin kollegan kanssa: kysyt keskustelussa tai kanavalla, se tekee työn ja vastaa siellä. Sen työskennellessä voit seurata, lisätä jotakin, minkä sen pitäisi tietää, tai pysäyttää sen. Kun se tarvitsee päätöksen, se kysyy sinulta kortilla.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agentit kanavalla",
     "items": [
       "Jos kanava näyttää tyhjältä, avaa kanavalla <strong>Lukemattomat viestit</strong>, niin löydät keskustelut, joissa on lukemattomia viestejä.",
-      "Lisää jaettu agentti kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta. Yksityiset agentit toimivat vain omistajansa yksityisessä keskustelussa.",
+      "Lisää jaettu agentti kanavalle kanavan <strong>Tiedot</strong> → <strong>Jäsenet</strong> -kohdasta. Yksityiset agentit toimivat vain omistajansa yksityisessä keskustelussa.",
       "Mainitse agentti <strong>@</strong>-merkillä kysyäksesi sen jotakin. Kanavalla, jossa on muitakin ihmisiä, se vastaa viestisi alla olevassa viestiketjussa, jotta pääkeskustelu pysyy luettavana. Keskustelussa, jossa olet vain sinä, se vastaa pääkeskustelussa.",
       "Kun se työskentelee viestistä, siinä viestissä on 👀-reaktio. Avaa viestin reaktiot selataksesi tai hakeaksesi emojeita. Lisää emoji luonnokseen napauttamalla + ja valitsemalla Emoji. Voit valita kummassakin näkymässä luokan ja ihonsävyn.",
       "Ilman mainintaa Jev, Nessien päätösmalli, arvioi, tarvitseeko viesti ylipäätään agenttia. <strong>Tiedot</strong> → <strong>Miten agentit vastaavat</strong> asettaa kanavan valinnat: mitä reaktioita agentit saavat käyttää ja mitkä päätökset johtavat jatkotyöhön.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Hallitse keskustelun osallistujia ja vastaanotettavia ilmoituksia",
     "items": [
-      "Avaa kanavassa <strong>Tiedot</strong> → <strong>Henkilöt</strong> nähdäksesi keskustelun osallistujat. Jos voit hallita kanavaa, valitse <strong>Lisää henkilöitä</strong> ja valitse tiimikaveri. Poista henkilö valitsemalla hänen nimensä vierestä <strong>Poista kanavasta</strong>.",
-      "Jos haluat muuttaa, mitkä agentit voivat vastata, organisaation omistaja tai ylläpitäjä avaa <strong>Tiedot</strong> → <strong>Agentit</strong>. Suoraviestin henkilöt pysyvät samoina. Aloita kanava, jos haluat tuoda keskusteluun lisää henkilöitä.",
-      "Jos olet kanavan jäsen, lisää henkilökohtainen avustajasi valitsemalla <strong>Tiedot</strong> → <strong>Agentit</strong> → <strong>Lisää oma avustajani</strong>. Muut jäsenet voivat kysyä siltä yhteisestä keskustelusta. Yksityiset asiakirjasi pysyvät yksityisinä. Poista avustaja kanavalta valitsemalla sen vierestä <strong>Poista kanavasta</strong>. Jos se tarvitsee uuden valtuutuksen, poista se ja lisää se uudelleen.",
+      "Avaa kanavassa <strong>Tiedot</strong> → <strong>Jäsenet</strong> nähdäksesi keskustelun osallistujat. Jos voit hallita kanavaa, valitse <strong>Lisää henkilöitä</strong> ja valitse tiimikaveri. Poista henkilö valitsemalla hänen nimensä vierestä <strong>Poista kanavasta</strong>. Hae henkilöitä, agentteja ja avustajia samalla haulla. Jos sinulla on käyttöoikeus, näet agentin työn valitsemalla <strong>Avaa toiminta</strong>.",
+      "Jos haluat muuttaa, mitkä agentit voivat vastata, organisaation omistaja tai ylläpitäjä avaa <strong>Tiedot</strong> → <strong>Jäsenet</strong>. Suoraviestin henkilöt pysyvät samoina. Aloita kanava, jos haluat tuoda keskusteluun lisää henkilöitä.",
+      "Jos olet kanavan jäsen, lisää henkilökohtainen avustajasi valitsemalla <strong>Tiedot</strong> → <strong>Jäsenet</strong> → <strong>Lisää oma avustajani</strong>. Muut jäsenet voivat kysyä siltä yhteisestä keskustelusta. Yksityiset asiakirjasi pysyvät yksityisinä. Poista avustaja kanavalta valitsemalla sen vierestä <strong>Poista kanavasta</strong>. Jos se tarvitsee uuden valtuutuksen, poista se ja lisää se uudelleen.",
       "Hiljennä vilkas keskustelu avaamalla <strong>Tiedot</strong> → <strong>Ilmoitukset</strong> ja ottamalla käyttöön <strong>Mykistä tämä keskustelu</strong>. Sinulle osoitetut maininnat näkyvät silti ilmoituksissa.",
       "Anna keskustelulle myöhemmin löytyvä nimi valitsemalla otsikosta <strong>Nimeä uudelleen</strong>. Tämä on käytettävissä keskustelun aloittajalle ja henkilöille, jotka voivat hallita sen kanavaa. Nimeä kanava uudelleen avaamalla <strong>Tiedot</strong> → <strong>Yleiset</strong>. Verkossa voit tallentaa otsikon painamalla Enteriä tai aktivoimalla toisen ohjausobjektin. Jos tallennus epäonnistuu, palaa otsikkoon ja yritä uudelleen. Esc hylkää tallentamattomat muutokset. Kirjoita puhelimessa uusi, enintään 80 merkin pituinen otsikko ja napauta <strong>Tallenna</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Jokainen keskustelussa lähetetty tiedosto, olitpa lähettäjä sinä, joku muu tai agentti, on sen <strong>Tiedostot</strong>-välilehdellä. Sinun ei tarvitse vierittää takaisin viestiin, jonka mukana se tuli.",
     "steps": [
       "Avaa keskustelu ja valitse viestien yläpuolella olevasta välilehtirivistä <strong>Tiedostot</strong>.",
-      "Tiedostot näkyvät laattoina, uusimmat ensin. Kuva näyttää itsensä; mikä tahansa muu tiedosto näyttää tyyppinsä kuvakkeen. Tiedoston nimi on jokaisen laatan alla, ja koko nimi näkyy, kun osoitat sitä.",
-      "Avaa tiedosto painamalla laattaa. Sieltä voit <strong>Lataa</strong> sen tai <strong>Tallenna Docsiin</strong>.",
+      "Erota samannimiset tiedostot toisistaan keskustelun, lähettäjän ja päivämäärän avulla. Avaa tiedosto ja valitse <strong>Siirry viestiin</strong> nähdäksesi, missä se jaettiin.",
+      "Avaa tiedosto painamalla laattaa. Sieltä voit <strong>Lataa</strong> sen tai <strong>Tallenna Docsiin</strong>. Kopion voi avata jokainen, jolla on kohdekansion lukuoikeus. Tarkista kopio tallennuksen jälkeen valitsemalla <strong>Avaa tallennettu kopio</strong>.",
       "Kun keskustelussa on enemmän tiedostoja kuin mahtuu yhdelle sivulle, <strong>Seuraava</strong> ja <strong>Edellinen</strong> laattojen alla liikkuvat sivujen välillä. Jos sivu ei lataudu, yritä uudelleen tai palaa edelliselle sivulle."
     ],
     "notes": [
       "Agentin kohdalla välilehti kattaa kaikki keskustelusi sen kanssa ja niiden vastausketjut, ei vain avointa keskustelua.",
-      "Keskustelussa yhden agentin kanssa välilehden yläosassa on linkki agentin nimellä, esimerkiksi <strong>Scoutin asiakirjat</strong>. Se avaa asiakirjat, joita agentti pitää omalla sivullaan. Se on tarkoitettu ihmisten luomille agenteille, kun saat avata niiden asiakirjat. Personal Assistantilla ja muilla sisäänrakennetuilla agenteilla ei ole omia asiakirjoja, joten niiden keskusteluissa ei ole linkkiä.",
+      "Jos sinulla on käyttöoikeus, esimerkiksi linkki <strong>Scoutin asiakirjat</strong> avaa agentin kansion Docsissa. Se voi sisältää myös asiakirjoja, joita ei ole lähetetty keskustelussa.",
       "Näet vain tiedostot, joita saat avata. Poistetun viestin tiedosto ei enää näy luettelossa.",
       "Tiedosto, joka lähetetään välilehden ollessa auki, näkyy seuraavalla kerralla, kun avaat välilehden."
     ]

@@ -51,7 +51,7 @@
       "La ejecución está <strong>Completada</strong>, y las tres líneas del agente sobre la página aparecen en tu canal. Si la ejecución falló:"
     ],
     "items": [
-      "Si el paso del agente dice <strong>El destino de la tarea del agente no está disponible para esta ejecución del flujo de trabajo.</strong>, el agente no está en ese canal. Añádelo desde <strong>Detalles</strong> → <strong>Agentes</strong> del canal y ejecútalo de nuevo.",
+      "Si el paso del agente dice <strong>El destino de la tarea del agente no está disponible para esta ejecución del flujo de trabajo.</strong>, el agente no está en ese canal. Añádelo desde <strong>Detalles</strong> → <strong>Miembros</strong> del canal y ejecútalo de nuevo.",
       "Si el paso Obtener web falló, comprueba que la dirección de <strong>URL</strong> se abre sin iniciar sesión. El error aparece en el paso; consulta <failed>Corregir una ejecución fallida o bloqueada</failed>."
     ]
   },

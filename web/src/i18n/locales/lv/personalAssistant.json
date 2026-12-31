@@ -41,7 +41,7 @@
   "channel": {
     "title": "Pievienojiet savu asistentu kanālam",
     "steps": [
-      "Atveriet kanālu, kuram piederat, un izvēlieties <strong>Informācija</strong> → <strong>Aģenti</strong>.",
+      "Atveriet kanālu, kuram piederat, un izvēlieties <strong>Informācija</strong> → <strong>Dalībnieki</strong>.",
       "Nospiediet <strong>Pievienot manu asistentu</strong>. Cilvēki kanālā tagad var tam uzdot uzdevumu.",
       "Lai to izņemtu, nospiediet <strong>Noņemt no kanāla</strong> blakus tam."
     ],

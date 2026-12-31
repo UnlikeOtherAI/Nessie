@@ -375,7 +375,7 @@
     "title": "Wie hem kan gebruiken en wie hem kan wijzigen",
     "items": [
       "<strong>Privé</strong> — alleen jij kunt de agent zien en berichten sturen, en hij werkt alleen in je privégesprek met hem.",
-      "<strong>Gedeeld</strong> — de agent kan in gedeelde kanalen werken. Mensen die die kanalen kunnen zien, kunnen hem vinden; mensen die daar kunnen posten, kunnen hem aanspreken. Voeg hem toe aan een kanaal via <strong>Details</strong> → <strong>Agents</strong> van het kanaal.",
+      "<strong>Gedeeld</strong> — de agent kan in gedeelde kanalen werken. Mensen die die kanalen kunnen zien, kunnen hem vinden; mensen die daar kunnen posten, kunnen hem aanspreken. Voeg hem toe aan een kanaal via <strong>Details</strong> → <strong>Leden</strong> van het kanaal.",
       "Of een agent privé of gedeeld is, wordt gekozen bij het maken en kan daarna niet meer worden gewijzigd."
     ],
     "ownershipIntro": "Open <strong>Geavanceerd</strong> → <strong>Toegang</strong> → <strong>Wie mag dit wijzigen</strong> om te zien wie de agent beheert:",

@@ -375,7 +375,7 @@
     "title": "Kto może z niego korzystać, a kto go zmieniać",
     "items": [
       "<strong>Prywatny</strong> — tylko ty możesz zobaczyć agenta i pisać do niego, a pracuje wyłącznie w twojej prywatnej rozmowie z nim.",
-      "<strong>Wspólny</strong> — agent może pracować na wspólnych kanałach. Osoby, które widzą te kanały, mogą go znaleźć; osoby, które mogą tam pisać, mogą się do niego zwracać. Dodaj go do kanału z <strong>Szczegóły</strong> → <strong>Agenci</strong> danego kanału.",
+      "<strong>Wspólny</strong> — agent może pracować na wspólnych kanałach. Osoby, które widzą te kanały, mogą go znaleźć; osoby, które mogą tam pisać, mogą się do niego zwracać. Dodaj go do kanału z <strong>Szczegóły</strong> → <strong>Członkowie</strong> danego kanału.",
       "To, czy agent jest prywatny czy wspólny, wybiera się przy tworzeniu i potem nie można tego zmienić."
     ],
     "ownershipIntro": "Otwórz <strong>Zaawansowane</strong> → <strong>Dostęp</strong> → <strong>Kto może to zmieniać</strong>, aby zobaczyć, kto zarządza agentem:",

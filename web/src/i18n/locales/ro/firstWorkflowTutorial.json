@@ -51,7 +51,7 @@
       "Rularea este <strong>Finalizată</strong>, iar cele trei rânduri ale agentului despre pagină apar pe canalul dvs. Dacă rularea a eșuat:"
     ],
     "items": [
-      "Dacă pasul agentului spune <strong>Ținta sarcinii agentului nu este disponibilă pentru această rulare a fluxului de lucru.</strong>, agentul nu este pe acel canal. Adăugați-l din <strong>Detalii</strong> → <strong>Agenți</strong> ale canalului, apoi rulați din nou.",
+      "Dacă pasul agentului spune <strong>Ținta sarcinii agentului nu este disponibilă pentru această rulare a fluxului de lucru.</strong>, agentul nu este pe acel canal. Adăugați-l din <strong>Detalii</strong> → <strong>Membri</strong> ale canalului, apoi rulați din nou.",
       "Dacă pasul Web Fetch a eșuat, verificați că adresa de la <strong>URL</strong> se deschide fără autentificare. Eroarea este pe pas; vezi <failed>Remediați o rulare eșuată sau blocată</failed>."
     ]
   },

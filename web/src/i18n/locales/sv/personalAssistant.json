@@ -41,7 +41,7 @@
   "channel": {
     "title": "Lägg till din assistent i en kanal",
     "steps": [
-      "Öppna en kanal du är med i och välj <strong>Detaljer</strong> → <strong>Agenter</strong>.",
+      "Öppna en kanal du är med i och välj <strong>Detaljer</strong> → <strong>Medlemmar</strong>.",
       "Tryck på <strong>Lägg till min assistent</strong>. Personer i kanalen kan nu ge den en uppgift.",
       "För att ta bort den trycker du på <strong>Ta bort från kanal</strong> bredvid den."
     ],

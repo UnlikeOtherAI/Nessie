@@ -375,7 +375,7 @@
     "title": "Kuka voi käyttää sitä ja kuka voi muuttaa sitä",
     "items": [
       "<strong>Yksityinen</strong> — vain sinä voit nähdä agentin ja lähettää sille viestejä, ja se toimii vain yksityisessä keskustelussasi sen kanssa.",
-      "<strong>Jaettu</strong> — agentti voi työskennellä jaetuilla kanavilla. Ihmiset, jotka näkevät nämä kanavat, löytävät sen; ihmiset, jotka voivat kirjoittaa niihin, voivat osoittaa sille viestejä. Lisää se kanavalle kanavan <strong>Tiedot</strong> → <strong>Agentit</strong> -kohdasta.",
+      "<strong>Jaettu</strong> — agentti voi työskennellä jaetuilla kanavilla. Ihmiset, jotka näkevät nämä kanavat, löytävät sen; ihmiset, jotka voivat kirjoittaa niihin, voivat osoittaa sille viestejä. Lisää se kanavalle kanavan <strong>Tiedot</strong> → <strong>Jäsenet</strong> -kohdasta.",
       "Onko agentti yksityinen vai jaettu, valitaan luomisen yhteydessä, eikä sitä voi myöhemmin muuttaa."
     ],
     "ownershipIntro": "Avaa <strong>Lisäasetukset</strong> → <strong>Pääsy</strong> → <strong>Kuka voi muuttaa sitä</strong> nähdäksesi, kuka hallinnoi agenttia:",

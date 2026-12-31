@@ -62,7 +62,7 @@
     "items": [
       "<strong>Mentionner quelqu’un.</strong> Tapez @ et choisissez une personne ou un agent. Utilisez les flèches haut et bas pour parcourir la liste, Entrée ou Tab pour choisir, et Échap pour la fermer. Voir <mention>ce qui se passe lorsqu’ils ne sont pas dans le canal</mention>. Dès l’envoi d’un message, vous pouvez saisir @ pour choisir qui mentionner dans le suivant. Sur le Web, votre brouillon conserve les mentions choisies même après le rechargement de la page.",
       "<strong>Mentionner un canal.</strong> Tapez # et choisissez un canal.",
-      "<strong>Ajouter des fichiers.</strong> Appuyez sur <strong>Joindre des fichiers</strong>, faites glisser des fichiers dans la conversation ou collez une capture d’écran. Sur le web, si le texte que vous collez est trop long, choisissez Envoyer en fichier. Le texte déjà saisi reste dans le champ du message. Vous pouvez annuler l’envoi du fichier pendant son téléversement. Si la conversation passe en lecture seule pendant le transfert, le fichier ne sera pas envoyé.",
+      "<strong>Ajouter des fichiers.</strong> Appuyez sur <strong>Joindre des fichiers</strong>, faites glisser des fichiers dans la conversation ou collez une capture d’écran. Sur le web, si le texte que vous collez est trop long, choisissez Envoyer en fichier. Le texte déjà saisi reste dans le champ du message. Vous pouvez annuler l’envoi du fichier pendant son téléversement. Si la conversation passe en lecture seule pendant le transfert, le fichier ne sera pas envoyé. Pour retrouver une pièce jointe, ouvrez <files>Fichiers</files> dans la conversation ou depuis <strong>Détails</strong>.",
       "<strong>Réagir.</strong> Appuyez sur <strong>Ajouter une réaction emoji</strong> sur un message. Appuyez sur une réaction sous le message pour ajouter la vôtre ou la retirer. Dans une conversation en lecture seule, vous voyez le nombre de réactions, mais vous ne pouvez ni ajouter ni retirer la vôtre."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Choisissez une personne pour un échange privé, plusieurs pour un groupe ou votre propre nom pour vous écrire une note. Sur le Web, vous pouvez raccourcir un long brouillon avant de choisir le destinataire.",
       "Les personnes d’un message direct restent les mêmes. Pour en ajouter, créez un canal.",
       "Un propriétaire ou administrateur de l’organisation peut démarrer une conversation qui réunit des agents et d’autres personnes. Chacun peut écrire en tête-à-tête à un agent partagé qu’il peut utiliser, ou à son propre assistant. Si un agent change de nom, son nouveau nom apparaît dans votre discussion privée et dans les détails de celle-ci. Les titres que vous avez choisis restent inchangés.",
-      "Les <strong>Détails</strong> d’un message direct comportent <strong>Général</strong>, <strong>Personnes</strong> et <strong>Notifications</strong>. Pour lui donner un autre nom, voir <agentChat>travailler avec les agents</agentChat>."
+      "Les <strong>Détails</strong> d’un message direct comportent <strong>Général</strong>, <strong>Membres</strong> et <strong>Notifications</strong>. Pour lui donner un autre nom, voir <agentChat>travailler avec les agents</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Modifiez le <strong>Nom</strong>, le <strong>Sujet</strong> ou la <strong>Description</strong>, ou choisissez qui peut voir le canal sous <strong>Qui peut le voir</strong>. Sur le web, les modifications des autres apparaissent dans les champs que vous n’avez pas modifiés."
     ],
     "items": [
-      "<strong>Personnes.</strong> Recherchez les membres, appuyez sur <strong>Ajouter des personnes</strong> ou sur <strong>Retirer du canal</strong>. Le nombre de membres dans l’en-tête ouvre la même liste. Si la liste ne se charge pas, réessayez sans ressaisir votre recherche.",
-      "<strong>Agents.</strong> Un propriétaire ou administrateur de l’organisation ajoute et retire des agents. Les membres peuvent utiliser <strong>Ajouter mon assistant</strong>. Un agent privé ne peut pas rejoindre un canal partagé, et un canal en lecture seule n’accepte aucun agent.",
+      "<strong>Membres.</strong> Recherchez les membres, appuyez sur <strong>Ajouter des personnes</strong> ou sur <strong>Retirer du canal</strong>. Le nombre de membres dans l’en-tête ouvre la même liste. Si la liste ne se charge pas, réessayez sans ressaisir votre recherche.",
+      "<strong>Agents.</strong> Un propriétaire ou administrateur de l’organisation ajoute et retire des agents. Les membres peuvent utiliser <strong>Ajouter mon assistant</strong>. Un agent privé ne peut pas rejoindre un canal partagé, et un canal en lecture seule n’accepte aucun agent. Recherchez des personnes, des agents et des assistants à la fois. Si vous y avez accès, sélectionnez <strong>Ouvrir l’activité</strong> pour voir le travail de l’agent.",
       "<strong>Notifications.</strong> Les membres peuvent appuyer sur <strong>Mettre cette conversation en sourdine</strong>. Vos appareils restent alors silencieux pour les nouveaux messages, et les mentions de vous atteignent toujours vos alertes. Voir <mute>mettre une conversation en sourdine</mute>.",
       "<strong>Webhooks.</strong> Permettez à un autre système d’écrire dans le canal. Voir <webhooks>webhooks de canal</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Appuyez sur <strong>Rechercher des messages</strong> dans l’en-tête du canal.",
       "Saisissez dans <strong>Rechercher des messages dans ce canal</strong>. Chaque résultat indique l’auteur, l’heure et un extrait du message.",
-      "Sélectionnez un résultat pour ouvrir le message dans la conversation ou le fil de réponses correspondant. Si la recherche échoue, réessayez. Appuyez sur Échap pour fermer la recherche. Sur le Web, si vous changez d’onglet pendant le chargement d’un résultat, il ne s’ouvre pas. Sélectionnez-le à nouveau pour l’ouvrir."
+      "Sélectionnez un résultat pour ouvrir le message dans la conversation ou le fil de réponses correspondant. Si la recherche échoue, réessayez. Appuyez sur Échap pour fermer la recherche. Sur le Web, si vous changez d’onglet pendant le chargement d’un résultat, il ne s’ouvre pas. Sélectionnez-le à nouveau pour l’ouvrir. Sur le Web, le bouton Retour vous ramène aux résultats."
     ]
   },
   "star": {

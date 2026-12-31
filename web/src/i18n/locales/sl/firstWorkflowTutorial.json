@@ -51,7 +51,7 @@
       "Zagon je <strong>Dokončano</strong>, tri vrstice agenta o strani pa se pojavijo v vašem kanalu. Če zagon ni uspel:"
     ],
     "items": [
-      "Če korak agenta pravi <strong>Cilj naloge agenta ni na voljo za ta zagon delovnega toka.</strong>, agent ni v tem kanalu. Dodajte ga iz <strong>Podrobnosti</strong> → <strong>Agenti</strong> kanala in nato znova zaženite.",
+      "Če korak agenta pravi <strong>Cilj naloge agenta ni na voljo za ta zagon delovnega toka.</strong>, agent ni v tem kanalu. Dodajte ga iz <strong>Podrobnosti</strong> → <strong>Člani</strong> kanala in nato znova zaženite.",
       "Če je korak Spletni prenos spodletel, preverite, ali se naslov v <strong>URL</strong> odpre brez prijave. Napaka je na koraku; glejte <failed>Popravite neuspeli ali blokirani zagon</failed>."
     ]
   },

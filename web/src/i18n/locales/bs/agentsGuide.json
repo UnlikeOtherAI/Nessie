@@ -375,7 +375,7 @@
     "title": "Ko ga može koristiti, a ko mijenjati",
     "items": [
       "<strong>Privatan</strong> — samo vi možete vidjeti i slati poruke agentu, i radi samo u vašem privatnom razgovoru s njim.",
-      "<strong>Zajednički</strong> — agent može raditi na zajedničkim kanalima. Osobe koje vide te kanale mogu ga pronaći; osobe koje mogu objavljivati tamo mogu ga pozivati. Dodajte ga na kanal iz <strong>Detalja</strong> kanala → <strong>Agenti</strong>.",
+      "<strong>Zajednički</strong> — agent može raditi na zajedničkim kanalima. Osobe koje vide te kanale mogu ga pronaći; osobe koje mogu objavljivati tamo mogu ga pozivati. Dodajte ga na kanal iz <strong>Detalja</strong> kanala → <strong>Članovi</strong>.",
       "Je li agent privatan ili zajednički bira se pri kreiranju i kasnije se ne može promijeniti."
     ],
     "ownershipIntro": "Otvorite <strong>Napredno</strong> → <strong>Pristup</strong> → <strong>Ko ga može mijenjati</strong> da vidite ko upravlja agentom:",

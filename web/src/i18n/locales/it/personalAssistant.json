@@ -41,7 +41,7 @@
   "channel": {
     "title": "Aggiungi il tuo assistente a un canale",
     "steps": [
-      "Apri un canale di cui fai parte e scegli <strong>Dettagli</strong> → <strong>Agenti</strong>.",
+      "Apri un canale di cui fai parte e scegli <strong>Dettagli</strong> → <strong>Membri</strong>.",
       "Premi <strong>Aggiungi il mio assistente</strong>. Le persone nel canale ora possono affidargli un compito.",
       "Per toglierlo, premi <strong>Rimuovi dal canale</strong> accanto a lui."
     ],

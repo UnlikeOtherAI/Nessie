@@ -51,7 +51,7 @@
       "Kørslen er <strong>Afsluttet</strong>, og agentens tre linjer om siden vises i din kanal. Hvis kørslen fejlede:"
     ],
     "items": [
-      "Hvis agenttrinnet siger <strong>Agentopgavens mål er ikke tilgængeligt for denne arbejdsgangskørsel.</strong>, er agenten ikke i den kanal. Tilføj den under kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>, og kør derefter igen.",
+      "Hvis agenttrinnet siger <strong>Agentopgavens mål er ikke tilgængeligt for denne arbejdsgangskørsel.</strong>, er agenten ikke i den kanal. Tilføj den under kanalens <strong>Detaljer</strong> → <strong>Medlemmer</strong>, og kør derefter igen.",
       "Hvis trinnet Webhentning fejlede, skal du kontrollere, at adressen i <strong>URL</strong> åbner uden login. Fejlen står på trinnet; se <failed>Ret en mislykket eller blokeret kørsel</failed>."
     ]
   },

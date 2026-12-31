@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Märgi kõik loetuks",
-    "text": "Ava Kanalite menüüs Postkast, siis Lõimed või lugemata sõnumitega rida ja vali üleval Märgi kõik loetuks. Sama toimingu saad ka Kanalite menüü kirjel paremklõpsuga."
+    "text": "Ava Kanalite menüüs Postkast, siis Lõimed või lugemata sõnumitega rida ja vali üleval Märgi kõik loetuks. Sama toimingu saad ka Kanalite menüü kirjel paremklõpsuga. Valik Märgi kõik loetuks kehtib valitud jaotise või kanali kohta."
   },
   "intro": "Agendiga töötad samamoodi nagu kolleegiga: küsid vestluses või kanalis, ta teeb töö ära ja vastab seal. Selle ajal saad jälgida, lisada midagi, mida ta peaks teadma, või ta peatada. Kui ta vajab otsust, küsib ta sinult kaardil.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agendid kanalis",
     "items": [
       "Kui kanal näib tühi, ava kanalis <strong>Lugemata sõnumid</strong>, et leida lugemata sõnumitega vestlused.",
-      "Lisa jagatud agent kanalisse kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> alt. Isiklikud agendid töötavad ainult oma omaniku isiklikus vestluses.",
+      "Lisa jagatud agent kanalisse kanali <strong>Üksikasjad</strong> → <strong>Liikmed</strong> alt. Isiklikud agendid töötavad ainult oma omaniku isiklikus vestluses.",
       "Mainige agenti <strong>@</strong>-märgiga, et talle midagi küsida. Kanalis koos teiste inimestega vastab ta sinu sõnumi all olevas vastuselõimes, et peavestlus jääks loetavaks; vestluses ainult sinuga vastab ta peavestluses.",
       "Kui ta töötab mõne sõnumi kallal, saab see sõnum reaktsiooni 👀. Avage sõnumi reaktsioonid, et emotikone sirvida või otsida. Mustandisse emotikoni lisamiseks puudutage + ja valige Emoji. Mõlemas kohas saate valida kategooria ja nahatooni.",
       "Ilma mainimiseta otsustab Jev, Nessie otsusemudel, kas sõnum vajab üldse agenti. <strong>Üksikasjad</strong> → <strong>Kuidas agendid vastavad</strong> määrab kanali valikud: milliseid reaktsioone agendid tohivad kasutada ja milline otsus toob kaasa järgneva töö.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Halda, kes on vestluses ja milliseid hoiatusi saad",
     "items": [
-      "Kanalis avage <strong>Details</strong> → <strong>People</strong>, et näha, kes on vestluses. Kui saate hallata kanali, valige <strong>Add people</strong> ja valige meeskonnakaaslane. Et keegi eemaldada, kasutage <strong>Remove from channel</strong> nende nime kõrval.",
-      "Et muuta, millised agentid võivad vastata, avab organisatsiooni omanik või admin <strong>Details</strong> → <strong>Agents</strong>. Erisõnumi inimesed jäävad samaks. Alustage kanal, kui peate viima rohkem inimesi arutelusse.",
-      "Kui oled kanali liige, ava oma isikliku assistendi lisamiseks <strong>Details</strong> → <strong>Agents</strong> → <strong>Lisa minu assistent</strong>. Teised liikmed saavad assistendilt ühise vestluse kohta küsida. Sinu privaatsed dokumendid jäävad privaatseks. Assistendi kanalist eemaldamiseks vali tema kõrval <strong>Remove from channel</strong>. Kui ta vajab uut luba, eemalda ta ja lisa uuesti.",
+      "Kanalis avage <strong>Details</strong> → <strong>Liikmed</strong>, et näha, kes on vestluses. Kui saate hallata kanali, valige <strong>Add people</strong> ja valige meeskonnakaaslane. Et keegi eemaldada, kasutage <strong>Remove from channel</strong> nende nime kõrval. Otsige inimesi, agente ja abilisi korraga. Kui teil on juurdepääs, valige agendi töö nägemiseks <strong>Ava tegevus</strong>.",
+      "Et muuta, millised agentid võivad vastata, avab organisatsiooni omanik või admin <strong>Details</strong> → <strong>Liikmed</strong>. Erisõnumi inimesed jäävad samaks. Alustage kanal, kui peate viima rohkem inimesi arutelusse.",
+      "Kui oled kanali liige, ava oma isikliku assistendi lisamiseks <strong>Details</strong> → <strong>Liikmed</strong> → <strong>Lisa minu assistent</strong>. Teised liikmed saavad assistendilt ühise vestluse kohta küsida. Sinu privaatsed dokumendid jäävad privaatseks. Assistendi kanalist eemaldamiseks vali tema kõrval <strong>Remove from channel</strong>. Kui ta vajab uut luba, eemalda ta ja lisa uuesti.",
       "Et vaikida kiiret vestlust, avage <strong>Details</strong> → <strong>Notifications</strong> ja lülitage sisse <strong>Mute this conversation</strong>. Mainimised sinu kohta ilmuvad endiselt hoiatustes.",
       "Et anda vestlusele nimi, mida saab hiljem leida, vali <strong>Ümbernimetamine</strong> selle päises. See on saadaval selle alustajale ja inimestele, kes võivad selle kanali hallata. Kanali ise ümbernimetamiseks ava <strong>Detailid</strong> → <strong>Üldine</strong>. Veebis vajuta pealkirja salvestamiseks sisestusklahvi või aktiveeri mõni muu juhtelement. Kui salvestamine ebaõnnestub, mine tagasi pealkirja juurde ja proovi uuesti. Esc tühistab salvestamata muudatused. Sisesta telefonis uus, kuni 80 märgi pikkune pealkiri ja puuduta nuppu <strong>Salvesta</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Iga vestluses saadetud fail, olgu selle saatnud sina, keegi teine või agent, on tema vahekaardil <strong>Failid</strong>. Ei pea tagasi kerima sõnumi juurde, millega see tuli.",
     "steps": [
       "Ava vestlus ja vali sõnumite kohal read vahekaartidest <strong>Failid</strong>.",
-      "Failid kuvatakse kaartidena, uusimad esimesena. Pilt näitab ennast; iga muu fail näitab oma tüübi ikooni. Faili nimi on iga kaardi all ja täisnimi ilmub, kui osutad sellele.",
-      "Vajuta kaardile, et fail avada. Sealt saad <strong>Laadi alla</strong> või <strong>Salvesta Docsi</strong>.",
+      "Samanimelisi faile eristavad vestlus, saatja ja kuupäev. Avage fail ja valige <strong>Mine sõnumi juurde</strong>, et näha, kus seda jagati.",
+      "Vajuta kaardile, et fail avada. Sealt saad <strong>Laadi alla</strong> või <strong>Salvesta Docsi</strong>. Koopia saab avada igaüks, kellel on sihtkausta lugemisõigus. Pärast salvestamist valige koopia kontrollimiseks <strong>Ava salvestatud koopia</strong>.",
       "Kui vestluses on rohkem faile, kui mahub ühele lehele, liiguvad <strong>Järgmine</strong> ja <strong>Eelmine</strong> kaartide all lehtede vahel. Kui leht ei avane, proovi uuesti või mine tagasi eelmisele lehele."
     ],
     "notes": [
       "Agendi puhul hõlmab vahekaart kõiki sinu vestlusi temaga ja nende vastuselõimi, mitte ainult avatud vestlust.",
-      "Vestluses ühe agendiga ilmub vahekaardi ülaossa link agendi nimega, näiteks <strong>Scouti dokumendid</strong>. See avab dokumendid, mida agent hoiab oma lehel. See on mõeldud inimeste loodud agentidele, kui sul on lubatud nende dokumente avada. Isiklikul assistendil ja muudel sisseehitatud agentidel ei ole omi dokumente, seega nende vestlustes linki ei ole.",
+      "Kui teil on juurdepääs, avab link, näiteks <strong>Scouti dokumendid</strong>, agendi kausta Docsis. Seal võib olla dokumente, mida pole vestluses kunagi saadetud.",
       "Näed ainult faile, mida võid avada. Kustutatud sõnumi fail enam ei ilmu loendisse.",
       "Vahekaardi avamise ajal saadetud fail ilmub järgmisel vahekaardi avamisel."
     ]

@@ -375,7 +375,7 @@
     "title": "Chi può usarlo e chi può modificarlo",
     "items": [
       "<strong>Privato</strong> — solo tu puoi vedere l’agente e scrivergli, e lavora solo nella tua conversazione privata con lui.",
-      "<strong>Condiviso</strong> — l’agente può lavorare nei canali condivisi. Chi può vedere quei canali può trovarlo; chi può scrivere lì può rivolgerglisi. Aggiungilo a un canale da <strong>Dettagli</strong> → <strong>Agenti</strong> del canale.",
+      "<strong>Condiviso</strong> — l’agente può lavorare nei canali condivisi. Chi può vedere quei canali può trovarlo; chi può scrivere lì può rivolgerglisi. Aggiungilo a un canale da <strong>Dettagli</strong> → <strong>Membri</strong> del canale.",
       "Se un agente è privato o condiviso si sceglie al momento della creazione e non può essere cambiato in seguito."
     ],
     "ownershipIntro": "Apri <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong> per vedere chi gestisce l'agente:",

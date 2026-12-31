@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Shënoji të gjitha si të lexuara",
-    "text": "Në menunë Kanalet hapni Kutinë hyrëse, pastaj Fijet ose një rresht me të palexuara, dhe zgjidhni lart Shëno të gjitha si të lexuara. I njëjti veprim gjendet edhe me klik të djathtë mbi një zë të menusë Kanalet."
+    "text": "Në menunë Kanalet hapni Kutinë hyrëse, pastaj Fijet ose një rresht me të palexuara, dhe zgjidhni lart Shëno të gjitha si të lexuara. I njëjti veprim gjendet edhe me klik të djathtë mbi një zë të menusë Kanalet. Opsioni Shënoji të gjitha si të lexuara zbatohet për seksionin ose kanalin e zgjedhur."
   },
   "intro": "Punoni me një agjent ashtu si punoni me një koleg: pyesni në një bisedë ose kanal, ai e kryen punën dhe përgjigjet aty. Ndërsa punon, mund ta shikoni, t’i shtoni diçka që duhet të dijë, ose ta ndaloni. Kur i duhet një vendim, ju pyet me një kartelë.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agjentët në një kanal",
     "items": [
       "Nëse një kanal duket bosh, hap <strong>Mesazhet e palexuara</strong> në kanal për të gjetur bisedat me mesazhe të palexuara.",
-      "Shtoni një agjent të përbashkët në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Agjentët</strong>. Agjentët privatë punojnë vetëm në bisedën private të pronarit të tyre.",
+      "Shtoni një agjent të përbashkët në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Anëtarët</strong>. Agjentët privatë punojnë vetëm në bisedën private të pronarit të tyre.",
       "Përmendeni agjentin me <strong>@</strong> për ta pyetur diçka. Në një kanal me njerëz të tjerë, ai përgjigjet në fijen e përgjigjes nën mesazhin tuaj, që biseda kryesore të mbetet e lexueshme; në një bisedë vetëm me ju, përgjigjet në bisedën kryesore.",
       "Ndërsa punon nga një mesazh, ai mesazh mban një reagim 👀. Hapni reagimet e një mesazhi për të shfletuar ose kërkuar emoji. Për të shtuar një emoji në draft, prekni + dhe zgjidhni Emoji. Në të dyja rastet mund të zgjidhni kategorinë dhe ngjyrën e lëkurës.",
       "Pa përmendje, Jev, modeli i vendimeve të Nessie, vlerëson nëse një mesazh ka nevojë për një agjent fare. <strong>Detajet</strong> → <strong>Si u përgjigjen agjentët</strong> i vendosin ato zgjedhje për kanalin: cilat reagime mund të përdorin agjentët dhe cilat vendime çojnë në punë vijuese.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Menaxhoni kush është në një bisedë dhe çfarë sinjalizimesh merrni",
     "items": [
-      "Në një kanal, hapni <strong>Detajet</strong> → <strong>Personat</strong> për të parë kush është në bisedë. Nëse mund ta menaxhoni kanalin, zgjidhni <strong>Shto persona</strong> dhe zgjidhni një anëtar ekipi. Për të hequr dikë, përdorni <strong>Hiq nga kanali</strong> pranë emrit të tij.",
-      "Për të ndryshuar cilët agjentë mund të përgjigjen, një pronar ose administrator i organizatës hap <strong>Detajet</strong> → <strong>Agjentët</strong>. Personat në një mesazh të drejtpërdrejtë mbeten të njëjtë. Nisni një kanal nëse duhet të përfshini më shumë persona në diskutim.",
-      "Nëse je anëtar i kanalit, hap <strong>Detajet</strong> → <strong>Agjentët</strong> → <strong>Shto asistentin tim</strong> për të shtuar asistentin tënd personal. Anëtarët e tjerë mund ta pyesin për bisedën e përbashkët. Dokumentet e tua private mbeten private. Zgjidh <strong>Hiq nga kanali</strong> pranë asistentit për ta hequr nga kanali. Nëse i duhet një autorizim i ri, hiqe dhe shtoje përsëri.",
+      "Në një kanal, hapni <strong>Detajet</strong> → <strong>Anëtarët</strong> për të parë kush është në bisedë. Nëse mund ta menaxhoni kanalin, zgjidhni <strong>Shto persona</strong> dhe zgjidhni një anëtar ekipi. Për të hequr dikë, përdorni <strong>Hiq nga kanali</strong> pranë emrit të tij. Kërkoni njëkohësisht persona, agjentë dhe asistentë. Nëse keni qasje, zgjidhni <strong>Hap aktivitetin</strong> për të parë punën e agjentit.",
+      "Për të ndryshuar cilët agjentë mund të përgjigjen, një pronar ose administrator i organizatës hap <strong>Detajet</strong> → <strong>Anëtarët</strong>. Personat në një mesazh të drejtpërdrejtë mbeten të njëjtë. Nisni një kanal nëse duhet të përfshini më shumë persona në diskutim.",
+      "Nëse je anëtar i kanalit, hap <strong>Detajet</strong> → <strong>Anëtarët</strong> → <strong>Shto asistentin tim</strong> për të shtuar asistentin tënd personal. Anëtarët e tjerë mund ta pyesin për bisedën e përbashkët. Dokumentet e tua private mbeten private. Zgjidh <strong>Hiq nga kanali</strong> pranë asistentit për ta hequr nga kanali. Nëse i duhet një autorizim i ri, hiqe dhe shtoje përsëri.",
       "Për të qetësuar një bisedë të ngarkuar, hapni <strong>Detajet</strong> → <strong>Njoftimet</strong> dhe aktivizoni <strong>Hesht këtë bisedë</strong>. Përmendjet e juaja shfaqen ende në sinjalizime.",
       "Për t’i dhënë një bisedë një emër që mund ta gjeni më vonë, zgjidhni <strong>Riemërto</strong> në krye të saj. Kjo është e disponueshme për personin që e nisi dhe për personat që mund të menaxhojnë kanalin e saj. Për të riemërtuar vetë kanalin, hapni <strong>Detajet</strong> → <strong>Të përgjithshme</strong>. Në ueb, shtypni Enter ose aktivizoni një komandë tjetër për të ruajtur titullin. Nëse ruajtja dështon, kthehuni te titulli dhe provoni përsëri. Esc anulon ndryshimet e paruajtura. Në telefon, shkruani një titull tjetër me deri në 80 karaktere dhe prekni <strong>Ruaj</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Çdo skedar i dërguar në një bisedë, nga ju, nga dikush tjetër ose nga një agjent, gjendet te skeda <strong>Skedarët</strong>. Nuk keni nevojë të ktheheni te mesazhi me të cilin erdhi.",
     "steps": [
       "Hapni bisedën dhe zgjidhni <strong>Skedarët</strong> në rreshtin e skedave mbi mesazhet.",
-      "Skedarët shfaqen si pllaka, më të rinjtë e parë. Një foto shfaqet vetvetiu; çdo skedar tjetër shfaq një ikonë të llojit të vet. Emri i skedarit është nën çdo pllakë, dhe emri i plotë shfaqet kur vendosni kursorin mbi të.",
-      "Shtypni një pllakë për të hapur skedarin. Nga aty mund ta <strong>Shkarkoni</strong> ose ta <strong>Ruani në Docs</strong>.",
+      "Dalloni skedarët me të njëjtin emër sipas bisedës, dërguesit dhe datës. Hapni një skedar dhe zgjidhni <strong>Shko te mesazhi</strong> për të parë ku është ndarë.",
+      "Shtypni një pllakë për të hapur skedarin. Nga aty mund ta <strong>Shkarkoni</strong> ose ta <strong>Ruani në Docs</strong>. Kopjen mund ta hapë kushdo që ka të drejtë të lexojë dosjen e destinacionit. Pas ruajtjes, zgjidhni <strong>Hap kopjen e ruajtur</strong> për ta kontrolluar.",
       "Kur një bisedë ka më shumë skedarë se sa mund të nxënë në një faqe, <strong>Tjetra</strong> dhe <strong>E mëparshmja</strong> nën pllaka lëvizin midis faqeve. Nëse një faqe nuk ngarkohet, provo përsëri ose kthehu te faqja e mëparshme."
     ],
     "notes": [
       "Me një agjent, skeda mbulon çdo bisedë që keni pasur me të dhe fijet e tyre të përgjigjeve, jo vetëm atë që është e hapur.",
-      "Në një bisedë me një agjent, në krye të skedës shfaqet një lidhje me emrin e agjentit, si <strong>Dokumentet e Scout</strong>. Hap dokumentet që agjenti mban në faqen e vet. Është aty për agjentët e krijuar nga njerëzit, kur ju lejohet t’i hapni dokumentet e tyre. Asistenti personal dhe agjentët e tjerë të integruar nuk mbajnë dokumente të veta, kështu që bisedat e tyre nuk shfaqin asnjë lidhje.",
+      "Nëse keni qasje, një lidhje si <strong>Dokumentet e Scout</strong> hap dosjen e agjentit në Docs. Ajo mund të përmbajë dokumente që nuk janë dërguar asnjëherë në bisedë.",
       "Shihni vetëm skedarët që keni leje t’i hapni. Një skedar në një mesazh të fshirë nuk shfaqet më.",
       "Një skedar i dërguar ndërkohë që skeda është e hapur shfaqet vetëm kur ta hapni skedën herën tjetër."
     ]

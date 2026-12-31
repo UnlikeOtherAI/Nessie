@@ -41,7 +41,7 @@
   "channel": {
     "title": "Pridajte svojho asistenta do kanála",
     "steps": [
-      "Otvorte kanál, ktorého ste členom, a vyberte <strong>Podrobnosti</strong> → <strong>Agenti</strong>.",
+      "Otvorte kanál, ktorého ste členom, a vyberte <strong>Podrobnosti</strong> → <strong>Členovia</strong>.",
       "Stlačte <strong>Pridať môjho asistenta</strong>. Ľudia v kanáli mu teraz môžu zadať úlohu.",
       "Ak ho chcete odstrániť, stlačte vedľa neho <strong>Odstrániť z kanála</strong>."
     ],

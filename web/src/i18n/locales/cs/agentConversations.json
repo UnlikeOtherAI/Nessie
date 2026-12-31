@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Označení všeho jako přečteného",
-    "text": "V nabídce Kanály otevřete Doručenou poštu, pak Vlákna nebo řádek s nepřečtenými zprávami a nahoře zvolte Označit vše jako přečtené. Stejnou akci nabízí i pravé tlačítko na položce v nabídce Kanály."
+    "text": "V nabídce Kanály otevřete Doručenou poštu, pak Vlákna nebo řádek s nepřečtenými zprávami a nahoře zvolte Označit vše jako přečtené. Stejnou akci nabízí i pravé tlačítko na položce v nabídce Kanály. Volba Označit vše jako přečtené se vztahuje na vybranou sekci nebo kanál."
   },
   "intro": "S agentem pracujete stejně jako s kolegou: zeptáte se v konverzaci nebo v kanálu, agent práci udělá a odpoví tam. Během práce můžete sledovat postup, doplnit, co by měl vědět, nebo ho zastavit. Pokud potřebuje rozhodnutí, zeptá se vás na kartě.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agenti v kanálu",
     "items": [
       "Pokud kanál vypadá prázdný, otevřete v něm <strong>Nepřečtené zprávy</strong> a najdete konverzace s nepřečtenými zprávami.",
-      "Sdíleného agenta přidáte do kanálu v části <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Soukromí agenti pracují jen v soukromé konverzaci svého vlastníka.",
+      "Sdíleného agenta přidáte do kanálu v části <strong>Podrobnosti</strong> → <strong>Členové</strong>. Soukromí agenti pracují jen v soukromé konverzaci svého vlastníka.",
       "Agenta oslovte přes <strong>@</strong>, když se ho chcete na něco zeptat. V kanálu s dalšími lidmi odpovídá ve vlákně odpovědí pod vaší zprávou, takže hlavní konverzace zůstane přehledná; v konverzaci jen s vámi odpovídá v hlavní konverzaci.",
       "Zatímco agent pracuje na zprávě, nese tato zpráva reakci 👀. Otevřete reakce u zprávy a procházejte nebo vyhledávejte emoji. Pokud chcete přidat emoji do rozepsané zprávy, klepněte na + a vyberte Emoji. V obou nabídkách můžete zvolit kategorii a odstín pleti.",
       "Bez zmínky posuzuje, zda zpráva vůbec potřebuje agenta, Jev, rozhodovací model Nessie. <strong>Podrobnosti</strong> → <strong>Odpovědi agentů</strong> nastavují tyto volby pro kanál: které reakce smějí agenti používat a které rozhodnutí vedou k navazující práci.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Spravujte účastníky konverzace a upozornění, která dostáváte",
     "items": [
-      "V kanálu otevřete <strong>Podrobnosti</strong> → <strong>Lidé</strong> a uvidíte, kdo je v konverzaci. Pokud můžete kanál spravovat, zvolte <strong>Přidat lidi</strong> a vyberte spoluhráče. Chcete-li někoho odebrat, použijte u jeho jména <strong>Odebrat z kanálu</strong>.",
-      "Chcete-li změnit, kteří agenti mohou odpovídat, vlastník organizace nebo administrátor otevře <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Lidé v přímé zprávě zůstávají stejní. Pokud potřebujete zapojit více lidí, založte kanál.",
-      "Pokud jste členem kanálu, otevřete <strong>Podrobnosti</strong> → <strong>Agenti</strong> → <strong>Přidat mého asistenta</strong> a přidejte svého osobního asistenta. Ostatní členové se ho mohou ptát na obsah společné konverzace. Vaše soukromé dokumenty zůstanou soukromé. Volbou <strong>Odebrat z kanálu</strong> vedle asistenta ho z kanálu odeberete. Pokud potřebuje nové oprávnění, odeberte ho a znovu přidejte.",
+      "V kanálu otevřete <strong>Podrobnosti</strong> → <strong>Členové</strong> a uvidíte, kdo je v konverzaci. Pokud můžete kanál spravovat, zvolte <strong>Přidat lidi</strong> a vyberte spoluhráče. Chcete-li někoho odebrat, použijte u jeho jména <strong>Odebrat z kanálu</strong>. Lidi, agenty i asistenty můžete hledat společně. Pokud máte přístup, zvolte u agenta <strong>Otevřít aktivitu</strong> a podívejte se na jeho práci.",
+      "Chcete-li změnit, kteří agenti mohou odpovídat, vlastník organizace nebo administrátor otevře <strong>Podrobnosti</strong> → <strong>Členové</strong>. Lidé v přímé zprávě zůstávají stejní. Pokud potřebujete zapojit více lidí, založte kanál.",
+      "Pokud jste členem kanálu, otevřete <strong>Podrobnosti</strong> → <strong>Členové</strong> → <strong>Přidat mého asistenta</strong> a přidejte svého osobního asistenta. Ostatní členové se ho mohou ptát na obsah společné konverzace. Vaše soukromé dokumenty zůstanou soukromé. Volbou <strong>Odebrat z kanálu</strong> vedle asistenta ho z kanálu odeberete. Pokud potřebuje nové oprávnění, odeberte ho a znovu přidejte.",
       "Chcete-li ztišit rušnou konverzaci, otevřete <strong>Podrobnosti</strong> → <strong>Oznámení</strong> a zapněte <strong>Ztlumit tuto konverzaci</strong>. Zmínky o vás se v upozorněních stále zobrazí.",
       "Chcete-li dát konverzaci název, pod kterým ji později najdete, zvolte v záhlaví <strong>Přejmenovat</strong>. Je to dostupné osobě, která ji založila, a lidem, kteří mohou spravovat její kanál. Chcete-li přejmenovat samotný kanál, otevřete <strong>Podrobnosti</strong> → <strong>Obecné</strong>. Na webu název uložíte klávesou Enter nebo aktivací jiného ovládacího prvku. Pokud se neuloží, vraťte se k názvu a zkuste to znovu. Klávesou Esc zrušíte neuložené změny. V mobilní aplikaci zadejte jiný název o délce nejvýše 80 znaků a klepněte na <strong>Uložit</strong>."
     ]
@@ -293,13 +293,13 @@
     "intro": "Každý soubor odeslaný v konverzaci, ať už vámi, někým jiným nebo agentem, je na jeho kartě <strong>Soubory</strong>. Nemusíte se vracet k zprávě, se kterou přišel.",
     "steps": [
       "Otevřete konverzaci a zvolte <strong>Soubory</strong> v řadě karet nad zprávami.",
-      "Soubory jsou zobrazeny jako dlaždice, od nejnovějšího. Obrázek se zobrazí sám; ostatní soubory ukazují ikonu svého typu. Název souboru je pod každou dlaždicí a úplný název se zobrazí, když na něj ukážete.",
-      "Stiskněte dlaždici a soubor se otevře. Odtud můžete <strong>Stáhnout</strong> nebo <strong>Uložit do Dokumentů</strong>.",
+      "Soubory se stejným názvem rozlišíte podle konverzace, odesílatele a data. Otevřete soubor a zvolte <strong>Přejít na zprávu</strong>. Uvidíte, kde byl odeslán.",
+      "Stiskněte dlaždici a soubor se otevře. Odtud můžete <strong>Stáhnout</strong> nebo <strong>Uložit do Dokumentů</strong>. Kopii může otevřít každý, kdo má právo číst cílovou složku. Po uložení ji zkontrolujte volbou <strong>Otevřít uloženou kopii</strong>.",
       "Když konverzace obsahuje více souborů, než se vejde na jednu stránku, <strong>Další</strong> a <strong>Předchozí</strong> pod dlaždicemi přepínají stránky. Pokud se stránka nenačte, zkuste to znovu nebo se vraťte na předchozí stránku."
     ],
     "notes": [
       "U agenta karta zahrnuje všechny konverzace, které jste s ním měli, a jejich vlákna odpovědí, nejen tu otevřenou.",
-      "V konverzaci s jedním agentem je nahoře na kartě odkaz s jeho jménem, například <strong>Dokumenty agenta Scout</strong>. Otevře dokumenty, které agent uchovává na své vlastní stránce. Je určen pro agenty, které vytvořili lidé, a to když smíte jejich dokumenty otevírat. Osobní asistent a ostatní vestavění agenti žádné vlastní dokumenty nemají, takže jejich konverzace žádný odkaz nezobrazují.",
+      "Pokud máte přístup, odkaz jako <strong>Dokumenty agenta Scout</strong> otevře složku agenta v Dokumentech. Mohou v ní být i dokumenty, které v chatu nikdo neposlal.",
       "Vidíte jen soubory, které smíte otevřít. Soubor u smazané zprávy už v seznamu není.",
       "Soubor odeslaný, zatímco je karta otevřená, se objeví až při příštím otevření karty."
     ]

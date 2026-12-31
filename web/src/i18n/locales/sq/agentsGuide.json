@@ -375,7 +375,7 @@
     "title": "Kush mund ta përdorë dhe kush mund ta ndryshojë",
     "items": [
       "<strong>Privat</strong> — vetëm ju mund ta shihni dhe t’i shkruani agjentit, dhe ai punon vetëm në bisedën tuaj private me të.",
-      "<strong>I përbashkët</strong> — agjenti mund të punojë në kanale të përbashkëta. Njerëzit që i shohin ato kanale mund ta gjejnë; ata që mund të postojnë atje mund t’i drejtohen. Shtojeni në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Agjentët</strong>.",
+      "<strong>I përbashkët</strong> — agjenti mund të punojë në kanale të përbashkëta. Njerëzit që i shohin ato kanale mund ta gjejnë; ata që mund të postojnë atje mund t’i drejtohen. Shtojeni në një kanal nga <strong>Detajet</strong> e kanalit → <strong>Anëtarët</strong>.",
       "Nëse një agjent është privat apo i përbashkët zgjidhet kur krijohet dhe nuk mund të ndryshohet më pas."
     ],
     "ownershipIntro": "Hapni <strong>Të avancuara</strong> → <strong>Qasja</strong> → <strong>Kush mund ta ndryshojë</strong> për të parë kush e menaxhon agjentin:",

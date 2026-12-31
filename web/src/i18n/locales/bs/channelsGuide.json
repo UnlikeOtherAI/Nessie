@@ -62,7 +62,7 @@
     "items": [
       "<strong>Spomenite nekog.</strong> Upišite @ i izaberite osobu ili agenta. Koristite strelice gore i dolje za kretanje kroz listu, Enter ili Tab za izbor, a Escape za zatvaranje. Pogledajte <mention>šta se dešava kada nisu u kanalu</mention>. Odmah nakon slanja poruke možete upisati @ da izaberete koga ćete spomenuti u sljedećoj. U web aplikaciji nacrt zadržava odabrana spominjanja i nakon ponovnog učitavanja stranice.",
       "<strong>Spomenite kanal.</strong> Upišite # i izaberite kanal.",
-      "<strong>Dodajte datoteke.</strong> Pritisnite <strong>Priloži datoteke</strong>, prevucite datoteke u razgovor ili nalijepite snimak ekrana. U web-aplikaciji možete poslati dugi zalijepljeni tekst kao datoteku. Ono što ste već napisali ostaje u polju za poruku. Dok se datoteka učitava, možete otkazati slanje. Ako tokom otpremanja razgovor postane dostupan samo za čitanje, datoteka se neće poslati.",
+      "<strong>Dodajte datoteke.</strong> Pritisnite <strong>Priloži datoteke</strong>, prevucite datoteke u razgovor ili nalijepite snimak ekrana. U web-aplikaciji možete poslati dugi zalijepljeni tekst kao datoteku. Ono što ste već napisali ostaje u polju za poruku. Dok se datoteka učitava, možete otkazati slanje. Ako tokom otpremanja razgovor postane dostupan samo za čitanje, datoteka se neće poslati. Prilog možete ponovo pronaći pod <files>Datoteke</files> u razgovoru ili putem opcije <strong>Detalji</strong>.",
       "<strong>Reagujte.</strong> Pritisnite <strong>Dodaj emoji reakciju</strong> na poruci. Pritisnite reakciju ispod poruke da dodate svoju ili je vratite. U razgovoru koji možete samo čitati vidite broj reakcija, ali ne možete dodati ili ukloniti svoju reakciju."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Odaberite jednu osobu za privatni razgovor, više osoba za grupu ili svoje ime za bilješku sebi. Na webu možete skratiti dugu skicu prije nego što odaberete primaoca.",
       "Ljudi u direktnoj poruci ostaju isti. Da dodate još ljudi, pokrenite kanal.",
       "Vlasnik ili administrator organizacije može pokrenuti razgovor koji spaja agente s drugim ljudima. Svako može pisati jedan na jedan dijeljenom agentu kojeg može koristiti, ili svom asistentu. Ako agent promijeni ime, u direktnom razgovoru i njegovim detaljima prikazuje se novo ime. Naslovi koje ste odabrali ostaju isti.",
-      "<strong>Detalji</strong> direktne poruke imaju <strong>Opšte</strong>, <strong>Ljude</strong> i <strong>Obavještenja</strong>. Da joj date drugi naziv, pogledajte <agentChat>rad s agentima</agentChat>."
+      "<strong>Detalji</strong> direktne poruke imaju <strong>Opšte</strong>, <strong>Članovi</strong> i <strong>Obavještenja</strong>. Da joj date drugi naziv, pogledajte <agentChat>rad s agentima</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Promijenite <strong>Naziv</strong>, <strong>Temu</strong> ili <strong>Opis</strong>, ili izaberite ko može vidjeti kanal pod <strong>Ko ga može vidjeti</strong>. Na webu se tuđe izmjene prikazuju u poljima koja niste mijenjali."
     ],
     "items": [
-      "<strong>Ljudi.</strong> Pretražite članove, pritisnite <strong>Dodaj osobe</strong> ili <strong>Ukloni iz kanala</strong>. Broj članova u zaglavlju otvara istu listu. Ako se lista ne učita, pokušajte ponovo bez ponovnog unosa pojma za pretragu.",
-      "<strong>Agenti.</strong> Vlasnik ili administrator organizacije dodaje i uklanja agente. Članovi mogu koristiti <strong>Dodaj mog asistenta</strong>. Privatni agent ne može ući u dijeljeni kanal, a kanal samo za čitanje ne prima agente.",
+      "<strong>Članovi.</strong> Pretražite članove, pritisnite <strong>Dodaj osobe</strong> ili <strong>Ukloni iz kanala</strong>. Broj članova u zaglavlju otvara istu listu. Ako se lista ne učita, pokušajte ponovo bez ponovnog unosa pojma za pretragu.",
+      "<strong>Agenti.</strong> Vlasnik ili administrator organizacije dodaje i uklanja agente. Članovi mogu koristiti <strong>Dodaj mog asistenta</strong>. Privatni agent ne može ući u dijeljeni kanal, a kanal samo za čitanje ne prima agente. Pretražujte osobe, agente i asistente zajedno. Ako imate pristup, odaberite <strong>Otvori aktivnost</strong> da vidite rad agenta.",
       "<strong>Obavještenja.</strong> Članovi mogu pritisnuti <strong>Utišaj ovaj razgovor</strong>. Vaši uređaji tada ostaju tihi za nove poruke, a spominjanja vas i dalje stižu do vaših upozorenja. Pogledajte <mute>utišavanje razgovora</mute>.",
       "<strong>Webhookovi.</strong> Dozvolite drugom sistemu da objavljuje u kanalu. Pogledajte <webhooks>webhookove kanala</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Pritisnite <strong>Pretraži poruke</strong> u zaglavlju kanala.",
       "Upišite u <strong>Pretraži poruke u ovom kanalu</strong>. Svaki rezultat prikazuje autora, vrijeme i dio poruke.",
-      "Odaberite rezultat da otvorite poruku u razgovoru ili niti odgovora kojoj pripada. Ako pretraga ne uspije, pokušajte ponovo. Pritisnite Escape da zatvorite pretragu. Na webu se rezultat neće otvoriti ako promijenite karticu tokom učitavanja. Ponovo ga odaberite da ga otvorite."
+      "Odaberite rezultat da otvorite poruku u razgovoru ili niti odgovora kojoj pripada. Ako pretraga ne uspije, pokušajte ponovo. Pritisnite Escape da zatvorite pretragu. Na webu se rezultat neće otvoriti ako promijenite karticu tokom učitavanja. Ponovo ga odaberite da ga otvorite. Na webu se dugmetom Nazad vraćate na rezultate."
     ]
   },
   "star": {
