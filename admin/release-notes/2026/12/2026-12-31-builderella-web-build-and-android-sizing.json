@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Add cached web-build recipe and raise Android Builderella reservations",
+  "changes": [
+    "Added a cached Builderella `web-build` recipe (2 CPUs, 9GiB, NODE_OPTIONS=--max-old-space-size=6144, pnpm-hoisted-modules-fixed + turbo caches) so @nessie/web builds succeed reliably across all workers without falling back to slow uncached ad-hoc runs.",
+    "Raised Builderella `mobile-android` from 2 CPUs / 6GiB to 4 CPUs / 8GiB after recent runs hit 89–99% of the hard 6GiB memory cap and 96.5–96.7% of the 2-CPU cap.",
+    "Raised Builderella `mobile-android-emulator-app` memory from 13GiB to 16GiB after observed 12.64GiB peak memory (97.2% of 13GiB), keeping all four >=13GiB Android workers eligible."
+  ]
+}
