@@ -17,8 +17,18 @@ const selectors = selectToolGroupTrials({ modelPreset: values.model as ToolGroup
   caseId: values.case, variantId: values.variant, language: values.language,
   partition: { index: Number(values.partition), count: Number(values.partitions) } })
 if (!selectors.length) throw new Error('No fixed trials match these exact filters and partition.')
+const resolveSourceRevision = (): string => {
+  const fromEnv = process.env['NESSIE_SOURCE_REVISION']?.trim()
+  if (fromEnv) return fromEnv
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return 'unavailable'
+  }
+}
+
 const result = await runToolGroupEvaluationBatch({ selectors, limit: Number(values.limit) })
-console.log(JSON.stringify({ sourceRevision: execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(),
+console.log(JSON.stringify({ sourceRevision: resolveSourceRevision(),
   protocol: manifest.protocol, bankHash: manifest.bankHash, caseBankHash: manifest.caseBankHash,
   catalogueHash: manifest.catalogueHash, fixtureSetup: manifest.fixtureSetup,
   settings: manifest.settings, models: manifest.models,

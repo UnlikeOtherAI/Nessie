@@ -145,7 +145,12 @@ export const makeFixture = (options: FixtureOptions = {}) => {
         // are reads on the transaction client.
         count: async () => (options.entitledAgentName === null ? 0 : 1),
         findMany: async () => [{ id: TARGET_AGENT_ID }],
-        findFirst: async () => ({ id: TARGET_AGENT_ID }),
+        findFirst: async () => ({
+          bindings: [],
+          id: TARGET_AGENT_ID,
+          name: options.entitledAgentName ?? 'Researcher',
+          systemManaged: false,
+        }),
         // The woken agent's own boundary, which its run inherits beside the sender's.
       },
       thread: {
@@ -249,7 +254,12 @@ export const makeFixture = (options: FixtureOptions = {}) => {
       count: async () => options.entitledAgentName === null ? 0 : 1,
       findMany: async () =>
         options.entitledAgentName === null ? [] : [agentRow(options.entitledAgentName ?? 'Researcher')],
-      findFirst: async () => ({ id: TARGET_AGENT_ID }),
+      findFirst: async () => ({
+        bindings: [],
+        id: TARGET_AGENT_ID,
+        name: options.entitledAgentName ?? 'Researcher',
+        systemManaged: false,
+      }),
     },
     channel: {
       // Home DMs the caller belongs to; none in this fixture.
