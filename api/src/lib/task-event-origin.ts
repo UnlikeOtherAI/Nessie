@@ -1,6 +1,8 @@
 import type { FastifyRequest } from 'fastify'
 import type { TaskEventOrigin } from '@nessie/schemas'
 
+import { productCallerId } from '../services/product-delegation/caller.js'
+
 /**
  * The origin a ticket change made through this request carries, from the
  * credential the global auth hook verified — never from anything the caller
@@ -12,13 +14,15 @@ import type { TaskEventOrigin } from '@nessie/schemas'
  * them included, and `dispatchTicketThreadMessage` writes its origin.
  *
  * An agent access credential (the MCP surface) or a voice device credential
- * is a `token` naming that credential; a request the hook did not
- * authenticate at all is `system`, which starts nothing.
+ * is a `token` naming that credential, and another product's call is one
+ * naming the product; a request the hook did not authenticate at all is
+ * `system`, which starts nothing.
  */
 export const taskEventOriginFor = (
-  request: Pick<FastifyRequest, 'authenticatedWith' | 'agentCredential' | 'voiceCredential'>,
+  request: Pick<FastifyRequest, 'authenticatedWith' | 'agentCredential' | 'productDelegation' | 'voiceCredential'>,
 ): TaskEventOrigin => {
   if (request.agentCredential) return { kind: 'token', keyId: request.agentCredential.id }
+  if (request.productDelegation) return { kind: 'token', keyId: productCallerId(request.productDelegation.product) }
   if (request.voiceCredential) return { kind: 'token', keyId: request.voiceCredential.id }
   if (request.authenticatedWith === 'session') return { kind: 'session' }
   return { kind: 'system' }

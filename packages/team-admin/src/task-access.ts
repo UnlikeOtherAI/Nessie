@@ -116,7 +116,8 @@ export const projectTaskVisibilityWhere = (visibility: ProjectTaskVisibility): P
         ? [{ projectId: { in: visibility.accessibleProjectIds }, project: { is: inTeamProject } }]
         : []),
       ...(visibility.securityProjectIds?.length
-        ? [{ projectId: { in: visibility.securityProjectIds }, project: { is: inTeamProject } }]
+        ? [{ projectId: { in: visibility.securityProjectIds },
+          project: { is: { AND: [inTeamProject, { isSecurityProject: true }] } } }]
         : []),
       ...(visibility.includePublicProjects ? [{ project: { is: {
         ...inTeamProject,
@@ -138,6 +139,7 @@ export const projectTaskVisibilityFor = async (
   actorUserId: viewer.userId,
   teamId: viewer.teamId,
   ...(viewer.viewerIsGuest !== undefined ? { viewerIsGuest: viewer.viewerIsGuest } : {}),
+  ...(viewer.securityProjectIds ? { securityProjectIds: viewer.securityProjectIds } : {}),
 })
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

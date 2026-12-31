@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "DeepTest can put findings into Nessie for the person using it",
+  "changes": [
+    "DeepTest can list a person's security projects and boards and make tickets in Nessie from the same UnlikeOtherAI sign-in, without a consent page or a stored token. It stays off until NESSIE_PRODUCT_DELEGATIONS is set.",
+    "A confirmed member of a security project can find its tickets by project or board, comment on them and change their priority, on the page and through a connected program. Everybody else still gets nothing.",
+    "The audit log names the product whenever it changes something for a person."
+  ]
+}

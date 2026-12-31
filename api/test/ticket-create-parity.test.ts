@@ -418,18 +418,21 @@ runDatabaseTest('TK-V4: one argument through the route and through MCP makes the
 
   // Each ticket has its own creation event. Verify both admission pointers
   // before comparing the fields the two entry points should store identically.
+  const numbers: (number | null)[] = []
   const row = async (taskId: string) => {
-    const { id, createdAt, updatedAt, assignmentEventId, columnEventId, ...rest } =
+    const { id, number, createdAt, updatedAt, assignmentEventId, columnEventId, ...rest } =
       await prisma.task.findUniqueOrThrow({ where: { id: taskId } })
     const created = await prisma.taskEvent.findFirstOrThrow({
       where: { taskId, eventType: 'created' }, select: { id: true },
     })
     assert.equal(assignmentEventId, created.id, 'assignment points to this ticket’s creation event')
     assert.equal(columnEventId, created.id, 'column points to this ticket’s creation event')
+    numbers.push(number)
     return JSON.parse(JSON.stringify(rest))
   }
   const stored = await row(mcpTaskId)
   assert.deepEqual(stored, await row(routeTaskId))
+  assert.equal(numbers[0], numbers[1]! + 1, 'each ticket takes the project’s next number')
   for (const [field, expected] of Object.entries({
     title: 'Payments revamp', purpose: 'Why', detail: 'How', projectId, boardId: h.ids.defaultBoardId, parentTaskId: epic, typeId,
     priority: 'high', dueDate: '2026-12-24T10:00:00.000Z', assigneeUserId: h.ids.secondMemberId, assigneeAgentId: agent.id,

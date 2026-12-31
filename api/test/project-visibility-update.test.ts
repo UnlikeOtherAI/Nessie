@@ -65,6 +65,7 @@ const buildApp = async (prisma: PrismaClient) => {
     prisma,
     personDisplays: createLivePersonDisplayResolver(),
     MEMBERSHIP_ROLES,
+    realtimeHub: { publishWs: async () => ({}) },
     isProjectAccessibleToActor: helpers.isProjectAccessibleToActor,
     requireActorContext: (request: FastifyRequest, reply: FastifyReply) => {
       const context = (request as FastifyRequest & { actorContext?: AuthorizedActionContext })

@@ -43,7 +43,7 @@ const TICKET_CREATE_DESCRIPTIONS = {
   labelIds: LABEL_IDS.description,
   typeId: TYPE_ID.description,
   parentTicketId: PARENT_TICKET_ID.description,
-  dependsOnTaskIds: 'Tickets the new ticket waits for, by ticketId from ticket_search.',
+  dependsOnTaskIds: 'The ids of the tickets the new ticket waits for, as ticket_search returns them.',
   parentTaskId: 'The same epic as parentTicketId, under the name the REST API uses. Send one of the two.',
   ownerUserId: 'The person who answers for the ticket, as a person’s UUID from ticket_people_read. Absent leaves it with no owner.',
   iterationId: 'A sprint of the project, by its iteration UUID. ticket_read shows the iterationId of a ticket that is already in one.',

@@ -6,6 +6,10 @@ import { mapTriggerRecord } from '@nessie/team-admin'
 import { ownManualStartDeliveryWhere } from '../src/services/manual-start-visibility.js'
 import { triggerOperationWhere } from '../src/services/trigger-operation-scope.js'
 
+/** The team boundary is the clause of alternatives that does not name the trigger, as the viewer's own scope does. */
+const teamClauseOf = (where: ReturnType<typeof triggerOperationWhere>) => [where.AND ?? []].flat()
+  .find((clause) => Array.isArray(clause.OR) && !('id' in clause)) as { OR: unknown[] } | undefined
+
 test('triggerOperationWhere admits caller-owned manual start receipts for system agents without a room', () => {
   const organizationId = randomUUID()
   const teamId = randomUUID()
@@ -13,10 +17,7 @@ test('triggerOperationWhere admits caller-owned manual start receipts for system
   const triggerId = randomUUID()
 
   const where = triggerOperationWhere({ organizationId, teamId, triggerId, viewerUserId })
-  const andClauses = Array.isArray(where.AND) ? where.AND : []
-  const teamClause = andClauses.find(
-    (clause) => clause && typeof clause === 'object' && 'OR' in clause && Array.isArray(clause.OR),
-  ) as { OR: unknown[] } | undefined
+  const teamClause = teamClauseOf(where)
 
   assert.ok(teamClause, 'expected team boundary OR clause')
   const expectedManualStartArm = {
@@ -29,10 +30,7 @@ test('triggerOperationWhere admits caller-owned manual start receipts for system
   )
 
   const anonymousWhere = triggerOperationWhere({ organizationId, teamId, triggerId, viewerUserId: null })
-  const anonymousAnd = Array.isArray(anonymousWhere.AND) ? anonymousWhere.AND : []
-  const anonymousTeam = anonymousAnd.find(
-    (clause) => clause && typeof clause === 'object' && 'OR' in clause && Array.isArray(clause.OR),
-  ) as { OR: unknown[] } | undefined
+  const anonymousTeam = teamClauseOf(anonymousWhere)
   assert.ok(anonymousTeam)
   assert.equal(
     anonymousTeam.OR.some((arm) => Boolean(arm && typeof arm === 'object' && 'type' in arm && arm.type === 'manual')),

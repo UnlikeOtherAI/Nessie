@@ -47,7 +47,9 @@ const fixture = async () => {
     teamMember: { findMany: async () => { localReads += 1; throw new Error('No local membership authority') } },
     guestSetup: { count: async () => 0 },
     projectMember: { findMany: async () => [] }, channelMember: { findMany: async () => [] },
-    thread: { findFirst: async () => ({ id: request.threadId }) },
+    thread: { findFirst: async () => ({ id: request.threadId }), findUnique: async () => ({ channelId: randomUUID() }) },
+    // A shared room, not this person's own conversation with an agent.
+    channel: { findFirst: async () => null },
     mcpServerInstance: { findMany: async () => [], findFirst: async () => { instanceReads += 1; return instance },
       findUnique: async () => instance },
     mcpServerCredentialOverride: { findUnique: async (args: { where: {

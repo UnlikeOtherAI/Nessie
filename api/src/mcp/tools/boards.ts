@@ -224,7 +224,7 @@ export const boardTools = (includeBoardTasks = false): McpToolDefinition[] => [
       if (!task) return { error: TASK_NOT_REACHABLE }
       const files = await listTaskAttachments(
         context.prisma,
-        taskActorFromContext(context.actorContext, context.taskEventOrigin),
+        taskActorFromContext(context.actorContext, context.taskEventOrigin, task),
         { taskId: task.id },
       )
       // The detail route's own projection: where it is, its epic, an epic's progress.

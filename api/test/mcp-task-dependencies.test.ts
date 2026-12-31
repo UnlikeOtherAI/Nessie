@@ -4,6 +4,7 @@ import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { createLivePersonDisplayResolver, projectTaskVisibilityFor } from '@nessie/team-admin'
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { McpScopeError } from '../src/mcp/scopes.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { projectTools } from '../src/mcp/tools/projects.js'
@@ -59,7 +60,7 @@ const fixture = async (t: { after: (fn: () => Promise<void>) => void }) => {
     taskEventOrigin: { kind: 'token', keyId: credentialId }, cursorSecret: 'synthetic-dependency-cursor-secret',
     getTask: async (id: string) =>
       getTask(prisma, id, organizationId, await visibility(), userId, undefined, personDisplays),
-    taskVisibilityFor: visibility,
+    taskVisibilityFor: visibility, searchableProjectIds: createRequestHelpers(prisma).searchableProjectIds,
     isProjectAccessibleToActor: async () => true,
   } as unknown as McpToolContext
   const run = async <T>(name: string, input: Record<string, unknown>) => await tool(name).run(context, input) as T

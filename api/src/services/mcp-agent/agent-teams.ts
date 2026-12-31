@@ -54,7 +54,10 @@ export type AgentConnectionTeam = {
   uoaIdentity?: UoaSessionIdentity
 }
 
-const teamNames = async (prisma: PrismaClient, ids: string[], organizationId?: string, displayNames = true) => {
+/** Team names as UnlikeOtherAI shows them, by Nessie team id. A deleted team is left out. */
+export const connectionTeamDisplayNames = async (
+  prisma: PrismaClient, ids: string[], organizationId?: string, displayNames = true,
+) => {
   const rows = await prisma.team.findMany({
     select: { id: true, name: true, externalOrgId: true, externalTeamId: true },
     where: { id: { in: ids }, ...(organizationId ? { project: { organizationId } } : {}) },
@@ -98,7 +101,7 @@ export const agentConnectionTeams = async (
       .filter(({ teamId }) => teamId !== credential.teamId)
       .map((team) => ({ home: false, ...team })),
   ]
-  const names = await teamNames(prisma, listed.map(team => team.teamId), undefined, displayNames)
+  const names = await connectionTeamDisplayNames(prisma, listed.map(team => team.teamId), undefined, displayNames)
   return listed
     // A deleted team has no data left to reach; it drops out of the list.
     .filter(({ teamId }) => names.has(teamId))
@@ -273,7 +276,7 @@ export const connectionTeamNames = async (
     const ids = teamIds.get(row.credentialId)
     if (ids && !ids.includes(row.teamId)) ids.push(row.teamId)
   }
-  const names = await teamNames(prisma, [...new Set([...teamIds.values()].flat())], organizationId)
+  const names = await connectionTeamDisplayNames(prisma, [...new Set([...teamIds.values()].flat())], organizationId)
   return new Map([...teamIds].map(([credentialId, ids]) => [
     credentialId,
     ids.flatMap((id) => (names.has(id) ? [{ id, name: names.get(id)! }] : [])),

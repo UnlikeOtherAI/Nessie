@@ -2,7 +2,6 @@ import { z } from 'zod'
 import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, TaskPrioritySchema, TaskStatusSchema } from '@nessie/schemas'
 import {
-  listAccessibleProjectIds,
   resolveProjectTaskDetailPlacement,
   TicketSearchCursorError,
   type ProjectTaskRecord,
@@ -149,7 +148,7 @@ export const taskSearchTools = (): McpToolDefinition[] => [{
     + 'custom field values contain any of its words (each as the start of a word, in any language), with the tickets '
     + 'matching the most words first, or the ticket a '
     + 'pasted id, number, key or mirrored key names. Narrow by projectId, boardId, status, priority, assignee, unassigned, typeId, '
-    + 'isEpic or parentTaskId (an epic’s tickets). Each result is a short card; read the full ticket, its description, '
+    + 'isEpic or parentTaskId (an epic’s tickets). Tickets of a security project are found only when projectId or boardId names it. Each result is a short card; read the full ticket, its description, '
     + 'comments and linked documents with nessie_task_get. When hasMore is true the list is partial: pass nextCursor '
     + 'as cursor with the same filters for the next page. A cursor works only for this connection, for ten minutes.',
   inputSchema: taskSearchInputSchema,
@@ -158,14 +157,14 @@ export const taskSearchTools = (): McpToolDefinition[] => [{
     const input = z.object(taskSearchInputSchema).parse(rawInput)
     const actor = context.actorContext
     const credentialId = actor.actionContext.agentCredentialId
-    if (!context.cursorSecret || !credentialId) return { error: 'Ticket search is unavailable on this connection.' }
+    if (!context.cursorSecret || !credentialId || !context.searchableProjectIds) {
+      return { error: 'Ticket search is unavailable on this connection.' }
+    }
     const organizationId = actor.tenant.organizationId
     const teamId = selectedTeamIdOf(actor.tenant)
     const userId = actor.actor.actorId
-    // The Search route's project entitlement: the selected team's projects this person may open.
-    const projectIds = await listAccessibleProjectIds(context.prisma, {
-      isOrganizationAdmin: isAdminActor(actor), organizationId, teamId, userId,
-    })
+    // The Search route's project entitlement, and the same function.
+    const projectIds = await context.searchableProjectIds(actor, input)
     let page
     try {
       page = await searchTasksForUser(context.prisma, organizationId, taskSearchFiltersOf(input),

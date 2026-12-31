@@ -4,6 +4,7 @@ import { writeAuditEntry, writeAuditEntryInTransaction } from '@nessie/db'
 import { isSecretKey } from '@nessie/mcp-manage'
 import { buildPage, decodeKeysetCursor, resolvePageLimit, type PaginationDirection } from '@nessie/schemas'
 import type { AuthorizedActionContext, AuditAction, AuditOutcome } from '@nessie/schemas'
+import { productOfCaller } from './product-delegation/caller.js'
 import { auditLogProjectionWhere, isAuditUuid, readAuditLogProjection, type AuditLogFilters,
   type AuditLogRow } from './audit-log-projection.js'
 
@@ -60,6 +61,20 @@ export type AuditEmitInput = {
   userAgent?: string
 }
 
+/**
+ * Which program did this, when it was not the person themselves. A paired MCP credential and another
+ * product both act as their person, so `actorId` alone cannot say so. Stamped here rather than per
+ * tool: a marker every caller has to remember is a marker the next tool forgets, which is exactly how
+ * board writes ended up unattributable while document writes were not.
+ */
+const programMarker = (callerId: string | undefined): Record<string, string> => {
+  if (!callerId) return {}
+  const product = productOfCaller(callerId)
+  return product
+    ? { product, via: 'product_delegation' }
+    : { agentCredentialId: callerId, via: 'mcp_agent_credential' }
+}
+
 const auditEntryFor = (input: AuditEmitInput): Parameters<typeof writeAuditEntry>[1] => ({
   organizationId: input.actorContext.tenant.organizationId,
   projectId: input.actorContext.tenant.projectId ?? null,
@@ -72,18 +87,9 @@ const auditEntryFor = (input: AuditEmitInput): Parameters<typeof writeAuditEntry
   resourceId: input.resourceId ?? null,
   outcome: input.outcome,
   reason: input.reason ?? null,
-  // A paired MCP credential acts as its granting human, so `actorId` alone
-  // cannot say that a program did this rather than the person. Stamped here
-  // rather than per tool: a marker every caller has to remember is a marker
-  // the next tool forgets, which is exactly how board writes ended up
-  // unattributable while document writes were not.
   metadata: (redactMetadata(
     input.actorContext.actionContext.agentCredentialId
-      ? {
-          ...input.metadata,
-          agentCredentialId: input.actorContext.actionContext.agentCredentialId,
-          via: 'mcp_agent_credential',
-        }
+      ? { ...input.metadata, ...programMarker(input.actorContext.actionContext.agentCredentialId) }
       : input.metadata,
   ) as Prisma.InputJsonValue | undefined) ?? null,
   requestId: input.actorContext.actionContext.requestId,

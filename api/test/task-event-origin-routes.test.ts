@@ -10,7 +10,9 @@ import {
   CreatedTaskEventPayloadSchema,
   PriorityChangedTaskEventPayloadSchema,
 } from '@nessie/schemas'
-import { createLivePersonDisplayResolver, listAccessibleProjectIds, projectTaskVisibilityFor } from '@nessie/team-admin'
+import {
+  createLivePersonDisplayResolver, isProjectAccessibleToUser, listAccessibleProjectIds, projectTaskVisibilityFor,
+} from '@nessie/team-admin'
 
 import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { taskEventOriginFor } from '../src/lib/task-event-origin.js'
@@ -137,6 +139,8 @@ const buildApp = async (prisma: PrismaClient, s: Seed) => {
         teamId: s.teamId,
         userId: s.userId,
       }),
+    isProjectAccessibleToActor: async (_: unknown, projectId: string) => isProjectAccessibleToUser(prisma, {
+      isOrganizationAdmin: false, organizationId: s.organizationId, teamId: s.teamId, userId: s.userId }, projectId),
     realtimeHub: { publishWs: async () => undefined },
   } as unknown as RouteDeps)
   await app.ready()

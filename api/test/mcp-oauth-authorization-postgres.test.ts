@@ -250,11 +250,13 @@ dbTest('a code works once, for the client it was issued to, and a replay revokes
 
     const stolen = await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: other.body.client_id, code, code_verifier: verifier, grant_type: 'authorization_code',
+      redirect_uri: CHATGPT_REDIRECT,
     }) })
     assert.equal(stolen.json().error, 'invalid_grant', 'a code is bound to the client it was issued to')
 
     const exchange = () => app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: chatgpt.body.client_id, code, code_verifier: verifier, grant_type: 'authorization_code',
+      redirect_uri: CHATGPT_REDIRECT,
     }) })
     const first = (await exchange()).json()
     assert.match(first.access_token, /^nag1_/)
@@ -332,6 +334,7 @@ dbTest('a client that asked for a secret must present it', async () => {
 
     const bare = await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: client.body.client_id, code, code_verifier: verifier, grant_type: 'authorization_code',
+      redirect_uri: CHATGPT_REDIRECT,
     }) })
     assert.equal(bare.statusCode, 401)
     assert.equal(bare.json().error, 'invalid_client')
@@ -340,7 +343,8 @@ dbTest('a client that asked for a secret must present it', async () => {
     const authenticated = await app.inject({
       headers: { authorization: `Basic ${basic}`, 'content-type': 'application/x-www-form-urlencoded' },
       method: 'POST',
-      payload: new URLSearchParams({ code, code_verifier: verifier, grant_type: 'authorization_code' }).toString(),
+      payload: new URLSearchParams({ code, code_verifier: verifier, grant_type: 'authorization_code',
+      redirect_uri: CHATGPT_REDIRECT }).toString(),
       url: '/mcp/oauth/token',
     })
     assert.equal(authenticated.statusCode, 200)
@@ -364,6 +368,7 @@ dbTest('an expired access token is refused, so the client knows to refresh', asy
     const code = (await allow(app, client.body.client_id, { challenge })).searchParams.get('code')!
     const tokens = (await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: client.body.client_id, code, code_verifier: verifier, grant_type: 'authorization_code',
+      redirect_uri: CHATGPT_REDIRECT,
     }) })).json()
 
     await prisma.agentAccessCredential.updateMany({
@@ -399,6 +404,7 @@ dbTest('lapsed requests and clients that never connected are swept; a connected 
     const code = (await allow(app, connected.body.client_id, { challenge })).searchParams.get('code')!
     await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: connected.body.client_id, code, code_verifier: verifier, grant_type: 'authorization_code',
+      redirect_uri: CHATGPT_REDIRECT,
     }) })
     // An authorization nobody finished, for the abandoned client.
     await app.inject({ method: 'GET', url: `/mcp/oauth/authorize?${new URLSearchParams({

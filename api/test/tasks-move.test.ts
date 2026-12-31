@@ -168,7 +168,7 @@ const makePrisma = (
           ? [{ id: boardId, isDefault: true }] : [],
     },
     // No ticket trigger in this project, so no event enqueues a dispatch.
-    agentTrigger: { findFirst: async () => null },
+    agentTrigger: { findFirst: async () => null, findMany: async () => [] },
     // No agent is working the ticket, so entering a column tears nothing down
     // — after taking the ticket's work lock, which this fake grants at once.
     agentTicketWork: { findMany: async () => [] },

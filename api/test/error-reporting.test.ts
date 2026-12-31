@@ -133,7 +133,8 @@ test('retains the webhook acknowledgement when queueing fails and emits a saniti
 
   const response = await app.inject({
     method: 'POST',
-    url: `/api/comms/webhooks/google?token=${secret}`,
+    // Google's own push is refused before queueing unless it is signed (gmail-push-auth.ts).
+    url: `/api/comms/webhooks/slack?token=${secret}`,
     payload: { email },
   })
 
@@ -437,7 +438,7 @@ test('returns 204 after logout revocation when the replica broadcast fails', asy
   t.after(() => app.close())
   const revoked: string[] = []
   const sid = 'private-session-fixture'
-  const { token } = issueSessionToken({
+  const { token } = await issueSessionToken({
     sub: 'fixture-user', org: 'fixture-org', proj: 'fixture-project', team: 'fixture-team',
     providerType: 'uoa', providerId: 'fixture-provider', roles: ['owner'], tv: 1,
   }, secret, 3600, sid)

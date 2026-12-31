@@ -51,7 +51,7 @@ export const taskDocumentLinkTools = (): McpToolDefinition[] => [
       const pageId = input.pageId as string
       const task = await context.getTask(taskId)
       if (!task) return { code: 'TASK_DOCUMENT_NOT_FOUND', error: TASK_NOT_REACHABLE }
-      const actor = taskActorFromContext(context.actorContext, context.taskEventOrigin)
+      const actor = taskActorFromContext(context.actorContext, context.taskEventOrigin, task)
       if (actor.userId === null) return { code: 'TASK_DOCUMENT_NOT_FOUND', error: TASK_NOT_REACHABLE }
       const decision = await context.checkPolicy(context.prisma, context.actorContext, 'knowledge_page', 'view')
       if (!decision.allowed) {

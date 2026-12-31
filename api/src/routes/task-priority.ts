@@ -25,17 +25,23 @@ export function registerTaskPriorityRoute(
     const taskId = parseInput(TaskIdSchema, routeParams(request.params, 'taskId').taskId, reply, 'taskId')
     const body = taskId && parseInput(SetTaskPriorityBodySchema, request.body, reply)
     if (!taskId || !body) return reply
-    const task = await getTask(prisma, taskId, actor.tenant.organizationId, await taskVisibilityFor(actor),
+    const task = await getTask(prisma, taskId, actor.tenant.organizationId, await taskVisibilityFor(actor, taskId),
       actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)
     if (!task) return sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
     const result = await setTicketPriority(prisma, triageViewer(actor), task, body, taskEventOriginFor(request))
     if (result === 'forbidden') return sendApiError(reply, 403, 'TASK_READ_ONLY', 'You cannot change this priority.')
     if (result === 'stale') return sendApiError(reply, 409, 'TASK_REVISION_CHANGED', 'Read the current ticket before saving.')
-    await publishTaskUpdated(deps.realtimeHub, [await taskTeamScope(prisma, {
-      organizationId: actor.tenant.organizationId,
-      taskId,
-      fallbackTeamId: selectedTeamIdOf(actor.tenant),
-    })], taskId, task.status)
+    // The change is saved and its queued notification reaches every open board
+    // (`TICKET_PRIORITY_NOTIFY_TOPIC`); this one only gets there sooner.
+    try {
+      await publishTaskUpdated(deps.realtimeHub, [await taskTeamScope(prisma, {
+        organizationId: actor.tenant.organizationId,
+        taskId,
+        fallbackTeamId: selectedTeamIdOf(actor.tenant),
+      })], taskId, task.status)
+    } catch (error) {
+      request.log.warn({ err: error, taskId }, 'ticket priority saved; its immediate update was not sent')
+    }
     return createApiResponse({ id: taskId, priority: body.priority, updatedAt: result.updatedAt })
   })
 }

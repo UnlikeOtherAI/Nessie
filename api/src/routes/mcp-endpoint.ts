@@ -35,6 +35,7 @@ import { reconcileAgentCoreForPerson } from '../services/agent-core-reconcile.js
 import { announceApprovalResolution, approvalEffects } from '../services/approval-resolution-runtime.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
 import { credentialMatchesMcpRoute, resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
+import { auditedProductRun } from '../services/product-delegation/audit.js'
 import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
 import { createMcpFinanceRuntime, type McpFinanceRuntime } from '../mcp/finance-runtime.js'
 import { commsAdminBaseUrl } from '../services/comms/oauth-config.js'
@@ -177,12 +178,15 @@ export const registerMcpEndpointRoutes = (
     // The scope, enforced by the global hook: an agent credential reaches this
     // route and nothing else. The body limit is the largest file a tool takes
     // inline, base64-encoded, with room for the JSON-RPC around it: Fastify's
-    // default 1 MiB refused every attachment over about 750 KB.
-    { bodyLimit: MCP_REQUEST_MAX_BYTES, config: { agentCredential: true } },
+    // default 1 MiB refused every attachment over about 750 KB. Another product calls the plain
+    // endpoint only: its pass names the team, so it has no use for a team's own URL.
+    { bodyLimit: MCP_REQUEST_MAX_BYTES, config: { agentCredential: true, productDelegation: url === '/mcp' } },
     async (request, reply) => {
       const credential = request.agentCredential
+      const product = request.productDelegation
       const actorContext = request.actorContext
-      if (!credential || !actorContext) {
+      const scopes = credential?.scopes ?? product?.scopes
+      if (!scopes || !actorContext) {
         sendApiError(
           reply,
           401,
@@ -201,9 +205,9 @@ export const registerMcpEndpointRoutes = (
         if (!call.name) continue
         const tool = ['nessie_tool_run_read', 'nessie_tool_run_write'].includes(call.name)
           && typeof call.arguments?.name === 'string' ? call.arguments.name : call.name
-        const scopes = approvalToolScopes.get(tool)
-        if (!scopes) continue
-        const missing = scopes.find(scope => !credential.scopes.includes(scope))
+        const required = approvalToolScopes.get(tool)
+        if (!required) continue
+        const missing = required.find(scope => !scopes.includes(scope))
         if (missing) return sendApiError(reply, 403, 'INSUFFICIENT_SCOPE', new McpScopeError(missing).message)
         if (!pairedApprovalHuman(actorContext)) {
           return sendApiError(reply, 403, 'APPROVAL_AUTHORITY_DENIED', 'Approval tools require a paired person.')
@@ -222,8 +226,9 @@ export const registerMcpEndpointRoutes = (
       const checkBillingAccess = app.checkBillingAccess
       // One tool context per team a call runs in: the same predicates every
       // time, each closed over that team's actor rather than the approving one.
-      const inheritMailboxAccess = canInheritMcpResources(credential, request.mcpAccessInheritanceEnabled === true)
-        && hasAnyMailAccessScope(credential.scopes)
+      const inheritMailboxAccess = !!credential
+        && canInheritMcpResources(credential, request.mcpAccessInheritanceEnabled === true)
+        && hasAnyMailAccessScope(scopes)
       const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
         beginUpload: (details, target) => {
           const origin = new URL(publicOrigin)
@@ -232,7 +237,7 @@ export const registerMcpEndpointRoutes = (
         },
         mail: mailFor(teamActor, inheritMailboxAccess, async clientsSend => {
           const token = request.headers.authorization?.slice('Bearer '.length).trim()
-          if (!token) return null
+          if (!token || !credential) return null
           const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
           if (!current.ok || current.credential.id !== credential.id || !hasAnyMailAccessScope(current.scopes)) {
             return null
@@ -282,7 +287,9 @@ export const registerMcpEndpointRoutes = (
           reconcile: (actor, agentId, body, paired) => reconcileAgentCoreForPerson(deps, actor, agentId, body, paired),
         },
         mcpAccessInheritanceEnabled: request.mcpAccessInheritanceEnabled === true,
-        replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),
+        ...(credential ? {
+          replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),
+        } : {}),
         requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
         codingSessions,
         encryptionKeyRing: deps.encryptionKeyRing,
@@ -306,7 +313,7 @@ export const registerMcpEndpointRoutes = (
             prisma,
             taskId,
             teamActor.tenant.organizationId,
-            await deps.taskVisibilityFor(teamActor),
+            await deps.taskVisibilityFor(teamActor, taskId),
             teamActor.actor.actorId,
             teamActor.actionContext.uoaIdentity,
             deps.personDisplays,
@@ -314,12 +321,13 @@ export const registerMcpEndpointRoutes = (
         },
         codeReviews: deepTestServiceDeps({ ...deps, realtime: deps.realtimeHub }, teamActor),
         isProjectAccessibleToActor,
+        searchableProjectIds: deps.searchableProjectIds,
         taskVisibilityFor: deps.taskVisibilityFor,
         knowledge,
         prisma,
         publicOrigin: codingSessionServices.publicOrigin,
         realtime: deps.realtimeHub,
-        scopes: credential.scopes,
+        scopes,
         spreadsheet: spreadsheetContext?.service ?? null,
         teamData: deps.teamData,
         taskEventOrigin: taskEventOriginFor(request),
@@ -337,7 +345,11 @@ export const registerMcpEndpointRoutes = (
         runnerTarget = typeof call?.arguments?.teamId === 'string'
           ? call.arguments.teamId : undefined
         const exactTarget = targetId ?? runnerTarget
-        if (credential.allTeams && exactTarget) {
+        if (!credential) {
+          // The hook just admitted this person to exactly this team.
+          connected = product ? [product.team] : []
+          pathContext = actorContext
+        } else if (credential.allTeams && exactTarget) {
           connected = []
           let targetUnavailable = false
           for (const candidate of await standingPathTeam(prisma, credential, authority, exactTarget)) {
@@ -365,7 +377,8 @@ export const registerMcpEndpointRoutes = (
         return sendApiError(reply, error.retryable ? 503 : 403, error.retryable ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'AGENT_GRANT_REVOKED',
           error.retryable ? 'Team access could not be verified. Retry the request.' : 'The program grant has ended.')
       }
-      const target = connected.find(team => (team.publicId ?? team.teamId) === targetId || team.teamId === targetId)
+      const target = product?.team
+        ?? connected.find(team => (team.publicId ?? team.teamId) === targetId || team.teamId === targetId)
       if (targetId && !target) {
         return sendApiError(reply, 403, 'TEAM_NOT_CONNECTED', 'This connection does not include that team.')
       }
@@ -387,9 +400,9 @@ export const registerMcpEndpointRoutes = (
       }
       const connection: McpConnection = {
         resourceOrigin: resolveMcpResourceOrigin(request, deps.config),
-        requireTeamId: !target && credential.allTeams,
-        teamAccess: target ? 'fixed' : credential.allTeams ? 'all' : 'selected',
-        ...(target ? { pathTeamId: targetId } : {}),
+        requireTeamId: !target && credential?.allTeams === true,
+        teamAccess: target ? 'fixed' : credential?.allTeams ? 'all' : 'selected',
+        ...(target && targetId ? { pathTeamId: targetId } : {}),
         contextIn: async (team, section) => {
           const admittedContext = async (actor: AuthorizedActionContext) => {
             if (checkBillingAccess && !await checkBillingAccess(actor, request.log)) {
@@ -412,6 +425,7 @@ export const registerMcpEndpointRoutes = (
             return { context: contextFor(actor) }
           }
           if (team && pathContext && team === connected[0]) return admittedContext(pathContext)
+          if (!credential) return { code: 'TEAM_UNAVAILABLE', error: 'This team could not be authorized.' }
           if (credential.allTeams) {
             let admitted
             try {
@@ -453,7 +467,11 @@ export const registerMcpEndpointRoutes = (
         teams: target ? [target] : connected,
         // A context built without the team databases (a partial test of other tools) has no Tables.
         tablesEnabled: deps.teamData?.settings.enabled === true,
-        scopes: credential.scopes,
+        scopes,
+        ...(product ? {
+          runTool: (context, tool, args, run) => auditedProductRun(prisma, { actorContext: context.actorContext, args,
+            request: { ipAddress: request.ip, userAgent: request.headers['user-agent'] }, tool }, run),
+        } : {}),
         ...(skillEvalArm && skillEvalArm !== 'a2' ? { skillEvalArm } : {}),
       }
       const server = url === CHATGPT_MCP_PATH

@@ -75,21 +75,8 @@ export const registerTaskRoutes = (
       fallbackTeamId: selectedTeamIdOf(actorContext.tenant),
     })], task.id, task.status)
 
-  const securityProjectScopeForTask = async (
-    actorContext: AuthorizedActionContext,
-    taskId: string,
-  ): Promise<string[]> => {
-    const row = await prisma.task.findUnique({
-      where: { id: taskId },
-      select: { projectId: true, project: { select: { isSecurityProject: true } } },
-    })
-    if (!row?.projectId || !row.project?.isSecurityProject) return []
-    return (await isProjectAccessibleToActor(actorContext, row.projectId)) ? [row.projectId] : []
-  }
-
   const readVisibilityFor = async (actor: AuthorizedActionContext, taskId?: string) => ({
-    ...await taskVisibilityFor(actor),
-    ...(taskId ? { securityProjectIds: await securityProjectScopeForTask(actor, taskId) } : {}),
+    ...await taskVisibilityFor(actor, taskId),
     includePublicProjects: actor.actor.actorType === 'user',
   })
 
@@ -103,10 +90,7 @@ export const registerTaskRoutes = (
       prisma,
       taskId,
       actorContext.tenant.organizationId,
-      {
-        ...await taskVisibilityFor(actorContext),
-        securityProjectIds: await securityProjectScopeForTask(actorContext, taskId),
-      },
+      await taskVisibilityFor(actorContext, taskId),
       actorContext.actor.actorId,
       actorContext.actionContext.uoaIdentity,
       deps.personDisplays,

@@ -4,7 +4,7 @@ import type { HumanAuthorityAdmission, UoaDeepTestComplianceClient } from '@ness
 import { createChannelViewerAccess } from '../services/channel-viewer-access.js'
 import { isAdminActor, isAdminRole } from '@nessie/schemas'
 // Executor inventory scopes expose presence only after a per-machine delivery check.
-import type { PrismaClient } from '@prisma/client'
+import type { Prisma, PrismaClient } from '@prisma/client'
 import { channelInTeamWhere, selectedTeamIdOf, teamViewerOf } from '@nessie/db'
 import {
   parseOrganizationId,
@@ -259,6 +259,16 @@ export const createRequestHelpers = (
     return verifySecurityProjectKycRow(actorContext, row)
   }
 
+  const admittedSecurityProjectIds = async (
+    actorContext: AuthorizedActionContext, where: Prisma.ProjectWhereInput,
+  ): Promise<string[]> => {
+    const project = await prisma.project.findFirst({
+      where: { ...where, isSecurityProject: true, organizationId: actorContext.tenant.organizationId },
+      select: { id: true },
+    })
+    return project && await isProjectAccessibleToActor(actorContext, project.id) ? [project.id] : []
+  }
+
   // Every project of the selected team for owners and admins, otherwise the
   // projects of it the actor belongs to.
   const listAccessibleProjectIds = async (
@@ -267,9 +277,32 @@ export const createRequestHelpers = (
     listAccessibleProjectIdsShared(prisma, projectViewer(actorContext))
 
   // Every ticket read's visibility (`projectTaskVisibilityWhere`), team first.
-  const taskVisibilityFor = async (actorContext: AuthorizedActionContext):
-    Promise<ProjectTaskVisibility & { sourceActor: AuthorizedActionContext }> =>
-    ({ ...await projectTaskVisibilityFor(prisma, projectViewer(actorContext)), sourceActor: actorContext })
+  // Lists leave security projects out. A read of one named ticket passes its id,
+  // and its security project opens to a member whose identity is confirmed now.
+  const taskVisibilityFor = async (actorContext: AuthorizedActionContext, taskId?: string):
+    Promise<ProjectTaskVisibility & { sourceActor: AuthorizedActionContext }> => {
+    const [visibility, securityProjectIds] = await Promise.all([
+      projectTaskVisibilityFor(prisma, projectViewer(actorContext)),
+      taskId ? admittedSecurityProjectIds(actorContext, { tasks: { some: { id: taskId } } }) : [],
+    ])
+    return { ...visibility, securityProjectIds, sourceActor: actorContext }
+  }
+
+  // The projects a ticket search covers: those of every list, and the security
+  // project the search itself names, asked the same way as one named ticket.
+  const searchableProjectIds = async (
+    actorContext: AuthorizedActionContext, named: { projectId?: string; boardId?: string },
+  ): Promise<string[]> => {
+    const where = [
+      ...(named.projectId ? [{ id: named.projectId }] : []),
+      ...(named.boardId ? [{ boards: { some: { id: named.boardId } } }] : []),
+    ]
+    const [listed, security] = await Promise.all([
+      listAccessibleProjectIds(actorContext),
+      where.length ? admittedSecurityProjectIds(actorContext, { AND: where }) : [],
+    ])
+    return [...listed, ...security]
+  }
 
   return {
     isPersonalAssistantChannelType,
@@ -279,6 +312,7 @@ export const createRequestHelpers = (
     isProjectAccessibleToActor,
     canActorModifyProject,
     listAccessibleProjectIds,
+    searchableProjectIds,
     taskVisibilityFor,
     getVisibleChannel,
     getChannelIfMember,

@@ -1,4 +1,4 @@
-import { ISSUER, actorIn, buildApp, cleanup, form, post, seed, startSignIn } from './mcp-oauth-teams-fixture.js'
+import { ISSUER, REDIRECT, actorIn, buildApp, cleanup, form, post, seed, startSignIn } from './mcp-oauth-teams-fixture.js'
 import { standingTeams } from '../src/services/mcp-agent/standing-teams.js'
 import assert from 'node:assert/strict'
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -115,6 +115,7 @@ dbTest('an approval adds each chosen team from a session in it, then connects th
 
     const token = (await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: clientId, code, code_verifier: verifier, grant_type: 'authorization_code',
+      redirect_uri: REDIRECT,
     }) })).json()
     const verified = await verifyAgentAccessCredential(prisma, token.access_token)
     assert.equal(verified.ok, true)
@@ -248,6 +249,7 @@ dbTest('the same program expands from one team out of ten to two, then follows m
     const code = new URL(decision.body.data.redirectTo).searchParams.get('code')!
     const tokens = (await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: clientId, code, code_verifier: verifier, grant_type: 'authorization_code',
+      redirect_uri: REDIRECT,
     }) })).json()
     const verify = async () => {
       const result = await verifyAgentAccessCredential(prisma, tokens.access_token)
@@ -354,7 +356,7 @@ dbTest('team URL authorization binds the code and rotating refresh to that team'
     const exchange = async (fields: Record<string, string>) => app.inject({
       method: 'POST', url: '/mcp/oauth/token', ...form({ client_id: clientId, ...fields }),
     })
-    const grant = { grant_type: 'authorization_code', code, code_verifier: verifier }
+    const grant = { grant_type: 'authorization_code', code, code_verifier: verifier, redirect_uri: REDIRECT }
     assert.equal((await exchange({ ...grant, resource: ISSUER })).json().error, 'invalid_target')
     const otherOrigin = resource.replace(ISSUER, 'https://alias.example.test')
     assert.equal((await exchange({ ...grant, resource: otherOrigin })).json().error, 'invalid_target')
@@ -396,6 +398,7 @@ dbTest('reauthenticating with allTeams exposes all permitted teams across refres
     const firstCode = new URL(firstDecision.body.data.redirectTo).searchParams.get('code')!
     const firstTokens = (await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: first.clientId, code: firstCode, code_verifier: first.verifier, grant_type: 'authorization_code',
+      redirect_uri: REDIRECT,
     }) })).json()
     const firstVerified = await verifyAgentAccessCredential(prisma, firstTokens.access_token)
     assert.ok(firstVerified.ok)
@@ -414,6 +417,7 @@ dbTest('reauthenticating with allTeams exposes all permitted teams across refres
     const reauthCode = new URL(reauthDecision.body.data.redirectTo).searchParams.get('code')!
     const reauthTokens = (await app.inject({ method: 'POST', url: '/mcp/oauth/token', ...form({
       client_id: reauth.clientId, code: reauthCode, code_verifier: reauth.verifier, grant_type: 'authorization_code',
+      redirect_uri: REDIRECT,
     }) })).json()
     const reauthVerified = await verifyAgentAccessCredential(prisma, reauthTokens.access_token)
     assert.ok(reauthVerified.ok)

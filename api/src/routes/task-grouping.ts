@@ -18,7 +18,7 @@ export const registerTaskGroupingRoutes = (app: FastifyInstance, deps: RouteDeps
     const access = await gate(request, reply, taskId)
     if (!access) return reply
     const { actor, actorContext } = access
-    const visibility = await deps.taskVisibilityFor(actorContext)
+    const visibility = await deps.taskVisibilityFor(actorContext, taskId)
     const result = await reorderEpicInColumn(deps.prisma, actor, { ...body, taskId }, {
       isReadable: async (id) => Boolean(await getTask(deps.prisma, id, actor.organizationId, visibility,
         actorContext.actor.actorId, actorContext.actionContext.uoaIdentity, deps.personDisplays)),
@@ -40,7 +40,7 @@ export const registerTaskGroupingRoutes = (app: FastifyInstance, deps: RouteDeps
     const access = await gate(request, reply, taskId)
     if (!access) return reply
     const { actor, actorContext } = access
-    const visibility = await deps.taskVisibilityFor(actorContext)
+    const visibility = await deps.taskVisibilityFor(actorContext, taskId)
     const result = await groupProjectTask(deps.prisma, actor, { ...body, taskId }, {
       isReadable: async (id) => Boolean(await getTask(
         deps.prisma, id, actor.organizationId, visibility, actorContext.actor.actorId,

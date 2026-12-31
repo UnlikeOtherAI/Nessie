@@ -157,7 +157,7 @@ test('security and public projects are read only through the team, and only when
   }
   const arms = taskVisibilityWhere(visibility).OR as Prisma.TaskWhereInput[]
   assert.deepEqual(arms.slice(0, 2), [
-    { projectId: { in: [foreignProjectId] }, project: { is: inTeamProject } },
+    { projectId: { in: [foreignProjectId] }, project: { is: { AND: [inTeamProject, { isSecurityProject: true }] } } },
     { project: { is: {
       ...inTeamProject, visibility: 'public', channelRoot: false, deletedAt: null, isSecurityProject: false,
     } } },

@@ -227,7 +227,8 @@ runDatabaseTest('the MCP ticket search withholds the same run-derived task', asy
     ...context.actorContext,
     actionContext: { requestId: randomUUID(), agentCredentialId: randomUUID() },
   })
-  const result = await search.run({ ...context, actorContext, cursorSecret: 'board-disclosure-cursor-secret' },
+  const result = await search.run({ ...context, actorContext, cursorSecret: 'board-disclosure-cursor-secret',
+    searchableProjectIds: createRequestHelpers(prisma).searchableProjectIds },
     { boardId: s.boardId }) as { tasks: { title: string }[] }
 
   assert.ok(!JSON.stringify(result).includes('PRIVATE-BOARD-CANARY'), 'the private run prompt reached the MCP search')
