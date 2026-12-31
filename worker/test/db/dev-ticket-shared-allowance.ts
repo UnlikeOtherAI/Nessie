@@ -270,6 +270,35 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
         planTicketLaunch(fresh, { ...codexProposal, requireEnvironment: true }, local, await routes(), connect, false),
         /exhausted/,
       )
+      // A non-service-only peer whose monitor lease expired or whose dev T3 count is missing
+      // must NEVER hijack a launch via prefer_available_computer (prevents stale slots_full traps).
+      await prisma.executor.update({ where: { id: source.machineId }, data: { t3SessionsServiceOnly: false } })
+      await write(source, 57, 'same-seat', 40)
+      await writeMonitorOnly(destination, 85, 'ws-500', 10, false)
+      const stayedMissingBridge = await planTicketLaunch(fresh, codexProposal, local, await routes(), connect, false)
+      assert.equal(stayedMissingBridge.choice.choiceId, choice(source, 'codex'))
+
+      const staleAt = new Date(Date.now() - 60_000)
+      const staleCapturedAt = staleAt.toISOString()
+      await prisma.executor.update({
+        where: { id: destination.machineId },
+        data: {
+          t3SessionsServiceOnly: false,
+          monitorObservedAt: staleAt,
+          monitorRequestedUntil: null,
+          monitorCiphertext: encryptExecutorCommandJson('dev-fixture', {
+            capturedAt: staleCapturedAt, cpu: 10, memoryUsedBytes: 2 ** 30, memoryTotalBytes: 16 * 2 ** 30,
+            cores: 8, os: 'windows', processor: 'fixture', gpu: null, history: [], processes: [],
+            diskUsedBytes: null, diskTotalBytes: null, uptimeSeconds: 20, subscriptions: [],
+          }),
+          devMonitorCiphertext: encryptExecutorCommandJson('dev-fixture', {
+            capturedAt: staleCapturedAt, activeT3Sessions: 11, toolchain: {}, t3Allowances: [],
+          }),
+        },
+      })
+      await write(source, 57, 'same-seat', 95)
+      const stayedStalePeer = await planTicketLaunch(fresh, codexProposal, local, await routes(), connect, false)
+      assert.equal(stayedStalePeer.choice.choiceId, choice(source, 'codex'))
     } finally {
       await prisma.executor.updateMany({
         where: { id: { in: [source.machineId, destination.machineId] } },

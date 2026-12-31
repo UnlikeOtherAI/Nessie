@@ -42,8 +42,11 @@ plans cannot establish a shared login.
    monitor subscription readings expire after five minutes.
    A missing measurement cannot establish exhaustion.
 4. Confirm the full authorised catalogue at dispatch. If a better account is
-   available, the agent must select it explicitly. Automatic fallback is only
-   for confirmed exhaustion, in the agreed order. A workflow reviewer makes
-   its selection internally and saves it before dispatch.
+   available on a peer Computer with fresh, unsaturated host load and a verified
+   live T3 session count (unless the peer is service-only), the agent must select
+   it explicitly; stale or unmeasured peers never redirect a launch away from an
+   available Computer. Automatic fallback is only for confirmed exhaustion, in
+   the agreed order. A workflow reviewer makes its selection internally and saves
+   it before dispatch.
 5. Reuse the original choice and request key to recover a lost reply.
    A later change in allowance cannot authorise a second launch.
