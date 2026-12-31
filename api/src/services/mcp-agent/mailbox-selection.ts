@@ -125,7 +125,8 @@ export const readableMailboxBindings = async (
       const expectedProvider = account.source === 'gmail' ? 'google' : 'microsoft'
       const row = commsRows.get(account.id)
       if (!row || row.provider !== expectedProvider || !row.providerAccountId
-        || (row.status !== 'active' && !signedOut(row.status)) || row.ownerUserId !== actor.userId || row.teamId !== actor.teamId) return []
+        || (row.status !== 'active' && !signedOut(row.status))
+        || row.ownerUserId !== actor.userId || row.teamId !== actor.teamId) return []
       return [{ accountId: row.id, address: account.address, canCompose: account.canCompose,
         canSend: account.canSend, label: account.label, ownerUserId: row.ownerUserId,
         providerAccountId: row.providerAccountId, scope: 'personal', source: account.source,

@@ -176,6 +176,15 @@ const gmailPreviewDirectSend = async ({ adminUrl, assert, browser, expectNoError
     const sendButton = preview.getByRole('button', { name: 'Send' })
     await sendButton.waitFor()
     assert(await sendButton.isEnabled(), 'an editable Gmail draft preview did not enable Send')
+    // A domain that cannot receive email is named, and the draft can still be corrected and sent.
+    await page.route(`**/api/v1/comms/gmail/drafts/${fixture.ids.gmailDraft}/send`, (route) => route.fulfill({
+      contentType: 'application/json', status: 422,
+      body: JSON.stringify({ error: { code: 'RECIPIENT_DOMAIN_UNREACHABLE', message: 'acme.exmaple cannot receive email',
+        details: { domains: [{ domain: 'acme.exmaple', problem: 'missing' }] } } }),
+    }), { times: 1 })
+    await sendButton.click()
+    await preview.getByText('acme.exmaple can’t receive email. Check the address.').waitFor()
+    await shot(page, 'gmail-chat-draft-refused-domain')
     const sent = page.waitForResponse((response) => new URL(response.url()).pathname === `/api/v1/comms/gmail/drafts/${fixture.ids.gmailDraft}/send`)
     await sendButton.click()
     await sent
