@@ -2076,6 +2076,7 @@ model Organization {
   voiceSessions          VoiceSession[]
   voiceDeviceCredentials VoiceDeviceCredential[]
   homeWidgetFeeds        HomeWidgetFeed[]
+  homeWidgetDesigns      HomeWidgetDesign[]
   agentAccessCredentials AgentAccessCredential[]
 
   taskLabels         TaskLabel[]
@@ -13833,10 +13834,11 @@ model VoiceDeviceCredential {
   @@map("voice_device_credentials")
 }
 
-/// What one iPhone or iPad's Home Screen widgets may read while the app is closed
+/// What one phone's Home Screen widgets may read while the app is closed
 /// (docs/standards/home-widgets.md). The key reads these stored bindings and
 /// nothing else; only its digest is kept, and `sessionId` ends it with the
-/// sign-in it came from. The designs themselves live in the person's iCloud.
+/// sign-in it came from. An iPhone keeps the designs in the person's iCloud, an
+/// Android phone in `HomeWidgetDesign`.
 model HomeWidgetFeed {
   id             String    @id @default(uuid()) @db.Uuid
   organizationId String    @map("organization_id") @db.Uuid
@@ -13860,6 +13862,33 @@ model HomeWidgetFeed {
   @@unique([userId, teamId, installationId])
   @@index([expiresAt])
   @@map("home_widget_feeds")
+}
+
+/// One widget a person made in one team on an Android phone, for their other
+/// Android phones. It holds the look and which data to read, never the data.
+/// A deleted one stays as a row without a design until `expiresAt`, so a phone
+/// that was away hears of it. Reading the list moves the expiry of the others.
+model HomeWidgetDesign {
+  userId         String   @map("user_id") @db.Uuid
+  teamId         String   @map("team_id") @db.Uuid
+  widgetId       String   @map("widget_id") @db.Uuid
+  organizationId String   @map("organization_id") @db.Uuid
+  /// `HomeWidgetDesignSchema`, or null once it was deleted.
+  design         Json?
+  /// Names the painted picture. A new picture has a new id.
+  pictureId      String?  @map("picture_id") @db.Uuid
+  picture        Bytes?
+  /// When the person changed it on their phone. The later change wins.
+  changedAt      DateTime @map("changed_at")
+  expiresAt      DateTime @map("expires_at")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@id([userId, teamId, widgetId])
+  @@index([organizationId, userId])
+  @@index([expiresAt])
+  @@map("home_widget_designs")
 }
 
 /// One call.

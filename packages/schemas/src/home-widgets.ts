@@ -6,8 +6,9 @@ import { homeWidgetSvgProblem } from './home-widget-svg.js'
  * A Home Screen widget a person described (docs/standards/home-widgets.md).
  *
  * The design is a document, not code: an iPhone draws it with
- * `mobile/modules/nessie-chat/ios/HomeWidgets`, whose `HomeWidgetDesign.swift` reads
- * these names. A design is kept in the person's iCloud and lives longer than
+ * `mobile/modules/nessie-chat/ios/HomeWidgets` and an Android phone with `homewidgets`
+ * in the module's Android half; both read these names in `HomeWidgetDesign`. A
+ * design is kept in the person's iCloud or on the server and lives longer than
  * the app that made it, so an installed app must keep reading what a newer
  * server writes: add optional fields and new node types, never rename one.
  *
@@ -30,6 +31,9 @@ export const HOME_WIDGET_LIMITS = {
   layers: 6,
   text: 400,
   documentBytes: 160_000,
+  pictureBytes: 512 * 1024,
+  /** Widgets of one person in one team. */
+  widgets: 60,
 } as const
 
 const Key = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_]{0,39}$/, 'Use a letter, then letters, digits or _.')
@@ -308,7 +312,7 @@ export const HomeWidgetFeedBodySchema = z.object({
   installationId: z.string().uuid(),
   widgets: z.array(z.object({
     id: z.string().uuid(), data: z.array(HomeWidgetSourceSchema).max(HOME_WIDGET_LIMITS.sources),
-  }).strict()).max(60),
+  }).strict()).max(HOME_WIDGET_LIMITS.widgets),
 }).strict()
 export const HomeWidgetFeedSchema = z.object({ key: z.string(), expiresAt: z.string().datetime() })
 export type HomeWidgetFeed = z.infer<typeof HomeWidgetFeedSchema>
@@ -329,5 +333,38 @@ export const HomeWidgetDesignBodySchema = z.object({
   hasPicture: z.boolean().default(false),
   timeZone: Zone,
   language: z.string().min(2).max(20),
+  /** What draws it. An app from before Android had widgets names nothing and is an iPhone. */
+  platform: z.enum(['ios', 'android']).default('ios'),
 }).strict()
 export type HomeWidgetDesignBody = z.infer<typeof HomeWidgetDesignBodySchema>
+
+// ── Where an Android phone keeps the designs; an iPhone has iCloud ───────────
+
+/** Milliseconds, as the phone that made the change counts them. */
+const ChangedAt = z.coerce.number().int().min(1_600_000_000_000).max(9_999_999_999_999)
+
+export const HomeWidgetSavedSchema = z.object({
+  id: z.string().uuid(),
+  changedAt: z.number(),
+  /** Null once it was deleted. */
+  design: HomeWidgetDesignSchema.nullable(),
+  pictureId: z.string().uuid().nullable(),
+}).strict()
+export type HomeWidgetSaved = z.infer<typeof HomeWidgetSavedSchema>
+
+export const HomeWidgetSaveBodySchema = z.object({
+  changedAt: ChangedAt,
+  design: HomeWidgetDesignSchema.refine(
+    design => JSON.stringify(design).length <= HOME_WIDGET_LIMITS.documentBytes, 'The design is too large.'),
+  /** The painted background. `data` is left out when the server has this picture already. */
+  picture: z.object({
+    id: z.string().uuid(),
+    data: z.string().max(Math.ceil(HOME_WIDGET_LIMITS.pictureBytes / 3) * 4).optional(),
+  }).strict().nullable(),
+}).strict()
+export type HomeWidgetSaveBody = z.infer<typeof HomeWidgetSaveBodySchema>
+
+export const HomeWidgetDeleteQuerySchema = z.object({ changedAt: ChangedAt }).strict()
+
+/** `applied` is false when another phone changed it later; `widget` is what stands now. */
+export type HomeWidgetSaveResult = { applied: boolean; widget: HomeWidgetSaved }

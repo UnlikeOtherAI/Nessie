@@ -95,6 +95,7 @@ export const runRefreshCredentialSweep = async (
       const expired = { expiresAt: { lte: new Date() } }
       await prisma.debugLoginRoute.deleteMany({ where: expired })
       await prisma.homeWidgetFeed.deleteMany({ where: expired })
+      await prisma.homeWidgetDesign.deleteMany({ where: expired })
       await prisma.mailboxShareRequest.deleteMany({ where: expired })
       await prisma.gmailMailboxTransfer.deleteMany({ where: expired })
       await sweepExpiredNativeDeltaSnapshots(prisma)

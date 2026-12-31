@@ -875,6 +875,7 @@ export const API_COMPONENTS = [
       'api/src/routes/email-*.ts',
       'api/src/routes/gmail-*.ts',
       'api/src/routes/home-widgets.ts',
+      'api/src/routes/home-widget-designs.ts',
       'api/src/services/home-widgets/*.ts',
       'api/src/services/delegated-person-context.ts',
       'api/src/routes/integrations.ts',
