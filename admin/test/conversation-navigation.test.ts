@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context'
+import { createVisitMemory } from '../src/navigation/visit-memory'
 import {
   conversationFileMessagePath,
   conversationFilesPath,
@@ -10,8 +12,8 @@ import {
 
 test('maps a conversation’s Details routes to explicit mobile Back destinations', () => {
   // `/info` and `/info/members` are one screen — Details at General and at
-  // People — so both return to the conversation; adding people is the one
-  // screen deeper, over People.
+  // Members — so both return to the conversation; adding people is the one
+  // screen deeper, over Members.
   const cases = [
     ['/channels/channel_a', 'conversation', '/channels'],
     ['/channels/channel_a/info', 'info', '/channels/channel_a'],
@@ -40,7 +42,7 @@ test('does not treat Channels roots or other sections as conversation routes', (
   assert.equal(getConversationRoute('/projects/project_a'), null)
 })
 
-test('thread Details cold Back retains the exact conversation and People parent', () => {
+test('thread Details cold Back retains the exact conversation and Members parent', () => {
   for (const [suffix, step, parent] of [
     ['info', 'info', '/channels/c1/threads/t1'],
     ['info/members', 'members', '/channels/c1/threads/t1'],
@@ -64,4 +66,37 @@ test('an attachment leads to its own thread and only a reply opens the root pane
   assert.equal(conversationFileMessagePath('c', file), '/channels/c/threads/other?message=m')
   assert.equal(conversationFileMessagePath('c', { ...file, source: { rootMessageId: 'root' } }),
     '/channels/c/threads/other/replies/root?message=m')
+})
+
+test('return to a result in the same visit only, never after changing teams or sessions', () => {
+  const identity = { apiOrigin: 'https://app.example', organizationId: 'org', teamId: 'a', userId: 'self' }
+  const visits = createVisitMemory<{ threadId: string; documents: boolean }>()
+  const selection = { threadId: 'review', documents: true }
+  try {
+    activateTeamContent(identity)
+    visits.remember('activity', selection)
+    assert.equal(visits.get('elsewhere'), undefined)
+    assert.equal(visits.get('activity'), selection)
+    activateTeamContent({ ...identity, teamId: 'b' })
+    assert.equal(visits.get('activity'), undefined)
+    activateTeamContent(identity)
+    assert.equal(visits.get('activity'), undefined)
+    visits.remember('activity', selection)
+    retireTeamContent()
+    activateTeamContent(identity)
+    assert.equal(visits.get('activity'), undefined)
+  } finally {
+    retireTeamContent()
+  }
+})
+
+test('result memory expires the oldest entry and forgets a closed search', () => {
+  const searches = createVisitMemory<number>()
+  for (let i = 0; i < 20; i += 1) searches.remember(String(i), i)
+  searches.remember('0', 40)
+  searches.remember('20', 20)
+  assert.equal(searches.get('1'), undefined)
+  assert.equal(searches.get('0'), 40)
+  searches.forget('0')
+  assert.equal(searches.get('0'), undefined)
 })

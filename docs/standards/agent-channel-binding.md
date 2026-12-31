@@ -9,6 +9,12 @@ be allowed to manage agents. Exclude existing members, private agents,
 the Personal Assistant and built-in agents restricted to direct messages.
 Keep **Add my assistant** separate. Confirm a removal by name before sending it.
 
+**Open activity** goes directly to the agent’s Activity tab. Documents in
+Activity lists review conversations. Open the agent’s folder from Files to
+read the documents themselves. Back from a review returns to its group.
+On web, the selected row waits for the page and navigation to settle before
+taking focus. Changing teams or signing out clears return selections.
+
 ## Authority and destination
 
 Placement takes organisation owner or admin standing within the selected team,

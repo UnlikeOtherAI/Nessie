@@ -12,13 +12,14 @@ import { TabBar } from '../../../primitives/TabBar'
 import { useAttachmentViewer } from '../../../shared/AttachmentViewer'
 import { PaginationFooter } from '../../../shared/PaginationFooter'
 import { QueryState } from '../../../shared/QueryState'
-import { createChannelVisitMemory } from '../channel-visit'
+import { createVisitMemory } from '../../../../navigation/visit-memory'
+import { usePageContentVisible } from '../../../shared/PageArrival'
 import { AgentDocumentsLink } from './AgentDocumentsLink'
 import { ChannelFileTile, fileOrigin } from './ChannelFileTile'
 import { ChannelFilesSkeleton, FILES_GRID, FILES_PANE } from './ChannelFilesSkeleton'
 
 const FILE_VIEWS = ['all', 'thread'] as const
-const selections = createChannelVisitMemory<string>()
+const selections = createVisitMemory<string>()
 
 /**
  * A conversation's Files tab: every file sent in it, by people and by agents,
@@ -45,6 +46,7 @@ export const ChannelFilesPanel = ({
   const navigate = useOpenRoute()
   const { key } = useLocation()
   const covered = useOverlayLayerCovered()
+  const visible = usePageContentVisible()
   const [focusId, setFocusId] = useState<string>()
   useLayoutEffect(() => {
     setFocusId(covered ? undefined : selections.get(key))
@@ -138,7 +140,7 @@ export const ChannelFilesPanel = ({
                       selections.remember(key, item.id)
                       viewer.openAttachment(item)
                     }}
-                    restoreFocus={focusId === file.id}
+                    restoreFocus={visible && focusId === file.id}
                     token={token}
                   />
                 </li>

@@ -1,6 +1,7 @@
 import { Icon } from '../../primitives/icons'
 import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
-import { useCallback } from 'react'
+import { focusOnReturn } from '../../../navigation/visit-memory'
+import { usePageContentVisible } from '../../shared/PageArrival'
 import { useTranslation } from 'react-i18next'
 import type { useMessageSearch } from '../../../facades/messages/hooks'
 import { QueryState } from '../../shared/QueryState'
@@ -27,11 +28,7 @@ export const ChannelSearchPanel = ({
   onSelectResult,
 }: ChannelSearchPanelProps) => {
   const { t } = useTranslation(['channels', 'search', 'common'])
-  const returnToHit = useCallback((node: HTMLButtonElement | null) => {
-    if (!node) return
-    node.focus({ preventScroll: true })
-    node.scrollIntoView({ block: 'nearest' })
-  }, [])
+  const visible = usePageContentVisible()
   return (
     <div className="border-b border-[color:var(--sep)] px-4 py-2">
       <div className="flex min-w-0 items-center gap-2">
@@ -74,7 +71,7 @@ export const ChannelSearchPanel = ({
               <button
                 disabled={locating}
                 key={result.id}
-                ref={result.id === returnId ? returnToHit : undefined}
+                ref={visible && result.id === returnId ? focusOnReturn : undefined}
                 className="flex w-full flex-col gap-0.5 rounded-lg px-2 py-2 text-left hover:bg-[color:var(--overlay-weak)] focus:bg-[color:var(--overlay-weak)]"
                 onClick={() => void onSelectResult(result.id)}
                 type="button"

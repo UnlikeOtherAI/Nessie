@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
-import { createChannelVisitMemory } from '../channel-visit'
+import { createVisitMemory } from '../../../../navigation/visit-memory'
 import type { ChannelRecord } from '../../../../lib/api-client'
 import { useLocateThreadMessage } from '../../../../facades/threads/hooks'
 import { notifyMutationError } from '../../../../providers/ToastProvider'
@@ -14,7 +14,7 @@ import { useMessageSearch } from '../../../../facades/messages/hooks'
 
 type SearchReturn = { channelId: string; query: string; messageId: string }
 
-const searches = createChannelVisitMemory<SearchReturn>()
+const searches = createVisitMemory<SearchReturn>()
 
 /** Channel search controls share the feed's paginated message jump. */
 export const useChannelMessageSearch = (

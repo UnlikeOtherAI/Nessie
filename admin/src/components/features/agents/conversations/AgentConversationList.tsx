@@ -3,9 +3,10 @@ import {
 } from '../../../../lib/interface/catalogue.generated'
 import { ScreenSlots } from '../../../shared/interface/ScreenSlots'
 import { RowTitle, RowPreview } from '../../../shared/interface/RowParts'
-import { useOpenRoute } from '../../../../navigation/useOpenRoute'
+import { focusOnReturn } from '../../../../navigation/visit-memory'
+import { useConversationListVisit } from './useConversationListVisit'
 import { useSectionFeatures } from '../../../../providers/useSectionFeatures'
-import { useState, type ComponentPropsWithoutRef } from 'react'
+import type { ComponentPropsWithoutRef } from 'react'
 
 import { useTranslation } from 'react-i18next'
 import type { AgentConversationRecord } from '@nessie/schemas'
@@ -28,7 +29,7 @@ import {
 import { conversationBodyLine, conversationListCadence } from './conversation-status'
 import { useAgentCommunications } from '../../../../facades/agents/communications'
 import {
-  useAgentConversationRows, type ConversationListShape, type WorkFold, type WorkFoldKind,
+  useAgentConversationRows, type ConversationListShape, type WorkFold,
 } from '../../../../facades/agents/conversations/useAgentConversationRows'
 import {
   conversationListLayout, conversationPageSource, fetchOlderConversations,
@@ -58,6 +59,7 @@ export const openListCadence = (conversations: readonly { activeRun: unknown }[]
   conversationListCadence({ conversations, railPollMs: RAIL_POLL_MS, watchingPollMs: WATCHING_POLL_MS })
 
 type AgentConversationListProps = {
+  activity?: boolean
   agentId: string | undefined
   /**
    * The conversation on screen. Its row is `aria-current` and takes the
@@ -111,10 +113,11 @@ type AgentConversationListProps = {
 }
 
 const ConversationRowButton = ({
-  action, menuLabel, onPointerDown, ...button
+  action, menuLabel, onPointerDown, restoreFocus, ...button
 }: ComponentPropsWithoutRef<'button'> & {
   action: Parameters<typeof useContextAction>[1]
   menuLabel: string
+  restoreFocus?: boolean
 }) => {
   const context = useContextAction(menuLabel, action)
   return (
@@ -122,6 +125,7 @@ const ConversationRowButton = ({
       <button
         {...button}
         {...context.gestures}
+        ref={restoreFocus ? focusOnReturn : undefined}
         onPointerDown={(event) => {
           context.gestures?.onPointerDown?.(event)
           onPointerDown?.(event)
@@ -157,6 +161,7 @@ const ConversationRowButton = ({
  */
 export const AgentConversationList = ({
   activeChannelId = null,
+  activity = false,
   activeThreadId = null,
   agentId,
   flash = null,
@@ -173,7 +178,7 @@ export const AgentConversationList = ({
   const { t } = useTranslation('agentConversations')
   const { t: inbox } = useTranslation('inbox')
   const bulkRead = useBulkRead()
-  const navigate = useOpenRoute()
+  const { foldOpen, setFoldOpen, focusId, openConversation } = useConversationListVisit(agentId, activity)
   const prewarm = usePrewarm()
   const {
     conversations,
@@ -184,7 +189,6 @@ export const AgentConversationList = ({
   } = useAgentConversationRows({
     activeThreadId, agentId, hideEmptyRooms, pageSize, refetchInterval, roomId, search, ...(shape ? { shape } : {}),
   })
-  const [foldOpen, setFoldOpen] = useState<Partial<Record<WorkFoldKind, boolean>>>({})
   const ticketsOnly = shape?.kind === 'tickets'
 
   // Exchanges with other agents are conversations too; one project's ticket work is not.
@@ -266,7 +270,7 @@ export const AgentConversationList = ({
     const to = conversationPath(conversation)
     const key = blink === null ? conversation.id : `${conversation.id}:${blink}`
     const open = () => {
-      void navigate(to)
+      openConversation(conversation.id, to)
       onSelect?.(conversation)
     }
     const menuLabel = conversationDisplayTitle(conversation)
@@ -339,6 +343,7 @@ export const AgentConversationList = ({
             blink === null ? '' : 'admin-attention-pulse',
           ].filter(Boolean).join(' ')}
           data-testid={ROW_TEST_IDS[presentation]}
+          restoreFocus={focusId === conversation.id}
           menuLabel={menuLabel}
           onClick={open}
           {...prewarmRowHandlers(prewarm, to)}

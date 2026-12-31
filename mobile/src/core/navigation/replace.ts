@@ -18,7 +18,9 @@ export const keepsDetailOrigin = (current: string, target: string): boolean => {
       || (NATIVE_ROOM_RE.test(to) && new URLSearchParams(queryOf(target)).get('tab') === 'files')
   }
   if (!NATIVE_ROOM_RE.test(to)) return false
-  if (page === 'agentTodo') return true
+  // Activity can reopen the chat directly underneath the agent. Leave the
+  // page (including its expanded review groups) on the stack for Back.
+  if (page === 'agentTodo' || page === 'agent') return true
   if (NATIVE_ROOM_RE.test(from)) {
     const tab = new URLSearchParams(queryOf(current)).get('tab')
     // A linked thread may be the very conversation holding an in-place To-dos tab.

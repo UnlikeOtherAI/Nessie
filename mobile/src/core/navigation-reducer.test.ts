@@ -277,6 +277,7 @@ test('Back from an item returns to its channel list or details on phones and tab
       [thread + '/info', thread + '?tab=files'], [thread + '/info', thread + '/tools/browser'],
       [room(1) + '/info', room(1) + '/tools/conversations'],
       [thread + '?tab=to-dos', thread],
+      [thread + '?tab=files&files-view=thread', hit],
       [thread, thread + '?tab=messages'], [thread + '?tab=messages', thread],
       [thread + '?tab=to-dos', room(4) + '/threads/' + id(5) + '?tab=messages'],
       ['/admin/agents/' + id(4) + '/todos/' + id(5) + '?tab=todos', thread],
@@ -286,5 +287,10 @@ test('Back from an item returns to its channel list or details on phones and tab
       assert.equal(topOf(open)?.address, to)
       assert.equal(topOf(after(open, BACK))?.address, from)
     }
+    const activity = '/admin/agents/' + id(4) + '?tab=activity'
+    const review = after(start(layout), push(thread), push(activity), push(thread))
+    assert.equal(topOf(review)?.address, thread)
+    assert.equal(topOf(after(review, BACK))?.address, activity)
+    assert.equal(topOf(after(review, BACK, BACK))?.address, thread)
   }
 })

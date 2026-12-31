@@ -123,7 +123,7 @@ export const AgentActivityTab = ({ agent }: { agent: AgentRecord }) => {
   return (
     <PageBody>
       <Section title={t('activity.conversations')}>
-        <AgentConversationList agentId={agent.id} />
+        <AgentConversationList activity agentId={agent.id} key={agent.id} />
       </Section>
       <Section title={t('activity.failedRuns')}>
         <AgentRunFailuresPanel agentId={agent.id} />

@@ -1,5 +1,5 @@
 import { hashKey, useQueryClient, type Query, type QueryClient } from '@tanstack/react-query'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Skeleton } from '../primitives/Skeleton'
 
 /**
@@ -194,6 +194,11 @@ const ArrivalPlaceholder = ({ since }: { since: number }) => {
   )
 }
 
+const ContentVisible = createContext(true)
+
+/** A mounted row cannot take focus until every enclosing page has revealed its body. */
+export const usePageContentVisible = () => useContext(ContentVisible)
+
 /**
  * The body of a screen, held until its first reads arrive (see
  * {@link useFirstReadsArrival}). The content keeps its layout while hidden, so
@@ -208,6 +213,7 @@ export const PageArrival = ({ children, pending = false }: { children: ReactNode
   const [continuedSince, setContinuedSince] = useState<number | null>(null)
   const [delayedSince, setDelayedSince] = useState<number | null>(null)
   const holding = phase === 'holding'
+  const visible = usePageContentVisible() && (phase === 'shown' || phase === 'revealed')
   const since = continuedSince ?? delayedSince
 
   useLayoutEffect(() => {
@@ -229,7 +235,9 @@ export const PageArrival = ({ children, pending = false }: { children: ReactNode
       data-continues={continuedSince === null ? undefined : 'true'}
     >
       {holding && since !== null ? <ArrivalPlaceholder since={since} /> : null}
-      <div className="page-arrival-content">{children}</div>
+      <ContentVisible.Provider value={visible}>
+        <div className="page-arrival-content">{children}</div>
+      </ContentVisible.Provider>
     </div>
   )
 }
