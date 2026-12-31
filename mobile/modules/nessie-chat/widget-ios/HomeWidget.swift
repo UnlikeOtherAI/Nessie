@@ -30,8 +30,10 @@ struct HomeWidgetChoice: AppEntity {
   static let typeDisplayRepresentation: TypeDisplayRepresentation = "widget.parameter"
   static let defaultQuery = HomeWidgetChoices()
 
+  // One name a line: Apple's App Intents extractor stops the build at `let name, team`.
   let id: String
-  let name, team: String
+  let name: String
+  let team: String
 
   var displayRepresentation: DisplayRepresentation {
     DisplayRepresentation(title: "\(name)", subtitle: "\(team)")
