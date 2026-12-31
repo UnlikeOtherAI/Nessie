@@ -13,6 +13,7 @@ import {
 } from '@nessie/agent-mail'
 
 import { ConnectedMailError, type ConnectedMailDeps } from './connected-mail-core.js'
+import { withdrawUnknownDelivery } from './mail-delivery-alerts.js'
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
 import { mailboxDialOptions, type MailboxConnectionRow } from './mailbox-connection-endpoints.js'
 import { mailboxConnectionTestFailure } from './mailbox-connections.js'
@@ -146,13 +147,20 @@ export const attemptMailboxSend = async (
   const sentAt = acceptance?.observedAt ?? new Date()
   try {
     const markSent = async (db: Prisma.TransactionClient) => {
-      // A stale sweep may have made an in-flight provider call terminally unknown.
-      const settled = await db.mailboxSendAction.updateMany({
-        where: { id: action.id, state: 'dispatching', claimedAt },
-        data: { state: 'sent', sentAt, claimedAt: null, ...ERASED_HELD_MESSAGE,
-          followUpAt: nextMailboxFollowUp(sentAt, sentAt), sentCopyCiphertext: copyForSentFolder(send, email, deps) },
+      const data = { state: 'sent', sentAt, claimedAt: null, ...ERASED_HELD_MESSAGE,
+        followUpAt: nextMailboxFollowUp(sentAt, sentAt), sentCopyCiphertext: copyForSentFolder(send, email, deps),
+      } as const
+      const own = await db.mailboxSendAction.updateMany({
+        where: { id: action.id, state: 'dispatching', claimedAt }, data,
       })
-      if (settled.count !== 1) throw new Error('mailbox send claim was terminalized')
+      if (own.count === 1) return
+      // A slow server may say yes after the sweep has called this attempt unknown. Nothing is sent again after
+      // that, so the unknown is this attempt's own, and the answer replaces it.
+      const late = await db.mailboxSendAction.updateMany({
+        where: { id: action.id, state: 'delivery_unknown' }, data,
+      })
+      if (late.count !== 1) throw new Error('mailbox send claim was terminalized')
+      await withdrawUnknownDelivery(db, action, claimedAt)
     }
     const retain = send.retainAcceptance
     if (retain) {
@@ -162,7 +170,7 @@ export const attemptMailboxSend = async (
         await markSent(tx)
         await retain(tx, { actionId: action.id, messageId: action.messageId, ...observation })
       })
-    } else await markSent(prisma)
+    } else await prisma.$transaction(markSent)
   } catch {
     return unknown()
   }

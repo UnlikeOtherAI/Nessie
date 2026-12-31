@@ -88,6 +88,22 @@ dbTest('an attempt that lost its claim changes nothing and tells nobody', async 
   })
 })
 
+dbTest('an email its server took after the claim was given up is a sent one', async () => {
+  await withMailbox(false, async (context) => {
+    const email = await hold(context)
+    // Many recipients or large files: the server says yes after the sweep has called it unknown.
+    const slow = async () => {
+      await resolveStaleMailboxSendDispatches(context.prisma, { now: () => later(email.due, 180) })
+      assert.deepEqual([(await email.read()).state, await email.bell()], ['unknown', ['unknown']])
+    }
+    const outcome = await dispatchHeldMailboxSend(context.prisma, email.actionId,
+      { encryptionSecret: SECRET, now: () => email.due, sendMailbox: slow })
+    assert.deepEqual([outcome?.status, (await email.read()).state, await email.bell()], ['sent', 'sent', []])
+    const row = await context.prisma.mailboxSendAction.findUniqueOrThrow({ where: { id: email.actionId } })
+    assert.ok(row.followUpAt && row.sentCopyCiphertext, 'its copy and its return are followed up as for any other')
+  })
+})
+
 dbTest('an email is not given up without its sender being told', async () => {
   await withMailbox(false, async (context) => {
     const email = await hold(context)

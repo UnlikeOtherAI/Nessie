@@ -36,6 +36,20 @@ export const onlyRecipientOf = (
   return all.length === 1 ? all[0]! : null
 }
 
+const newsKey = (actionId: string, item: Pick<MailDeliveryNews, 'outcome' | 'recipient'>, attemptAt: Date): string =>
+  mailDeliveryAlertKey(actionId, item.outcome === 'bounced'
+    ? item.recipient ?? 'bounced' : `${item.outcome}:${attemptAt.toISOString()}`)
+
+/** The server's answer came after its sender was told that nobody knows: what is known now replaces that. */
+export const withdrawUnknownDelivery = async (
+  db: Db, action: Pick<MailDeliveryAction, 'id' | 'organizationId' | 'ownerUserId'>, attemptAt: Date,
+): Promise<void> => {
+  await db.userAlert.deleteMany({ where: {
+    organizationId: action.organizationId, userId: action.ownerUserId, kind: 'mail_delivery',
+    eventKey: newsKey(action.id, { outcome: 'unknown', recipient: null }, attemptAt),
+  } })
+}
+
 export const ringMailDelivery = async (
   db: Db,
   action: MailDeliveryAction,
@@ -61,8 +75,7 @@ export const ringMailDelivery = async (
       ...(source === 'mailbox' ? { mailboxConnectionId: action.connectionId } : { commsConnectionId: action.connectionId }),
       // A reply to a customer opens their conversation rather than the mailbox.
       ...(customerMail ? { commsConversationId: customerMail.conversationId } : {}),
-      eventKey: mailDeliveryAlertKey(action.id, item.outcome === 'bounced'
-        ? item.recipient ?? 'bounced' : `${item.outcome}:${attemptAt.toISOString()}`),
+      eventKey: newsKey(action.id, item, attemptAt),
       metadata: {
         ...item, source, accountId: action.connectionId, account: address.slice(0, 320),
       } satisfies MailDeliveryAlertMetadata,

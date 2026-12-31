@@ -68,7 +68,9 @@ asked again for the same two minutes (`draft-send-settlement.ts`).
 
 Only the attempt that holds the claim settles an email, and the sender's notice
 is written in the same transaction. A worker that lost its claim changes
-nothing and tells nobody.
+nothing and tells nobody, with one exception: a slow server may accept an email
+after its claim was given up as `unknown`. That email becomes `sent`, is
+followed up like any other, and the bell row about it is taken back.
 
 ## Afterwards
 
@@ -81,11 +83,13 @@ claim, so one worker takes each email. Returned mail is read before copies are
 filed, so a copy the server will not take never hides a bounce.
 
 - **The copy in Sent.** The sealed MIME waits in `sent_copy_ciphertext`. The
-  first look searches Sent for the `Message-ID`: a provider that files its own
-  copy keeps that one, otherwise Nessie appends the exact message with `\Seen`,
-  and its Bcc line, which only the sender's copy has. A host known to file by
-  itself gets time to do so. The sealed copy is erased once it is filed, or
-  after 24 hours.
+  first look searches Sent for the `Message-ID` and keeps a copy that is already
+  there. Otherwise Nessie appends the exact message with `\Seen`, and its Bcc
+  line, which only the sender's copy has. The sealed copy is erased once it is
+  filed, or after 24 hours. Gmail's and Microsoft's own servers file what is sent
+  through them, so Nessie adds nothing there. It does not search first either:
+  such a server may give its copy another `Message-ID`, and a second copy would
+  appear beside it.
 - **A returned email.** The Inbox and Junk are read without marking anything as
   seen. A notice counts only when it is an RFC 3464 report whose returned
   headers carry the email's own `Message-ID` and whose recipient action is
