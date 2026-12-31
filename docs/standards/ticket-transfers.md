@@ -57,8 +57,9 @@ If one-shot retirement hits the reversal guard (`saved.step >= current step`), `
 records `ownerCheckAt` on `intent.archiveRetirement` before refusing, so session checks and
 digests stop re-prompting `dev_thread_organize`, `dev_thread_read({ references: true })`
 surfaces `retirementOwnerCheck: true`, and `Review` tickets can back off to 12-hour checks
-until the owner updates or settles the thread in T3 Code (advancing past the saved step clears
-`ownerCheckAt`, and completing settlement removes `archiveRetirement`).
+until a human reply wakes the ticket or a later settle check observes that the owner updated or
+settled the thread in T3 Code (advancing past the saved step clears `ownerCheckAt`, completing
+settlement removes `archiveRetirement`, and a link observed `working`/`waiting` stays hourly).
 
 When scanning sibling Computers for matching T3 projects (`dev_thread_read({ imports: true })`,
 `dev_machines`, `dev_t3_readiness`, placement, and transfer proof), `DevT3Client` pre-filters

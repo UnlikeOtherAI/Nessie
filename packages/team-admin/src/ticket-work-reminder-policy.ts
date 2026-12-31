@@ -111,15 +111,19 @@ const feedbackOutboxPresentSql = Prisma.sql`
   (d.feedback_state ? 'outbox' AND d.feedback_state->'outbox' <> 'null'::jsonb)`
 
 // A failed check is already notified when the same head, check key, and non-empty
-// check run id were recorded as failed in `notified` with no pending outbox.
+// check run id were recorded as failed (not a pending rerun) in `notified` with no
+// pending outbox. Wrapped in COALESCE so SQL NULLs never fail open under NOT (...).
 const alreadyNotifiedFailedCheckSql = Prisma.sql`
-  NOT (${feedbackOutboxPresentSql})
-  AND COALESCE(d.feedback_state#>>'{snapshot,head}', '') <> ''
-  AND d.feedback_state#>>'{notified,head}' = d.feedback_state#>>'{snapshot,head}'
-  AND jsonb_typeof(d.feedback_state->'notified'->'checks') = 'object'
-  AND COALESCE(chk.value->>'id', '') <> ''
-  AND d.feedback_state->'notified'->'checks'->(chk.key)->>'state' = 'failed'
-  AND d.feedback_state->'notified'->'checks'->(chk.key)->>'id' = chk.value->>'id'`
+  COALESCE((
+    NOT (${feedbackOutboxPresentSql})
+    AND COALESCE(d.feedback_state#>>'{snapshot,head}', '') <> ''
+    AND d.feedback_state#>>'{notified,head}' = d.feedback_state#>>'{snapshot,head}'
+    AND jsonb_typeof(d.feedback_state->'notified'->'checks') = 'object'
+    AND COALESCE(chk.value->>'id', '') <> ''
+    AND d.feedback_state->'notified'->'checks'->(chk.key)->>'state' = 'failed'
+    AND d.feedback_state->'notified'->'checks'->(chk.key)->>'id' = chk.value->>'id'
+    AND d.feedback_state->'notified'->'checks'->(chk.key)->>'rerun' IS DISTINCT FROM 'true'
+  ), false)`
 
 const openUnitPrChecksSql = Prisma.sql`
   wu.id IS NOT NULL

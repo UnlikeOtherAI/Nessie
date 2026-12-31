@@ -46,7 +46,7 @@ async function restore(db: PrismaClient, id: string, reserved: Attempt, previous
   const saved = JSON.stringify(previous ? { archiveRetirement: previous } : {})
   await db.$executeRaw`UPDATE dev_ticket_writers
     SET intent = (intent - 'archiveRetirement') || ${saved}::jsonb
-    WHERE id = ${id}::uuid AND intent->'archiveRetirement' = ${JSON.stringify(reserved)}::jsonb`
+    WHERE id = ${id}::uuid AND intent->'archiveRetirement'->>'id' = ${reserved.id}`
 }
 
 // After every committed reservation, only the caller that obtained it can
