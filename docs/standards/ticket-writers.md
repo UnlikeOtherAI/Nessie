@@ -126,7 +126,7 @@ For a transfer, [check and settle the earlier Computer](ticket-transfers.md) aft
 ## Coordinated specialist turns
 
 - UI/backend: CTO starts idle reserved writer w/ coordination option; assigned run owns it. UI: saved Fable specialist supplies 1 full HTML mockup; separate dev in T3 thread. Backend: starts w/ architect. CTO approves design/arch questions/tester cases in ticket work conversation; only approved items queue in order; results return via specialist assignment (original disclosure rules).
-- `dev_thread_coordinate`: queue/results. Separate classifier reviews new T3 user-input requests (DB claim prevents duplicate; 1 delayed retry then escalate to person). High-confidence engineering verdict only allows `question`/`decide`; else `escalate` to owner (both require reading question in current run + rechecking pending request/turn/content digest). Approvals/secrets/spending/scope go straight to person.
+- `dev_thread_coordinate`: queue/results (`status` surfaces `agentCanDecide`, `approvalStatus`, and `privateCardDelivered` including closed/expired cards with an `approvalId`, while withholding question text, `requestId`, and `questionDigest`). Separate classifier reviews new T3 user-input requests (DB claim prevents duplicate; 1 delayed retry then escalate to person; preserves a verified `questionDigest` when `readQuestion` succeeds and the classifier fails on retry). High-confidence engineering verdict only allows `question`/`decide`; else `escalate` to owner (both require reading question in current run + rechecking pending request/turn/content digest). Approvals/secrets/spending/scope go straight to person.
 - Ticket activity shows request status (omits question tool activity). Launches/sends need sources shareable w/ project audience + outbound-check evidence. Declare `sourceDelegationId` in `sourceDelegationIds` (`[]` if none); Nessie verifies CTO read each + current grants through derived results pre-release/delivery. Restart keeps reservation. Fable reserved for design (excluded from T3/native writer pick). Sweep reconciles claimed turn pre-next (stopped stays stopped); retire releases after T3 archive+no active run; transport defers post-turn model change (keeps writer+receipt).
 
 ## Workflow work units
@@ -159,7 +159,7 @@ A child's pending approval wakes the ticket agent once, even with no parent requ
 only the parent; commands, titles and secrets stay in T3. Send one private card per writer turn
 to the eligible connection owner using the saved web link or T3's hosted parent link. Both
 writer modes work with the personal feed off; acknowledging executes nothing. Only the owner's
-message-linked alert proves delivery (`privateCardDelivered` in `dev_thread_coordinate` status).
+message-linked alert proves delivery (`privateCardDelivered` and `approvalStatus` in `dev_thread_coordinate` status).
 
 Close cards on completion or supersession, including coordinated turns; keep them open on
 inconclusive scans or unstarted follow-ups. Behind a cancelled queue, close and wake once on
