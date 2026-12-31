@@ -39,6 +39,18 @@ class NessieVectorDocument private constructor(
     /** How the page asks to stand in a frame of another shape. */
     internal val ratio: String?,
 ) {
+    /**
+     * Draws it in a part of a picture somebody else puts together. It stands in [rect] as its own
+     * `preserveAspectRatio` asks and is cut to it.
+     */
+    fun drawIn(scope: DrawScope, rect: Rect) = with(scope) {
+        val place = VectorMatrix.fit(box, rect, ratio).toMatrix()
+        withTransform({
+            clipRect(rect.left, rect.top, rect.right, rect.bottom)
+            transform(place)
+        }) { drawVector(items) }
+    }
+
     companion object {
         /** Null when the bytes are not an SVG drawing with a page to draw on. */
         fun read(bytes: ByteArray): NessieVectorDocument? {

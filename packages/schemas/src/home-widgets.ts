@@ -6,9 +6,10 @@ import { homeWidgetSvgProblem } from './home-widget-svg.js'
  * A Home Screen widget a person described (docs/standards/home-widgets.md).
  *
  * The design is a document, not code: an iPhone draws it with
- * `mobile/modules/nessie-chat/ios/HomeWidgets`, whose `HomeWidgetDesign.swift` reads
- * these names. A design is kept in the person's iCloud and lives longer than
- * the app that made it, so an installed app must keep reading what a newer
+ * `mobile/modules/nessie-chat/ios/HomeWidgets` and an Android phone with `homewidgets`
+ * in the module's Android half; both read these names in `HomeWidgetDesign`. A
+ * design is kept in the person's iCloud or on their Android phone and lives longer
+ * than the app that made it, so an installed app must keep reading what a newer
  * server writes: add optional fields and new node types, never rename one.
  *
  * It holds the look and which data to read. It never holds the data.
@@ -329,5 +330,7 @@ export const HomeWidgetDesignBodySchema = z.object({
   hasPicture: z.boolean().default(false),
   timeZone: Zone,
   language: z.string().min(2).max(20),
+  /** What draws it. An app from before Android had widgets names nothing and is an iPhone. */
+  platform: z.enum(['ios', 'android']).default('ios'),
 }).strict()
 export type HomeWidgetDesignBody = z.infer<typeof HomeWidgetDesignBodySchema>

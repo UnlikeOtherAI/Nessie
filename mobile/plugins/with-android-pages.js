@@ -46,9 +46,27 @@ function handleDisplayChanges(manifest) {
   return manifest
 }
 
+// Nessie Family has no widgets of its own (docs/standards/home-widgets.md). The library declares them for both apps.
+const HOME_WIDGETS = {
+  receiver: ['HomeWidgetProvider'], service: ['HomeWidgetJobs'], activity: ['HomeWidgetChooser'],
+}
+function removeHomeWidgets(manifest) {
+  AndroidConfig.Manifest.ensureToolsAvailable(manifest)
+  const application = AndroidConfig.Manifest.getMainApplicationOrThrow(manifest)
+  for (const [kind, names] of Object.entries(HOME_WIDGETS)) {
+    const others = (application[kind] || []).filter(item => !names.some(name => item.$['android:name'].endsWith(name)))
+    application[kind] = [...others, ...names.map(name => ({
+      $: { 'android:name': `works.nessie.chat.${name}`, 'tools:node': 'remove' },
+    }))]
+  }
+  return manifest
+}
+
 module.exports = config => withAndroidManifest(withMemory(withNessieUI(config)), mod => {
   mod.modResults = handleDisplayChanges(mod.modResults)
+  if (config.android?.package === 'works.nessie.family') mod.modResults = removeHomeWidgets(mod.modResults)
   return mod
 })
 module.exports.handleDisplayChanges = handleDisplayChanges
+module.exports.removeHomeWidgets = removeHomeWidgets
 module.exports.setMemory = setMemory

@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Homescreen-Widgets auf iPhone und iPad",
+      "title": "Homescreen-Widgets auf iPhone, iPad und Android",
       "text": [
         "Beschreiben Sie ein Widget in Ihren eigenen Worten, und Nessie zeichnet es mit den Daten Ihres Teams und einem eigens gestalteten Hintergrund, zum Beispiel „mein nächster Termin über einem gemalten Sonnenaufgang“."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "Ein Widget zeigt nur, was Sie in Nessie selbst öffnen können, und kann nichts verändern.",
         "Ihre Widgets folgen Ihnen über iCloud auf Ihre anderen iPhones und iPads. Öffnen Sie Nessie dort einmal im selben Team und legen Sie das Widget dann auf diesen Homescreen.",
-        "iOS entscheidet, wann ein Widget aktualisiert wird. Wenn Sie Nessie eine Woche oder länger nicht öffnen, kann es sein, dass ein Widget erst danach wieder aktualisiert wird."
+        "iOS entscheidet, wann ein Widget aktualisiert wird. Wenn Sie Nessie eine Woche oder länger nicht öffnen, kann es sein, dass ein Widget erst danach wieder aktualisiert wird.",
+        "Öffnen Sie unter Android dieselbe Seite, sichern Sie Ihr Widget und tippen Sie auf <strong>Zum Startbildschirm hinzufügen</strong>. Halten Sie das Widget gedrückt, um die Größe zu ändern oder ein anderes auszuwählen. Die Widgets bleiben auf diesem Android-Gerät und werden gelöscht, wenn Sie sich dort von Nessie abmelden."
       ]
     },
     "navigation": {

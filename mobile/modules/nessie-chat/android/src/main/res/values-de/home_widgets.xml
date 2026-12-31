@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="home_widget_name">Nessie-Widget</string>
+  <string name="home_widget_description">Ein Widget, das du in Nessie beschrieben hast, mit den Daten deines Teams.</string>
+  <string name="home_widget_choose">Widget auswählen</string>
+  <string name="home_widget_open">Zum Aktualisieren Nessie öffnen</string>
+  <string name="home_widget_waiting">Wartet auf eine Verbindung</string>
+  <string name="home_widget_empty_title">Erstelle dein erstes Widget</string>
+  <string name="home_widget_empty_detail">Beschreibe es in Nessie, dann erscheint es hier.</string>
+</resources>

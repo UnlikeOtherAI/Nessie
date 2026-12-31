@@ -58,6 +58,10 @@ export type HomeWidgetDesignerDeps = {
   drawPicture: (scene: string) => Promise<{ ok: true; jpeg: Buffer } | { ok: false; reason: string }>
 }
 
+/** What an Android Home Screen shows differently. It keeps a picture of the widget, not a running view. */
+const ANDROID_NOTE = 'This person has an Android phone. There relative and timer both show whole minutes, hours or days '
+  + 'and are renewed every few minutes; to say exactly when, use time. Links work in every size.'
+
 /**
  * The chat beside a widget (docs/standards/home-widgets.md): the designers'
  * shared loop, with tools that read this person's data and set the design.
@@ -79,6 +83,7 @@ export const streamHomeWidgetDesigner = async (
     { role: 'system', content: `${HOME_WIDGET_DESIGNER_GUIDE}\n\n${homeWidgetDataList(reader.tools)}` },
     { role: 'system', content: [
       `It is ${clock.now.toISOString()} in ${clock.timeZone}. The app is in ${input.language}.`,
+      ...(input.platform === 'android' ? [ANDROID_NOTE] : []),
       design ? `The widget now, to change as the person asks:\n${JSON.stringify(design)}` : 'There is no widget yet.',
       hasPicture ? 'It has a background picture, which a picture layer shows.' : 'It has no background picture yet.',
     ].join('\n') },

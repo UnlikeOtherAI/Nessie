@@ -1,10 +1,14 @@
 package works.nessie.session
 
 import android.content.Context
+import works.nessie.chat.SealedValues
+
+private fun sealed(context: Context, file: String, alias: String, origins: SessionOrigins) =
+    SealedValues(context, file, alias, place = origins.key, failure = ::SessionFailure)
 
 /** One sealed value for each account of one API origin. */
 internal class KeystoreCredentialStore(context: Context, origins: SessionOrigins) : CredentialStore {
-    private val values = SealedValues(context, file = "nessie-session", alias = "works.nessie.session", origins)
+    private val values = sealed(context, "nessie-session", "works.nessie.session", origins)
 
     override fun read(slot: AccountSlot): String? = values.read(slot.key)
 
@@ -25,7 +29,7 @@ internal class KeystoreCredentialStore(context: Context, origins: SessionOrigins
 
 /** The secrets of [SecretKeep], in a file and under a key of their own. No name leads from here to a credential. */
 internal class KeystoreSecretStore(context: Context, origins: SessionOrigins) : SecretStore {
-    private val values = SealedValues(context, file = "nessie-secret-keep", alias = "works.nessie.secret-keep", origins)
+    private val values = sealed(context, "nessie-secret-keep", "works.nessie.secret-keep", origins)
 
     override fun read(name: SecretName): String? = values.read(name.key)
     override fun write(secret: String, name: SecretName) = values.write(secret, name.key)

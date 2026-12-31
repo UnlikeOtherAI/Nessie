@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widgets do ecrã principal no iPhone e no iPad",
+      "title": "Widgets do ecrã principal no iPhone, no iPad e no Android",
       "text": [
         "Descreva um widget por palavras suas e o Nessie desenha-o com os dados da sua equipa e um fundo feito para ele, por exemplo «a minha próxima reunião sobre um nascer do sol pintado»."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "Um widget mostra apenas o que a própria pessoa pode abrir no Nessie e não pode alterar nada.",
         "Os seus widgets acompanham-no nos outros iPhone e iPad através do iCloud. Abra o Nessie nesse dispositivo uma vez na mesma equipa e adicione o widget a esse ecrã principal.",
-        "O iOS decide quando um widget é atualizado. Se não abrir o Nessie durante uma semana ou mais, um widget pode deixar de ser atualizado até o fazer."
+        "O iOS decide quando um widget é atualizado. Se não abrir o Nessie durante uma semana ou mais, um widget pode deixar de ser atualizado até o fazer.",
+        "No Android, abra o mesmo ecrã, guarde o seu widget e prima <strong>Adicionar ao ecrã principal</strong>. Toque sem soltar no widget para mudar o tamanho ou escolher outro dos seus. Os widgets ficam nesse dispositivo Android e são eliminados quando termina aí a sessão no Nessie."
       ]
     },
     "navigation": {

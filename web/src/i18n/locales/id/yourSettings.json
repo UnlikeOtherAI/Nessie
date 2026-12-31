@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widget layar utama di iPhone dan iPad",
+      "title": "Widget layar utama di iPhone, iPad, dan Android",
       "text": [
         "Jelaskan widget dengan kata-kata Anda sendiri, lalu Nessie menggambarnya dengan data tim Anda dan latar belakang yang dibuat khusus, misalnya “rapat saya berikutnya di atas lukisan matahari terbit”."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "Widget hanya menampilkan apa yang bisa Anda buka sendiri di Nessie, dan tidak dapat mengubah apa pun.",
         "Widget Anda ikut ke iPhone dan iPad Anda yang lain melalui iCloud. Buka Nessie di sana satu kali dalam tim yang sama, lalu tambahkan widget ke layar utama itu.",
-        "iOS menentukan kapan widget diperbarui. Jika Anda tidak membuka Nessie selama seminggu atau lebih, widget dapat berhenti diperbarui sampai Anda membukanya."
+        "iOS menentukan kapan widget diperbarui. Jika Anda tidak membuka Nessie selama seminggu atau lebih, widget dapat berhenti diperbarui sampai Anda membukanya.",
+        "Di Android, buka layar yang sama, simpan widget Anda, lalu tekan <strong>Tambahkan ke layar utama</strong>. Sentuh dan tahan widget untuk mengubah ukurannya atau memilih widget Anda yang lain. Widget tetap berada di perangkat Android itu dan dihapus saat Anda keluar dari Nessie di sana."
       ]
     },
     "navigation": {

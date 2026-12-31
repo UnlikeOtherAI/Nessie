@@ -121,7 +121,9 @@ class AndroidPagesModule : Module() {
         }
         // Sign-out only: another team of the same person keeps their unsent words.
         Function("forgetPerson") { userId: String ->
-            PersonStore.forget(requireNotNull(appContext.reactContext), userId)
+            val context = requireNotNull(appContext.reactContext)
+            PersonStore.forget(context, userId)
+            if (HomeWidgetLibrary.isOffered(context)) HomeWidgetLibrary.forget(context, userId)
         }
         View(AndroidPageView::class) {
             Events("onAction")
@@ -289,6 +291,7 @@ class AndroidPageView(context: Context, appContext: AppContext) : ExpoView(conte
                                     palette["sheet"] != "true" && session.uri.path != "/account-menu") {
                                     InstalledReleasePrompt(session)
                                 }
+                                HomeWidgetConnection(session)
                                 val assistant = remember(session) {
                                     AssistantPage(id, words, { session }, { session.emit("assistant", it) })
                                 }

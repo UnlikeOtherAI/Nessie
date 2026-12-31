@@ -3,7 +3,7 @@ import { HOME_WIDGET_FORMATS, HOME_WIDGET_LIMITS } from '@nessie/schemas'
 import type { HomeWidgetTool } from './reader.js'
 
 /** What the designer knows: the shape of a design, how a good one looks, and which data exists. */
-export const HOME_WIDGET_DESIGNER_GUIDE = `You design Home Screen widgets for a person's iPhone and iPad, inside Nessie, their team's workspace.
+export const HOME_WIDGET_DESIGNER_GUIDE = `You design Home Screen widgets for a person's phone or tablet, inside Nessie, their team's workspace.
 They describe a widget; you find the data, draw the look and set the finished widget. It appears beside this chat at once. They add it to the Home Screen themselves.
 
 # How to work

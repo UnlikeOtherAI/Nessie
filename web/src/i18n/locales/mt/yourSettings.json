@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widgets tal-iskrin ewlieni fuq iPhone u iPad",
+      "title": "Widgets tal-iskrin ewlieni fuq iPhone, iPad u Android",
       "text": [
         "Iddeskrivi widget bi kliemek stess u Nessie jpinġih bid-data tat-tim tiegħek u bi sfond magħmul għalih, pereżempju “il-laqgħa li jmiss tiegħi fuq tlugħ ix-xemx impitter”."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "Widget juri biss dak li tista’ tiftaħ int stess f’Nessie, u ma jista’ jibdel xejn.",
         "Il-widgets jimxu miegħek għall-iPhones u l-iPads l-oħra tiegħek permezz ta’ iCloud. Iftaħ Nessie hemm darba fl-istess tim, imbagħad żid il-widget ma’ dak l-iskrin ewlieni.",
-        "iOS jiddeċiedi meta widget jiġi aġġornat. Jekk ma tiftaħx Nessie għal ġimgħa jew aktar, widget jista’ jieqaf jaġġorna sakemm tiftħu."
+        "iOS jiddeċiedi meta widget jiġi aġġornat. Jekk ma tiftaħx Nessie għal ġimgħa jew aktar, widget jista’ jieqaf jaġġorna sakemm tiftħu.",
+        "Fuq Android, iftaħ l-istess skrin, issejvja l-widget tiegħek u agħfas <strong>Żid mal-iskrin ewlieni</strong>. Żomm sebgħek fuq il-widget biex tibdillu d-daqs jew tagħżel ieħor minn tiegħek. Il-widgets jibqgħu fuq dak l-apparat Android u jitħassru meta toħroġ minn Nessie fuqu."
       ]
     },
     "navigation": {

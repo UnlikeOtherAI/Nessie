@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widgetar på hemskärmen på iPhone och iPad",
+      "title": "Widgetar på hemskärmen på iPhone, iPad och Android",
       "text": [
         "Beskriv en widget med dina egna ord så ritar Nessie den med ditt teams data och en bakgrund som görs för den, till exempel ”mitt nästa möte över en målad soluppgång”."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "En widget visar bara det du själv kan öppna i Nessie och kan inte ändra något.",
         "Dina widgetar följer med till dina andra iPhone- och iPad-enheter via iCloud. Öppna Nessie där en gång i samma team och lägg sedan till widgeten på den hemskärmen.",
-        "iOS bestämmer när en widget uppdateras. Om du inte öppnar Nessie på en vecka eller mer kan en widget sluta uppdateras tills du gör det."
+        "iOS bestämmer när en widget uppdateras. Om du inte öppnar Nessie på en vecka eller mer kan en widget sluta uppdateras tills du gör det.",
+        "På Android öppnar du samma skärm, sparar din widget och trycker på <strong>Lägg till på startskärmen</strong>. Håll fingret på widgeten för att ändra storlek eller välja en annan av dina. Widgetarna stannar på den Android-enheten och raderas när du loggar ut från Nessie där."
       ]
     },
     "navigation": {

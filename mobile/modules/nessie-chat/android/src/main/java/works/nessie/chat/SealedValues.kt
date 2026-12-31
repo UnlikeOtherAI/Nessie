@@ -1,4 +1,4 @@
-package works.nessie.session
+package works.nessie.chat
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -18,14 +18,17 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Values of one API origin in one preferences file, encrypted with a key that never leaves the Android
- * Keystore. A backup restored to another phone, or a key the system dropped, leaves values nobody can read:
- * they count as absent and are removed. Any other failure is reported, so a passing fault never looks like
- * an empty store.
+ * Values of one place, such as an API origin, in one preferences file, encrypted with a key that never leaves the
+ * Android Keystore. A backup restored to another phone, or a key the system dropped, leaves values nobody can
+ * read: they count as absent and are removed. Any other failure is reported, so a passing fault never looks like
+ * an empty store: [failure] makes it, from `CREDENTIAL_UNREADABLE` or `CREDENTIAL_NOT_STORED` and its cause.
  */
-internal class SealedValues(context: Context, file: String, private val alias: String, origins: SessionOrigins) {
+class SealedValues(
+    context: Context, file: String, private val alias: String, place: String,
+    private val failure: (code: String, cause: Throwable?) -> Exception,
+) {
     private val saved: SharedPreferences = context.getSharedPreferences(file, Context.MODE_PRIVATE)
-    private val prefix = origins.key + "#"
+    private val prefix = "$place#"
 
     fun read(key: String): String? {
         val sealed = plain(key) ?: return null
@@ -71,7 +74,7 @@ internal class SealedValues(context: Context, file: String, private val alias: S
 
     /** Returns only after the value is on disk. */
     private fun commit(edit: SharedPreferences.Editor) {
-        if (!edit.commit()) throw SessionFailure("CREDENTIAL_NOT_STORED")
+        if (!edit.commit()) throw failure("CREDENTIAL_NOT_STORED", null)
     }
 
     /** The value is bound to its place, so one cannot be moved to stand for another. */
@@ -119,13 +122,13 @@ internal class SealedValues(context: Context, file: String, private val alias: S
     private fun <T> guarded(code: String, work: () -> T): T = try {
         work()
     } catch (error: GeneralSecurityException) {
-        throw SessionFailure(code, error)
+        throw failure(code, error)
     } catch (error: IOException) {
-        throw SessionFailure(code, error)
+        throw failure(code, error)
     } catch (error: java.security.ProviderException) {
-        throw SessionFailure(code, error)
+        throw failure(code, error)
     } catch (error: IllegalArgumentException) {
-        throw SessionFailure(code, error)
+        throw failure(code, error)
     }
 
     private companion object {

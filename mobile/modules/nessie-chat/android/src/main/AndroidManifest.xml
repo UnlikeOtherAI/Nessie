@@ -18,5 +18,26 @@
     <application>
         <service android:name="works.nessie.chat.AgentCallService"
             android:exported="false" android:foregroundServiceType="microphone" />
+        <!-- The widgets people describe. `with-android-pages.js` takes these three out of Nessie Family. -->
+        <receiver android:name="works.nessie.chat.HomeWidgetProvider"
+            android:exported="false" android:label="@string/home_widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/home_widget" />
+        </receiver>
+        <service android:name="works.nessie.chat.HomeWidgetJobs"
+            android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- The launcher opens it, so it is exported. It answers nobody but the owner of a widget's number. -->
+        <activity android:name="works.nessie.chat.HomeWidgetChooser"
+            android:exported="true" android:label="@string/home_widget_name"
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

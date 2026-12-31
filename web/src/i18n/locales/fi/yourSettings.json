@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Koti-valikon widgetit iPhonessa ja iPadissa",
+      "title": "Koti-valikon widgetit iPhonessa, iPadissa ja Androidissa",
       "text": [
         "Kuvaile widgetiä omin sanoin, ja Nessie piirtää sen tiimisi tiedoilla ja sitä varten tehdyllä taustalla, esimerkiksi ”seuraava kokoukseni maalatun auringonnousun päällä”."
       ],
@@ -56,7 +56,8 @@
       "after": [
         "Widget näyttää vain sen, minkä voit itse avata Nessiessä, eikä se voi muuttaa mitään.",
         "Widgetit seuraavat sinua muihin iPhoneihisi ja iPadeihisi iCloudin kautta. Avaa Nessie siellä kerran samassa tiimissä ja lisää widget sitten sen Koti-valikkoon.",
-        "iOS päättää, milloin widget päivittyy. Jos et avaa Nessietä viikkoon tai pidempään, widgetin päivitys voi keskeytyä, kunnes avaat sen."
+        "iOS päättää, milloin widget päivittyy. Jos et avaa Nessietä viikkoon tai pidempään, widgetin päivitys voi keskeytyä, kunnes avaat sen.",
+        "Avaa Androidissa sama näyttö, tallenna widget ja paina <strong>Lisää aloitusnäytölle</strong>. Pidä widgetiä painettuna, kun haluat muuttaa sen kokoa tai valita toisen omistasi. Widgetit pysyvät kyseisessä Android-laitteessa ja poistetaan, kun kirjaudut siinä ulos Nessiestä."
       ]
     },
     "navigation": {
