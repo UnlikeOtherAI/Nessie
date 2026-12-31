@@ -156,7 +156,7 @@ export const createChannelSurfaces = (CHANNELS_ROOT: string): Surface[] => [
     fillsViewport: true,
     identityOf: (match) => `channel:${match[1]}`,
     // A research brief opened from this conversation shows over it.
-    intent: { consume: ['messageId'], state: ['tab', 'research', 'message'] },
+    intent: { consume: ['messageId'], state: ['tab', 'files-view', 'research', 'message'] },
     keyScope: () => 'channel',
     parentOf: (match) => ({
       label: 'Back to conversation',

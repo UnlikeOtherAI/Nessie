@@ -292,7 +292,7 @@
     "title": "Leia vestlusest fail",
     "intro": "Iga vestluses saadetud fail, olgu selle saatnud sina, keegi teine või agent, on tema vahekaardil <strong>Failid</strong>. Ei pea tagasi kerima sõnumi juurde, millega see tuli.",
     "steps": [
-      "Ava vestlus ja vali sõnumite kohal read vahekaartidest <strong>Failid</strong>.",
+      "Ava vestlus ja vali sõnumite kohal read vahekaartidest <strong>Failid</strong>. Nimega vestluses saad valida <strong>Kõik vestlused</strong> või <strong>See vestlus</strong>.",
       "Samanimelisi faile eristavad vestlus, saatja ja kuupäev. Avage fail ja valige <strong>Mine sõnumi juurde</strong>, et näha, kus seda jagati.",
       "Vajuta kaardile, et fail avada. Sealt saad <strong>Laadi alla</strong> või <strong>Salvesta Docsi</strong>. Koopia saab avada igaüks, kellel on sihtkausta lugemisõigus. Pärast salvestamist valige koopia kontrollimiseks <strong>Ava salvestatud koopia</strong>.",
       "Kui vestluses on rohkem faile, kui mahub ühele lehele, liiguvad <strong>Järgmine</strong> ja <strong>Eelmine</strong> kaartide all lehtede vahel. Kui leht ei avane, proovi uuesti või mine tagasi eelmisele lehele."

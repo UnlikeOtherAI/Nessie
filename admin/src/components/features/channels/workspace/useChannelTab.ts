@@ -144,7 +144,7 @@ export const useChannelTab = ({
   // unavailable section degrades to the opening one, as `useTabParam` degrades
   // to its fallback.
   const openingTab: ChannelTab = conversationsTabAvailable && !threadRoute ? 'conversations' : 'messages'
-  const [activeTab, setActiveTab] = useTabParam('tab', CHANNEL_TABS, openingTab)
+  const [activeTab, setActiveTab] = useTabParam('tab', CHANNEL_TABS, openingTab, { clears: ['files-view'] })
   const agentsTabAvailable = isAgentsTabAvailable({
     boundAgentCount: boundAgents.length,
     conversationAgent,

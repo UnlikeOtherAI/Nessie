@@ -140,7 +140,9 @@ struct ConversationChrome<Content: View>: View {
     case "files":
       ChannelDetails(
         api: api, channel: context.channel, section: "files", navigate: navigate,
-        agent: context.agent)
+        agent: context.agent, fileThread: isThread ? context.thread : nil,
+        startInThread: ChatPath.query(path, "files-view") == "thread")
+        .id(path)
     case "to-dos":
       if let agent = context.agent {
         AgentTodosPanel(api: api, agent: agent, privateHome: context.isPrivateHome) { target in

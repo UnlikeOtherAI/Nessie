@@ -68,6 +68,9 @@ export function hasAllowedNativeQuery(path: string, search: string, besideList: 
         if (v !== 'new' && !NATIVE_UUID_RE.test(v)) return false
       } else if (k === 'tab') {
         if (/\/replies\//i.test(path) || !roomTabs.test(v)) return false
+      } else if (k === 'files-view') {
+        if (params.getAll(k).length !== 1 || v !== 'thread' || params.get('tab') !== 'files'
+          || !/\/threads\//i.test(path) || /\/replies\//i.test(path)) return false
       } else if (k === 'repositorySetup') {
         // A trigger's link opens the run sheet over the channel, for one of its agents.
         if (/\/replies\//i.test(path) || !NATIVE_UUID_RE.test(v)) return false

@@ -399,6 +399,8 @@
     "loadFailed": "Das Ticket konnte nicht geladen werden."
   },
   "files": {
+    "allChats": "Alle Chats",
+    "thisChat": "Dieser Chat",
     "emptyPage": "Auf dieser Seite sind keine Dateien sichtbar.",
     "caption": "Dateien aus allen hier für dich sichtbaren Unterhaltungen, neueste zuerst.",
     "captionWithAgent": "Dateien aus allen deinen Unterhaltungen mit {{name}}, neueste zuerst.",

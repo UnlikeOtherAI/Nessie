@@ -399,6 +399,8 @@
     "loadFailed": "Impossible de charger ce ticket."
   },
   "files": {
+    "allChats": "Toutes les discussions",
+    "thisChat": "Cette discussion",
     "emptyPage": "Aucun fichier à afficher sur cette page.",
     "caption": "Fichiers de toutes les conversations auxquelles vous avez accès ici, du plus récent au plus ancien.",
     "captionWithAgent": "Fichiers de toutes vos conversations avec {{name}}, du plus récent au plus ancien.",

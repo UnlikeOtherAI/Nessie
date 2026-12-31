@@ -18,21 +18,29 @@ internal fun ConversationMedia(
     val copy = session.copy
     var input by remember(route, search) { mutableStateOf("") }
     val query = input.trim()
-    // Changing the term cancels a pending message lookup as well as its error.
-    val actions = key(route, search, query) { rememberActions() }
-    var extra by remember(route, query, search, LocalGrantRevision.current) { mutableStateOf(emptyList<JSONObject>()) }
-    var next by remember(route, query, search, LocalGrantRevision.current) { mutableStateOf<String?>(null) }
+    var onlyThisChat by remember(session.route.address) {
+        mutableStateOf(session.uri.getQueryParameter("files-view") == "thread")
+    }
+    val thread = if (!search && route.namedThread && onlyThisChat) route.thread else ""
     val base = route.channelApi + if (search) "/messages/search" else "/files"
-    val result = readPageWithPolicy(base to query, actions.version, clearOnAccessLoss = true) {
+    val path = conversationQuery(base, "query" to query, "threadId" to thread)
+    // Changing the term or file scope also cancels pending lookups and paging.
+    val actions = key(route, path) { rememberActions() }
+    var extra by remember(route, path, LocalGrantRevision.current) { mutableStateOf(emptyList<JSONObject>()) }
+    var next by remember(route, path, LocalGrantRevision.current) { mutableStateOf<String?>(null) }
+    val result = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) {
         if (search && query.isEmpty()) JSONObject()
         else {
             if (search) delay(250)
-            session.page(conversationQuery(base, "query" to query))
+            session.page(path)
         }
     }
     if (search) NessieSearchField(input, { input = it }, placeholder = copy("Search messages"))
     else {
-        NessieText(copy("files.scope"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+        if (route.namedThread) {
+            NessieSegmentedControl(copy("Files"), onlyThisChat, { onlyThisChat = it },
+                listOf(NessieOption(false, copy("files.allChats")), NessieOption(true, copy("files.thisChat"))))
+        } else NessieText(copy("files.scope"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
         if (agent != null) ConversationAgentDocumentsLink(session, agent)
     }
     if (search && query.isEmpty()) return
@@ -75,7 +83,7 @@ internal fun ConversationMedia(
         if (!search && rows.isEmpty()) NessieText(copy("files.emptyPage"))
         NessieLoadMore(if (actions.busy == "more") NessiePagingState.Loading else NessiePagingState.More, {
             actions.submit("more", copy("Try again")) {
-                val page = session.page(conversationQuery(base, "query" to query, "cursor" to cursor))
+                val page = session.page(conversationQuery(path, "cursor" to cursor))
                 extra = extra + page.rows("data")
                 next = conversationNext(page)
             }

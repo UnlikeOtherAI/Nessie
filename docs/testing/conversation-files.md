@@ -12,14 +12,18 @@ access rules are in [file storage](../standards/file-storage.md#saving-a-chat-fi
 - The list includes attachments from every readable conversation in that
   channel and its replies. For an agent DM this includes other conversations
   with the same agent. A file here establishes that it was sent.
+- In a named conversation, **All chats** is the default. **This chat** requests
+  only the current thread. A web link with `?tab=files&files-view=thread`
+  opens the same selection on iOS and Android. A room link with no thread
+  has no such choice.
 - The newest files come first. In the web grid each tile has at least 9.5 rem
   when space allows, with two columns on a 390 px phone. The name takes up to
   two lines. The sender, conversation and message date distinguish duplicates.
   On older responses, use the file date and omit unavailable source details.
 - Open a tile to [preview the file](attachment-viewer.md). **Go to message**
   opens the source conversation, or its reply thread with the message selected.
-  Back should restore the same Files tab, including the page. A page has up
-  to 100 files. Previous remains available after a failed forward read.
+  Back should restore the same Files tab, filter and page. On web the original
+  tile regains focus and scrolls into view. A page has up to 100 files. Previous remains available after a failed forward read.
 - **Save to Docs** makes a copy. Check the destination folder's audience
   before saving. **Open saved copy** uses the address returned by the save.
 - An agent's documents link opens the readable space returned by its documents
@@ -45,6 +49,11 @@ Repeat with the folder grant revoked. The files remain readable if the user
 still belongs to the conversation, and the agent folder link disappears.
 
 Run each from the repository root. None of the browser suites runs in CI.
+
+In the conversation-files fixture, `?scenario=named` mixes two chats with
+115 files each. On page two, choose This chat. The first page should have
+100 matches and the second 15. Switch to All chats to restart on page one.
+Follow the last file on page three to its message and return to its tile.
 
 In the conversation-files fixture, `?scenario=page-error` refuses page two
 twice. Choose Next, Previous, Next, then Retry. Page two should open, with

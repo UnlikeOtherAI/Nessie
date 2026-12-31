@@ -292,7 +292,7 @@
     "title": "Poiščite datoteko iz pogovora",
     "intro": "Vsaka datoteka, poslana v pogovoru – vami, nekom drugim ali agentom –, je na njegovem zavihku <strong>Datoteke</strong>. Ni treba pomikati nazaj do sporočila, s katerim je prišla.",
     "steps": [
-      "Odprite pogovor in izberite <strong>Datoteke</strong> v vrsti zavihkov nad sporočili.",
+      "Odprite pogovor in izberite <strong>Datoteke</strong> v vrsti zavihkov nad sporočili. V pogovoru z imenom izberite <strong>Vsi pogovori</strong> ali <strong>Ta pogovor</strong>.",
       "Datoteke z enakim imenom ločite po pogovoru, pošiljatelju in datumu. Odprite datoteko in izberite <strong>Pojdi na sporočilo</strong>, da vidite, kje je bila deljena.",
       "Pritisnite ploščico, da datoteko odprete. Od tam jo lahko <strong>Prenesete</strong> ali <strong>Shranite v Docs</strong>. Kopijo lahko odpre vsak, ki ima pravico brati ciljno mapo. Po shranjevanju jo preverite z možnostjo <strong>Odpri shranjeno kopijo</strong>.",
       "Če pogovor vsebuje več datotek, kot jih gre na eno stran, <strong>Naprej</strong> in <strong>Nazaj</strong> pod ploščicami premikata med stranmi. Če se stran ne naloži, poskusite znova ali se vrnite na prejšnjo stran."

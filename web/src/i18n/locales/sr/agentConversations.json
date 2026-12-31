@@ -292,7 +292,7 @@
     "title": "Pronađite fajl iz razgovora",
     "intro": "Svaki fajl poslat u razgovoru, bilo od vas, bilo od nekog drugog ili od agenta, nalazi se na kartici <strong>Fajlovi</strong>. Ne morate da se vraćate do poruke uz koju je stigao.",
     "steps": [
-      "Otvorite razgovor i izaberite <strong>Fajlovi</strong> u redu kartica iznad poruka.",
+      "Otvorite razgovor i izaberite <strong>Fajlovi</strong> u redu kartica iznad poruka. U razgovoru sa nazivom izaberite <strong>Svi razgovori</strong> ili <strong>Ovaj razgovor</strong>.",
       "Datoteke sa istim nazivom razlikujte po razgovoru, pošiljaocu i datumu. Otvorite datoteku i izaberite <strong>Idi na poruku</strong> da biste videli gde je podeljena.",
       "Pritisnite pločicu da otvorite fajl. Odatle možete da <strong>Preuzmete</strong> ga ili da ga <strong>Sačuvate u Dokumentima</strong>. Kopiju može da otvori svako ko ima pravo da čita odredišnu fasciklu. Posle čuvanja izaberite <strong>Otvori sačuvanu kopiju</strong> da biste je proverili.",
       "Kada razgovor sadrži više fajlova nego što staje na jednu stranicu, <strong>Sledeća</strong> i <strong>Prethodna</strong> ispod pločica pomeraju između stranica. Ako se stranica ne učita, pokušajte ponovo ili se vratite na prethodnu stranicu."

@@ -126,6 +126,14 @@ test('a query field no screen reads is dropped, as the web ignores it', () => {
   assert.equal(shown('/no-such-page?view=all'), 'missing')
 })
 
+test('a file filter carries only the conversation named in the address', () => {
+  const address = room(1) + '/threads/' + id(2) + '?tab=files&files-view=thread'
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
+    assert.equal(resolveAddress(address, layout)?.address, address)
+    assert.equal(resolveAddress(address, layout)?.missing, false)
+  }
+})
+
 test('a tool opened from a named conversation retains the same conversation', () => {
   for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
     for (const tool of ['browser?take=' + id(5), 'conversations']) {

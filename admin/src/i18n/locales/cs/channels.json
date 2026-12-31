@@ -401,6 +401,8 @@
     "loadFailed": "Tiket se nepodařilo načíst."
   },
   "files": {
+    "allChats": "Všechny chaty",
+    "thisChat": "Tento chat",
     "emptyPage": "Na této stránce nejsou žádné soubory k zobrazení.",
     "caption": "Soubory ze všech konverzací, ke kterým tu máte přístup. Nejnovější jsou nahoře.",
     "captionWithAgent": "Soubory ze všech vašich konverzací s agentem {{name}}. Nejnovější jsou nahoře.",

@@ -292,7 +292,7 @@
     "title": "Finn en fil fra en samtale",
     "intro": "Hver fil som er sendt i en samtale, av deg, av noen andre eller av en agent, ligger under fanen <strong>Filer</strong>. Du må ikke bla tilbake til meldingen den kom med.",
     "steps": [
-      "Åpne samtalen og velg <strong>Filer</strong> i raden med faner over meldingene.",
+      "Åpne samtalen og velg <strong>Filer</strong> i raden med faner over meldingene. I en navngitt samtale kan du velge <strong>Alle samtaler</strong> eller <strong>Denne samtalen</strong>.",
       "Bruk samtalen, avsenderen og datoen til å skille filer med samme navn. Åpne en fil og velg <strong>Gå til melding</strong> for å se hvor den ble delt.",
       "Trykk på en flis for å åpne filen. Derfra kan du <strong>Laste ned</strong> den eller <strong>Lagre i Docs</strong>. Alle med lesetilgang til målmappen kan åpne kopien. Velg <strong>Åpne lagret kopi</strong> etter lagring for å kontrollere den.",
       "Når en samtale har flere filer enn det får plass til på én side, flytter <strong>Neste</strong> og <strong>Forrige</strong> under flisene deg mellom sidene. Hvis en side ikke lastes inn, kan du prøve igjen eller gå tilbake til forrige side."

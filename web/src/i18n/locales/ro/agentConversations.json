@@ -292,7 +292,7 @@
     "title": "Găsiți un fișier dintr-o conversație",
     "intro": "Fiecare fișier trimis într-o conversație, de dumneavoastră, de altcineva sau de un agent, se află pe fila <strong>Fișiere</strong>. Nu trebuie să derulați înapoi până la mesajul cu care a venit.",
     "steps": [
-      "Deschideți conversația și alegeți <strong>Fișiere</strong> din rândul de file de deasupra mesajelor.",
+      "Deschideți conversația și alegeți <strong>Fișiere</strong> din rândul de file de deasupra mesajelor. Într-o conversație cu nume, alegeți <strong>Toate conversațiile</strong> sau <strong>Această conversație</strong>.",
       "Deosebiți fișierele cu același nume după conversație, expeditor și dată. Deschideți un fișier și alegeți <strong>Accesați mesajul</strong> pentru a vedea unde a fost distribuit.",
       "Apăsați o placă ca să deschideți fișierul. De acolo îl puteți <strong>Descărca</strong> sau <strong>Salva în Docs</strong>. Oricine poate citi dosarul de destinație poate deschide copia. După salvare, alegeți <strong>Deschide copia salvată</strong> pentru a o verifica.",
       "Când o conversație are mai multe fișiere decât încap pe o pagină, <strong>Următorul</strong> și <strong>Anterior</strong> de sub plăci trec între pagini. Dacă o pagină nu se încarcă, încearcă din nou sau revino la pagina anterioară."

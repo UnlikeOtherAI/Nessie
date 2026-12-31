@@ -149,6 +149,7 @@ const withMessageSources = async (
 
 type ChannelFilesInput = {
   channelId: string
+  threadId?: string
   cursor: ChannelFileCursor | null
   limit: number
   reader: ChannelFilesReader
@@ -160,8 +161,12 @@ export const listChannelFiles = async (
   prisma: PrismaClient,
   input: ChannelFilesInput,
 ): Promise<{ data: ChannelFileRecord[]; meta: PaginationMeta } | null> => {
-  const threadIds = await listReadableChannelThreadIds(prisma, input.channelId, input.reader)
-  if (!threadIds) return null
+  const readable = await listReadableChannelThreadIds(prisma, input.channelId, input.reader)
+  if (!readable) return null
+  // Intersect before picking candidates. An unknown or inaccessible thread
+  // gives an empty list and can never widen this read to every conversation.
+  const requested = input.threadId?.toLowerCase()
+  const threadIds = requested ? readable.filter(id => id === requested) : readable
 
   const files: ChannelFileRecord[] = []
   let cursor = input.cursor

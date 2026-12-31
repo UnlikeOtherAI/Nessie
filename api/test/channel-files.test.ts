@@ -161,6 +161,29 @@ runDatabaseTest('a conversation lists every thread\'s files newest first, a page
   })
 })
 
+runDatabaseTest('This chat narrows the entitled list before paging, including on later pages', async () => {
+  await withFiles(async (harness) => {
+    const { app, prisma, seed } = harness
+    const chat = await prisma.thread.create({ data: { channelId: seed.channelId, title: 'Review' } })
+    await sendFiles(harness, { filenames: ['older.txt'], minute: 1, threadId: chat.id })
+    await sendFiles(harness, { filenames: ['other.txt'], minute: 2 })
+    await sendFiles(harness, { filenames: ['newer.txt'], minute: 3, threadId: chat.id })
+    await sendFiles(harness, { filenames: ['latest.txt'], minute: 4 })
+    const filter = '?limit=1&threadId=' + chat.id
+    const first = await readPage(app, seed.channelId, filter)
+    assert.deepEqual(first.data.map(file => file.filename), ['newer.txt'])
+    assert.ok(first.meta.nextCursor)
+    const next = await readPage(app, seed.channelId, filter + '&cursor=' + encodeURIComponent(first.meta.nextCursor))
+    assert.deepEqual(next.data.map(file => file.filename), ['older.txt'])
+    assert.equal(next.meta.hasMore, false)
+    const missing = await readPage(app, seed.channelId, '?threadId=' + randomUUID())
+    assert.deepEqual(missing.data, [])
+    assert.equal(missing.meta.hasMore, false)
+    const invalid = await app.inject({ method: 'GET', url: `/api/v1/messaging/channels/${seed.channelId}/files?threadId=bad` })
+    assert.equal(invalid.statusCode, 400)
+  })
+})
+
 runDatabaseTest('a conversation with no files answers an empty page', async () => {
   await withFiles(async ({ app, seed }) => {
     const page = await readPage(app, seed.channelId)
@@ -241,7 +264,7 @@ runDatabaseTest('a file the download route refuses is not listed, and the page i
     const withheld = own.data.filter((file) => file.filename.startsWith('private-'))
 
     actAs(actorContextFor(seed, seed.otherUserId))
-    const first = await readPage(app, seed.channelId, '?limit=2')
+    const first = await readPage(app, seed.channelId, '?limit=2&threadId=' + seed.threadId)
     assert.deepEqual(first.data.map((file) => file.filename), ['new.txt', 'old-two.txt'])
     assert.ok(first.meta.nextCursor)
     const rest = await readPage(app, seed.channelId, `?limit=2&cursor=${encodeURIComponent(first.meta.nextCursor)}`)

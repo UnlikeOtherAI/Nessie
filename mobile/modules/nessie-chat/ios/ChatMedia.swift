@@ -253,6 +253,10 @@ struct ChannelDetails: View {
   let navigate: (String) -> Void
   /// The one agent this conversation is with, when there is one.
   var agent: ChatValue?
+  var fileThread: String?
+  var startInThread = false
+  @State private var onlyThisChat: Bool?
+  @State private var requestID = UUID()
   @State private var rows: [ChatValue] = []
   @State private var query = ""
   @State private var cursor: String?
@@ -264,11 +268,13 @@ struct ChannelDetails: View {
   @State private var failedSelection: ChatValue?
 
   private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+  private var selectedThread: String? { (onlyThisChat ?? startInThread) ? fileThread : nil }
 
   @MainActor private func load(append: Bool = false) async {
     let search = section == "search"
     guard section == "files" || search else { return }
     if !append {
+      paging = .more
       rows = []
       cursor = nil
       loaded = false
@@ -286,19 +292,26 @@ struct ChannelDetails: View {
       paging = .loading
       url.queryItems = [.init(name: "cursor", value: cursor)]
     }
-    defer { if paging == .loading { paging = .more } }
+    if !search, let selectedThread {
+      url.queryItems = (url.queryItems ?? []) + [.init(name: "threadId", value: selectedThread)]
+    }
+    // Load more can still be in flight when the reader changes the filter.
+    let request = UUID()
+    requestID = request
+    defer { if request == requestID && paging == .loading { paging = .more } }
     do {
       if search { try await Task.sleep(nanoseconds: 250_000_000) }
       guard let path = url.string else { return }
       let page = try await api.page(path)
       try Task.checkCancellation()
+      guard request == requestID else { return }
       rows = (append ? rows : []) + page["data"].items
       let next = page["meta"]["nextCursor"].text
       cursor = !search && page["meta"]["hasMore"].yes && !next.isEmpty ? next : nil
       paging = .more
       loaded = true
       problem = nil
-    } catch where !Task.isCancelled {
+    } catch where !Task.isCancelled && request == requestID {
       if chatAccessLost(error) {
         rows = []
         cursor = nil
@@ -350,7 +363,16 @@ struct ChannelDetails: View {
         }
         if section == "files" {
           VStack(alignment: .leading, spacing: 8) {
-            Text(L("files.scope")).font(.subheadline).foregroundStyle(palette.textMuted)
+            if fileThread != nil {
+              NessieSegmentedControl(
+                L("Files"), selection: Binding(
+                  get: { onlyThisChat ?? startInThread }, set: { onlyThisChat = $0 }
+                ), options: [
+                  NessieOption(false, L("files.allChats")), NessieOption(true, L("files.thisChat"))
+                ])
+            } else {
+              Text(L("files.scope")).font(.subheadline).foregroundStyle(palette.textMuted)
+            }
             if let agent { ChatAgentDocumentsLink(api: api, agent: agent, navigate: navigate) }
           }.listRowBackground(palette.surface)
         }
@@ -392,7 +414,7 @@ struct ChannelDetails: View {
     }
     .foregroundStyle(palette.text).tint(palette.link)
     .scrollContentBackground(.hidden).background(palette.surface)
-    .task(id: [api.generation, channel.id, section, term, String(retry)]) { await load() }
+    .task(id: [api.generation, channel.id, section, term, selectedThread ?? "", String(retry)]) { await load() }
     .task(id: selection?.id) { await openSelection() }
   }
 }

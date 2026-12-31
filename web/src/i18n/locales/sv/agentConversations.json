@@ -292,7 +292,7 @@
     "title": "Hitta en fil från en konversation",
     "intro": "Varje fil som skickas i en konversation, av dig, av någon annan eller av en agent, finns på fliken <strong>Filer</strong>. Du behöver inte scrolla tillbaka till meddelandet den kom med.",
     "steps": [
-      "Öppna konversationen och välj <strong>Filer</strong> i raden med flikar ovanför meddelandena.",
+      "Öppna konversationen och välj <strong>Filer</strong> i raden med flikar ovanför meddelandena. I en namngiven konversation kan du växla mellan <strong>Alla chattar</strong> och <strong>Den här chatten</strong>.",
       "Använd konversation, avsändare och datum för att skilja filer med samma namn åt. Öppna en fil och välj <strong>Gå till meddelande</strong> för att se var den delades.",
       "Tryck på en bricka för att öppna filen. Därifrån kan du <strong>Ladda ner</strong> den eller <strong>Spara i Dokument</strong>. Alla med läsåtkomst till målmappen kan öppna kopian. Välj <strong>Öppna sparad kopia</strong> när du har sparat för att kontrollera den.",
       "När en konversation har fler filer än som ryms på en sida flyttar <strong>Nästa</strong> och <strong>Föregående</strong> under brickorna mellan sidorna. Om en sida inte läses in kan du försöka igen eller gå tillbaka till föregående sida."

@@ -292,7 +292,7 @@
     "title": "Najděte soubor z konverzace",
     "intro": "Každý soubor odeslaný v konverzaci, ať už vámi, někým jiným nebo agentem, je na jeho kartě <strong>Soubory</strong>. Nemusíte se vracet k zprávě, se kterou přišel.",
     "steps": [
-      "Otevřete konverzaci a zvolte <strong>Soubory</strong> v řadě karet nad zprávami.",
+      "Otevřete konverzaci a zvolte <strong>Soubory</strong> v řadě karet nad zprávami. V pojmenované konverzaci můžete přepínat mezi možnostmi <strong>Všechny chaty</strong> a <strong>Tento chat</strong>.",
       "Soubory se stejným názvem rozlišíte podle konverzace, odesílatele a data. Otevřete soubor a zvolte <strong>Přejít na zprávu</strong>. Uvidíte, kde byl odeslán.",
       "Stiskněte dlaždici a soubor se otevře. Odtud můžete <strong>Stáhnout</strong> nebo <strong>Uložit do Dokumentů</strong>. Kopii může otevřít každý, kdo má právo číst cílovou složku. Po uložení ji zkontrolujte volbou <strong>Otevřít uloženou kopii</strong>.",
       "Když konverzace obsahuje více souborů, než se vejde na jednu stránku, <strong>Další</strong> a <strong>Předchozí</strong> pod dlaždicemi přepínají stránky. Pokud se stránka nenačte, zkuste to znovu nebo se vraťte na předchozí stránku."

@@ -399,6 +399,8 @@
     "loadFailed": "Couldn’t load this ticket."
   },
   "files": {
+    "allChats": "All chats",
+    "thisChat": "This chat",
     "emptyPage": "There are no files to show on this page.",
     "caption": "Files from all conversations you can read here, newest first.",
     "captionWithAgent": "Files from all your conversations with {{name}}, newest first.",

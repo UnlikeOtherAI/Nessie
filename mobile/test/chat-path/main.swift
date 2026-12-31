@@ -9,6 +9,7 @@ let replies = conversation + "/replies/" + message
 for path in [room, conversation, replies, replies + "?message=" + message, conversation + "?messageId=" + message,
              room + "/files", room + "/info", room + "/info?section=webhooks", room + "/info/members",
              room + "/info/members/add", conversation + "/info", conversation + "/info/members",
+             conversation + "?tab=files&files-view=thread",
              conversation + "/tools/browser?take=" + message, conversation + "/tools/conversations",
              room + "/search", room + "/tools/conversations", room + "/tools/browser",
              room + "/tools/browser?session=team", room + "/tools/browser?handoff=" + message,
@@ -19,6 +20,9 @@ for path in [room, conversation, replies, replies + "?message=" + message, conve
 }
 for path in [room + "#review", conversation + "?compose=research",
              replies + "?message=invalid", replies + "?tab=files",
+             room + "?tab=files&files-view=thread", conversation + "?files-view=thread",
+             conversation + "?tab=files&files-view=thread&files-view=thread",
+             conversation + "?tab=files&files-view=other",
              room + "/threads/invalid/tools/browser", conversation + "/tools/other", room + "/threads/invalid", room + "/threads/" + thread + "/unknown", "/channels/new",
              room + "/tools/unknown", room + "/tools/browser?session=other",
              room + "/tools/browser?take=other",

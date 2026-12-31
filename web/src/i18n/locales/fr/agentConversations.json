@@ -292,7 +292,7 @@
     "title": "Retrouver un fichier depuis une conversation",
     "intro": "Chaque fichier envoyé dans une conversation, par vous, par quelqu’un d’autre ou par un agent, figure dans son onglet <strong>Fichiers</strong>. Inutile de remonter jusqu’au message auquel il était joint.",
     "steps": [
-      "Ouvrez la conversation et choisissez <strong>Fichiers</strong> dans la rangée d’onglets au-dessus des messages.",
+      "Ouvrez la conversation et choisissez <strong>Fichiers</strong> dans la rangée d’onglets au-dessus des messages. Dans une discussion qui porte un nom, choisissez <strong>Toutes les discussions</strong> ou <strong>Cette discussion</strong>.",
       "La conversation, l’expéditeur et la date permettent de distinguer les fichiers de même nom. Ouvrez un fichier et choisissez <strong>Aller au message</strong> pour savoir où il a été partagé.",
       "Appuyez sur une vignette pour ouvrir le fichier. Vous pouvez alors choisir <strong>Télécharger</strong> ou <strong>Enregistrer dans Documents</strong>. Toute personne ayant accès en lecture au dossier de destination peut ouvrir la copie. Après l’enregistrement, choisissez <strong>Ouvrir la copie enregistrée</strong> pour la vérifier.",
       "Lorsqu’une conversation contient plus de fichiers qu’il n’en tient sur une page, <strong>Suivant</strong> et <strong>Précédent</strong> sous les vignettes permettent de changer de page. Si une page ne se charge pas, réessayez ou revenez à la page précédente."

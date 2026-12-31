@@ -1,6 +1,6 @@
 import { ChannelPanelHost, useChannelPresentation } from '../../../primitives/ChannelPanelHost'
 import { readNativeShellInfo } from '../../../../lib/native-shell'
-import { useState } from 'react'
+import { useLayoutEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChannelFileRecord } from '../../../../facades/channels/files'
 import { useAuthedObjectUrlFromPath } from '../../../../hooks/useAuthedFile'
@@ -28,15 +28,22 @@ export const fileOrigin = (file: ChannelFileRecord, locale: string) => {
 export const ChannelFileTile = ({
   file,
   onOpen,
+  restoreFocus,
   token,
 }: {
   file: ChannelFileRecord
   onOpen: (file: ChannelFileRecord) => void
+  restoreFocus?: boolean
   token: string | null
 }) => {
   const { t, i18n } = useTranslation('common')
   const { context, time } = fileOrigin(file, i18n.language)
   const [tile, seen] = useSeenInViewport<HTMLButtonElement>()
+  useLayoutEffect(() => {
+    if (!restoreFocus || !tile.current) return
+    tile.current.focus({ preventScroll: true })
+    tile.current.scrollIntoView({ block: 'nearest' })
+  }, [restoreFocus, tile])
   // A stored image the browser cannot decode falls back to its glyph.
   const [undrawable, setUndrawable] = useState(false)
   const imagePath = file.kind === 'image' && !undrawable ? attachmentPreviewPath(file) : null

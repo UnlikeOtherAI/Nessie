@@ -19,6 +19,7 @@ internal data class ConversationRoute(
     val root: String,
     val section: String,
     val addPeople: Boolean,
+    val namedThread: Boolean = false,
 ) {
     val roomPath get() = "/channels/${segment(channel)}"
     val channelApi get() = "/api/v1/messaging$roomPath"
@@ -45,7 +46,8 @@ internal data class ConversationRoute(
             val root = if (section == "replies") parts.getOrNull(5).orEmpty() else ""
             if (inThread && (thread.isEmpty() || segment(thread).isEmpty())) return null
             if (section == "replies" && (root.isEmpty() || segment(root).isEmpty())) return null
-            return ConversationRoute(channel, thread, root, section, parts.takeLast(2) == listOf("members", "add"))
+            return ConversationRoute(channel, thread, root, section,
+                addPeople = parts.takeLast(2) == listOf("members", "add"), namedThread = inThread)
         }
     }
 }

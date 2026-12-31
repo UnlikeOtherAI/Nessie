@@ -292,7 +292,7 @@
     "title": "Encontrar um ficheiro de uma conversa",
     "intro": "Todos os ficheiros enviados numa conversa, por si, por outra pessoa ou por um agente, estão no separador <strong>Ficheiros</strong>. Não precisa de voltar atrás até à mensagem com que chegaram.",
     "steps": [
-      "Abra a conversa e escolha <strong>Ficheiros</strong> na linha de separadores acima das mensagens.",
+      "Abra a conversa e escolha <strong>Ficheiros</strong> na linha de separadores acima das mensagens. Numa conversa com nome, pode alternar entre <strong>Todas as conversas</strong> e <strong>Esta conversa</strong>.",
       "Distinga os ficheiros com o mesmo nome pela conversa, pelo remetente e pela data. Abra um ficheiro e escolha <strong>Ir para a mensagem</strong> para ver onde foi partilhado.",
       "Carregue numa miniatura para abrir o ficheiro. A partir daí pode <strong>Transferir</strong> ou <strong>Guardar em Docs</strong>. Qualquer pessoa com acesso de leitura à pasta de destino pode abrir a cópia. Depois de guardar, escolha <strong>Abrir cópia guardada</strong> para a verificar.",
       "Quando uma conversa tem mais ficheiros do que cabem numa página, <strong>Seguinte</strong> e <strong>Anterior</strong> por baixo das miniaturas mudam de página. Se uma página não carregar, tente novamente ou volte à página anterior."

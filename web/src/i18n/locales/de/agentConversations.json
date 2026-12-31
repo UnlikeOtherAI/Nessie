@@ -292,7 +292,7 @@
     "title": "Eine Datei aus einer Unterhaltung finden",
     "intro": "Jede Datei, die in einer Unterhaltung gesendet wurde – von Ihnen, von jemand anderem oder von einem Agenten –, liegt auf dem Tab <strong>Dateien</strong>. Sie müssen nicht zu der Nachricht zurückscrollen, mit der sie kam.",
     "steps": [
-      "Öffnen Sie die Unterhaltung und wählen Sie <strong>Dateien</strong> in der Tab-Leiste über den Nachrichten.",
+      "Öffnen Sie die Unterhaltung und wählen Sie <strong>Dateien</strong> in der Tab-Leiste über den Nachrichten. In einer benannten Unterhaltung können Sie zwischen <strong>Alle Chats</strong> und <strong>Dieser Chat</strong> wechseln.",
       "Gespräch, Absender und Datum helfen Ihnen, gleichnamige Dateien zu unterscheiden. Öffnen Sie eine Datei und wählen Sie <strong>Zur Nachricht</strong>, um zu sehen, wo sie geteilt wurde.",
       "Drücken Sie auf eine Kachel, um die Datei zu öffnen. Dort wählen Sie <strong>Herunterladen</strong> oder <strong>In Dokumente speichern</strong>. Alle mit Lesezugriff auf den Zielordner können die Kopie öffnen. Wählen Sie nach dem Speichern <strong>Gespeicherte Kopie öffnen</strong>, um sie zu prüfen.",
       "Wenn eine Unterhaltung mehr Dateien enthält, als auf eine Seite passen, wechseln Sie mit <strong>Weiter</strong> und <strong>Zurück</strong> unter den Kacheln zwischen den Seiten. Wenn eine Seite nicht lädt, versuchen Sie es erneut oder gehen Sie zur vorherigen Seite zurück."

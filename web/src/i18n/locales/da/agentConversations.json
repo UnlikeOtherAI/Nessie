@@ -292,7 +292,7 @@
     "title": "Find en fil fra en samtale",
     "intro": "Hver fil, der sendes i en samtale, af dig, af andre eller af en agent, findes på fanen <strong>Filer</strong>. Du behøver ikke rulle tilbage til den besked, den fulgte med.",
     "steps": [
-      "Åbn samtalen, og vælg <strong>Filer</strong> i rækken af faner over beskederne.",
+      "Åbn samtalen, og vælg <strong>Filer</strong> i rækken af faner over beskederne. I en navngivet samtale kan du skifte mellem <strong>Alle chats</strong> og <strong>Denne chat</strong>.",
       "Brug samtalen, afsenderen og datoen til at skelne mellem filer med samme navn. Åbn en fil, og vælg <strong>Gå til besked</strong> for at se, hvor den blev delt.",
       "Tryk på en flise for at åbne filen. Derfra kan du <strong>Download</strong> den eller <strong>Gem i Docs</strong>. Alle med læseadgang til destinationsmappen kan åbne kopien. Vælg <strong>Åbn gemt kopi</strong> efter lagring for at kontrollere den.",
       "Når en samtale har flere filer, end der er plads til på én side, flytter <strong>Næste</strong> og <strong>Forrige</strong> under fliserne mellem siderne. Hvis en side ikke indlæses, kan du prøve igen eller gå tilbage til den forrige side."

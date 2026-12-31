@@ -292,7 +292,7 @@
     "title": "Pronađite datoteku iz razgovora",
     "intro": "Svaka datoteka poslana u razgovoru, od vas, od nekog drugog ili od agenta, nalazi se na kartici <strong>Datoteke</strong>. Ne morate da se vraćate do poruke uz koju je stigla.",
     "steps": [
-      "Otvorite razgovor i izaberite <strong>Datoteke</strong> u redu kartica iznad poruka.",
+      "Otvorite razgovor i izaberite <strong>Datoteke</strong> u redu kartica iznad poruka. U razgovoru s nazivom birajte između <strong>Svi razgovori</strong> i <strong>Ovaj razgovor</strong>.",
       "Datoteke istog naziva razlikujte po razgovoru, pošiljaocu i datumu. Otvorite datoteku i odaberite <strong>Idi na poruku</strong> da vidite gdje je podijeljena.",
       "Pritisnite pločicu da otvorite datoteku. Odatle možete <strong>Preuzeti</strong> ili <strong>Sačuvati u Docs</strong>. Kopiju može otvoriti svako ko ima pravo čitanja odredišne mape. Nakon spremanja odaberite <strong>Otvori spremljenu kopiju</strong> da je provjerite.",
       "Kada razgovor sadrži više datoteka nego što stane na jednu stranicu, <strong>Sljedeća</strong> i <strong>Prethodna</strong> ispod pločica pomjeraju se između stranica. Ako se stranica ne učita, pokušajte ponovo ili se vratite na prethodnu stranicu."

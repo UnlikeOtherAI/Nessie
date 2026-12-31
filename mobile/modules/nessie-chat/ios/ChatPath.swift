@@ -411,11 +411,15 @@ enum ChatPath {
     let isReply = parts.count == 6 && parts[2] == "threads" && isUUID(parts[3])
       && parts[4] == "replies" && isUUID(parts[5])
     guard isRoom || isThread || isReply else { return false }
+    let tabs = url.queryItems?.filter { $0.name == "tab" } ?? []
+    let fileViews = url.queryItems?.filter { $0.name == "files-view" } ?? []
+    guard tabs.count <= 1, fileViews.count <= 1 else { return false }
     return hasOnlyQuery(url) { name, value in
       guard let value else { return false }
       if name == "message" || name == "messageId" { return isUUID(value) }
       if name == "research" { return isResearchValue(value) }
       if name == "tab" && !isReply { return validRoomTabs.contains(value) }
+      if name == "files-view" { return isThread && value == "thread" && tabs.first?.value == "files" }
       // A push names the call to answer here; a reply thread has none.
       if name == "incomingCall" || name == "repositorySetup" { return !isReply && isUUID(value) }
       return false

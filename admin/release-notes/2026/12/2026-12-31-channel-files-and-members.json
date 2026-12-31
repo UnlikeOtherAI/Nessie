@@ -3,8 +3,8 @@
   "audience": "system",
   "title": "Find a shared file and the message it came from",
   "changes": [
-    "Open Files in a channel or direct message. The conversation, sender and date help you tell files with the same name apart. Open a file and choose Go to message to see where it was shared.",
-    "When you save a copy to Docs, check who can read it and open the copy from the preview. If you have access to an agent’s documents, you can open its folder from Files.",
+    "In Files, choose All chats or This chat to narrow the list. The conversation, sender and date distinguish files with the same name. Choose Go to message to see where a file was shared.",
+    "Open a saved copy in Docs or go to the agent’s folder from Files. A sharing alert opens the document directly while you have access.",
     "Open Details, then Members to search people, agents and assistants together. You can open an agent’s activity or documents there when you have access. Removing someone asks for confirmation.",
     "If a to-do could run in several channels and has no eligible linked channel, choose one before starting the run."
   ]

@@ -139,6 +139,25 @@ const scenarios = {
     await page.getByTestId('arrived').waitFor()
     assert.equal((await state(page)).location, `/knowledge-base/spaces/${AGENT_SPACE}`)
   },
+  named: async (page, label) => {
+    const next = page.getByRole('button', { name: 'Next page', exact: true })
+    const other = tile(page, 'Q3 delivery report-2.pdf')
+    await other.waitFor()
+    await next.click()
+    await tile(page, 'harbour-at-dawn-109.jpg').waitFor()
+    await page.getByText('This chat', { exact: true }).click()
+    await tile(page, 'harbour-at-dawn-1.jpg').waitFor()
+    assert.equal(await other.count(), 0, label)
+    assert.equal(await tiles(page).count(), 100, label)
+    await next.click()
+    await tile(page, 'whiteboard-sketch-201.png').waitFor()
+    assert.equal(await tiles(page).count(), 15, label)
+    assert.equal(await page.getByText('Research · Scout').count(), 0, label)
+    await page.getByText('All chats', { exact: true }).click()
+    await other.waitFor()
+    await page.getByText('Page 1', { exact: true }).waitFor()
+    assert.equal(await tiles(page).count(), 100, label)
+  },
   paged: async (page, label, viewport) => {
     await tiles(page).first().waitFor()
     assert.equal(await tiles(page).count(), 100, `${label}: the first page is the server's largest`)

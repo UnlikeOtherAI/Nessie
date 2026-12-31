@@ -292,7 +292,7 @@
     "title": "Etsi keskustelusta tiedosto",
     "intro": "Jokainen keskustelussa lähetetty tiedosto, olitpa lähettäjä sinä, joku muu tai agentti, on sen <strong>Tiedostot</strong>-välilehdellä. Sinun ei tarvitse vierittää takaisin viestiin, jonka mukana se tuli.",
     "steps": [
-      "Avaa keskustelu ja valitse viestien yläpuolella olevasta välilehtirivistä <strong>Tiedostot</strong>.",
+      "Avaa keskustelu ja valitse viestien yläpuolella olevasta välilehtirivistä <strong>Tiedostot</strong>. Nimetyssä keskustelussa voit valita <strong>Kaikki keskustelut</strong> tai <strong>Tämä keskustelu</strong>.",
       "Erota samannimiset tiedostot toisistaan keskustelun, lähettäjän ja päivämäärän avulla. Avaa tiedosto ja valitse <strong>Siirry viestiin</strong> nähdäksesi, missä se jaettiin.",
       "Avaa tiedosto painamalla laattaa. Sieltä voit <strong>Lataa</strong> sen tai <strong>Tallenna Docsiin</strong>. Kopion voi avata jokainen, jolla on kohdekansion lukuoikeus. Tarkista kopio tallennuksen jälkeen valitsemalla <strong>Avaa tallennettu kopio</strong>.",
       "Kun keskustelussa on enemmän tiedostoja kuin mahtuu yhdelle sivulle, <strong>Seuraava</strong> ja <strong>Edellinen</strong> laattojen alla liikkuvat sivujen välillä. Jos sivu ei lataudu, yritä uudelleen tai palaa edelliselle sivulle."

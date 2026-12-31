@@ -292,7 +292,7 @@
     "title": "Bir sohbetteki dosyayı bulun",
     "intro": "Bir sohbette gönderilen her dosya — sizin, başka birinin ya da bir ajanın gönderdiği — <strong>Dosyalar</strong> sekmesinde bulunur. Dosyanın geldiği mesaja geri kaydırmanız gerekmez.",
     "steps": [
-      "Sohbeti açın ve mesajların üstündeki sekme satırında <strong>Dosyalar</strong>’ı seçin.",
+      "Sohbeti açın ve mesajların üstündeki sekme satırında <strong>Dosyalar</strong>’ı seçin. Adı olan bir konuşmada <strong>Tüm sohbetler</strong> veya <strong>Bu sohbet</strong> seçeneğini kullanarak listeyi daraltabilirsiniz.",
       "Aynı adlı dosyaları konuşmaya, gönderene ve tarihe göre ayırt edin. Dosyayı açıp <strong>Mesaja git</strong> seçeneğini kullanarak nerede paylaşıldığını görün.",
       "Dosyayı açmak için kutucuğa basın. Buradan <strong>İndir</strong> ya da <strong>Belgelere kaydet</strong> seçeneklerini kullanabilirsiniz. Hedef klasörü okuma izni olan herkes kopyayı açabilir. Kaydettikten sonra kontrol etmek için <strong>Kaydedilen kopyayı aç</strong> seçeneğini kullanın.",
       "Bir sohbet tek sayfaya sığmayacak kadar dosya içeriyorsa, kutucukların altındaki <strong>Sonraki</strong> ve <strong>Önceki</strong> sayfalar arasında geçiş yapar. Bir sayfa yüklenmezse tekrar deneyin veya önceki sayfaya dönün."
