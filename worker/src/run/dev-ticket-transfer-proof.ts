@@ -10,7 +10,7 @@ import { identity, importReference, inactivePage, observedRun, pullLinks,
   type Page } from './dev-ticket-import-proof.js'
 import { canRecordMerge } from './dev-ticket-record-merge.js'
 import { currentWorkspace, endedWriter, launchGrant, readWriter, type TicketWriter } from './dev-ticket-writer.js'
-import { digest, matchingProjects, type TicketWorkspace } from './dev-ticket-workspace.js'
+import { digest, matchingProjects, routeExpectedRepository, type TicketWorkspace } from './dev-ticket-workspace.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 type Db = Prisma.TransactionClient
@@ -139,7 +139,8 @@ async function proveTransfer(db: Db, ctx: BuiltinToolRuntimeContext, deps: Disco
     && r.isolation === 'stock' && sameRepository(r.repository, route.repository))
   if (bases.length !== 1 || !bases[0]) throw transferChanged()
   const pinned = departure?.projectId ?? previous?.projectId
-  const ids = pinned ? [pinned] : (await remote.client.projects()).map(p => p.id)
+  const listed = pinned ? null : await remote.client.projects(routeExpectedRepository(bases[0]))
+  const ids = pinned ? [pinned] : listed!.map(p => p.id)
   const usages = await db.devUsageThread.findMany({ where: { organizationId, teamId, projectId, taskId,
     environmentId: id, role: 'implementer' }, select: { threadId: true } })
   const matches = usages.flatMap(u => ids.filter(p => sessionHistoryKey(writer, remoteEnvironmentId, p, u.threadId)
@@ -148,7 +149,8 @@ async function proveTransfer(db: Db, ctx: BuiltinToolRuntimeContext, deps: Disco
   // the recorded physical binding, never a name or a claim by the caller.
   // The locked recheck receives only addresses proved by this same scan.
   if (!departure && !matches.length) {
-    for (const base of await matchingProjects(bases[0], remote.client, ids)) {
+    const scanIds = pinned ? [pinned] : listed!.filter(p => !p.repositoryMismatch).map(p => p.id)
+    for (const base of await matchingProjects(bases[0], remote.client, scanIds)) {
       const project = base.t3ProjectId
       const visible = previous ? [previous.threadId] : await remote.client.listedThreadIds(project, 'all-roots')
       for (const threadId of visible) {

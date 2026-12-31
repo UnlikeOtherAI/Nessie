@@ -80,18 +80,56 @@ export async function withPublisher(route: TicketWorkspace): Promise<TicketWorks
 }
 
 type ProjectReader = Pick<DevT3Client, 'projectRead'>
+const PROJECT_READ_CONCURRENCY = 4
+
+export async function mapBounded<T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length)
+  let next = 0
+  let failed = false
+  const run = async () => {
+    while (!failed && next < items.length) {
+      const index = next++
+      try {
+        results[index] = await worker(items[index]!)
+      } catch (error) {
+        failed = true
+        throw error
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run))
+  return results
+}
+
+export const routeExpectedRepository = (route: Pick<TicketWorkspace, 'repository'>) => {
+  const [owner, repository] = route.repository.repository.split('/')
+  return owner && repository ? { host: route.repository.host, owner, repository } : undefined
+}
+
+export const routesExpectedRepositories = (routes: readonly Pick<TicketWorkspace, 'repository'>[]) =>
+  routes.flatMap(route => {
+    const expected = routeExpectedRepository(route)
+    return expected ? [expected] : []
+  })
 
 export async function matchingProjects(route: TicketWorkspace, client: ProjectReader, ids: string[]) {
   if (route.isolation !== 'stock') return [route]
   const [owner, name] = route.repository.repository.split('/')
-  const result = []
-  for (const id of ids) {
+  const expected = { host: route.repository.host, owner: owner!, repository: name! }
+  const checked = await mapBounded(ids, PROJECT_READ_CONCURRENCY, async id => {
     try {
-      const project = await client.projectRead(id, { host: route.repository.host, owner: owner!, repository: name! })
-      if (project.id === id && project.repositoryMatches) result.push({ ...route, t3ProjectId: project.id })
-    } catch (error) { if (!(error instanceof DevT3ProjectUnlisted)) throw error }
-  }
-  return result
+      const project = await client.projectRead(id, expected)
+      return project.id === id && project.repositoryMatches ? { ...route, t3ProjectId: project.id } : null
+    } catch (error) {
+      if (error instanceof DevT3ProjectUnlisted) return null
+      throw error
+    }
+  })
+  return checked.filter((item): item is TicketWorkspace => item !== null)
 }
 
 export async function approvedT3Projects(routes: TicketWorkspace[], client: ProjectReader, ids: string[]) {

@@ -1,6 +1,6 @@
 import { currentWriter, readableEndedSession, readWriter, WriterWithdrawn } from './dev-ticket-writer.js'
-import { approvedT3Projects, choiceScope, matchingProjects, offeredModels, providersFor, ticketWorkspaces,
-  type WorkspaceReader } from './dev-ticket-workspace.js'
+import { approvedT3Projects, choiceScope, mapBounded, matchingProjects, offeredModels, providersFor,
+  routesExpectedRepositories, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
 import { devT3ChoiceId, devT3Connection, DevT3Error, linkedDevInterrupt, safeDevT3Field } from '@nessie/mcp-manage'
 import { describeCatalogAllowances, sameAccountScope, subscriptionObserver,
   ticketAccountObserver, type CatalogAllowanceGroup } from './dev-ticket-accounts.js'
@@ -19,23 +19,6 @@ import { devMachineReport } from './dev-machine-report.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 const DEV_MACHINES_PROBE_CONCURRENCY = 4
-
-const mapBounded = async <T, R>(
-  items: readonly T[],
-  limit: number,
-  worker: (item: T) => Promise<R>,
-): Promise<R[]> => {
-  const results = new Array<R>(items.length)
-  let next = 0
-  const run = async () => {
-    while (next < items.length) {
-      const index = next++
-      results[index] = await worker(items[index]!)
-    }
-  }
-  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run))
-  return results
-}
 
 export const runDevMachines = async (context: BuiltinToolRuntimeContext,
   connect = devT3Connection,
@@ -81,7 +64,9 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
             row.organizationId, row.instanceId, null)
           const candidates = routes.filter(route => route.environmentId === row.id && route.machineId === machineId)
           if (candidates.length) item.projects = (await approvedT3Projects(candidates, client,
-            t3ProjectId ? [t3ProjectId] : (await client.projectPreview()).projects.map(project => project.id)))
+            t3ProjectId ? [t3ProjectId]
+              : (await client.projectPreview(routesExpectedRepositories(candidates))).projects
+                .filter(project => !project.repositoryMismatch).map(project => project.id)))
             .map(({ id, title }) => ({ id, title }))
           if (item.projects.length) item.repositoryCheckout = 'matched'
         } catch (error) { if (!(error instanceof DevT3Error)) throw error }
@@ -142,7 +127,8 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           auth.organizationId, auth.env.instanceId, auth.triggerId)
         if (work && routesOnHost.length) {
           const ids = t3ProjectId ? [t3ProjectId] : routesOnHost.some(route => route.isolation === 'stock')
-            ? (await client.projects()).map(project => project.id) : []
+            ? (await client.projects(routesExpectedRepositories(routesOnHost)))
+              .filter(project => !project.repositoryMismatch).map(project => project.id) : []
           const workspaces = (await Promise.all(routesOnHost.map(async route => {
             const matches = await matchingProjects({ ...route, isolation: 'stock' }, client,
               route.isolation === 'stock' ? ids : [route.t3ProjectId])
