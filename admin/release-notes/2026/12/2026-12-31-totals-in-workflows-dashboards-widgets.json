@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Totals work in widgets, dashboards and workflows",
+  "changes": [
+    "The Unread widget shows its count again instead of an error.",
+    "A dashboard or workflow step that adds up numbers is no longer refused as a mistake when you save it."
+  ]
+}

@@ -1,4 +1,6 @@
-import { listExecutorSessionShares, readExecutorSharingPeople } from '@nessie/executor-manage'
+import {
+  listExecutorSessionShares, readExecutorSharingPeople, type PreparedExecutorSharingPeople,
+} from '@nessie/executor-manage'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import { UoaRosterIdentityError } from '@nessie/team-admin'
 import { prepareExecutorAssignmentPeople } from '../services/executor-assignment-people.js'
@@ -9,7 +11,7 @@ type Session = { executorId: string; sessionId: string }
 /** Preserve the email doorway while admitting only a current exact-team UOA recipient. */
 export const prepareExecutorSessionRecipient = async (
   deps: RouteDeps, actor: AuthorizedActionContext, input: Session, email: string,
-) => {
+): Promise<{ change: { email: string } | { userId: string }; prepared: PreparedExecutorSharingPeople | undefined }> => {
   // Verify session ownership before resolving or disclosing any share identities.
   await listExecutorSessionShares(deps.prisma, actor, input)
   if (!actor.actionContext.uoaIdentity) return { change: { email }, prepared: undefined }
