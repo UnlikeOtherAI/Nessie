@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fix @nessie/runtime export import in worker knowledge unit tests",
+  "changes": [
+    "Read the kb_page_read definition from BUILTIN_TOOL_DEFINITIONS instead of non-re-exported KB_PAGE_READ_TOOL_DEFINITION in worker/src/run/pa-tools/knowledge.test.ts so the ESM test module loads cleanly."
+  ]
+}
