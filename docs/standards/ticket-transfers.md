@@ -71,13 +71,17 @@ with bounded concurrency and stay fail-closed when any eligible sibling Computer
 verified; `dev_thread_read({ imports: true })` surfaces scoped `unavailableSources`
 (`{ environmentId, machineId, reason }`, omitting IDs as `null` for `access_unavailable` peers the
 agent cannot access) and names the blocking environment(s) in `notice` without leaking raw upstream
-errors, secrets, or foreign repository metadata. On released PR-carrying writers, recoverable peer
-outages (`offline`, `turned_off`, `owner_paused`, `work_paused`, `computer_unavailable`,
-`t3_unreachable`, `t3_invalid_response`, `scan_failed`) are also snapshot on
-`intent.importScanUnavailable` (and cleared on the next complete scan or settlement) so `Review`
-tickets stay calmly in 12-hour backoff while the peer stays down, then automatically tighten back
-inside 60 minutes once any blocking peer reconnects (`active_connection_epoch` advances) or returns
-online and unpaused.
+errors, secrets, or foreign repository metadata. On released PR-carrying writers,
+recoverable peer outages (`offline`, `turned_off`,
+`owner_paused`, `work_paused`, `computer_unavailable`, `t3_unreachable`,
+`t3_invalid_response`, `scan_failed`) are snapshot from pre-scan executor state on
+`intent.importScanUnavailable` (and cleared on the next complete scan, background
+reconciliation, settlement, or relink) so `Review` tickets stay calmly in 12-hour backoff
+while the peer stays down, then automatically tighten once inside 60 minutes with an explicit
+re-read note (`acknowledgedAt` prevents hourly loops if the wake cannot clear the marker)
+once any blocking peer reconnects (`active_connection_epoch` advances) or returns online and
+unpaused (including expired timed `dev_paused_until` pauses). Restarting T3 Code without a
+Computer reconnect keeps the same `active_connection_epoch` and remains on the 12-hour check.
 
 A session whose latest run was cancelled before starting (`status: 'cancelled'`,
 `startedAt: null`, `activeRunId: null`, unique latest run entry, and no active or queued runs) is

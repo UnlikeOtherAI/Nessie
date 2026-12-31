@@ -6,8 +6,9 @@ type Scope = { organizationId: string; teamId: string }
 
 /** T3 Connect's endpoint must be the one discovered in the pairing owner's signed heartbeat. */
 export async function verifiedDevEnvironmentMachine(db: Prisma.TransactionClient,
-  scope: Scope, instanceId: string, expectedId?: string, now = new Date()) {
-  const map = await verifiedDevEnvironmentMachines(db, scope, [{ instanceId, expectedId }], now)
+  scope: Scope, instanceId: string, expectedId?: string, now = new Date(),
+  options?: { requireLive?: boolean }) {
+  const map = await verifiedDevEnvironmentMachines(db, scope, [{ instanceId, expectedId }], now, options)
   return map.get(instanceId) ?? null
 }
 
@@ -17,6 +18,7 @@ export async function verifiedDevEnvironmentMachines(
   scope: Scope,
   items: ReadonlyArray<{ instanceId: string; expectedId?: string }>,
   now = new Date(),
+  options?: { requireLive?: boolean },
 ): Promise<Map<string, string | null>> {
   const result = new Map<string, string | null>()
   if (!items.length) return result
@@ -40,6 +42,7 @@ export async function verifiedDevEnvironmentMachines(
     for (const item of items) result.set(item.instanceId, null)
     return result
   }
+  const requireLive = options?.requireLive ?? true
   const cutoff = executorHeartbeatCutoff(now)
   const candidates = await db.executor.findMany({
     where: {
@@ -49,9 +52,11 @@ export async function verifiedDevEnvironmentMachines(
       scopeKind: 'private',
       pairingOwnerUserId: { in: ownerIds },
       t3ConnectHost: { not: null },
-      status: { in: ['online', 'draining'] },
-      lastSeenAt: { gte: cutoff },
-      t3ConnectObservedAt: { gte: cutoff },
+      ...(requireLive ? {
+        status: { in: ['online', 'draining'] },
+        lastSeenAt: { gte: cutoff },
+        t3ConnectObservedAt: { gte: cutoff },
+      } : {}),
     },
     select: { id: true, pairingOwnerUserId: true, t3ConnectHost: true },
   })

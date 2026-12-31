@@ -30,7 +30,7 @@ export type Candidate = {
 } & Awaited<ReturnType<typeof devT3Connection>>
 
 export async function ticketPeerRegistration(tx: Prisma.TransactionClient, deps: Discovery, env: Env,
-  kind: 'native-import' | 'ticket-transfer') {
+  kind: 'native-import' | 'ticket-transfer', options?: { requireLive?: boolean }) {
   const { writer } = deps
   const { organizationId, teamId } = writer
   const row = await tx.devEnvironment.findFirst({ where: { ...env, organizationId, teamId } })
@@ -45,7 +45,8 @@ export async function ticketPeerRegistration(tx: Prisma.TransactionClient, deps:
   // A native import copies history. A ticket transfer is a separate launch
   // on a team Computer with its own independent owner grant.
   if (!sourceOwner || !peerOwner || kind === 'native-import' && peerOwner !== sourceOwner
-    || !await verifiedDevEnvironmentMachine(tx, { organizationId, teamId }, env.instanceId, env.machineId)
+    || !await verifiedDevEnvironmentMachine(
+      tx, { organizationId, teamId }, env.instanceId, env.machineId, undefined, options)
     || !await allowsExternalTicketLaunch(tx, writer.projectId, env.id, env.machineId, deps.route.repository)) return
   return row
 }
@@ -95,12 +96,20 @@ const mapAdmissionReason = (
   }
 }
 
+export type PeerExecutorSnapshot = {
+  status: string
+  epoch: string
+  paused: boolean
+}
+
 async function importScanAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env): Promise<
   { ok: true; grant: string; admissible: boolean } | { ok: false; reason: ImportSourceUnavailableReason }
 > {
   if (env.id === deps.link.environmentId) return { ok: false, reason: 'access_unavailable' }
   const { writer } = deps
-  const row = await ticketPeerRegistration(tx, deps, env, 'native-import')
+  // Prove owner, team, instance and launch policy before liveness so offline or turned-off
+  // sibling Computers surface their scoped liveness reason while access failures stay null-ID.
+  const row = await ticketPeerRegistration(tx, deps, env, 'native-import', { requireLive: false })
   if (!row) return { ok: false, reason: 'access_unavailable' }
   const reason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId)
   const admissible = !reason || reason === 'slots_full'
@@ -114,6 +123,9 @@ async function importScanAuthority(tx: Prisma.TransactionClient, deps: Discovery
       undefined, { ignorePlacement: true })
     if (scanReason && scanReason !== 'slots_full') return { ok: false, reason: mapAdmissionReason(scanReason) }
   }
+  const live = await verifiedDevEnvironmentMachine(
+    tx, { organizationId: writer.organizationId, teamId: writer.teamId }, env.instanceId, env.machineId)
+  if (!live) return { ok: false, reason: 'offline' }
   try {
     const grant = await launchGrant(tx, writer, env.instanceId)
     return { ok: true, grant, admissible }
@@ -134,7 +146,8 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
   const unavailableSources: UnavailableImportSource[] = []
   const watch = { ...writer.intent.importWatch }
   const outstanding = new Set(Object.keys(watch))
-  const denied = { candidates, unavailableSources, incomplete: true, movedTo: null, watch }
+  const denied = { candidates, unavailableSources, peerSnapshots: new Map<string, PeerExecutorSnapshot>(),
+    incomplete: true, movedTo: null, watch }
   if (writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
     || writer.teamId !== link.teamId || writer.taskId !== link.taskId || writer.projectId !== link.projectId
     || writer.organizationId !== link.organizationId || writer.workUnitId || (writer.pendingTurn && !pendingMove)
@@ -169,6 +182,26 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
       && r.isolation === 'stock' && sameRepository(r.repository, route.repository))
     return base ? [{ row, base }] : []
   })
+  // Capture peer liveness/epoch baselines before scanning so a reconnect during a slow T3 call is not lost.
+  const scanStartedAt = new Date()
+  const peerMachineIds = [...new Set(peers.map(p => p.row.machineId).filter((id): id is string => Boolean(id)))]
+  const peerSnapshots = new Map<string, PeerExecutorSnapshot>(
+    (peerMachineIds.length
+      ? await db.executor.findMany({
+          where: { id: { in: peerMachineIds }, organizationId, removedAt: null },
+          select: {
+            id: true, status: true, activeConnectionEpoch: true,
+            devPausedAt: true, devPausedUntil: true, ownerPausedAt: true,
+          },
+        })
+      : []
+    ).map(ex => [ex.id, {
+      status: ex.status,
+      epoch: ex.activeConnectionEpoch.toString(),
+      paused: Boolean((ex.devPausedAt && (!ex.devPausedUntil || ex.devPausedUntil > scanStartedAt))
+        || ex.ownerPausedAt),
+    }]),
+  )
   const peerResults = await mapBounded(peers, IMPORT_SCAN_CONCURRENCY, async ({ row, base }) => {
     const { id, instanceId, machineId, remoteEnvironmentId } = row
     const envCandidates: Candidate[] = []
@@ -272,7 +305,7 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
       unavailableSources.push(item)
     }
   }
-  return { candidates, unavailableSources, movedTo, watch,
+  return { candidates, unavailableSources, peerSnapshots, movedTo, watch,
     incomplete: incomplete || outstanding.size > 0 || (!!movedTo && !candidates.length) }
 }
 

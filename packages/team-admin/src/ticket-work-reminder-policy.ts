@@ -76,12 +76,16 @@ export const archivedUnsettledLinkSql = Prisma.sql`
 
 // A released PR writer whose last import scan hit a recoverable peer outage needs
 // one recheck once any blocking peer reconnects (epoch advances) or returns online
-// and unpaused. While the peer stays unchanged/offline, 12h backoff holds.
+// and unpaused. While the peer stays unchanged/offline, or once acknowledged for a
+// recovery check (or settled), 12h backoff holds.
 const recoveredImportPeerSql = Prisma.sql`
   (d.pr_number IS NOT NULL
     AND d.work_unit_id IS NULL
     AND d.intent->>'importSuccessor' IS NULL
+    AND NOT (d.intent ? 'importSettlement'
+      AND d.intent#>>'{importSettlement,sha}' = d.feedback_state->>'mergeWake')
     AND jsonb_typeof(d.intent->'importScanUnavailable') = 'object'
+    AND d.intent->'importScanUnavailable'->>'acknowledgedAt' IS NULL
     AND jsonb_typeof(d.intent->'importScanUnavailable'->'peers') = 'array'
     AND EXISTS (
       SELECT 1
@@ -95,7 +99,7 @@ const recoveredImportPeerSql = Prisma.sql`
       WHERE jsonb_typeof(peer) = 'object'
         AND e.removed_at IS NULL
         AND e.status = 'online'
-        AND e.dev_paused_at IS NULL
+        AND (e.dev_paused_at IS NULL OR e.dev_paused_until <= now())
         AND e.owner_paused_at IS NULL
         AND (
           peer->>'status' IS DISTINCT FROM 'online'
@@ -106,6 +110,24 @@ const recoveredImportPeerSql = Prisma.sql`
           )
         )
     ))`
+
+/** Mark any recovered import-scan peer outage on this work as acknowledged for one
+ * recheck so a grant-rotated or unreachable-origin ticket never loops hourly. */
+export const acknowledgeRecoveredImportPeers = async (
+  tx: PrismaClient | Prisma.TransactionClient,
+  workId: string,
+  now: Date = new Date(),
+): Promise<boolean> => {
+  const acknowledgedAt = now.toISOString()
+  const count = await tx.$executeRaw`
+    UPDATE dev_ticket_writers d
+    SET intent = jsonb_set(d.intent, '{importScanUnavailable,acknowledgedAt}', to_jsonb(${acknowledgedAt}::text), true)
+    WHERE d.work_id = ${workId}::uuid
+      AND d.released_at IS NOT NULL
+      AND (${recoveredImportPeerSql})
+  `
+  return count > 0
+}
 
 // Released writers that still owe a settlement receipt, import check, transfer
 // check, archive retirement, or were reopened and are active again.

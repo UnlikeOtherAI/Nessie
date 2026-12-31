@@ -20,16 +20,21 @@ const RECOVERABLE_IMPORT_REASONS = new Set<ImportSourceUnavailableReason>([
 ])
 
 async function clearImportScanUnavailable(db: Discovery['db'], writer: Discovery['writer']) {
-  if (!writer.intent.importScanUnavailable) return
-  await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importScanUnavailable'
-    WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL`
-  writer.intent.importScanUnavailable = undefined
+  const prior = writer.intent.importScanUnavailable
+  if (!prior) return
+  const changed = await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importScanUnavailable'
+    WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL
+      AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'
+      AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text
+      AND intent->'importScanUnavailable' IS NOT DISTINCT FROM ${JSON.stringify(prior)}::jsonb`
+  if (changed) writer.intent.importScanUnavailable = undefined
 }
 
 // Track recoverable sibling Computer outages on released PR writers so the sweep
 // can tighten 12h idle backoff once a blocking peer reconnects or unpauses.
 async function recordImportScanAvailability(db: Discovery['db'], writer: Discovery['writer'], scan: Scan) {
-  if (!writer.releasedAt || !writer.prNumber || writer.workUnitId || writer.intent.importSuccessor) return
+  if (!writer.releasedAt || !writer.prNumber || writer.workUnitId
+    || writer.intent.importSuccessor || writer.intent.importSettlement) return
   if (!scan.incomplete) return clearImportScanUnavailable(db, writer)
   const byEnv = new Map<string, { machineId: string; reasons: Set<ImportSourceUnavailableReason> }>()
   for (const source of scan.unavailableSources) {
@@ -39,30 +44,27 @@ async function recordImportScanAvailability(db: Discovery['db'], writer: Discove
     else byEnv.set(source.environmentId, { machineId: source.machineId, reasons: new Set([source.reason]) })
   }
   if (!byEnv.size) return clearImportScanUnavailable(db, writer)
-  const machineIds = [...new Set([...byEnv.values()].map(entry => entry.machineId))]
-  const executors = await db.executor.findMany({
-    where: { id: { in: machineIds }, organizationId: writer.organizationId, removedAt: null },
-    select: { id: true, status: true, activeConnectionEpoch: true, devPausedAt: true, ownerPausedAt: true },
-  })
-  const byMachine = new Map(executors.map(row => [row.id, row]))
   const peers = [...byEnv.entries()].flatMap(([environmentId, { machineId, reasons }]) => {
-    const ex = byMachine.get(machineId)
-    if (!ex) return []
-    const status = reasons.has('offline') && ex.status === 'online'
+    const snap = scan.peerSnapshots.get(machineId)
+    if (!snap) return []
+    const status = reasons.has('offline') && snap.status === 'online'
       ? 'offline'
-      : reasons.has('turned_off') && ex.status === 'online'
+      : reasons.has('turned_off') && snap.status === 'online'
         ? 'paused'
-        : ex.status
-    const paused = Boolean(ex.devPausedAt || ex.ownerPausedAt
-      || reasons.has('owner_paused') || reasons.has('work_paused'))
-    return [{ environmentId, machineId, status, epoch: ex.activeConnectionEpoch.toString(), paused }]
+        : snap.status
+    const paused = Boolean(snap.paused || reasons.has('owner_paused') || reasons.has('work_paused'))
+    return [{ environmentId, machineId, status, epoch: snap.epoch, paused }]
   })
   if (!peers.length) return clearImportScanUnavailable(db, writer)
+  const prior = writer.intent.importScanUnavailable
   const recorded = { at: new Date().toISOString(), peers }
-  await db.$executeRaw`UPDATE dev_ticket_writers
+  const changed = await db.$executeRaw`UPDATE dev_ticket_writers
     SET intent = intent || ${JSON.stringify({ importScanUnavailable: recorded })}::jsonb
-    WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL`
-  writer.intent.importScanUnavailable = recorded
+    WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL
+      AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'
+      AND intent->>'importToken' IS NOT DISTINCT FROM ${writer.intent.importToken ?? null}::text
+      AND intent->'importScanUnavailable' IS NOT DISTINCT FROM ${prior ? JSON.stringify(prior) : null}::jsonb`
+  if (changed) writer.intent.importScanUnavailable = recorded
 }
 
 function unavailableNotice(sources: readonly UnavailableImportSource[]) {

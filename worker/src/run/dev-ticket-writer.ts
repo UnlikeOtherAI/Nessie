@@ -20,6 +20,7 @@ export type LaunchIntent = {
   unsettledImportAt?: string
   importScanUnavailable?: {
     at: string
+    acknowledgedAt?: string
     peers: Array<{
       environmentId: string
       machineId: string

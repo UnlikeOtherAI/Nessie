@@ -15,6 +15,10 @@ export async function checkImportPeerRecoveryRecording(
     select: { machineId: true },
   })
   const machineId = sibling.machineId!
+  const before = await db.executor.findUniqueOrThrow({
+    where: { id: machineId },
+    select: { activeConnectionEpoch: true },
+  })
   const endedAt = new Date()
 
   // Unreleased writer does not record importScanUnavailable.
@@ -27,7 +31,7 @@ export async function checkImportPeerRecoveryRecording(
     await db.executor.update({ where: { id: machineId }, data: { ownerPausedAt: null } })
   }
 
-  // Released PR writer records recoverable peer outage, clears on non-recoverable/clean scan.
+  // Released PR writer records recoverable peer outage (paused & offline), clears on non-recoverable/clean scan.
   await db.devTicketWriter.update({
     where: { id: original.id },
     data: { withdrawnAt: endedAt, releasedAt: endedAt, prNumber: 42 },
@@ -60,12 +64,14 @@ export async function checkImportPeerRecoveryRecording(
       await db.executor.update({ where: { id: machineId }, data: { removedAt: null } })
     }
 
-    // Re-record on offline peer, then verify a clean scan clears it.
+    // Re-record on genuinely offline peer (must still prove owner/team/policy), then clear on clean scan.
     await db.executor.update({ where: { id: machineId }, data: { status: 'offline' } })
     try {
       assert.equal((await inspect()).status, 'unavailable')
       const offline = (await readWriter(db, original.id))?.intent.importScanUnavailable
-      assert.equal(offline?.peers[0]?.status, 'offline')
+      assert.deepEqual(offline?.peers, [
+        { environmentId, machineId, status: 'offline', epoch: '12', paused: false },
+      ])
     } finally {
       await db.executor.update({ where: { id: machineId }, data: { status: 'online' } })
     }
@@ -74,6 +80,10 @@ export async function checkImportPeerRecoveryRecording(
     assert.equal(clean.incomplete, false)
     assert.equal((await readWriter(db, original.id))?.intent.importScanUnavailable, undefined)
   } finally {
+    await db.executor.update({
+      where: { id: machineId },
+      data: { activeConnectionEpoch: before.activeConnectionEpoch },
+    })
     await db.devTicketWriter.update({
       where: { id: original.id },
       data: {

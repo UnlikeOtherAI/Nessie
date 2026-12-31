@@ -15,6 +15,7 @@ import {
 } from '@nessie/schemas'
 
 import {
+  acknowledgeRecoveredImportPeers,
   archivedUnsettledLinkSql,
   isIdleSettledReviewWork,
   isIdleWaitingTicketWork,
@@ -249,6 +250,11 @@ export const TICKET_WORK_IDLE_REVIEW_CHECK_NOTE = 'Scheduled review check: the t
 export const TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE =
   'Scheduled blocked check: the ticket is waiting on open prerequisites or an answer while its coding session is idle.'
 
+/** The one-shot note when a peer Computer that blocked import verification recovers. */
+export const TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE =
+  'A sibling Computer that blocked import verification recovered. '
+  + 'Read imports:true on the released session to confirm no unsettled copies remain.'
+
 /** A fresh status check may reacquire authority. The failed run and its prompt never replay.
  * Bound reconnect flapping to one early check per failure streak. */
 async function reconnectCheck(tx: Prisma.TransactionClient, input: {
@@ -347,14 +353,17 @@ export const ensureTicketWorkCheckBack = async (
       })
       return advanced.count === 1
     }
-    // Work left idle-waiting state (e.g. unblocked, answered, or active writer resumed):
+    // Work left idle-waiting state (e.g. unblocked, answered, peer recovered, or active writer resumed):
     // pull any >60m pending reminder back inside the hourly safety net.
     if (!recover && !idleKind && pending.dueAt > hourlyDueAt) {
+      const peerRecovered = await acknowledgeRecoveredImportPeers(tx, input.workId, now)
       const pulled = await tx.agentReminder.updateMany({
         where: { id: pending.id, status: 'pending', dueAt: pending.dueAt },
         data: {
           dueAt: hourlyDueAt,
-          ...(pending.automaticCheck ? { note: TICKET_WORK_HOURLY_CHECK_NOTE } : {}),
+          ...(pending.automaticCheck
+            ? { note: peerRecovered ? TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE : TICKET_WORK_HOURLY_CHECK_NOTE }
+            : {}),
         },
       })
       return pulled.count === 1
@@ -368,6 +377,7 @@ export const ensureTicketWorkCheckBack = async (
     }
     return false
   }
+  const peerRecovered = !recover && !idleKind && await acknowledgeRecoveredImportPeers(tx, input.workId, now)
   const fallbackMinutes = idleKind
     ? TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES
     : TICKET_WORK_CHECK_BACK_MAX_MINUTES
@@ -377,7 +387,7 @@ export const ensureTicketWorkCheckBack = async (
       + 'Verify prior effects and never repeat an action on a missing reply alone.',
   } : {
     automaticCheck: true, dueAt: new Date(+now + fallbackMinutes * 60_000),
-    note: fallbackNote,
+    note: peerRecovered ? TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE : fallbackNote,
     createdByRunId: input.runId,
   }
   await tx.agentReminder.create({
