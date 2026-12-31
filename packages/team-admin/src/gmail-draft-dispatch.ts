@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { getGmailDraft, sendGmailMessage } from '@nessie/comms-google'
 
 import {
-  NEW_DRAFT_SEND, resolveStaleDraftSends, settleUnknownDraft, settleUnsentDraft, type DraftSendClaim,
+  resolveStaleDraftSends, settleSentDraft, settleUnknownDraft, settleUnsentDraft, type DraftSendClaim,
 } from './draft-send-settlement.js'
 import {
   GmailDraftError,
@@ -162,14 +162,7 @@ export const dispatchClaimedDraft = async (
     throw new GmailDraftError('DELIVERY_UNKNOWN', (error as Error).message, { cause: error })
   }
   if (!sent) throw new GmailDraftError('DELIVERY_UNKNOWN')
-  const settled = await prisma.gmailDraftAction.updateMany({
-    where: { id: row.id, state: 'dispatching', claimedAt: now },
-    data: {
-      state: 'sent', sentAt: now, sentMessageId: sent.messageId,
-      sendAfter: null, claimedAt: null, ...NEW_DRAFT_SEND,
-    },
-  })
-  if (settled.count !== 1) throw new GmailDraftError('DELIVERY_UNKNOWN')
+  if (!await settleSentDraft(prisma, claim, sent.messageId)) throw new GmailDraftError('DELIVERY_UNKNOWN')
   const updated = await prisma.gmailDraftAction.findUniqueOrThrow({ where: { id: row.id } })
   // Gmail has no conditional draft DELETE. Keeping this provider draft is the
   // only safe choice: an owner can edit it between any read and DELETE, and a

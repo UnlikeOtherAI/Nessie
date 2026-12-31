@@ -2,7 +2,7 @@ import type { GmailDraftAction, Prisma, PrismaClient } from '@prisma/client'
 import type { MailDeliveryReason } from '@nessie/schemas'
 
 import { GmailDraftError } from './gmail-draft-errors.js'
-import { ringMailDelivery } from './mail-delivery-alerts.js'
+import { ringMailDelivery, withdrawUnknownDelivery } from './mail-delivery-alerts.js'
 import { MicrosoftDraftError } from './microsoft-draft-record.js'
 
 /**
@@ -67,6 +67,24 @@ const settle = (
   })
   if (count === 1 && !senderWaits) await ringMailDelivery(tx, row, news, { source, attemptAt: claimedAt })
   return count === 1
+})
+
+/**
+ * The provider said yes. A slow one may say so after the sweep has called this
+ * attempt unknown; nothing is sent again after that, so the answer replaces it.
+ */
+export const settleSentDraft = (
+  prisma: PrismaClient, { source, row, claimedAt }: DraftSendClaim, sentMessageId: string,
+): Promise<boolean> => prisma.$transaction(async (tx) => {
+  const data = { state: 'sent', sentAt: claimedAt, sentMessageId, sendAfter: null, claimedAt: null,
+    ...NEW_DRAFT_SEND } as const
+  const own = await draftActions(tx, source).updateMany({
+    where: { id: row.id, state: 'dispatching', claimedAt }, data,
+  })
+  if (own.count === 1) return true
+  const late = await draftActions(tx, source).updateMany({ where: { id: row.id, state: 'delivery_unknown' }, data })
+  if (late.count === 1) await withdrawUnknownDelivery(tx, row, claimedAt)
+  return late.count === 1
 })
 
 export const settleUnsentDraft = (

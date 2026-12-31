@@ -2,7 +2,7 @@ import type { PrismaClient } from '@prisma/client'
 import { sendMicrosoftDraft } from '@nessie/comms-microsoft'
 
 import {
-  NEW_DRAFT_SEND, resolveStaleDraftSends, settleUnknownDraft, settleUnsentDraft, type DraftSendClaim,
+  resolveStaleDraftSends, settleSentDraft, settleUnknownDraft, settleUnsentDraft, type DraftSendClaim,
 } from './draft-send-settlement.js'
 import { STALE_CLAIM_WINDOW_MS } from './gmail-draft-dispatch.js'
 import { onlyRecipientOf } from './mail-delivery-alerts.js'
@@ -85,11 +85,7 @@ export const dispatchClaimedMicrosoftDraft = async (
     await settleUnknownDraft(prisma, claim, recipient)
     throw new MicrosoftDraftError('DELIVERY_UNKNOWN', (error as Error).message)
   }
-  const settled = await prisma.microsoftDraftAction.updateMany({
-    where: { id: row.id, state: 'dispatching', claimedAt: now },
-    data: { state: 'sent', sentAt: now, sentMessageId: providerDraftId, sendAfter: null, claimedAt: null, ...NEW_DRAFT_SEND },
-  })
-  if (settled.count !== 1) throw new MicrosoftDraftError('DELIVERY_UNKNOWN')
+  if (!await settleSentDraft(prisma, claim, providerDraftId)) throw new MicrosoftDraftError('DELIVERY_UNKNOWN')
   const updated = await prisma.microsoftDraftAction.findUniqueOrThrow({ where: { id: row.id } })
   return { status: 'sent' as const, sentMessageId: providerDraftId, action: toMicrosoftRecord(updated) }
 }

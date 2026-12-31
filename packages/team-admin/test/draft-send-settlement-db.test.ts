@@ -20,7 +20,7 @@ import { dbTest, later, SECRET, withMailbox, type MailboxContext } from './mailb
  * draft, so the row has to say why, and the sender's bell has to say so.
  */
 
-type Provider = { status: number; words: string; sends: number }
+type Provider = { status: number; words: string; sends: number; whileSending?: () => Promise<unknown> }
 
 const message = (words: string): MicrosoftDraftContent => ({
   to: ['ada@example.org'], cc: [], bcc: [], subject: 'Quote', body: words, bodyFormat: 'text', threadId: 'thread-1', attachments: [],
@@ -77,6 +77,7 @@ const heldDraft = async (context: MailboxContext, source: keyof typeof SOURCES) 
   const depsAt = (now: Date) => ({ encryptionSecret: SECRET, now: () => now,
     fetchImpl: (async (url: string, init?: { method?: string }) => {
       const { status, body } = answer(provider, String(url), init?.method ?? 'GET')
+      if (init?.method === 'POST') await provider.whileSending?.()
       return new Response(status === 202 ? null : JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
     }) as never })
   const person = { organizationId: actor.organizationId, userId: actor.userId, draftActionId: id }
@@ -159,6 +160,19 @@ for (const source of ['gmail', 'microsoft'] as const) {
       await email.dispatch(16)
       assert.deepEqual(await email.delivery(), ['not_sent', true, 'sign_in'])
       assert.equal((await email.bell()).length, 1)
+    })
+  })
+
+  dbTest(`${source}: a send the provider confirms after the claim was given up is a sent one`, async () => {
+    await withMailbox(false, async (context) => {
+      const email = await heldDraft(context, source)
+      email.provider.whileSending = async () => {
+        await email.sweepStale(200)
+        assert.deepEqual([(await email.delivery())[0], (await email.bell()).length], ['unknown', 1])
+      }
+      await email.dispatch(16)
+      assert.deepEqual([(await email.delivery())[0], await email.bell(), email.provider.sends], ['sent', [], 1])
+      assert.ok((await email.row()).sentMessageId)
     })
   })
 

@@ -70,7 +70,8 @@ Only the attempt that holds the claim settles an email, and the sender's notice
 is written in the same transaction. A worker that lost its claim changes
 nothing and tells nobody, with one exception: a slow server may accept an email
 after its claim was given up as `unknown`. That email becomes `sent`, is
-followed up like any other, and the bell row about it is taken back.
+followed up like any other, and the bell row about it is taken back. Gmail and
+Outlook sends follow the same rule (`settleSentDraft`).
 
 ## Afterwards
 
