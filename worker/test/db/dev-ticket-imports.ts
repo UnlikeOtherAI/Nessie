@@ -136,6 +136,16 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
       } finally {
         await db.executor.update({ where: { id: sibling.machineId! }, data: { ownerPausedAt: null } })
       }
+      // An inaccessible sibling omits both IDs as null.
+      await db.executor.update({ where: { id: sibling.machineId! }, data: { removedAt: new Date() } })
+      try {
+        const deniedPeer = await inspect()
+        assert.equal(deniedPeer.status, 'unavailable')
+        assert.deepEqual(deniedPeer.unavailableSources, [{ environmentId: null, machineId: null, reason: 'access_unavailable' }])
+        assert.ok(!deniedPeer.notice.includes(environmentId))
+      } finally {
+        await db.executor.update({ where: { id: sibling.machineId! }, data: { removedAt: null } })
+      }
       // Platform mismatch on an empty sibling also scans cleanly.
       await db.devTicketPlacement.update({ where: { taskId: original.taskId },
         data: { pinnedMachineId: null, platform: 'macos' } })

@@ -9,7 +9,7 @@ const stockRoute: TicketWorkspace = {
   projectId: '00000000-0000-4000-8000-000000000003',
   machineId: '00000000-0000-4000-8000-000000000004',
   environmentId: '00000000-0000-4000-8000-000000000005',
-  revision: 1,
+  revision: '00000000-0000-4000-8000-000000000006',
   t3ProjectId: '',
   repository: {
     provider: 'github',
