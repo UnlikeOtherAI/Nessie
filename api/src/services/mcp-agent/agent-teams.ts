@@ -55,7 +55,9 @@ export type AgentConnectionTeam = {
 }
 
 /** Team names as UnlikeOtherAI shows them, by Nessie team id. A deleted team is left out. */
-export const connectionTeamDisplayNames = async (prisma: PrismaClient, ids: string[], organizationId?: string, displayNames = true) => {
+export const connectionTeamDisplayNames = async (
+  prisma: PrismaClient, ids: string[], organizationId?: string, displayNames = true,
+) => {
   const rows = await prisma.team.findMany({
     select: { id: true, name: true, externalOrgId: true, externalTeamId: true },
     where: { id: { in: ids }, ...(organizationId ? { project: { organizationId } } : {}) },

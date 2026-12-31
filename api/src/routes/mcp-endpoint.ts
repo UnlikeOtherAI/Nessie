@@ -376,7 +376,8 @@ export const registerMcpEndpointRoutes = (
         return sendApiError(reply, error.retryable ? 503 : 403, error.retryable ? 'UOA_AUTHORIZATION_UNAVAILABLE' : 'AGENT_GRANT_REVOKED',
           error.retryable ? 'Team access could not be verified. Retry the request.' : 'The program grant has ended.')
       }
-      const target = product?.team ?? connected.find(team => (team.publicId ?? team.teamId) === targetId || team.teamId === targetId)
+      const target = product?.team
+        ?? connected.find(team => (team.publicId ?? team.teamId) === targetId || team.teamId === targetId)
       if (targetId && !target) {
         return sendApiError(reply, 403, 'TEAM_NOT_CONNECTED', 'This connection does not include that team.')
       }

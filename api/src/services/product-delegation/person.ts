@@ -63,7 +63,8 @@ export const admitProductPerson = async (
       message: 'UnlikeOtherAI could not verify your access. Please retry.' }
   }
   if (authorization.status !== 'allowed'
-    || !await admitsUoaSelectedTeam(prisma, { ...scope, externalOrganizationId: identity.organizationId }, authorization)) {
+    || !await admitsUoaSelectedTeam(prisma,
+      { ...scope, externalOrganizationId: identity.organizationId }, authorization)) {
     return refuse('PRODUCT_TEAM_ACCESS_DENIED', 'You do not have access to this team in Nessie.')
   }
 
