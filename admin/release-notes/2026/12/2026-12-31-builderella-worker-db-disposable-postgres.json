@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Provision disposable Postgres in all worker DB Builderella recipes",
+  "changes": [
+    "Added docker requirement, 90m timeout, suite-database.mjs input, and NESSIE_DISPOSABLE_WORKER_DB=1 to worker-test-db-orchestration, worker-test-db-comms, worker-test-db-knowledge, worker-test-db-boards, and worker-test-db-workflows so Postgres DB tests execute instead of silently skipping on Docker-less workers."
+  ]
+}

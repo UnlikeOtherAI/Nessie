@@ -1417,6 +1417,8 @@ run = "node worker/scripts/run-worker-component.mjs unit-tools"
 
 [recipes.worker-test-db-orchestration]
 description = "Run @nessie/worker DB agents, channels, runs, context, steering & supervision tests"
+timeout = "90m"
+requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
@@ -1425,6 +1427,7 @@ inputs = [
   "package.json",
   "pnpm-lock.yaml",
   "scripts/builderella-install.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1460,6 +1463,7 @@ inputs = [
 ]
 
 [recipes.worker-test-db-orchestration.env]
+NESSIE_DISPOSABLE_WORKER_DB = "1"
 NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
 NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
 
@@ -1485,6 +1489,8 @@ run = "node worker/scripts/run-worker-component.mjs db-orchestration"
 
 [recipes.worker-test-db-comms]
 description = "Run @nessie/worker DB mail, clients, CRM, newsletters, outreach & calls tests"
+timeout = "90m"
+requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
@@ -1493,6 +1499,7 @@ inputs = [
   "package.json",
   "pnpm-lock.yaml",
   "scripts/builderella-install.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1528,6 +1535,7 @@ inputs = [
 ]
 
 [recipes.worker-test-db-comms.env]
+NESSIE_DISPOSABLE_WORKER_DB = "1"
 NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
 NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
 
@@ -1553,6 +1561,8 @@ run = "node worker/scripts/run-worker-component.mjs db-comms"
 
 [recipes.worker-test-db-knowledge]
 description = "Run @nessie/worker DB knowledge, docs, sheets, tables, Deepwater & memory tests"
+timeout = "90m"
+requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
@@ -1561,6 +1571,7 @@ inputs = [
   "package.json",
   "pnpm-lock.yaml",
   "scripts/builderella-install.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1596,6 +1607,7 @@ inputs = [
 ]
 
 [recipes.worker-test-db-knowledge.env]
+NESSIE_DISPOSABLE_WORKER_DB = "1"
 NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
 NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
 
@@ -1621,6 +1633,8 @@ run = "node worker/scripts/run-worker-component.mjs db-knowledge"
 
 [recipes.worker-test-db-boards]
 description = "Run @nessie/worker DB projects, boards, tickets, Sentry & DeepSignal tests"
+timeout = "90m"
+requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
@@ -1666,6 +1680,7 @@ inputs = [
 ]
 
 [recipes.worker-test-db-boards.env]
+NESSIE_DISPOSABLE_WORKER_DB = "1"
 NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
 NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
 
@@ -1691,6 +1706,8 @@ run = "node worker/scripts/run-worker-component.mjs db-boards"
 
 [recipes.worker-test-db-workflows]
 description = "Run @nessie/worker DB workflows, triggers, schedules, task sets, goals & todos tests"
+timeout = "90m"
+requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2
 memory = "8GiB"
@@ -1699,6 +1716,7 @@ inputs = [
   "package.json",
   "pnpm-lock.yaml",
   "scripts/builderella-install.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
   "pnpm-workspace.yaml",
   "turbo.json",
   "tsconfig.json",
@@ -1735,6 +1753,7 @@ inputs = [
 ]
 
 [recipes.worker-test-db-workflows.env]
+NESSIE_DISPOSABLE_WORKER_DB = "1"
 NESSIE_ENCRYPTION_ACTIVE_KEY_VERSION = "ci-test"
 NESSIE_ENCRYPTION_KEY_RING = "{\"ci-test\":\"ci-test-dedicated-encryption-root-material\"}"
 
