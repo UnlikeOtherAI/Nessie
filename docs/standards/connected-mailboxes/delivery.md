@@ -105,12 +105,13 @@ email came back from (five at most per email), one for an email that did not
 leave, and one for an unknown outcome (`mail-delivery-alerts.ts`). Gmail and
 Microsoft 365 emails ring for the last two. The row names the address and the
 reason. An email that did not leave and was for several people names none of
-them, because the refusal may be about any one. The row opens the mailbox, or the customer's conversation when the email was a reply to one.
-Nobody else in the team sees it, for a shared mailbox too. There is no switch,
-and no phone push: a push has to prove a team, and a private mailbox belongs to
-none. A send whose caller waits for its answer rings nothing, because the
-caller is told directly. An email from the Clients Outbox reports on its own row
-there and rings nothing.
+them, because the refusal may be about any one. The row opens the mailbox, or
+the customer's conversation when the email was a reply to one. Nobody else in
+the team sees it, for a shared mailbox too. There is no switch, and no phone
+push: a push has to prove a team, and a private mailbox belongs to none. A send
+whose caller waits for its answer rings nothing, because the caller is told
+directly. An email from the Clients Outbox reports on its own row there and
+rings nothing.
 
 A program reads the same with `nessie_mail_send_status`
 ([mcp.md](mcp.md#sending-and-replying)).
