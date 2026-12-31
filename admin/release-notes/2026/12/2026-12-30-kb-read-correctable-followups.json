@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Follow-up fixes for kb_page_read correctable section-control validation and tests",
+  "changes": [
+    "Include Zod field paths in document-sections ToolArgumentsError messages, mark missing attachment_read id as ToolArgumentsError, and restore full kb_page_read continuation/release wording alongside whole-file uploaded-file guidance.",
+    "Fix assert.rejects predicates in knowledge.test.ts and exercise the real executeToolBatch circuit-breaker path."
+  ]
+}
