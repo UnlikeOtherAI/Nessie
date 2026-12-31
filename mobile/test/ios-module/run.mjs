@@ -92,7 +92,7 @@ try {
     emittedHashes.set(name, hash)
   }
 
-  const compileOnly = (name, extraArgs, files) => {
+  const compileOnly = (name, extraArgs, files, check) => {
     const hash = fingerprint(name, files, extraArgs)
     const stampPath = stampDir ? join(stampDir, name + '.sha256') : null
     if (stampPath && existsSync(stampPath) && readFileSync(stampPath, 'utf8').trim() === hash) {
@@ -101,7 +101,29 @@ try {
     }
     if (stampPath) rmSync(stampPath, { force: true })
     swiftc([...extraArgs, ...files])
+    check?.(files)
     if (stampPath) writeFileSync(stampPath, hash + '\n')
+  }
+
+  // Xcode reads the App Intents of a program from its source after compiling it, and stops the build at Swift the
+  // compiler takes, such as `let name, team: String` in an entity. Without its answer iOS offers nothing to choose.
+  const INTENT_VALUES = 'widget.swiftconstvalues'
+  const toolchain = join(execFileSync('xcrun', ['-f', 'swiftc'], { encoding: 'utf8' }).trim(), '../../..')
+  const xcode = execFileSync('xcodebuild', ['-version'], { encoding: 'utf8' }).trim().split(/\s+/).at(-1)
+  const extractIntents = files => {
+    writeFileSync(join(workDir, 'intent-sources.txt'), files.join('\n') + '\n')
+    writeFileSync(join(workDir, 'intent-values.txt'), join(workDir, INTENT_VALUES) + '\n')
+    execFileSync('xcrun', ['appintentsmetadataprocessor', '--toolchain-dir', toolchain, '--sdk-root', sdk,
+      '--xcode-version', xcode, '--module-name', 'NessieLiveProgressWidget', '--platform-family', 'iOS',
+      '--deployment-target', '17.0', '--target-triple', 'arm64-apple-ios17.0-simulator',
+      '--bundle-identifier', 'works.nessie.check', '--output', 'intents', '--force',
+      '--source-file-list', 'intent-sources.txt', '--swift-const-vals-list', 'intent-values.txt',
+    ], { stdio: 'inherit', cwd: workDir })
+    // It reports what it could not read and still exits with 0.
+    const actions = join(workDir, 'intents/Metadata.appintents/extract.actionsdata')
+    if (!existsSync(actions) || !readFileSync(actions, 'utf8').includes('ChooseHomeWidget')) {
+      throw new Error('Xcode could not read the App Intents of the widget extension; the app would not build.')
+    }
   }
 
   emit('NessieUI', swiftIn(here('../../../packages/mobile-ui/ios/Sources/NessieUI/')))
@@ -119,8 +141,10 @@ try {
   compileOnly(
     'NessieLiveProgressWidget',
     ['-parse-as-library', '-application-extension', '-module-name', 'NessieLiveProgressWidget',
-      '-D', 'NESSIE_WIDGET_EXTENSION'],
-    widget.map(file => join(live, file)),
+      '-D', 'NESSIE_WIDGET_EXTENSION', '-wmo', '-emit-const-values-path', INTENT_VALUES,
+      '-Xfrontend', '-const-gather-protocols-file', '-Xfrontend', here('intent-protocols.json')],
+    widget.map(file => resolve(live, file)),
+    extractIntents,
   )
 
   const chat = swiftIn(join(modules, 'nessie-chat/ios/')).filter(file => !file.endsWith('/BasicChatSurface.swift'))
