@@ -316,7 +316,8 @@ export async function compileApi(modeOrOptions = 'build', maybeOptions = {}) {
     const executeCompile = () => {
       // The planner exits before checking starts. Each project gets a separate compiler heap.
       run([planner, cacheDir, mode, apiDirectory], false, apiDirectory)
-      run(['--max-old-space-size=5120', tsc, '-p', resolve(cacheDir, 'services.json')], false, apiDirectory)
+      // Both projects have outgrown the 5 GB heap they began with (December 2026). They run one after the other.
+      run(['--max-old-space-size=6144', tsc, '-p', resolve(cacheDir, 'services.json')], false, apiDirectory)
 
       const expected = JSON.parse(readFileSync(resolve(cacheDir, 'outputs.json'), 'utf8'))
       const expectedDecls = new Set(
@@ -331,7 +332,6 @@ export async function compileApi(modeOrOptions = 'build', maybeOptions = {}) {
         }
       }
 
-      // The larger of the two: since December 2026 it no longer fits the heap the services project uses.
       const report = run(
         ['--max-old-space-size=6144', tsc, '-p', resolve(cacheDir, 'api.json'), '--listFiles'],
         true,
