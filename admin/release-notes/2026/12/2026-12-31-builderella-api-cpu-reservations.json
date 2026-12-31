@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Right-size Builderella CPU reservations for api-build and api-typecheck",
+  "changes": [
+    "Raised Builderella api-typecheck CPU reservation from 2 to 3 after sustained 2.81–3.13 CPU usage against 2.0 reserved under turbo --concurrency=2.",
+    "Raised Builderella api-build CPU reservation from 2 to 3 after saturating the 2.0 CPU hard cap (1.93 CPUs average) under turbo --concurrency=2."
+  ]
+}
