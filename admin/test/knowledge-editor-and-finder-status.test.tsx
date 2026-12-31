@@ -12,6 +12,7 @@ import enUSFinder from '../src/i18n/locales/en-US/knowledgeFinder.json'
 import esFinder from '../src/i18n/locales/es/knowledgeFinder.json'
 import frFinder from '../src/i18n/locales/fr/knowledgeFinder.json'
 import itFinder from '../src/i18n/locales/it/knowledgeFinder.json'
+import { FinderScopeReadState } from '../src/components/features/knowledge/finder/FinderScopeReadState'
 import { FinderStatusBar } from '../src/components/features/knowledge/finder/FinderStatusBar'
 import {
   emptyFinderSelection,
@@ -47,6 +48,21 @@ test('FinderStatusBar uses natural copy when more items exist and every locale p
     assert.ok(bundle.statusShowingMore.includes('{{items}}'), `${locale} statusShowingMore must keep {{items}}`)
     assert.doesNotMatch(bundle.statusShowingMore, /of more/i, `${locale} must not say "of more"`)
   }
+})
+
+test('only a temporary folder failure offers Retry, and a pending read stays a loading state', () => {
+  const query = { isError: true, isLoading: false, refetch: () => {} }
+  const outage = renderToStaticMarkup(h(FinderScopeReadState, { query }))
+  assert.match(outage, /Retry/)
+  assert.doesNotMatch(outage, /no longer available/)
+  const refused = renderToStaticMarkup(h(FinderScopeReadState, { query, unavailable: true }))
+  assert.match(refused, /This folder is no longer available/)
+  assert.doesNotMatch(refused, /Retry/)
+  const pending = renderToStaticMarkup(h(FinderScopeReadState, {
+    query: { ...query, isError: false, isLoading: true },
+  }))
+  assert.match(pending, /Loading documents/)
+  assert.doesNotMatch(pending, /Retry|no longer available/)
 })
 
 test('navigating from Shared with me to Latest clears stale row selection', async () => {

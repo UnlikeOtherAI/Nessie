@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Notice } from '../../../primitives/Notice'
-import { QueryState } from '../../../shared/QueryState'
+import { QueryState, type QueryStateProps } from '../../../shared/QueryState'
 import type { useKnowledge } from '../KnowledgeProvider'
 
 /** Cached navigation can draw rows while the live read resolves their actions. */
@@ -9,7 +9,6 @@ export const finderKnowledgeReadState = (knowledge: ReturnType<typeof useKnowled
   return {
     scopedReadUnresolved,
     pagesQuery: {
-      unavailable: knowledge.spaceUnavailable,
       isError: knowledge.pagesLoadFailed || knowledge.spacesLoadFailed,
       isLoading: knowledge.pagesLoading || (scopedReadUnresolved && !knowledge.spacesLoadFailed),
       refetch: () => {
@@ -22,13 +21,14 @@ export const finderKnowledgeReadState = (knowledge: ReturnType<typeof useKnowled
 }
 
 export const FinderScopeReadState = ({
-  query,
+  query, unavailable = false,
 }: {
-  query: ReturnType<typeof finderKnowledgeReadState>['pagesQuery']
+  query: QueryStateProps['query']
+  unavailable?: boolean
 }) => {
   const { t } = useTranslation('knowledgeFinder')
   return <div className="min-w-0 flex-1">
-    {query.unavailable ? (
+    {unavailable ? (
       <Notice tone="neutral" className="m-4" role="alert">{t('folderUnavailable')}</Notice>
     ) : (
       <QueryState

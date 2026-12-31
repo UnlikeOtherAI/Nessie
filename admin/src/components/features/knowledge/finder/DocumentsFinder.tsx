@@ -412,7 +412,7 @@ export const DocumentsFinder = ({
       {treeView ? null : toolbar}
       <div className="flex min-h-0 flex-1">
         {scopeReadUnavailable ? (
-          <FinderScopeReadState query={pagesQuery} />
+          <FinderScopeReadState query={pagesQuery} unavailable={knowledge.spaceUnavailable} />
         ) : treeView ? (
           <FinderTreePane activePageId={knowledge.openPageId} activeRootRowId={selectedRootRowId} browseTo={browseTo}
             createFolderColumnKey={creatingFolderIn} createFolderPending={knowledge.createFolderPending} menus={menus}
