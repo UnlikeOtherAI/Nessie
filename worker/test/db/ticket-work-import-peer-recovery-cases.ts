@@ -115,7 +115,7 @@ export async function runImportPeerRecoveryReminderCases(
       },
     })
     await markLive({ activeConnectionEpoch: 13n })
-    await runTicketWorkSweep(prisma)
+    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId, runId: context.run.id }), true)
     const [upgradedSoon] = await pendingOf(prisma, workId)
     assert.equal(upgradedSoon!.note, TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE)
     assert.equal(upgradedSoon!.dueAt.getTime(), soonDueAt.getTime())

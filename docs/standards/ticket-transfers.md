@@ -79,7 +79,8 @@ recoverable peer outages (`offline`, `turned_off`,
 reconciliation, settlement, or relink) so `Review` tickets stay calmly in 12-hour backoff
 while the peer stays down, then automatically tighten once inside 60 minutes with an explicit
 re-read note (`acknowledgedAt` prevents hourly loops if the wake cannot clear the marker, and
-pending automatic or agent-set reminders keep the recovery instruction until they fire) once
+pending automatic or agent-set reminders keep the recovery instruction across subsequent idle
+check-back refreshes unless replaced by a reconnect check or explicit `check_back_in`) once
 any blocking peer reconnects (`active_connection_epoch` advances) or returns online with a
 live heartbeat and T3 Connect endpoint and unpaused (including expired timed `dev_paused_until`
 pauses). Restarting T3 Code without a Computer reconnect keeps the same
