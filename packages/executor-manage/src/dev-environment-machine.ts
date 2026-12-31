@@ -51,8 +51,8 @@ export async function verifiedDevEnvironmentMachines(
       removedAt: null,
       scopeKind: 'private',
       pairingOwnerUserId: { in: ownerIds },
-      t3ConnectHost: { not: null },
       ...(requireLive ? {
+        t3ConnectHost: { not: null },
         status: { in: ['online', 'draining'] },
         lastSeenAt: { gte: cutoff },
         t3ConnectObservedAt: { gte: cutoff },
@@ -61,7 +61,9 @@ export async function verifiedDevEnvironmentMachines(
     select: { id: true, pairingOwnerUserId: true, t3ConnectHost: true },
   })
   const byOwnerAndUrl = new Map<string, string[]>()
+  const byId = new Map<string, { id: string; pairingOwnerUserId: string | null; t3ConnectHost: string | null }>()
   for (const row of candidates) {
+    byId.set(row.id, row)
     if (!row.pairingOwnerUserId || !row.t3ConnectHost) continue
     const key = `${row.pairingOwnerUserId}|https://${row.t3ConnectHost}/mcp`
     const list = byOwnerAndUrl.get(key) ?? []
@@ -72,6 +74,13 @@ export async function verifiedDevEnvironmentMachines(
     const info = validInstances.get(item.instanceId)
     if (!info) { result.set(item.instanceId, null); continue }
     const matches = byOwnerAndUrl.get(`${info.ownerId}|${info.url}`) ?? []
+    if (!requireLive && item.expectedId) {
+      const exact = byId.get(item.expectedId)
+      if (exact && exact.pairingOwnerUserId === info.ownerId && exact.t3ConnectHost === null && matches.length === 0) {
+        result.set(item.instanceId, exact.id)
+        continue
+      }
+    }
     if (matches.length !== 1 || (item.expectedId && matches[0] !== item.expectedId)) {
       result.set(item.instanceId, null)
     } else {

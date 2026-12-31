@@ -111,7 +111,8 @@ async function importScanAuthority(tx: Prisma.TransactionClient, deps: Discovery
   // sibling Computers surface their scoped liveness reason while access failures stay null-ID.
   const row = await ticketPeerRegistration(tx, deps, env, 'native-import', { requireLive: false })
   if (!row) return { ok: false, reason: 'access_unavailable' }
-  const reason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId)
+  const reason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId,
+    undefined, { requireLiveEndpoint: false })
   const admissible = !reason || reason === 'slots_full'
   if (!admissible) {
     if (reason !== 'pinned_elsewhere' && reason !== 'platform_mismatch') {
@@ -120,7 +121,7 @@ async function importScanAuthority(tx: Prisma.TransactionClient, deps: Discovery
     // Placement checks return before owner_paused, sessions_off, not_lent and outside_hours;
     // re-evaluate without placement so those non-placement refusals still fail closed.
     const scanReason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId,
-      undefined, { ignorePlacement: true })
+      undefined, { ignorePlacement: true, requireLiveEndpoint: false })
     if (scanReason && scanReason !== 'slots_full') return { ok: false, reason: mapAdmissionReason(scanReason) }
   }
   const live = await verifiedDevEnvironmentMachine(

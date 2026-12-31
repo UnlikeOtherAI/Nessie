@@ -1,3 +1,4 @@
+import { EXECUTOR_HEARTBEAT_FRESHNESS_MS } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { CLOSED_DEPENDENCY_STATUSES } from '@nessie/schemas'
 
@@ -99,6 +100,9 @@ const recoveredImportPeerSql = Prisma.sql`
       WHERE jsonb_typeof(peer) = 'object'
         AND e.removed_at IS NULL
         AND e.status = 'online'
+        AND e.last_seen_at >= now() - (${EXECUTOR_HEARTBEAT_FRESHNESS_MS} * interval '1 millisecond')
+        AND e.t3_connect_host IS NOT NULL
+        AND e.t3_connect_observed_at >= now() - (${EXECUTOR_HEARTBEAT_FRESHNESS_MS} * interval '1 millisecond')
         AND (e.dev_paused_at IS NULL OR e.dev_paused_until <= now())
         AND e.owner_paused_at IS NULL
         AND (

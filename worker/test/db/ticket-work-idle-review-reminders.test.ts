@@ -9,7 +9,6 @@ import {
   ensureTicketWorkCheckBack,
   TICKET_WORK_HOURLY_CHECK_NOTE,
   TICKET_WORK_IDLE_REVIEW_CHECK_NOTE,
-  TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE,
 } from '@nessie/team-admin'
 
 import { sweepDueAgentReminders } from '../../src/control/agent-reminder-fire.js'
@@ -24,6 +23,7 @@ import { runBlockedIdleReminderTests } from './ticket-work-blocked-idle-cases.js
 import {
   drainTicketJobs, finishRuns, move, newTask, seedTicketWork, ticketWorkToolContext, type TicketWorkSeed,
 } from './ticket-work-fixture.js'
+import { runImportPeerRecoveryReminderCases } from './ticket-work-import-peer-recovery-cases.js'
 
 const startWork = async (prisma: PrismaClient, s: TicketWorkSeed, seen: Set<string>) => {
   const task = await newTask(prisma, s)
@@ -184,97 +184,9 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   await prisma.devThreadLink.delete({ where: { id: supersededId } })
   await prisma.devEnvironment.delete({ where: { id: supEnv.id } })
 
-  // A released PR writer with importScanUnavailable stays in 12h backoff while its blocking
-  // peer is unchanged/offline/paused, and tightens ONCE with an actionable note on recovery.
-  const peerExec = await prisma.executor.create({
-    data: {
-      organizationId: s.organizationId, pairingTeamId: s.teamId, pairingOwnerUserId: s.editorId,
-      label: 'Peer import recovery', scopeKind: 'private', status: 'online', activeConnectionEpoch: 10n,
-    },
+  await runImportPeerRecoveryReminderCases(prisma, s, {
+    workId: work.id, writerId, context, clearPending, pendingOf,
   })
-  const peerEnv = await prisma.devEnvironment.create({
-    data: { organizationId: s.organizationId, teamId: s.teamId, machineId: peerExec.id },
-  })
-  const setPeerIntent = (extra: Record<string, unknown>) => prisma.$executeRaw`
-    UPDATE dev_ticket_writers SET intent = ${JSON.stringify(extra)}::jsonb WHERE id = ${writerId}::uuid`
-  const setPeerMarker = (peers: unknown) => setPeerIntent({
-    importScanUnavailable: { at: new Date().toISOString(), peers },
-  })
-  try {
-    const samePeer = [{
-      environmentId: peerEnv.id, machineId: peerExec.id, status: 'online', epoch: '10', paused: false,
-    }]
-    await setPeerMarker(samePeer)
-    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
-    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
-
-    // Epoch advance pulls the 12h reminder inside 60m ONCE (even with awaitingAnswerAt set),
-    // stamps acknowledgedAt, and returns to 12h if the next run does not clear the marker.
-    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
-    await prisma.executor.update({ where: { id: peerExec.id }, data: { activeConnectionEpoch: 11n } })
-    await runTicketWorkSweep(prisma)
-    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE)
-    await clearPending(prisma, work.id)
-    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
-    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
-    await clearPending(prisma, work.id)
-    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
-
-    // Offline -> online tightens.
-    await prisma.executor.update({ where: { id: peerExec.id }, data: { status: 'offline' } })
-    await setPeerMarker([{
-      environmentId: peerEnv.id, machineId: peerExec.id, status: 'offline', epoch: '11', paused: false,
-    }])
-    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
-    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
-    await prisma.executor.update({ where: { id: peerExec.id }, data: { status: 'online' } })
-    await runTicketWorkSweep(prisma)
-    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE)
-    await clearPending(prisma, work.id)
-
-    // Timed work pause: active deadline stays 12h; expired dev_paused_until tightens even with dev_paused_at set.
-    const pausedAt = new Date()
-    await prisma.executor.update({
-      where: { id: peerExec.id },
-      data: { devPausedAt: pausedAt, devPausedUntil: new Date(pausedAt.getTime() + 600_000) },
-    })
-    await setPeerMarker([{
-      environmentId: peerEnv.id, machineId: peerExec.id, status: 'online', epoch: '11', paused: true,
-    }])
-    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
-    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
-    await prisma.executor.update({
-      where: { id: peerExec.id },
-      data: { devPausedUntil: new Date(pausedAt.getTime() - 60_000) },
-    })
-    await runTicketWorkSweep(prisma)
-    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE)
-    await clearPending(prisma, work.id)
-    await prisma.executor.update({ where: { id: peerExec.id }, data: { devPausedAt: null, devPausedUntil: null } })
-
-    // Settled import, removed peer, and malformed marker all stay 12h.
-    await setPeerIntent({
-      importSettlement: { token: 'tok-done', sha: 'abc123' },
-      importScanUnavailable: {
-        at: new Date().toISOString(),
-        peers: [{ environmentId: peerEnv.id, machineId: peerExec.id, status: 'offline', epoch: '11', paused: false }],
-      },
-    })
-    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
-    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
-    await clearPending(prisma, work.id)
-    await setPeerMarker([
-      { environmentId: peerEnv.id, machineId: peerExec.id, status: 'online', epoch: '99999999999999999999', paused: false },
-      'bad',
-    ])
-    assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
-    assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
-    await clearPending(prisma, work.id)
-  } finally {
-    await prisma.$executeRaw`UPDATE dev_ticket_writers SET intent = '{}'::jsonb WHERE id = ${writerId}::uuid`
-    await prisma.devEnvironment.delete({ where: { id: peerEnv.id } })
-    await prisma.executor.delete({ where: { id: peerExec.id } })
-  }
 
   // A later non-PR writer released with shutdown.missing=true keeps the ticket hourly
   // even when an earlier writer was cleanly archived, while a provably unstarted

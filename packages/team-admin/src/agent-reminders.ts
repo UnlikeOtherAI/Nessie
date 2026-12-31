@@ -255,6 +255,14 @@ export const TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE =
   'A sibling Computer that blocked import verification recovered. '
   + 'Read imports:true on the released session to confirm no unsettled copies remain.'
 
+const withImportPeerRecoveredNote = (existing: string): string => {
+  if (existing.includes(TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE)) return existing
+  const trimmed = existing.trim()
+  const prefix = `${TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE} `
+  const room = Math.max(0, AGENT_REMINDER_NOTE_MAX_CHARS - prefix.length)
+  return trimmed && room > 0 ? `${prefix}${trimmed.slice(0, room)}` : TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE
+}
+
 /** A fresh status check may reacquire authority. The failed run and its prompt never replay.
  * Bound reconnect flapping to one early check per failure streak. */
 async function reconnectCheck(tx: Prisma.TransactionClient, input: {
@@ -354,22 +362,28 @@ export const ensureTicketWorkCheckBack = async (
       return advanced.count === 1
     }
     // Work left idle-waiting state (e.g. unblocked, answered, peer recovered, or active writer resumed):
-    // pull any >60m pending reminder back inside the hourly safety net.
-    if (!recover && !idleKind && pending.dueAt > hourlyDueAt) {
+    // pull any >60m pending reminder back inside the hourly safety net, and ensure a one-shot
+    // peer-recovery instruction is carried on either automatic or agent-set reminders.
+    if (!recover && !idleKind) {
       const peerRecovered = await acknowledgeRecoveredImportPeers(tx, input.workId, now)
-      const pulled = await tx.agentReminder.updateMany({
-        where: { id: pending.id, status: 'pending', dueAt: pending.dueAt },
-        data: {
-          dueAt: hourlyDueAt,
-          ...(pending.automaticCheck
-            ? { note: peerRecovered ? TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE : TICKET_WORK_HOURLY_CHECK_NOTE }
-            : {}),
-        },
-      })
-      return pulled.count === 1
+      if (pending.dueAt > hourlyDueAt || peerRecovered) {
+        const dueAt = pending.dueAt > hourlyDueAt ? hourlyDueAt : pending.dueAt
+        const note = peerRecovered
+          ? (pending.automaticCheck
+            ? TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE
+            : withImportPeerRecoveredNote(pending.note))
+          : (pending.automaticCheck ? TICKET_WORK_HOURLY_CHECK_NOTE : pending.note)
+        const updated = await tx.agentReminder.updateMany({
+          where: { id: pending.id, status: 'pending', dueAt: pending.dueAt, note: pending.note },
+          data: { dueAt, note },
+        })
+        return updated.count === 1
+      }
     }
-    // Refresh the automatic fallback note when flipping between idle_review and blocked_idle.
-    if (!recover && idleKind && pending.automaticCheck && pending.note !== fallbackNote) {
+    // Refresh the automatic fallback note when flipping between idle_review and blocked_idle,
+    // without overwriting a pending one-shot import-peer recovery instruction.
+    if (!recover && idleKind && pending.automaticCheck && pending.note !== fallbackNote
+      && pending.note !== TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE) {
       await tx.agentReminder.updateMany({
         where: { id: pending.id, status: 'pending', automaticCheck: true, note: pending.note },
         data: { note: fallbackNote },

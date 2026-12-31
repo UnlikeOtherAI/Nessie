@@ -10,7 +10,7 @@ import { devHostTelemetry, devMachineAdmission, devRunningCount, readDevHardware
 export async function devThreadAdmission(tx: Prisma.TransactionClient, encryption: EncryptionKeyRingInput | undefined,
   env: { machineId: string | null; teamId: string; organizationId: string; instanceId?: string | null }, taskId: string,
   ownerUserId: string | null, existing?: { id: string; active: boolean; settledMove?: 'origin' | 'destination' },
-  options?: { ignorePlacement?: boolean }) {
+  options?: { ignorePlacement?: boolean; requireLiveEndpoint?: boolean }) {
   const id = env.machineId
   if (id) await tx.$queryRaw`SELECT id FROM executors WHERE id = ${id}::uuid FOR NO KEY UPDATE`
   const placement = await lockedDevPlacement(tx, taskId)
@@ -22,7 +22,10 @@ export async function devThreadAdmission(tx: Prisma.TransactionClient, encryptio
     AND: [await executorInSelectedTeamWhere(tx, env)] } })
   if (!machine) return 'no_access'
   const now = new Date()
-  if (!env.instanceId || !await verifiedDevEnvironmentMachine(tx, env, env.instanceId, id, now)) return 'no_access'
+  const requireLive = options?.requireLiveEndpoint ?? true
+  if (!env.instanceId || !await verifiedDevEnvironmentMachine(tx, env, env.instanceId, id, now, { requireLive })) {
+    return 'no_access'
+  }
   if (machine.devPausedAt && (!machine.devPausedUntil || machine.devPausedUntil > now)) return 'work_paused'
   // Only the destination of an already settled move needs to match the
   // new Computer and platform. The origin can only retire its existing turn.

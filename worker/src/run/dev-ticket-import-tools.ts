@@ -127,7 +127,6 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
   if (recorded && recorded.token === deps.writer.intent.importAttempt?.token) {
     const target = await mergedWriterTarget(deps.db, deps.writer, deps.link, true)
     if (target?.triggerId === deps.triggerId && target.sha === recorded.sha) {
-      await clearImportScanUnavailable(deps.db, deps.writer)
       return { sessionId: deps.writer.id, candidates: [], incomplete: false, status: 'settled',
         notice: 'Settlement was confirmed for the selected import at this merge.' }
     }
@@ -161,7 +160,6 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
             const current = await confirmImport(deps.db, deps, c, false)
             if (!idlePage(current) || !current.thread.settled || current.thread.settledAt !== recorded.settledAt
               || pullLinks(current.thread) !== pullLinks(t)) throw new Error(retry)
-            await clearImportScanUnavailable(deps.db, deps.writer)
             return { sessionId: deps.writer.id, candidates: [], incomplete: false, status: 'settled',
               notice: 'T3 still reports the selected settlement. No open branch PR was found.' }
           }

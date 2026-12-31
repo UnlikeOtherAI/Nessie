@@ -28,12 +28,13 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   const prior = writer.intent.importAttempt
   const scan = await discoverImports(deps)
   const chosen = selectImport(scan, prior?.token ?? writer.intent.importToken)
-  if (!scan.incomplete && !chosen && writer.intent.importScanUnavailable) {
+  if (!scan.incomplete && writer.intent.importScanUnavailable) {
     const priorUnavailable = JSON.stringify(writer.intent.importScanUnavailable)
-    await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importScanUnavailable'
+    const cleared = await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importScanUnavailable'
       WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL
         AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'
         AND intent->'importScanUnavailable' IS NOT DISTINCT FROM ${priorUnavailable}::jsonb`
+    if (cleared) delete writer.intent.importScanUnavailable
   }
   if (!chosen || !chosen.source.archived || !chosen.source.settled) return false
   const { thread } = chosen.page
