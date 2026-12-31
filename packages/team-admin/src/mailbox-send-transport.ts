@@ -53,7 +53,7 @@ const BODY_ANSWER_TIMEOUT_MS = 75_000
  * 4.2.1): nothing was delivered. Only silence after the body is unknown.
  */
 const neverLeft = (error: unknown): boolean => error instanceof MailDialError
-  || (error instanceof SmtpError && (answeredNo(error) || !error.deliveryMayHaveStarted))
+  || (error instanceof SmtpError && (!error.deliveryMayHaveStarted || answeredNo(error)))
 
 /** Trying again would be answered the same. A 4yz asks for exactly that: another try. */
 const isFinalRefusal = (error: unknown): boolean =>
