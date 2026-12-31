@@ -7,12 +7,14 @@ import java.util.Locale
 import kotlin.math.ceil
 
 class HomeWidgetLayoutTest {
-    /** Every letter is 10 wide and every line 20 high. */
+    /** Every letter is 10 wide. A line is 20 high, or as high as larger words, which stand on its lowest fifth. */
     private val typesetter = HomeWidgetTypesetter { text, look, width, height ->
         val wanted = text.length * 10f
         val room = maxOf(10f, minOf(wanted, width ?: wanted))
-        val fits = if (height == null) look.lines else maxOf(1, (height / 20).toInt())
-        HomeWidgetLines(room, 20f * minOf(ceil(wanted / room).toInt(), look.lines, fits))
+        val line = maxOf(20f, look.size)
+        val fits = if (height == null) look.lines else maxOf(1, (height / line).toInt())
+        val whole = line * minOf(ceil(wanted / room).toInt(), look.lines, fits)
+        HomeWidgetLines(room, whole, baseline = whole - line / 5)
     }
 
     private fun scene(node: String, width: Float, height: Float, rows: Int = 0): HomeWidgetScene {
@@ -57,6 +59,12 @@ class HomeWidgetLayoutTest {
         val row = """{"type":"row","spacing":0,"children":[{"type":"text","text":"ab"},{"type":"spacer"},
             {"type":"text","text":"cd"}]}"""
         assertEquals(listOf(0f to 20f, 80f to 20f), scene(row, 100f, 50f).marks.words().map { it.left to it.width })
+    }
+
+    @Test fun `words in a row that ends below stand on one line`() {
+        val row = """{"type":"row","align":"end","children":[{"type":"text","text":"3","size":50},
+            {"type":"column","padding":2,"children":[{"type":"text","text":"open"}]}]}"""
+        assertEquals(listOf(0f, 24f), scene(row, 200f, 80f).marks.words().map { it.top })
     }
 
     @Test fun `a growing column shares the row with one of a fixed width`() {

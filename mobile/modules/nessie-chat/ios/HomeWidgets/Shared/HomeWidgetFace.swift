@@ -115,7 +115,9 @@ struct HomeWidgetPart: View {
   @ViewBuilder private var content: some View {
     switch node.kind {
     case .row(let stack):
-      HStack(alignment: (stack.align ?? .center).down, spacing: stack.spacing ?? 6) {
+      // On one line of writing, so a small word beside a large number does not hang below it.
+      let line = stack.align == .end ? VerticalAlignment.lastTextBaseline : (stack.align ?? .center).down
+      HStack(alignment: line, spacing: stack.spacing ?? 6) {
         parts(stack.children, .horizontal)
       }
       .padding(stack.insets)

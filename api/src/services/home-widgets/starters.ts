@@ -165,6 +165,7 @@ const approvals = (w: HomeWidgetStarterWords): HomeWidgetDesign => {
   const ink = { light: '#3A1420', dark: '#FBE9EC' }
   const seal = { light: '#C2264B', dark: '#FF8AA3' }
   const count = (size: number) => text('{{waiting.total}}', { size, weight: 'bold', font: 'serif', color: seal, when: 'waiting.total' })
+  // Above the empty space, because the seal is below it.
   const nothing = text(w.noApprovals, { size: 17, font: 'serif', lines: 3, when: '!waiting.total' })
   const list = (max: number): HomeWidgetNode => ({ type: 'list', source: 'waiting', max, spacing: 10,
     row: row([icon('checkmark.seal', 14, seal), text('{{row.title}}', { size: 14, font: 'serif', lines: 2 })]),
@@ -178,7 +179,7 @@ const approvals = (w: HomeWidgetStarterWords): HomeWidgetDesign => {
       rows: { at: 'approvals', columns: { title: 'reason' }, max: 6 } }],
     sample: { waiting: { values: { total: 2, count: 2 }, rows: [{ title: 'Send the May newsletter' }, { title: 'Publish the new handbook' }] } },
     layouts: {
-      small: face([label(w.approvals, { font: 'serif', lines: 2 }), spacer, count(56), nothing]),
+      small: face([label(w.approvals, { font: 'serif', lines: 2 }), nothing, spacer, count(56)]),
       medium: face([row([column([label(w.approvals, { font: 'serif', lines: 2 }), spacer, count(52)], { width: 104 }), column([list(3)], { grow: true })],
         { grow: true, align: 'center', spacing: 14 })]),
       large: face([label(w.approvals, { font: 'serif', size: 14 }), count(60), { type: 'spacer', height: 4 }, list(5), spacer]),

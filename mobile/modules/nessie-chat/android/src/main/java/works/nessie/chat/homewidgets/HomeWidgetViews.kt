@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.util.SizeF
+import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.compose.ui.geometry.Size
 import kotlin.math.roundToInt
@@ -21,7 +22,7 @@ internal class HomeWidgetViews(private val context: Context, private val store: 
     private val press = HomeWidgetPress(context)
     private val screen = context.resources.displayMetrics
 
-    /** Null for the invitation. */
+    /** [record] is null for the invitation, and [options] for the picture a launcher shows before it is added. */
     fun views(record: HomeWidgetRecord?, options: Bundle?, clock: HomeWidgetClock): RemoteViews {
         val upright = side(options, AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) to
             side(options, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
@@ -32,7 +33,7 @@ internal class HomeWidgetViews(private val context: Context, private val store: 
             val asked = options?.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
             val sizes = asked.map { it.width to it.height }.filter { it.first > 0 && it.second > 0 }
                 .ifEmpty { listOf(upright, lying) }.distinct().take(MOST_SIZES)
-            val drawn = drawn(record, sizes, clock)
+            val drawn = drawn(record, sizes, clock, isLoose = options == null)
             return RemoteViews(sizes.zip(drawn).associate { (size, views) -> SizeF(size.first, size.second) to views })
         }
         val (tall, wide) = drawn(record, listOf(upright, lying), clock)
@@ -44,7 +45,7 @@ internal class HomeWidgetViews(private val context: Context, private val store: 
 
     /** One for each size in dp. All pictures of a widget share what Android lets it take. */
     private fun drawn(
-        record: HomeWidgetRecord?, sizes: List<Pair<Float, Float>>, clock: HomeWidgetClock,
+        record: HomeWidgetRecord?, sizes: List<Pair<Float, Float>>, clock: HomeWidgetClock, isLoose: Boolean = false,
     ): List<RemoteViews> {
         val each = if (record == null || record.design.changesInDark) 2 else 1
         val pixels = sizes.map { (width, height) -> width * height * screen.density * screen.density * each }
@@ -61,13 +62,20 @@ internal class HomeWidgetViews(private val context: Context, private val store: 
             else face(record.design, state, clock, fit.size, room)
             fun bitmap(isDark: Boolean) = press.bitmap(
                 face, maxOf(1, (width * scale).roundToInt()), maxOf(1, (height * scale).roundToInt()), isDark, picture,
-                corner = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) 0f else CORNER * scale)
+                corner = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !isLoose) 0f else CORNER * scale)
             val light = bitmap(isDark = false)
             // The launcher changes between the two by itself (`layout-night`), so nothing runs when it gets dark.
             val dark = if (face.changesInDark) bitmap(isDark = true) else light
             RemoteViews(context.packageName, R.layout.home_widget).apply {
                 setImageViewBitmap(R.id.home_widget_light, light)
                 setImageViewBitmap(R.id.home_widget_dark, dark)
+                // The launcher's frame has another shape, and the picture would be drawn out to fill it.
+                if (isLoose && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    for (id in listOf(R.id.home_widget_light, R.id.home_widget_dark)) {
+                        setViewLayoutWidth(id, width, TypedValue.COMPLEX_UNIT_DIP)
+                        setViewLayoutHeight(id, height, TypedValue.COMPLEX_UNIT_DIP)
+                    }
+                }
                 setContentDescription(android.R.id.background, face.scene.words)
                 val target = if (record == null) SCREEN else record.design.link ?: "/"
                 setOnClickPendingIntent(android.R.id.background, open(target, record?.team))

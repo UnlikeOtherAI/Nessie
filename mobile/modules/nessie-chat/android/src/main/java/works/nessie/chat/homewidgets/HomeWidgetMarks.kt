@@ -39,8 +39,10 @@ internal class HomeWidgetArea(val rect: HomeWidgetRect, val target: String, val 
 /** A layout ready to draw. [words] is what a screen reader says of it. */
 internal class HomeWidgetScene(val marks: List<HomeWidgetMark>, val areas: List<HomeWidgetArea>, val words: String)
 
-/** Words set in lines. [drawn] is what the measurer that set them draws. */
-internal class HomeWidgetLines(val width: Float, val height: Float, val drawn: Any? = null)
+/** Words set in lines. [baseline] is where the last one stands, and [drawn] what the measurer that set them draws. */
+internal class HomeWidgetLines(
+    val width: Float, val height: Float, val baseline: Float = height, val drawn: Any? = null,
+)
 
 /** Sets words in lines. The device does it with its fonts; a test with letters of one width. */
 internal fun interface HomeWidgetTypesetter {

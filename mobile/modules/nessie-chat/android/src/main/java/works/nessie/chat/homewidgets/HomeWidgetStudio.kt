@@ -111,7 +111,7 @@ internal class HomeWidgetStudio(
 
     suspend fun save(teamName: String) {
         val design = design ?: return
-        record = HomeWidgetLibrary.save(context, session, design, record, painting, hasPicture, teamName)
+        record = HomeWidgetLibrary.save(context, session, design, record, painting, hasPicture, content, teamName)
         painting = null
         isChanged = false
     }

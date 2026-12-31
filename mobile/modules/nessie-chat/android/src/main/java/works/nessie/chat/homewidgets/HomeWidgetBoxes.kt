@@ -36,7 +36,10 @@ internal class HomeWidgetSheet {
 
 /** A part that chose its size in the room it was offered, and can be drawn from a corner on. */
 internal class HomeWidgetBox(
-    val width: Float, val height: Float, val draw: HomeWidgetSheet.(left: Float, top: Float) -> Unit = { _, _ -> },
+    val width: Float, val height: Float,
+    /** How far below its top the last words in it stand. A part without words stands on its lower edge. */
+    val baseline: Float = height,
+    val draw: HomeWidgetSheet.(left: Float, top: Float) -> Unit = { _, _ -> },
 ) {
     fun along(axis: HomeWidgetAxis) = if (axis == HomeWidgetAxis.Across) width else height
 }
@@ -61,6 +64,8 @@ internal class HomeWidgetStack(
     private val parts: List<HomeWidgetElement>, private val axis: HomeWidgetAxis, private val spacing: Float,
     /** Where a part narrower than the stack stands across it, from 0 to 1. */
     private val align: Float,
+    /** The parts of a row stand on one line, so a small word beside a large number does not hang below it. */
+    private val onBaseline: Boolean = false,
 ) {
     fun box(room: HomeWidgetRoom): HomeWidgetBox {
         if (parts.isEmpty()) return HomeWidgetBox(0f, 0f)
@@ -68,21 +73,26 @@ internal class HomeWidgetStack(
         val boxes = share(room, gaps)
         val across = if (axis == HomeWidgetAxis.Across) HomeWidgetAxis.Down else HomeWidgetAxis.Across
         val length = boxes.sumOf { it.along(axis).toDouble() }.toFloat() + gaps
-        val breadth = boxes.maxOf { it.along(across) }
+        val line = boxes.maxOf { it.baseline }
+        val breadth = boxes.maxOf { if (onBaseline) line - it.baseline + it.height else it.along(across) }
+        fun aside(box: HomeWidgetBox) =
+            if (onBaseline) line - box.baseline else (breadth - box.along(across)) * align
         fun draw(sheet: HomeWidgetSheet, left: Float, top: Float) {
             var at = 0f
             for (box in boxes) {
-                val aside = (breadth - box.along(across)) * align
                 if (axis == HomeWidgetAxis.Across) {
-                    box.draw(sheet, left + at, top + aside)
+                    box.draw(sheet, left + at, top + aside(box))
                 } else {
-                    box.draw(sheet, left + aside, top + at)
+                    box.draw(sheet, left + aside(box), top + at)
                 }
                 at += box.along(axis) + spacing
             }
         }
         val isAcross = axis == HomeWidgetAxis.Across
-        return HomeWidgetBox(if (isAcross) length else breadth, if (isAcross) breadth else length) { left, top ->
+        val last = if (isAcross) boxes.maxOf { aside(it) + it.baseline } else {
+            length - boxes.last().run { height - baseline }
+        }
+        return HomeWidgetBox(if (isAcross) length else breadth, if (isAcross) breadth else length, last) { left, top ->
             draw(this, left, top)
         }
     }

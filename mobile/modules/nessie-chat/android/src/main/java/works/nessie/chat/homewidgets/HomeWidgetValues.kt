@@ -62,21 +62,26 @@ internal sealed interface HomeWidgetScalar {
 }
 
 /** What the server last gave for a widget, or the invented values of its design. */
-internal class HomeWidgetContent(val fetchedAt: Long, val sources: Map<String, Source>) {
+internal class HomeWidgetContent(
+    val fetchedAt: Long, val sources: Map<String, Source>,
+    /** The answer of the server, to keep. Null for values that come from nowhere else. */
+    val document: String? = null,
+) {
     class Source(
         val values: Map<String, HomeWidgetScalar>, val rows: List<Map<String, HomeWidgetScalar>>, val failed: Boolean,
     )
 
     companion object {
-        fun read(sources: HomeWidgetJson, fetchedAt: Long) = HomeWidgetContent(fetchedAt, sources.fields.mapValues {
+        fun read(sources: HomeWidgetJson, fetchedAt: Long, document: String? = null) = HomeWidgetContent(
+            fetchedAt, sources.fields.mapValues {
             val source = it.value
             Source(scalars(source["values"]), source["rows"].items.map(::scalars), source["error"].exists)
-        })
+        }, document)
 
         /** An answer of the server, as it came or as it was kept. */
         fun read(answer: HomeWidgetJson): HomeWidgetContent? =
             HomeWidgetScalar.read(answer["fetchedAt"]).date(TimeZone.getDefault())
-                ?.let { read(answer["sources"], it.time) }
+                ?.let { read(answer["sources"], it.time, answer.document) }
 
         private fun scalars(json: HomeWidgetJson) = json.fields.mapValues { HomeWidgetScalar.read(it.value) }
     }

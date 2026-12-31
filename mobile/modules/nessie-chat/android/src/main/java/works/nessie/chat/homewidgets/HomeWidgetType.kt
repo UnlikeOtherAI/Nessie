@@ -63,7 +63,9 @@ internal class HomeWidgetType(context: Context) : HomeWidgetTypesetter {
         val lines = 0 until layout.lineCount
         val left = lines.minOfOrNull { layout.getLineLeft(it) } ?: 0f
         val right = lines.maxOfOrNull { layout.getLineRight(it) } ?: 0f
-        return HomeWidgetLines(maxOf(0f, right - left) / FINE, layout.height / FINE, Block(layout, left))
+        val baseline = layout.getLineBaseline(layout.lineCount - 1)
+        return HomeWidgetLines(
+            maxOf(0f, right - left) / FINE, layout.height / FINE, baseline / FINE, Block(layout, left))
     }
 
     /** Android has no rounded face of its own; DM Sans is the rounder one the app carries. */

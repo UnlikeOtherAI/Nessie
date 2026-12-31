@@ -59,14 +59,20 @@ internal object HomeWidgetLibrary {
 
     suspend fun save(
         context: Context, session: PageSession, design: HomeWidgetDesign, earlier: HomeWidgetRecord?,
-        painting: HomeWidgetPainting?, keepsPicture: Boolean, teamName: String,
+        painting: HomeWidgetPainting?, keepsPicture: Boolean, content: HomeWidgetContent?,
+        teamName: String,
     ): HomeWidgetRecord {
         val route = session.route
         val record = HomeWidgetRecord(
             earlier?.id ?: UUID.randomUUID().toString(), route.user, route.team, teamName, System.currentTimeMillis(),
             design, painting?.name ?: earlier?.picture.takeIf { keepsPicture })
         val store = HomeWidgetStore(context)
-        withContext(Dispatchers.IO) { store.save(record, painting?.jpeg) }
+        withContext(Dispatchers.IO) {
+            store.save(record, painting?.jpeg)
+            // The Home Screen begins with what the person saw here. What an earlier design read says nothing of this one.
+            val seen = content?.document
+            if (seen != null) store.saveContent(record, seen) else store.forgetContent(record)
+        }
         changed(context, store, session)
         return record
     }

@@ -49,7 +49,7 @@ internal class HomeWidgetLayout(
         val width = side(node.width, inside.width, room.width, growsAcross)
         val height = side(node.height, inside.height, room.height, growsDown)
         val (across, down) = place(node)
-        return HomeWidgetBox(width, height) { left, top ->
+        return HomeWidgetBox(width, height, (height - inside.height) * down + inside.baseline) { left, top ->
             val rect = HomeWidgetRect(left, top, width, height)
             val said = words.size
             decorated(node, rect) {
@@ -98,7 +98,7 @@ internal class HomeWidgetLayout(
     ): (HomeWidgetRoom) -> HomeWidgetBox = when (val kind = node.kind) {
         is HomeWidgetNode.Row -> padded(kind.stack, HomeWidgetStack(
             parts(kind.stack, values, HomeWidgetAxis.Across), HomeWidgetAxis.Across, kind.stack.spacing ?: 6f,
-            kind.stack.align.or(Align.Center))::box)
+            kind.stack.align.or(Align.Center), onBaseline = kind.stack.align == Align.End)::box)
         is HomeWidgetNode.Column -> padded(kind.stack, HomeWidgetStack(
             parts(kind.stack, values, HomeWidgetAxis.Down), HomeWidgetAxis.Down, kind.stack.spacing ?: 4f,
             kind.stack.align.or(Align.Start))::box)
@@ -150,7 +150,9 @@ internal class HomeWidgetLayout(
     ): (HomeWidgetRoom) -> HomeWidgetBox = { room ->
         val (x, y) = stack.paddingX to stack.paddingY
         val inside = content(room.less(2 * x, 2 * y))
-        HomeWidgetBox(inside.width + 2 * x, inside.height + 2 * y) { left, top -> inside.draw(this, left + x, top + y) }
+        HomeWidgetBox(inside.width + 2 * x, inside.height + 2 * y, inside.baseline + y) { left, top ->
+            inside.draw(this, left + x, top + y)
+        }
     }
 
     /** Parts over each other. */
@@ -175,7 +177,7 @@ internal class HomeWidgetLayout(
         return { room ->
             val lines = typesetter.set(
                 text, look, room.width?.takeIf { it.isFinite() }, room.height?.takeIf { it.isFinite() })
-            HomeWidgetBox(if (text.isEmpty()) 0f else lines.width, lines.height) { left, top ->
+            HomeWidgetBox(if (text.isEmpty()) 0f else lines.width, lines.height, lines.baseline) { left, top ->
                 if (text.isEmpty()) return@HomeWidgetBox
                 val rect = HomeWidgetRect(left, top, lines.width, lines.height)
                 mark(HomeWidgetMark.Words(rect, lines, ink(look.color)))

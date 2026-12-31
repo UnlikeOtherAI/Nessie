@@ -35,7 +35,7 @@ SVG here: paths, basic shapes, groups, transforms, clipPath, linear and radial g
 - sample holds invented values with the same names, {"meetings": {"values": {…}, "rows": […]}}, and count. It is drawn in the gallery and before the first update.
 
 ## layouts: one part each, nested
-- {"type":"column"|"row"|"layer","children":[…],"spacing","align","justify","padding","fill","radius"} . align is across the direction, justify along it. layer stacks parts on top of each other. padding is a number or {"x","y"}.
+- {"type":"column"|"row"|"layer","children":[…],"spacing","align","justify","padding","fill","radius"} . align is across the direction, justify along it; words in a row with align end stand on one baseline. layer stacks parts on top of each other. padding is a number or {"x","y"}.
 - {"type":"text","text":"{{meetings.next | time}}","size","weight","color","font","lines","caps","align"}. font: default, rounded, serif, mono.
 - {"type":"icon","name":"calendar"} is an SF Symbol name, with size and color.
 - {"type":"list","source","max","spacing","row":{…},"empty":{…}}: inside row a value is {{row.title}}. Always give empty.
