@@ -272,6 +272,7 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
       )
       // A non-service-only peer whose monitor lease expired or whose dev T3 count is missing
       // must NEVER hijack a launch via prefer_available_computer (prevents stale slots_full traps).
+      await prisma.executor.update({ where: { id: source.machineId }, data: { t3SessionsServiceOnly: false } })
       await write(source, 57, 'same-seat', 40)
       await writeMonitorOnly(destination, 85, 'ws-500', 10, false)
       const stayedMissingBridge = await planTicketLaunch(fresh, codexProposal, local, await routes(), connect, false)
