@@ -288,8 +288,10 @@ export const lockRecallApply = async (
   input: Pick<MarkRecallAppliedInput, 'organizationId' | 'runId' | 'thoughtId'>,
   db: RecallLedgerDb,
 ): Promise<void> => {
+  // Project `1` rather than selecting `pg_advisory_xact_lock` directly:
+  // `pg_advisory_xact_lock` returns `void`, which Prisma `$queryRawUnsafe` cannot deserialise.
   await db.query(
-    'SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))',
+    'SELECT 1 FROM pg_advisory_xact_lock(hashtextextended($1::text, 0))',
     [`thought-recall-apply:${input.organizationId}:${input.runId}:${input.thoughtId}`],
   )
 }
