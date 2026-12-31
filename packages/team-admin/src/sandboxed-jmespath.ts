@@ -28,11 +28,17 @@ import { captureNodeFault } from '@nessie/error-reporting/node'
 import { search as jmespathSearch } from 'jmespath'
 import { Worker } from 'node:worker_threads'
 
-// @types/jmespath declares only `search`; compile is the library's own parse
-// step, used here purely as a syntax check. Parse errors surface from
-// `search` at evaluate time as well, so a false negative here is impossible.
+// @types/jmespath declares only `search`, so an empty document stands in for a
+// parse. It finds bad syntax, unknown functions and wrong argument counts. A
+// `TypeError` says only that the empty document has no value of the type a
+// function takes, as in `sum([a, b])`: that is the document's, not the
+// expression's, and `search` reports it for a real one.
 const jmespathCompile = (expression: string): void => {
-  jmespathSearch({}, expression)
+  try {
+    jmespathSearch({}, expression)
+  } catch (error) {
+    if (!(error instanceof Error && error.message.startsWith('TypeError'))) throw error
+  }
 }
 
 export const SANDBOXED_JMESPATH_EXPRESSION_MAX_BYTES = 4 * 1024
