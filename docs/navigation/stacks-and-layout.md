@@ -28,7 +28,8 @@
 | `/comms` | 0 | `contextualList` root (menu on `single`, forwards to `/comms/dashboard` on wider layout). Conversation = `splitInline`, `parent: 'origin'` |
 | `/projects/:id` (7 sections) | — | Single `tabHost` identity (no slide between sections) |
 | `/projects/:id/boards/:boardId/settings` | 2 | `parent: 'origin'`; cold-link fallback = project Settings (no query allowed, lands on first section) |
-| `/alerts`, `/feedback` | — | `parent: 'origin'`; cold-link fallback = Admin |
+| `/alerts` | 1 | Return to the caller. A cold link falls back to Channels so personal alerts work without Admin. |
+| `/feedback`, `/news` | 1 | Return to the caller. A cold link falls back to Admin. |
 
 ### 4.2 The controller
 

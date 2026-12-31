@@ -38,6 +38,7 @@ test('an address of a section that is switched off lands in Channels', () => {
   assert.equal(landing('/finance'), '/channels')
   assert.equal(landing('/family/lists'), '/channels')
   assert.equal(landing('/admin/people'), '/channels')
+  assert.equal(landing('/alerts?unread=true'), '/alerts?unread=true')
   // A person's own settings, and the one trigger a conversation points at, do not need the Admin section.
   assert.equal(landing('/settings/profile'), '/settings/profile')
   // A required app is the person's own to connect.
@@ -53,7 +54,8 @@ test('only a section of this app that is switched off is refused, and a manager 
   for (const address of ['/finance', '/admin/people', '/admin/agents', '/comms/inbox?view=all']) {
     assert.equal(denies(address), true, address)
   }
-  for (const address of ['/projects/p1', '/knowledge', '/settings/profile', '/family/lists', '/no-such-page']) {
+  for (const address of ['/projects/p1', '/knowledge', '/alerts', '/alerts?unread=true',
+    '/settings/profile', '/family/lists', '/no-such-page']) {
     assert.equal(denies(address), false, address)
   }
   const manager = sectionsFor('nessie', me, COPY, { managesPeople: true })

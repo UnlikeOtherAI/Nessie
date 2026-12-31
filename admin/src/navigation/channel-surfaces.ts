@@ -27,6 +27,18 @@ export const createChannelSurfaces = (CHANNELS_ROOT: string): Surface[] => [
   },
   ...createChannelsInboxSurfaces(CHANNELS_ROOT),
   {
+    // The bell opens a person's own alerts even without Admin. On a cold
+    // link, return to Channels. Otherwise return to the page with the bell.
+    depth: 1,
+    fillsViewport: true,
+    parent: 'origin',
+    parentOf: toChannels,
+    pattern: /^\/alerts$/,
+    root: CHANNELS_ROOT,
+    section: 'channels',
+    type: 'detail',
+  },
+  {
     // Thread Details retain their exact conversation through tabs, reload and cold Back.
     depth: 4,
     identityOf: (match) => `channel:${match[1]}:thread:${match[2]}`,

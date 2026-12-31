@@ -153,7 +153,7 @@ test('a cold start seeds the parent chain beneath the landed route, nearest firs
   assert.deepEqual(surfaceSeedChain('/channels'), [], 'a root seeds nothing')
   // An origin screen's real predecessor is unknowable on a cold link: it
   // seeds only its section root.
-  assert.deepEqual(surfaceSeedChain('/alerts'), ['/admin'])
+  assert.deepEqual(surfaceSeedChain('/alerts'), ['/channels'])
   // A Your settings page is the same: its root is the Your settings list.
   assert.deepEqual(surfaceSeedChain('/settings/profile'), ['/settings'])
   assert.deepEqual(surfaceSeedChain('/admin/usage'), ['/admin'])

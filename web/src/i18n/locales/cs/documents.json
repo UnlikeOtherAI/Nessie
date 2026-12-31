@@ -62,7 +62,7 @@
       "title": "Naposledy upravené, Sdíleno se mnou, Moje dokumenty, Tabulky, Agenti a prostory",
       "items": [
         "<strong>Naposledy upravené</strong> — co vy a váš tým upravovali naposledy, nejnovější nahoře.",
-        "<strong>Sdíleno se mnou</strong> — dokumenty, které s vámi přímo sdíleli jiní lidé. Číslo vedle nich je počítá. V seznamech Naposledy upravené a Sdíleno se mnou klikněte na položku pravým tlačítkem nebo ji dlouze stiskněte. Zobrazí se dostupné akce a můžete si prohlédnout historii verzí, aniž byste seznam opustili. Oznámení o sdílení otevře přímo dokument. Pokud už k němu nemáte přístup, přes oznámení ho neotevřete.",
+        "<strong>Sdíleno se mnou</strong> — dokumenty, které s vámi přímo sdíleli jiní lidé. Číslo vedle nich je počítá. V seznamech Naposledy upravené a Sdíleno se mnou klikněte na položku pravým tlačítkem nebo ji dlouze stiskněte. Zobrazí se dostupné akce a můžete si prohlédnout historii verzí, aniž byste seznam opustili. Oznámení o sdílení otevře přímo dokument. Pokud už k němu nemáte přístup, přes oznámení ho neotevřete. Svá upozornění otevřete přes ikonu zvonku i bez přístupu do sekce Správa.",
         "<strong>Moje dokumenty</strong> — vaše vlastní dokumenty. Vidíte je jen vy a ti, se kterými je sdílíte.",
         "<strong>Tabulky</strong> — seznamy vašeho týmu, kde každý sloupec popisuje jeden údaj, uložené mimo složky. Viz <tables>tabulky</tables>.",
         "<strong>Projekty</strong> — jedna složka pro každý projekt, ve kterém jste. Vidí ji všichni v projektu. Vlastníci a správci organizace mohou číst také složky projektů ve vybraném týmu, aniž by do projektu vstoupili.",

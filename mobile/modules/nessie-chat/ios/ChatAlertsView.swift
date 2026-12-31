@@ -16,7 +16,7 @@ import SwiftUI
   init(api: ChatAPI, action: @escaping ChatAction) {
     self.api = api
     self.action = action
-    _list = State(initialValue: ChatAlertList(unreadOnly: ChatPath.query(api.path, "unread") == "true"))
+    _list = State(initialValue: ChatAlertList(unreadOnly: ChatPath.unreadAlertsOnly(api.path)))
   }
 
   @MainActor private func load(_ mode: ChatAlertList.Mode = .reload) async {

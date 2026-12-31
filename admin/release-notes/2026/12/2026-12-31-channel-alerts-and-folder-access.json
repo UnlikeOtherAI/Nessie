@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Open your alerts without Admin",
+  "changes": [
+    "You can open your alerts from the bell even when your team has turned off Admin for you. Links to unread alerts keep the filter on web, iPhone, iPad and Android.",
+    "If an agent’s folder is no longer available, Back returns you to the same file list. The folder link disappears when access ends. You can retry a temporary connection error."
+  ]
+}

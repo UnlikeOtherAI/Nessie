@@ -1,5 +1,5 @@
 import { useEffect, useReducer, useRef } from 'react'
-import { ApiClientError } from '@nessie/client-core'
+import { knowledgeAccessLost } from '../../../facades/knowledge/useUnavailableSpace'
 import { claimError } from '../../../lib/claimed-errors'
 import { useKnowledgePageLookup } from '../../../facades/knowledge/hooks'
 import { useConsumedIntents } from '../../../navigation/intent'
@@ -64,7 +64,5 @@ export const useKnowledgePageDeepLink = (showFailure = false) => {
   if (!showFailure || pending || !pageId || spaceId || pageLookup.variables !== pageId || !pageLookup.isError) {
     return null
   }
-  const error = pageLookup.error
-  const missing = error instanceof ApiClientError && [403, 404, 410].includes(error.status ?? 0)
-  return { missing, retry }
+  return { missing: knowledgeAccessLost(pageLookup.error), retry }
 }

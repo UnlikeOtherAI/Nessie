@@ -107,6 +107,11 @@ enum ChatPath {
     URLComponents(string: path)?.queryItems?.first { $0.name == name }?.value
   }
 
+  static func unreadAlertsOnly(_ path: String) -> Bool {
+    let value = query(path, "unread")
+    return value == "true" || value == "1"
+  }
+
   /// The message a link asks to open at (`?message=` or `?messageId=`), when it is a UUID.
   static func message(_ path: String) -> String? {
     let raw = query(path, "message") ?? query(path, "messageId")

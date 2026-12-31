@@ -14,8 +14,7 @@ import {
 // page, on a wider layout the route forwards to Agents — and the first sidebar
 // group, Agents, is everyone's: Agents, Apps, Computers and Automations. The
 // organisation's administration is the next file's
-// (`admin-organisation-surfaces.ts`); `/alerts` and `/feedback` close this one,
-// because they are reached from every section and belong to none of its groups.
+// (`admin-organisation-surfaces.ts`). Feedback and news close this one.
 export const createAdminSurfaces = (adminRoot: string): Surface[] => [
   {
     contextualList: true,
@@ -352,13 +351,13 @@ export const createAdminSurfaces = (adminRoot: string): Surface[] => [
 
   // ── Reached from every section ───────────────────────────────────────────
   {
-    // The bell and the account menu open these from anywhere, so Back returns
+    // The account menu opens these from anywhere, so Back returns
     // to the reader's origin and falls back to Admin on a cold deep link.
     fillsViewport: true,
     depth: 1,
     parent: 'origin',
     parentOf: toAdmin,
-    pattern: /^\/(?:alerts|feedback|news)$/,
+    pattern: /^\/(?:feedback|news)$/,
     root: adminRoot,
     section: 'admin',
     type: 'detail',

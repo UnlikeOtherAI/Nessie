@@ -214,16 +214,14 @@ test('gives every phone detail route a deterministic in-app Back destination', (
     getPhoneNavigationBackTarget('/settings/security'),
     { label: 'Back to Your settings', pathname: '/settings' },
   )
-  // Feedback and Alerts are reachable from every section, so their declared
-  // parent is Admin and the ledger's real predecessor wins over it whenever
-  // there is one.
+  // On a cold link, Feedback falls back to Admin and personal alerts to Channels.
   assert.deepEqual(
     getPhoneNavigationBackTarget('/feedback'),
     { label: 'Back to Admin', pathname: '/admin' },
   )
   assert.deepEqual(
     getPhoneNavigationBackTarget('/alerts'),
-    { label: 'Back to Admin', pathname: '/admin' },
+    { label: 'Back to Channels', pathname: '/channels' },
   )
   assert.deepEqual(
     getPhoneNavigationBackTarget('/threads'),

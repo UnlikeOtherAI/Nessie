@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { QueryState } from '../../../shared/QueryState'
+import { Notice } from '../../../primitives/Notice'
+import { QueryState, type QueryStateProps } from '../../../shared/QueryState'
 import type { useKnowledge } from '../KnowledgeProvider'
 
 /** Cached navigation can draw rows while the live read resolves their actions. */
@@ -20,19 +21,24 @@ export const finderKnowledgeReadState = (knowledge: ReturnType<typeof useKnowled
 }
 
 export const FinderScopeReadState = ({
-  query,
+  query, unavailable = false,
 }: {
-  query: { isError: boolean; isLoading: boolean; refetch: () => unknown }
+  query: QueryStateProps['query']
+  unavailable?: boolean
 }) => {
   const { t } = useTranslation('knowledgeFinder')
   return <div className="min-w-0 flex-1">
-    <QueryState
-      className="py-6"
-      errorLabel={t('couldNotLoadTheseDocuments')}
-      loadingLabel={t('loadingDocuments')}
-      query={query}
-    >
-      {() => null}
-    </QueryState>
+    {unavailable ? (
+      <Notice tone="neutral" className="m-4" role="alert">{t('folderUnavailable')}</Notice>
+    ) : (
+      <QueryState
+        className="py-6"
+        errorLabel={t('couldNotLoadTheseDocuments')}
+        loadingLabel={t('loadingDocuments')}
+        query={query}
+      >
+        {() => null}
+      </QueryState>
+    )}
   </div>
 }

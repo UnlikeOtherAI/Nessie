@@ -3,6 +3,7 @@ import type { KnowledgeDirectoryPage, KnowledgeDirectorySpace, KnowledgePageSumm
   KnowledgeRoot, KnowledgeVirtualRow, KnowledgeSharedRow, KnowledgeItemInfo, KnowledgeSpaceResponse, KnowledgeHome } from '@nessie/schemas'
 import type { KnowledgePageRecord } from './hooks'
 import type { RecentKnowledgePage } from './recent-pages-hooks'
+import { retireAgentDocumentHome } from '../agents/document-access'
 import { knowledgeKeys } from './keys'
 
 type VersionHead = { id: string; draftRevision?: number } | null | undefined
@@ -129,6 +130,7 @@ export const cacheKnowledgeSpace = (
     shared: patchRoots(previous.shared, 'shared'), agentHomes: patchRoots(previous.agentHomes, 'agent') }
   })
   if (!result) {
+    retireAgentDocumentHome(cache, id)
     for (const query of cache.getQueryCache().findAll({ queryKey: knowledgeKeys.pages(id) })) {
       if (!Array.isArray(query.state.data)) continue
       for (const page of query.state.data as KnowledgePageSummary[]) {

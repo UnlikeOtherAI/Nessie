@@ -45,8 +45,20 @@ Check the sender, source conversation and date in the list and preview. Follow
 a reply to its original message. Repeat from a named conversation, then open
 the agent's documents without Admin access. Descend into a folder and a file.
 Use Back in the app one level at a time, finishing on the original Files tab.
-Repeat with the folder grant revoked. The files remain readable if the user
-still belongs to the conversation, and the agent folder link disappears.
+On **This chat**, revoke access to the folder between loading the list and
+following the link. Check both a stale directory entry and a missing one.
+A refusal (403, 404 or 410) shows that the folder is unavailable. Use the
+in-app Back button. The chat filter and attachments remain, and the agent
+folder link is gone. Restore access and reload to see the link again.
+Repeat with a temporary outage (503). Retry opens the folder when service
+resumes, and Back returns to the same list with its link intact.
+
+With Admin disabled, open the bell and choose **Show all** if the bell opens a
+preview. Follow a sharing alert to a document the recipient can read but whose
+parent they cannot list. Check that no request lists that folder. Back returns
+to Alerts and then to the same screen that opened the bell. A direct link to
+Alerts returns to Channels. Both `?unread=true` and `?unread=1` should request
+only unread alerts. The Admin section stays unavailable.
 
 Run each from the repository root. None of the browser suites runs in CI.
 
