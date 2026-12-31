@@ -464,3 +464,36 @@ runDatabaseTest('a replaced memory stays out of search and comes back, through t
       context.runContext!, read!), /withdrawn|no longer readable/, 'forgetting it withdraws the read')
   })
 })
+
+runDatabaseTest('parallel memory_search and memory_read succeed without false withdrawn or deadlocks', async t => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const capture = { pool, modelClient: modelClient as never }
+    const common = {
+      organizationId: s.organizationId, teamId: s.teamId, userId: s.devId, channelId: s.devRoomId,
+      projectId: s.projectId, ownerType: 'agent' as const, ownerId: s.paAgentId,
+      audienceType: 'channel' as const, audienceId: s.devRoomId, visibility: 'channel' as const, skipExtraction: true,
+    }
+    const first = await captureThought({ ...common, content: 'Cobalt invoice routing rule alpha cobalt.' }, capture)
+    const second = await captureThought({ ...common, content: 'Cobalt invoice routing rule beta cobalt.' }, capture)
+    const { context } = await toolRun(prisma, pool, s, devRoom(s), { live: false, userId: s.devId })
+    context.memoryCaptureConfig!.lexicalOnly = true
+
+    const outputs = await Promise.all([
+      runMemorySearchTool(context, { query: 'cobalt alpha', limit: 5 }),
+      runMemorySearchTool(context, { query: 'cobalt beta', limit: 5 }),
+      runMemorySearchTool(context, { query: 'cobalt invoice routing', limit: 5 }),
+      runMemoryReadTool(context, { id: first.id }),
+      runMemoryReadTool(context, { id: second.id }),
+    ])
+    for (const out of outputs.slice(0, 3)) {
+      assert.ok(memoryIdsIn(out).includes(first.id) || memoryIdsIn(out).includes(second.id))
+    }
+    assert.equal(JSON.parse(outputs[3]!).id, first.id)
+    assert.equal(JSON.parse(outputs[4]!).id, second.id)
+    const appliedCounts = (await pool.query(
+      'SELECT id, applied_count FROM thoughts WHERE id = ANY($1::uuid[])', [[first.id, second.id]],
+    )).rows as Array<{ id: string; applied_count: number }>
+    assert.equal(appliedCounts.length, 2)
+    assert.ok(appliedCounts.every((row) => row.applied_count === 1))
+  })
+})

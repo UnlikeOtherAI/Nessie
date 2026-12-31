@@ -1,5 +1,5 @@
 import type { ManagedContextEdit } from '@deep/agent'
-import { markRecallApplied, recallLedgerDbOf } from '@nessie/memory'
+import { lockRecallApply, markRecallApplied, recallLedgerDbOf } from '@nessie/memory'
 import { z } from 'zod'
 
 import type { MemoryBlock } from './memory-budget.js'
@@ -53,17 +53,19 @@ export const recordKeptMemories = async (
   context: Pick<RunContext, 'channel' | 'consumedSources' | 'run'>,
   edit: ManagedContextEdit,
 ): Promise<void> => {
-  const thoughtIds = keptMemories(edit).filter((id) => z.string().uuid().safeParse(id).success)
+  const thoughtIds = keptMemories(edit).filter((id) => z.string().uuid().safeParse(id).success).sort()
   if (thoughtIds.length === 0) return
-  const db = recallLedgerDbOf(prisma)
   for (const thoughtId of thoughtIds) {
-    await markRecallApplied({
-      channelId: context.channel.id,
-      organizationId: context.channel.organizationId,
-      requesterUserId: context.consumedSources.requester()?.userId ?? null,
-      runId: context.run.id,
-      thoughtId,
-    }, db).catch((error: unknown) => {
+    const scope = { organizationId: context.channel.organizationId, runId: context.run.id, thoughtId }
+    await prisma.$transaction(async (tx) => {
+      const db = recallLedgerDbOf(tx)
+      await lockRecallApply(scope, db)
+      await markRecallApplied({
+        ...scope,
+        channelId: context.channel.id,
+        requesterUserId: context.consumedSources.requester()?.userId ?? null,
+      }, db)
+    }).catch((error: unknown) => {
       console.warn('[worker] kept memory was not recorded as applied:', error instanceof Error ? error.message : error)
     })
   }

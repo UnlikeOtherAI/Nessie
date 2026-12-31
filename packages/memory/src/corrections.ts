@@ -333,9 +333,16 @@ export const logCorrectionRecallsInjected = async (
     )
   }
   await pool.query(
-    `UPDATE thoughts
+    `WITH locked AS MATERIALIZED (
+       SELECT id FROM thoughts
+       WHERE id = ANY($1::uuid[])
+       ORDER BY id
+       FOR NO KEY UPDATE
+     )
+     UPDATE thoughts t
      SET last_accessed_at = now(), access_count = access_count + 1, updated_at = now()
-     WHERE id = ANY($1::uuid[])`,
+     FROM locked
+     WHERE t.id = locked.id`,
     [input.corrections.map((item) => item.id)],
   )
 }

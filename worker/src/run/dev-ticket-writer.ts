@@ -18,6 +18,17 @@ export type LaunchIntent = {
   }
   importBinding?: string
   unsettledImportAt?: string
+  importScanUnavailable?: {
+    at: string
+    acknowledgedAt?: string
+    peers: Array<{
+      environmentId: string
+      machineId: string
+      status: string
+      epoch: string
+      paused: boolean
+    }>
+  }
   importSuccessor?: string
   recoveredMergeRun?: string
   approvedMoveSettlement?: string

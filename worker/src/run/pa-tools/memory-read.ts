@@ -1,4 +1,4 @@
-import { learningMetadataOf, markRecallApplied } from '@nessie/memory'
+import { learningMetadataOf, lockRecallApply, markRecallApplied } from '@nessie/memory'
 
 import { memoryTextBoundary } from '../execute/memory-budget.js'
 import { recallMemories } from '../execute/memory.js'
@@ -37,6 +37,7 @@ export const runMemoryReadTool = async (
   const db = await capture.pool.connect()
   try {
     await db.query('BEGIN')
+    await lockRecallApply({ organizationId: run.channel.organizationId, runId: run.run.id, thoughtId: memory.id }, db)
     const applied = await markRecallApplied({ organizationId: run.channel.organizationId,
       runId: run.run.id, thoughtId: memory.id, learned: linked, channelId: run.channel.id,
       requesterUserId: run.consumedSources.requester()?.userId ?? null }, db)

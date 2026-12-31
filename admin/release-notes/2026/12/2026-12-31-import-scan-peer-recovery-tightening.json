@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Tighten 12-hour idle backoff automatically when a peer Computer blocking import verification recovers",
+  "changes": [
+    "Record recoverable peer outage snapshots (environmentId, machineId, status, activeConnectionEpoch, paused) on intent.importScanUnavailable when dev_thread_read({ imports: true }) is incomplete on a released PR writer (including offline, turned-off, and owner-paused peers whose t3ConnectHost is cleared), and clear the marker on the next complete scan, background reconciliation, settlement, or relink.",
+    "Include recoveredImportPeerSql in pendingSettlementCondition so runTicketWorkSweep keeps tickets quietly in 12-hour backoff while a blocking peer stays down or lacks a live heartbeat/T3 Connect endpoint, then tightens once inside 60 minutes with an actionable re-read instruction preserved across automatic and agent-set reminders (using acknowledgedAt so grant-rotated or unreachable-origin writers never loop hourly)."
+  ]
+}

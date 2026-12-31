@@ -132,6 +132,7 @@ export {
 } from './disclosure-sources.js'
 export {
   logRecalls,
+  lockRecallApply,
   recordRecallSignal,
   markRecallsInjected,
   markRecallsReferenced,

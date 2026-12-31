@@ -26,7 +26,16 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
   const route = await currentWorkspace(db, writer, link, readRoutes)
   const deps = { db, writer, link, resolver, encryption, connect, readRoutes, triggerId, route, ownerUserId: null }
   const prior = writer.intent.importAttempt
-  const chosen = selectImport(await discoverImports(deps), prior?.token ?? writer.intent.importToken)
+  const scan = await discoverImports(deps)
+  const chosen = selectImport(scan, prior?.token ?? writer.intent.importToken)
+  if (!scan.incomplete && writer.intent.importScanUnavailable) {
+    const priorUnavailable = JSON.stringify(writer.intent.importScanUnavailable)
+    const cleared = await db.$executeRaw`UPDATE dev_ticket_writers SET intent = intent - 'importScanUnavailable'
+      WHERE id = ${writer.id}::uuid AND released_at IS NOT NULL
+        AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'
+        AND intent->'importScanUnavailable' IS NOT DISTINCT FROM ${priorUnavailable}::jsonb`
+    if (cleared) delete writer.intent.importScanUnavailable
+  }
   if (!chosen || !chosen.source.archived || !chosen.source.settled) return false
   const { thread } = chosen.page
   if (!prior && thread.settled) {
@@ -47,7 +56,7 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
         || !await verify()) return false
       const receipt = { token: chosen.token, sha, settledAt: thread.settledAt }
       return 1 === await tx.$executeRaw`UPDATE dev_ticket_writers
-        SET intent = (intent - 'unsettledImportAt' - 'importCleanup') || jsonb_build_object(
+        SET intent = (intent - 'unsettledImportAt' - 'importCleanup' - 'importScanUnavailable') || jsonb_build_object(
           'importToken', ${chosen.token}::text, 'importSettlement', ${JSON.stringify(receipt)}::jsonb)
         WHERE id = ${writer.id}::uuid AND intent = ${JSON.stringify(writer.intent)}::jsonb`
     }, { timeout: 30_000 })
@@ -98,7 +107,7 @@ export async function settleTicketImport(db: PrismaClient, id: string, resolver:
     }
     if (!observed.thread.settled) return false
     const changed = await tx.$executeRaw`UPDATE dev_ticket_writers
-      SET intent = intent || jsonb_build_object('importSettlement',
+      SET intent = (intent - 'importScanUnavailable') || jsonb_build_object('importSettlement',
         jsonb_build_object('token', ${attempt.token}::text, 'sha', ${sha}::text))
       WHERE id = ${id}::uuid AND intent->'importAttempt' = ${JSON.stringify(attempt)}::jsonb
         AND NOT intent ? 'importSettlement' AND NOT intent ? 'importSuccessor'`

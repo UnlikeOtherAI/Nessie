@@ -17,6 +17,7 @@ import { ticketReferences } from '../../src/run/dev-ticket-references.js'
 import { inspectPreviousLaunch } from '../../src/run/dev-ticket-restart.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
+import { checkImportPeerRecoveryRecording } from './dev-ticket-import-peer-recovery.js'
 
 // Replay the provider's immutable function call before dispatch, just as the
 // loop does. A credential-shaped argument would block the call at this step.
@@ -158,6 +159,7 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   } finally {
     host.threads.delete(stray.threadId)
   }
+  await checkImportPeerRecoveryRecording(ctx, original, environmentId, () => inspect())
   // An archived source whose latest queued turn was cancelled before starting is terminal for
   // import scanning (empty -> none; a peer copy still requires full importProof, and withdrawn
   // writers with an empty peer pass both dev_thread_read imports:true and inspectPreviousLaunch),

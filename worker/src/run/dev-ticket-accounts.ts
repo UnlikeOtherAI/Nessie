@@ -229,8 +229,8 @@ export function accountAdvantage(
 ): boolean {
   if (!peer || peer.remainingPercent <= 0) return false
   if (!chosen) return peer.remainingPercent >= ACCOUNT_UNKNOWN_MIN_PP
-  if (chosen.remainingPercent === 0) return true
   if (peer.shared !== 'unknown' && peer.shared === chosen.shared) return false
+  if (chosen.remainingPercent === 0) return true
   return peer.remainingPercent >= chosen.remainingPercent + margin
 }
 

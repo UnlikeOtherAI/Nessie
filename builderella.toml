@@ -268,8 +268,8 @@ description = "Builds every Compose screen of the app into the fixture app, as f
 artifacts = ["mobile/test/android-pages/device/build/outputs/apk/debug/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
-cpu = 2
-memory = "6GiB"
+cpu = 4
+memory = "8GiB"
 # The compile alone takes over half an hour on a machine that is shared with other builds.
 timeout = "100m"
 caches = [{ name = "android-pages-gradle", path = "mobile/test/android-pages/.gradle", scope = "recipe" }]
@@ -336,7 +336,7 @@ artifacts = ["mobile/android/app/build/outputs/apk/emulator/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
 cpu = 4
-memory = "13GiB"
+memory = "16GiB"
 timeout = "240m"
 # Nothing under mobile/android: the build makes that folder itself and refuses one that is already there.
 caches = [{ name = "node-modules", path = "node_modules", scope = "project" }]
@@ -506,6 +506,64 @@ run = "pnpm --filter @nessie/mobile run build:packages"
 name = "bundle"
 needs = ["packages"]
 run = "node mobile/test/ios-app/bundle.mjs"
+
+# ---------------------------------------------------------------------------
+# Public website (@nessie/web)
+# ---------------------------------------------------------------------------
+
+[recipes.web-build]
+description = "Build @nessie/web (browser bundle, SSR bundle, and prerendered static pages)"
+hosts = ["any"]
+cpu = 2
+memory = "9GiB"
+timeout = "45m"
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "eslint.config.js",
+  "LICENSE",
+  "web",
+  "packages",
+  "admin/package.json",
+  "api/package.json",
+  "api/patches",
+  "worker/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/scripts/native-lockfile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+]
+
+[recipes.web-build.env]
+NODE_OPTIONS = "--max-old-space-size=6144"
+
+[[recipes.web-build.steps]]
+name = "install"
+run = ["node", "scripts/builderella-install.mjs"]
+
+[[recipes.web-build.steps]]
+name = "build"
+needs = ["install"]
+run = "pnpm exec turbo run build --filter=@nessie/web... --concurrency=2"
 
 [recipes.admin-build]
 description = "Build @nessie/admin and its workspace dependencies"
@@ -1280,7 +1338,8 @@ run = "pnpm --filter @nessie/worker test"
 [recipes.worker-test-unit-runtime]
 description = "Run @nessie/worker pure unit control, execute loop, inference & orchestration tests"
 hosts = ["any"]
-cpu = 2
+# Runs node --test --test-concurrency=4 (scripts/worker-components.mjs).
+cpu = 4
 memory = "8GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
@@ -1349,7 +1408,8 @@ run = "node worker/scripts/run-worker-component.mjs unit-runtime"
 [recipes.worker-test-unit-tools]
 description = "Run @nessie/worker pure unit PA tools, builtin handlers & integrations tests"
 hosts = ["any"]
-cpu = 2
+# Runs node --test --test-concurrency=4 (scripts/worker-components.mjs); cpu=2 pegged 1999/2000m on hard-cgroup hosts.
+cpu = 4
 memory = "8GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [

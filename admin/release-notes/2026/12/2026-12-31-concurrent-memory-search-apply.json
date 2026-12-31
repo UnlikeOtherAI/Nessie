@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fix concurrent memory_search and memory_read false withdrawn errors and lock-order deadlocks",
+  "changes": [
+    "Serialise concurrent memory apply transactions per (organization, run, thought) with lockRecallApply in sorted thoughtId order across memory_search and memory_read, and lock bulk access/reference updates in deterministic thought-id order (bumpThoughtAccess, markRecallsReferenced, markRecallsInjected) to prevent READ COMMITTED false misses, unique-index collisions, and parallel-search row-lock deadlocks.",
+    "Resolve concurrent markRecallApplied calls to { fresh: false, recallId } via a fresh applied-row check (covering both pg and Prisma raw-query conflict shapes) while continuing to return null fail-closed for genuinely withdrawn or cross-organisation memories."
+  ]
+}
