@@ -92,6 +92,7 @@ struct ConversationAgentSheet: View {
   @Environment(\.dismiss) private var dismiss
   let api: ChatAPI
   let agent: ChatValue
+  let canOpenPage: Bool
   let openPage: (String) -> Void
   @State private var availability: ChatValue?
 
@@ -119,7 +120,8 @@ struct ConversationAgentSheet: View {
           if let line = availability.flatMap(reading.line) { Text(line).foregroundStyle(palette.textMuted) }
         }.listRowBackground(palette.surface)
         Section {
-          Button(L("Open agent page")) { openPage("/admin/agents/" + agent.id) }
+          if canOpenPage { Button(L("Open agent page")) { openPage("/admin/agents/" + agent.id) } }
+          ChatAgentDocumentsLink(api: api, agent: agent, navigate: openPage)
         }.listRowBackground(palette.surface)
       }
       .scrollContentBackground(.hidden).background(palette.surface)

@@ -2,6 +2,7 @@
 export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/",
   "/documents/:spaceId/:pageId",
+  "/channels/:channelId/files",
   "/knowledge-base/pages/:pageId",
   "/admin/organization",
   "/threads",
@@ -28,6 +29,7 @@ export const SITE_AGENT_ROUTE_TEMPLATES = [
   "/channels/:channelId/threads/:threadId/replies/:rootMessageId",
   "/channels/:channelId/threads/:threadId/dashboards/:dashboardId",
   "/channels/:channelId/threads/:threadId",
+  "/channels/:channelId/threads/:threadId/tools/:toolId",
   "/channels/:channelId/tools/:toolId",
   "/channels/:channelId/threads/:threadId/info",
   "/channels/:channelId/threads/:threadId/info/members",

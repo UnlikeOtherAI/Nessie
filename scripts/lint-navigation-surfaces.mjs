@@ -44,6 +44,7 @@ const SURFACE_FILES = [
   'admin/src/navigation/admin-surfaces.ts',
   'admin/src/navigation/admin-organization-surfaces.ts',
   'admin/src/navigation/settings-surfaces.ts',
+  'admin/src/navigation/channel-surfaces.ts',
   'admin/src/navigation/connected-mail-surfaces.ts',
   'admin/src/navigation/clients-surfaces.ts',
   'admin/src/navigation/dev-surfaces.ts',

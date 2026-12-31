@@ -12,7 +12,7 @@ import { Button } from '../../primitives/Button'
 import type { MentionEntity } from '../../shared/MentionInput'
 import { AgentAvatar } from '../../shared/AgentAvatar'
 import { AgentAvailability } from '../../shared/AgentAvailability'
-import { AgentModelChip } from '../model-tiers/AgentModelChip'
+import { AgentDocumentsLink } from './panels/AgentDocumentsLink'
 import { ChannelComposer } from './ChannelComposer'
 import {
   ChannelMessageFeed,
@@ -216,33 +216,14 @@ const AgentInfoContent = ({
                     builtin={isPrivateDm ? agent : undefined}
                   />
                 </div>
-                <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold">
-                  <span className="rounded bg-[var(--overlay-weak)] px-1.5 py-0.5 uppercase tracking-[0.16em] text-[color:var(--tx3)]">
-                    {agent.status}
-                  </span>
-                  <AgentModelChip
-                    agentId={agent.id}
-                    model={agent.model}
-                    modelTier={agent.modelTier}
-                    privateConversation={isPrivateDm}
-                    provider={agent.provider}
-                    systemManaged={agent.systemManaged}
-                    thinking={agent.thinking}
-                  />
-                </div>
               </div>
             </div>
           )}
           headerExtra={(
-            <>
-              {agent.systemPrompt ? (
-                <p className="mt-4 line-clamp-3 text-xs leading-5 text-[color:var(--tx2)]">
-                  {agent.systemPrompt}
-                </p>
-              ) : null}
-              {onOpenActivity ? (
+            <div className="mt-3 flex flex-wrap items-center gap-x-3">
+              {onOpenActivity && !agent.systemManaged ? (
                 <Button
-                  className="mt-4 h-8"
+                  className="min-h-11"
                   compact
                   onClick={() => onOpenActivity(agent.id)}
                   variant="secondary"
@@ -250,7 +231,8 @@ const AgentInfoContent = ({
                   {t('agentInfo.openActivity')}
                 </Button>
               ) : null}
-            </>
+              <AgentDocumentsLink agent={agent} onOpen={onClose} />
+            </div>
           )}
           onClose={onClose}
         >

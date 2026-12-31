@@ -66,7 +66,10 @@ struct ConversationPresentations: ViewModifier {
     if let context = identity.conversationContext {
       switch sheet {
       case .people:
-        ConversationPeopleSheet(api: api, context: context) { Task { await controller.load() } }
+        ConversationPeopleSheet(api: api, context: context, navigate: { path in
+          controller.afterSheet = path
+          controller.sheet = nil
+        }) { Task { await controller.load() } }
       case .call(let callID):
         ConversationCallerSheet(
           controller: controller, callID: callID, channel: context.channel.label,
@@ -75,7 +78,7 @@ struct ConversationPresentations: ViewModifier {
         ConversationRemindersSheet(api: api, thread: context.thread) { controller.setHasReminders($0) }
       case .agent:
         if let agent = context.agent {
-          ConversationAgentSheet(api: api, agent: agent) { path in
+          ConversationAgentSheet(api: api, agent: agent, canOpenPage: context.readsExchanges) { path in
             controller.afterSheet = path
             controller.sheet = nil
           }

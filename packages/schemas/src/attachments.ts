@@ -41,6 +41,13 @@ export type AttachmentRecord = z.infer<typeof AttachmentRecordSchema>
 export const ChannelFileRecordSchema = AttachmentRecordSchema.extend({
   messageId: z.string().uuid(),
   threadId: z.string().uuid(),
+  // Older servers send only the identifiers. Never derive an author from the uploader.
+  source: z.object({
+    authorName: z.string().nullable(),
+    threadTitle: z.string().nullable(),
+    sentAt: TimestampSchema,
+    rootMessageId: z.string().uuid().nullable(),
+  }).optional(),
 })
 export type ChannelFileRecord = z.infer<typeof ChannelFileRecordSchema>
 

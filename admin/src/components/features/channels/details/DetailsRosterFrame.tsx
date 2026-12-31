@@ -8,7 +8,7 @@ import { Input } from '../../../shared/FormControls'
  */
 export const DetailsRosterFrame = ({
   children,
-  className = 'grid gap-3',
+  className = 'grid min-w-0 grid-cols-1 gap-3',
   error,
   intro,
   onSearchChange,

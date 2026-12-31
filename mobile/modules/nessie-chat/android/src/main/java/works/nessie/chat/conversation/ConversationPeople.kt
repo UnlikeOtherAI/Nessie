@@ -1,6 +1,9 @@
 package works.nessie.chat
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import works.nessie.ui.*
 
@@ -15,7 +18,9 @@ internal fun ConversationPeople(
     route: ConversationRoute,
     channel: JSONObject,
     manage: Boolean,
+    search: String,
     actions: PageActions,
+    agentMatch: Boolean,
 ) {
     val copy = session.copy
     val path = "${route.channelApi}/members"
@@ -25,7 +30,6 @@ internal fun ConversationPeople(
     var adding by remember(path) { mutableStateOf(route.addPeople) }
     var removing by remember(path, manage, roster.rosterReady) { mutableStateOf("") }
     var query by remember(path) { mutableStateOf("") }
-    var search by remember(path) { mutableStateOf("") }
     // The directory carries the email a member row does not.
     val users = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) {
         session.page("/api/v1/identity/users").rows("data")
@@ -56,30 +60,26 @@ internal fun ConversationPeople(
         )
     }
     ConversationReadStatus(session, roster, actions)
-    val room = channel.text("type") == "standard" && channel.text("systemChannelType").isEmpty()
-    NessieText(
-        copy(
-            if (room) "Agents are placed under Agents, by an organisation owner or admin."
-            else "A direct message stays between the people in it. Start a channel to include more people.",
-        ),
-        role = NessieTextRole.Footnote,
-        color = NessieColorRole.InkMuted,
-    )
-    if (manage) NessieButton(copy("Add people"), { adding = true })
-    NessieSearchField(search, { search = it }, placeholder = copy("Search people"))
     val shown = members.filter { it.matches(search) }
+    if (shown.isNotEmpty() || search.isBlank()) NessieText(copy("People"), role = NessieTextRole.LabelStrong)
     shown.forEach { person ->
         val own = person.id == session.route.user
-        NessieListRow(
-            if (own) "${person.name} ${copy("(you)")}" else person.name,
-            subtitle = person.email.ifEmpty { null },
-            meta = if (person.guest) copy("guest") else person.role,
-            onClick = if (manage && roster.rosterReady && person.id.isNotEmpty() && !own) {
-                { removing = person.id }
-            } else null,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            NessieListRow(
+                if (own) "${person.name} ${copy("(you)")}" else person.name,
+                modifier = Modifier.weight(1f),
+                subtitle = person.email.ifEmpty { null },
+                meta = if (person.guest) copy("guest") else person.role,
+            )
+            if (manage && roster.rosterReady && person.id.isNotEmpty() && !own) {
+                NessieLink(copy("Remove"), { removing = person.id }, destructive = true)
+            }
+        }
     }
-    if (roster.rosterReady && shown.isEmpty()) NessieEmptyState(copy("Nobody here matches that search."))
+    if (manage && search.isBlank()) NessieButton(copy("Add people"), { adding = true }, size = NessieButtonSize.Compact)
+    if (roster.rosterReady && shown.isEmpty() && search.isNotBlank() && !agentMatch) {
+        NessieEmptyState(copy("Nobody here matches that search."))
+    }
     NessieSheet(copy("Add people"), adding && manage, { adding = false }) {
         NessieSearchField(query, { query = it }, placeholder = copy("Search people"))
         NessieText(copy("details.alreadyHere"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
@@ -121,8 +121,10 @@ internal fun ConversationPeople(
     val selected = removing.takeIf { id ->
         manage && roster.rosterReady && id != session.route.user && members.any { it.id == id }
     }.orEmpty()
-    NessieConfirm(selected.isNotEmpty(), copy("conversation.removeMember"), copy("Remove"), copy("Cancel"),
+    val name = members.firstOrNull { it.id == selected }?.name.orEmpty()
+    NessieConfirm(selected.isNotEmpty(), copy("channel.removeMemberQuestion", name), copy("Remove"), copy("Cancel"),
         onConfirm = {
+            removing = ""
             actions.submitRecovering(selected, { copy.formRefusal(it, "details.removePersonFailed") }) {
                 session.exchange("$path/${segment(selected)}", "DELETE")
                 actions.refresh()

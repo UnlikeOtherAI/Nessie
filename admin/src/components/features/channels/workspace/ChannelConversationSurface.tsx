@@ -287,6 +287,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
         <Suspense fallback={null}>
           <ChannelSearchPanel
             searchQuery={search.searchQuery}
+            returnId={search.returnId}
             locating={search.locating}
             results={search.results}
             onChangeQuery={search.setSearchQuery}
@@ -316,7 +317,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
       {/* Below the header, an agent DM's conversations column where one
           stands, beside the sections it lists conversations into. */}
       <div className="flex min-h-0 flex-1">
-        {conversationsColumn ? (
+        {conversationsColumn && !search.searchOpen ? (
           <Suspense fallback={<Skeleton className="w-64 shrink-0 p-3" count={6} variant="list" />}>
             <AgentConversationBrowser
               {...conversationsColumn}
@@ -424,7 +425,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                     />
                   ) : null}
 
-                  {visibleActiveTab === 'conversations' && conversationsTab ? (
+                  {visibleActiveTab === 'conversations' && conversationsTab && !search.searchOpen ? (
                     <Suspense fallback={<Skeleton className="p-4" count={6} variant="list" />}>
                       <AgentConversationBrowser
                         {...conversationsTab}
@@ -437,6 +438,7 @@ export const ChannelConversationSurface = (props: ChannelConversationSurfaceProp
                   <ChannelTabPanels
                     activeThreadId={activeThreadId}
                     activeChannel={activeChannel}
+                    agentMap={agentMap}
                     boundAgents={boundAgents}
                     conversationAgent={conversationAgent}
                     isPersonalAssistantConversation={isPersonalAssistantConversation}

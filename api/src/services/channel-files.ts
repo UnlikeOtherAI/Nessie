@@ -2,6 +2,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { canAccessAttachment } from '@nessie/dashboard'
 import type { ChannelFileRecord, PaginationMeta } from '@nessie/schemas'
 
+import type { LivePersonDisplayResolver } from '@nessie/team-admin'
+import { personAuthorNames } from './message-search.js'
 import { toAttachmentRecord } from '../contracts/messaging.js'
 import { listReadableChannelThreadIds, type ThreadReader } from './message-read-state.js'
 
@@ -107,10 +109,56 @@ const readableFiles = async (
   return files
 }
 
+/** Only enrich files that passed both the thread and attachment checks. One directory read per page. */
+const withMessageSources = async (
+  prisma: PrismaClient,
+  files: ChannelFileRecord[],
+  { channelId, reader, personDisplays }: ChannelFilesInput,
+): Promise<ChannelFileRecord[]> => {
+  if (!files.length) return []
+  const rows = await prisma.message.findMany({
+    where: {
+      id: { in: files.map(file => file.messageId) },
+      thread: { channelId }, deletedAt: null, role: { not: 'system' },
+    },
+    select: {
+      id: true, threadId: true, userId: true, rootMessageId: true, createdAt: true,
+      agent: { select: { name: true } }, thread: { select: { title: true } },
+    },
+  })
+  const byId = new Map(rows.map(row => [row.id, row]))
+  const userIds = [...new Set(rows.flatMap(row => row.userId ? [row.userId] : []))]
+  const resolve = reader.sourceActor && personAuthorNames(
+    prisma, { ...reader, sourceActor: reader.sourceActor }, personDisplays,
+  )
+  const names = resolve && userIds.length ? await resolve(userIds) : new Map<string, string | null>()
+  return files.flatMap(file => {
+    const row = byId.get(file.messageId)
+    if (!row || row.threadId !== file.threadId) return []
+    return [{
+      ...file,
+      source: {
+        authorName: (row.userId ? names.get(row.userId) : row.agent?.name) ?? null,
+        threadTitle: row.thread.title,
+        sentAt: row.createdAt.toISOString(),
+        rootMessageId: row.rootMessageId,
+      },
+    }]
+  })
+}
+
+type ChannelFilesInput = {
+  channelId: string
+  cursor: ChannelFileCursor | null
+  limit: number
+  reader: ChannelFilesReader
+  personDisplays?: LivePersonDisplayResolver
+}
+
 /** Null when the conversation is not this reader's to open. */
 export const listChannelFiles = async (
   prisma: PrismaClient,
-  input: { channelId: string; cursor: ChannelFileCursor | null; limit: number; reader: ChannelFilesReader },
+  input: ChannelFilesInput,
 ): Promise<{ data: ChannelFileRecord[]; meta: PaginationMeta } | null> => {
   const threadIds = await listReadableChannelThreadIds(prisma, input.channelId, input.reader)
   if (!threadIds) return null
@@ -132,7 +180,7 @@ export const listChannelFiles = async (
   }
 
   return {
-    data: files,
+    data: await withMessageSources(prisma, files, input),
     // Forward only: each file is judged for this reader, so there is no row
     // from which the page before could be found.
     meta: { hasMore, nextCursor: hasMore && cursor ? encodeChannelFileCursor(cursor) : null, prevCursor: null },

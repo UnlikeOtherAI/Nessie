@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// Agents (`?section=agents`) and Personal Assistant presences inside `ChannelInfoView`.
@@ -12,18 +13,24 @@ import SwiftUI
 
   @State private var allAgents: [ChatValue] = []
   @State private var localBound: [ChatValue]?
-  @State private var query = ""
+  let query: String
+  @State private var adding = false
+  @State private var candidate = ""
   @State private var loaded = false
   @State private var busy: Set<String> = []
+  @State private var removing: ChatValue?
   @State private var problem: String?
 
-  private var canPlace: Bool { channel["viewerCanManageAgents"].yes }
+  private var context: ConversationContext {
+    ConversationContext(channel: channel, directory: directory, thread: "")
+  }
+  private var canPlace: Bool { context.isRoom && channel["viewerCanManageAgents"].yes }
   private var placedAgents: [ChatValue] {
     (localBound ?? allAgents).filter { $0.servesChannel(channel.id) }
   }
 
   private func isPlaceable(_ agent: ChatValue) -> Bool {
-    if agent["agentKind"].text == "personal_assistant" { return false }
+    if agent["visibility"].text == "private" || agent["agentKind"].text == "personal_assistant" { return false }
     if agent["systemManaged"].yes && agent["surfacePolicy"].text == "dm_only" { return false }
     return true
   }
@@ -40,12 +47,22 @@ import SwiftUI
     (localBound != nil ? placedAgents : boundAgents).filter(matches)
   }
 
-  private var availableAgents: [ChatValue] {
-    let placedIDs = Set(visiblePlaced.map(\.id))
+  private var eligibleAgents: [ChatValue] {
     let allPlacedIDs = Set((localBound != nil ? placedAgents : boundAgents).map(\.id))
-    _ = placedIDs
     return allAgents.filter { agent in
-      isPlaceable(agent) && !allPlacedIDs.contains(agent.id) && matches(agent)
+      isPlaceable(agent) && !allPlacedIDs.contains(agent.id)
+    }
+  }
+
+  private var canAdd: Bool {
+    canPlace && trimmedQuery.isEmpty && !channel["adminOnlyPosting"].yes && !eligibleAgents.isEmpty
+  }
+
+  private var availableAgents: [ChatValue] {
+    let term = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
+    return eligibleAgents.filter { agent in
+      term.isEmpty || agent["name"].text.localizedCaseInsensitiveContains(term)
+        || agent["role"].text.localizedCaseInsensitiveContains(term)
     }
   }
 
@@ -98,22 +115,7 @@ import SwiftUI
   }
 
   var body: some View {
-    List {
-      if !canPlace {
-        Section {
-          Text(L("Only an organisation owner or admin can add or remove agents here."))
-            .font(.footnote).foregroundStyle(palette.textMuted)
-            .listRowBackground(palette.surface)
-        }
-      }
-
-      Section {
-        TextField(
-          L("Search agents"), text: $query,
-          prompt: Text(L("Search agents")).foregroundColor(palette.textMuted))
-          .listRowBackground(palette.controlSurface)
-      }
-
+    Group {
       if let problem {
         Section {
           Text(problem).font(.footnote).foregroundStyle(palette.danger)
@@ -121,104 +123,131 @@ import SwiftUI
         }
       }
 
-      Section(L("In this channel")) {
-        if !loaded && boundAgents.isEmpty {
-          ProgressView().tint(palette.link).listRowBackground(palette.surface)
-        } else if visiblePlaced.isEmpty {
-          Text(L("No agents are bound to this channel yet.")).foregroundStyle(palette.textMuted)
-            .listRowBackground(palette.surface)
-        } else {
-          ForEach(visiblePlaced, id: \.id) { agent in
-            VStack(alignment: .leading, spacing: 6) {
+      if !visiblePlaced.isEmpty || (context.isRoom && trimmedQuery.isEmpty) {
+        Section(L("Agents")) {
+          if canPlace && !loaded && boundAgents.isEmpty {
+            ProgressView().tint(palette.link).listRowBackground(palette.surface)
+          } else if visiblePlaced.isEmpty && trimmedQuery.isEmpty {
+            Text(L("No agents are bound to this channel yet.")).foregroundStyle(palette.textMuted)
+              .listRowBackground(palette.surface)
+          } else {
+            ForEach(visiblePlaced, id: \.id) { agent in
+              VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 10) {
+                  ChatAuthorAvatar(
+                    api: api, identity: .agent(agent, name: agent["name"].text, viewerID: api.userID), size: 32)
+                  VStack(alignment: .leading, spacing: 2) {
+                    Text(agent["name"].text).font(.headline)
+                    let subtitle = [agent["role"].text, agentScopeBadge(agent)]
+                      .filter { !$0.isEmpty }.joined(separator: " · ")
+                    if !subtitle.isEmpty {
+                      Text(subtitle).font(.caption).foregroundStyle(palette.textMuted)
+                    }
+                  }
+                }
+                HStack(spacing: 16) {
+                  if context.readsExchanges {
+                    Button(L("Open agent page")) { navigate("/admin/agents/" + agent.id) }
+                  }
+                  if context.readsExchanges && context.isRoom && !agent["systemManaged"].yes {
+                    Button(L("Duplicate")) {
+                      mutate(agent.id) {
+                        let cloned = try await api.get("/api/v1/agents/" + agent.id + "/clone", "POST", [:])
+                        if !cloned.id.isEmpty { navigate("/admin/agents/" + cloned.id) }
+                      }
+                    }
+                  }
+                  if canPlace {
+                    Button(L("Remove"), role: .destructive) { removing = agent }
+                  }
+                }
+                .font(.footnote)
+                .buttonStyle(.borderless)
+                .disabled(busy.contains(agent.id))
+                if context.readsExchanges && !agent["systemManaged"].yes {
+                  Button(L("agentInfo.openActivity")) {
+                    navigate("/admin/agents/" + agent.id + "?tab=activity")
+                  }.buttonStyle(.borderless)
+                }
+                ChatAgentDocumentsLink(api: api, agent: agent, navigate: navigate)
+                  .buttonStyle(.borderless)
+              }
+              .padding(.vertical, 4)
+              .listRowBackground(palette.surface)
+            }
+          }
+          if canAdd {
+            NessieLink(L(adding ? "Done" : "Add agent")) {
+              candidate = ""
+              adding.toggle()
+            }.listRowBackground(palette.surface)
+          }
+        }
+      }
+      if canAdd && adding {
+        Section(L("Add to this channel")) {
+          NessieSearchField(text: $candidate, placeholder: L("Search agents"))
+            .listRowBackground(palette.controlSurface)
+          if !loaded {
+            ProgressView().tint(palette.link).listRowBackground(palette.surface)
+          } else if availableAgents.isEmpty {
+            Text(L("No agents available.")).foregroundStyle(palette.textMuted)
+              .listRowBackground(palette.surface)
+          } else {
+            ForEach(availableAgents, id: \.id) { agent in
               HStack(spacing: 10) {
-                ChatAuthorAvatar(
-                  api: api, identity: .agent(agent, name: agent["name"].text, viewerID: api.userID), size: 32)
+                ChatAuthorAvatar(api: api, identity: .agent(agent, name: agent["name"].text), size: 32)
                 VStack(alignment: .leading, spacing: 2) {
-                  Text(agent["name"].text).font(.headline)
+                  Text(agent["name"].text).foregroundStyle(palette.text)
                   let subtitle = [agent["role"].text, agentScopeBadge(agent)]
                     .filter { !$0.isEmpty }.joined(separator: " · ")
                   if !subtitle.isEmpty {
                     Text(subtitle).font(.caption).foregroundStyle(palette.textMuted)
                   }
                 }
-              }
-              HStack(spacing: 16) {
-                Button(L("Open agent page")) { navigate("/admin/agents/" + agent.id) }
-                if !agent["systemManaged"].yes {
+                Spacer()
+                if context.readsExchanges && !agent["systemManaged"].yes {
                   Button(L("Duplicate")) {
                     mutate(agent.id) {
                       let cloned = try await api.get("/api/v1/agents/" + agent.id + "/clone", "POST", [:])
                       if !cloned.id.isEmpty { navigate("/admin/agents/" + cloned.id) }
                     }
                   }
+                  .font(.footnote)
+                  .buttonStyle(.borderless)
+                  .disabled(busy.contains(agent.id))
                 }
-                Button(L("Remove"), role: .destructive) {
+                Button(L("Add")) {
                   mutate(agent.id) {
-                    try await api.get("/api/v1/agents/" + agent.id + "/bindings/" + channel.id, "DELETE")
-                  }
-                }.disabled(!canPlace)
-              }
-              .font(.footnote)
-              .buttonStyle(.borderless)
-              .disabled(busy.contains(agent.id))
-            }
-            .padding(.vertical, 4)
-            .listRowBackground(palette.surface)
-          }
-        }
-      }
-
-      Section(L("Add to this channel")) {
-        if !loaded {
-          ProgressView().tint(palette.link).listRowBackground(palette.surface)
-        } else if availableAgents.isEmpty {
-          Text(L("No agents available.")).foregroundStyle(palette.textMuted)
-            .listRowBackground(palette.surface)
-        } else {
-          ForEach(availableAgents, id: \.id) { agent in
-            HStack(spacing: 10) {
-              ChatAuthorAvatar(api: api, identity: .agent(agent, name: agent["name"].text), size: 32)
-              VStack(alignment: .leading, spacing: 2) {
-                Text(agent["name"].text).foregroundStyle(palette.text)
-                let subtitle = [agent["role"].text, agentScopeBadge(agent)]
-                  .filter { !$0.isEmpty }.joined(separator: " · ")
-                if !subtitle.isEmpty {
-                  Text(subtitle).font(.caption).foregroundStyle(palette.textMuted)
-                }
-              }
-              Spacer()
-              if !agent["systemManaged"].yes {
-                Button(L("Duplicate")) {
-                  mutate(agent.id) {
-                    let cloned = try await api.get("/api/v1/agents/" + agent.id + "/clone", "POST", [:])
-                    if !cloned.id.isEmpty { navigate("/admin/agents/" + cloned.id) }
+                    _ = try await api.get("/api/v1/agents/" + agent.id + "/bindings", "POST", ["channelId": channel.id])
+                    adding = false
                   }
                 }
-                .font(.footnote)
                 .buttonStyle(.borderless)
-                .disabled(busy.contains(agent.id))
-              }
-              Button(L("Add")) {
-                mutate(agent.id) {
-                  _ = try await api.get("/api/v1/agents/" + agent.id + "/bindings", "POST", ["channelId": channel.id])
-                }
-              }
-              .buttonStyle(.borderless)
-              .disabled(!canPlace || busy.contains(agent.id))
-            }.listRowBackground(palette.surface)
+                .disabled(!canAdd || busy.contains(agent.id))
+              }.listRowBackground(palette.surface)
+            }
           }
         }
       }
-
       PersonalAssistantPresencesSection(
-        api: api, channel: channel, onChannelUpdated: onChannelUpdated)
+        api: api, channel: channel, onChannelUpdated: onChannelUpdated, query: trimmedQuery)
     }
-    .listStyle(.insetGrouped)
-    .scrollContentBackground(.hidden)
-    .background(palette.surface)
-    .listRowSeparatorTint(palette.divider)
-    .task(id: channel.id) { await load() }
-    .refreshable { await load() }
+    .alert(String(format: L("channel.removeMemberQuestion"), removing?["name"].text ?? L("agent")),
+      isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing
+    ) { agent in
+      Button(L("Remove"), role: .destructive) {
+        guard canPlace, visiblePlaced.contains(where: { $0.id == agent.id }) else { return }
+        mutate(agent.id) {
+          try await api.get("/api/v1/agents/" + agent.id + "/bindings/" + channel.id, "DELETE")
+        }
+      }
+      Button(L("Cancel"), role: .cancel) {}
+    }
+    .task(id: [channel.id, String(canPlace)]) {
+      localBound = nil
+      if canPlace { await load() }
+    }
   }
 }
 
@@ -228,7 +257,9 @@ import SwiftUI
   let channel: ChatValue
   let onChannelUpdated: (ChatValue) -> Void
 
+  var query = ""
   @State private var busy = false
+  @State private var confirmRemoval = false
   @State private var problem: String?
 
   private var presences: [ChatValue] { channel["personalAssistantPresences"].items }
@@ -280,12 +311,16 @@ import SwiftUI
   }
 
   var body: some View {
-    if !presences.isEmpty || canManagePresence {
+    let shown = presences.filter { presence in
+      let name = presence["displayName"].text
+      return query.isEmpty || (name.isEmpty ? L("Personal Assistant") : name).localizedCaseInsensitiveContains(query)
+    }
+    if !shown.isEmpty || (query.isEmpty && canManagePresence) {
       Section {
         Text(L("Each presence is a colleague's assistant in this conversation, without exposing its private configuration."))
           .font(.footnote).foregroundStyle(palette.textMuted)
           .listRowBackground(palette.surface)
-        ForEach(presences, id: \.id) { item in
+        ForEach(shown, id: \.id) { item in
           let principal = item["principalUserId"].text
           let title = item["displayName"].text.isEmpty ? L("Personal Assistant") : item["displayName"].text
           HStack(spacing: 10) {
@@ -302,13 +337,17 @@ import SwiftUI
             Text(title)
             Spacer()
             if principal == api.userID && canManagePresence {
-              Button(L("Remove"), role: .destructive) { removeMine() }
+              Button(L("Remove"), role: .destructive) { confirmRemoval = true }
+                .alert(String(format: L("channel.removeMemberQuestion"), title), isPresented: $confirmRemoval) {
+                  Button(L("Remove"), role: .destructive) { removeMine() }
+                  Button(L("Cancel"), role: .cancel) {}
+                }
                 .buttonStyle(.borderless)
                 .disabled(busy)
             }
           }.listRowBackground(palette.surface)
         }
-        if canManagePresence && !hasMine {
+        if canManagePresence && !hasMine && query.isEmpty {
           Button(L("Add my assistant")) { addMine() }
             .disabled(busy)
             .listRowBackground(palette.surface)

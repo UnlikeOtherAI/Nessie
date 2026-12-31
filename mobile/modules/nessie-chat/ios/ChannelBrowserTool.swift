@@ -46,8 +46,10 @@ struct ChannelBrowserTool: View {
   ) -> ChannelBrowserTool {
     let found = doorway(
       api: api, channel: channel, agents: directory.agents, mapped: directory.agent(for: channel))
+    let parts = ChatPath.parts(path)
+    let thread = parts.count == 6 && parts[2] == "threads" ? parts[3] : (found?.thread ?? "")
     return ChannelBrowserTool(
-      api: api, channel: channel, thread: found?.thread ?? "", agent: found?.agent, available: found != nil,
+      api: api, channel: channel, thread: thread, agent: found?.agent, available: found != nil,
       path: path, navigate: navigate)
   }
 

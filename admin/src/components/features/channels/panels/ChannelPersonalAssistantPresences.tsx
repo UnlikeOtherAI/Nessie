@@ -5,28 +5,25 @@ import {
   useAddPersonalAssistantPresence,
   useRemovePersonalAssistantPresence,
 } from '../../../../facades/personal-assistant/hooks'
-import { SectionLabel } from '../../../primitives/SectionLabel'
+import { sectionHeadingClass } from '../../../shared/channel-members/styles'
 import { CurrentPersonalAssistantRow } from '../../../shared/channel-members/MemberAgentRow'
 
 /**
  * Colleagues' assistants standing in this conversation, plus the control to
- * add or remove your own. It renders from the Agents list, from a room's
- * Details › Agents and — for a direct conversation with one agent, which has
- * neither — from Details › People, so the presence roster has one
- * implementation rather than one per panel.
- *
- * Returns null when there is nothing to say and nothing to do.
+ * add or remove your own. Members and the Agents shortcut share this list.
  */
 export const ChannelPersonalAssistantPresences = ({
   activeChannel,
   currentUserId,
   isPersonalAssistantConversation,
   presences,
+  searching = false,
 }: {
   activeChannel: ChannelRecord | null
   currentUserId: string
   isPersonalAssistantConversation: boolean
   presences: PersonalAssistantPresenceParticipant[]
+  searching?: boolean
 }) => {
   const { t } = useTranslation('channels')
   const addPersonalAssistant = useAddPersonalAssistantPresence()
@@ -46,15 +43,12 @@ export const ChannelPersonalAssistantPresences = ({
   )
   const hasMine = presences.some((presence) => presence.principalUserId === currentUserId)
 
-  if (presences.length === 0 && !canManage) return null
+  if (presences.length === 0 && (!canManage || searching)) return null
 
   return (
-    <article className="admin-card p-4">
-      <SectionLabel>{t('assistantPresences.title')}</SectionLabel>
-      <p className="mt-2 text-sm leading-6 text-[color:var(--tx2)]">
-        {t('assistantPresences.description')}
-      </p>
-      <div className="mt-3 grid gap-1">
+    <section className="grid min-w-0 grid-cols-1 gap-1">
+      {presences.length ? <div className={sectionHeadingClass}>{t('assistantPresences.title')}</div> : null}
+      <div className="grid min-w-0 grid-cols-1 gap-1">
         {presences.map((presence) => (
           <CurrentPersonalAssistantRow
             currentUserId={currentUserId}
@@ -67,9 +61,9 @@ export const ChannelPersonalAssistantPresences = ({
           />
         ))}
       </div>
-      {canManage && !hasMine ? (
+      {canManage && !searching && !hasMine ? (
         <ChannelActionButton
-          className="admin-button admin-button-secondary mt-3"
+          className="admin-button admin-button-secondary ml-3 justify-self-start"
           disabled={addPersonalAssistant.isPending}
           onClick={() => {
             if (activeChannel) addPersonalAssistant.mutate(activeChannel.id)
@@ -79,6 +73,6 @@ export const ChannelPersonalAssistantPresences = ({
           {addPersonalAssistant.isPending ? t('members.adding') : t('assistantPresences.addMine')}
         </ChannelActionButton>
       ) : null}
-    </article>
+    </section>
   )
 }

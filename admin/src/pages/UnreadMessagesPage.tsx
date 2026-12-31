@@ -20,6 +20,7 @@ const UnreadMessageWithActions = ({
 }: { item: UnreadMessageRecord; bulkRead: ReturnType<typeof useBulkRead> }) => {
   const { t, i18n } = useTranslation('inbox')
   const navigate = useOpenRoute()
+  const { key } = useLocation()
   const context = useContextAction(item.channelLabel, item.latestMessage.restricted ? undefined : {
     disabled: bulkRead.isPending,
     icon: 'check',
@@ -42,7 +43,7 @@ const UnreadMessageWithActions = ({
           preview,
           unreadCount: item.unreadCount,
         }}
-        openConversation={() => void navigate(item.href)}
+        openConversation={() => void navigate(item.href, { state: { interfaceChatOriginKey: key } })}
       />
       {context.menu}
     </>

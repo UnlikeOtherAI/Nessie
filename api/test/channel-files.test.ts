@@ -6,7 +6,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage, type FileService } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, ChannelFileRecord } from '@nessie/schemas'
 
 import { registerChannelFileRoutes } from '../src/routes/channel-files.js'
 import { decodeChannelFileCursor, encodeChannelFileCursor } from '../src/services/channel-files.js'
@@ -17,7 +17,7 @@ import { actorContextFor, cleanup, seedTeam, storeFile, type Seed } from './mess
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type FilePage = {
-  data: Array<{ filename: string; id: string; messageId: string; threadId: string }>
+  data: ChannelFileRecord[]
   meta: { hasMore: boolean; nextCursor: string | null; prevCursor: string | null }
 }
 
@@ -71,6 +71,7 @@ const sendFiles = async (
     deleted?: boolean
     filenames: string[]
     minute: number
+    rootMessageId?: string
     role?: 'assistant' | 'system' | 'user'
     threadId?: string
   },
@@ -81,6 +82,7 @@ const sendFiles = async (
       createdAt: new Date(Date.UTC(2026, 0, 1, 9, input.minute)),
       deletedAt: input.deleted ? new Date() : null,
       role: input.role ?? 'user',
+      rootMessageId: input.rootMessageId,
       threadId: input.threadId ?? seed.threadId,
       userId: seed.senderId,
       ...(input.basisUserId ? {
@@ -115,9 +117,9 @@ runDatabaseTest('a conversation lists every thread\'s files newest first, a page
     const { app, fileService, prisma, seed } = harness
     const second = await prisma.thread.create({ data: { channelId: seed.channelId, title: 'Second' } })
     await sendFiles(harness, { filenames: ['one.txt'], minute: 1 })
-    await sendFiles(harness, { filenames: ['two.txt'], minute: 2, threadId: second.id })
+    const root = await sendFiles(harness, { filenames: ['two.txt'], minute: 2, threadId: second.id })
     await sendFiles(harness, { filenames: ['three.txt'], minute: 3, role: 'assistant' })
-    await sendFiles(harness, { filenames: ['four.txt'], minute: 4, threadId: second.id })
+    await sendFiles(harness, { filenames: ['four.txt'], minute: 4, threadId: second.id, rootMessageId: root })
     await sendFiles(harness, { filenames: ['five.txt'], minute: 5 })
     // None of these is a file of the conversation: a deleted message's, a
     // kickoff row the feed never shows, and an upload that was never sent.
@@ -145,6 +147,10 @@ runDatabaseTest('a conversation lists every thread\'s files newest first, a page
     const whole = await readPage(app, seed.channelId)
     assert.deepEqual(whole.data.map((file) => file.threadId),
       [seed.threadId, second.id, seed.threadId, second.id, seed.threadId])
+    assert.deepEqual(whole.data[1]?.source, {
+      threadTitle: 'Second', rootMessageId: root, sentAt: '2026-01-01T09:04:00.000Z', authorName: null,
+    })
+    assert.equal(whole.data[3]?.source?.rootMessageId, null)
     assert.equal(whole.meta.hasMore, false)
   })
 })

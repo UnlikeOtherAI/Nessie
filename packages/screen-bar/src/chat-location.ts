@@ -8,7 +8,9 @@ export const NATIVE_UUID_RE = new RegExp(`^${UUID}$`, 'i')
 export const NATIVE_ROOM_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID}(?:/replies/${UUID})?)?/?$`, 'i')
 export const NATIVE_INFO_RE = new RegExp(`^/channels/${UUID}(?:/threads/${UUID})?/info(?:/members(?:/add)?)?/?$`, 'i')
 export const NATIVE_ROOM_INFO_RE = new RegExp(`^/channels/${UUID}/info/?$`, 'i')
-export const NATIVE_BROWSER_TOOL_RE = new RegExp(`^/channels/${UUID}/tools/browser/?$`, 'i')
+const TOOL_PATH = '^/channels/' + UUID + '(?:/threads/' + UUID + ')?/tools/'
+export const NATIVE_BROWSER_TOOL_RE = new RegExp(TOOL_PATH + 'browser/?$', 'i')
+export const NATIVE_CONVERSATIONS_TOOL_RE = new RegExp(TOOL_PATH + 'conversations/?$', 'i')
 export const HOSTED_THREAD_TAB_RE = new RegExp(`^/channels/${UUID}/threads/${UUID}/?\\?tab=(tickets|triggers)$`)
 const CHANNELS_INBOX_RE = /^\/channels\/inbox(?:\/(?:direct|shared|threads|unread|compose|projects\/[^/]+))?\/?$/i
 export const isNativeInboxPath = (path: string): boolean =>
@@ -48,11 +50,11 @@ export function hasAllowedNativeQuery(path: string, search: string, besideList: 
       if (!/^(?:unread|cursor|page|direction|limit)$/.test(k)) return false
     } else if (path === '/threads' || path === '/channels/inbox/threads') {
       if (k !== 'research' || (v !== 'new' && !NATIVE_UUID_RE.test(v))) return false
-    } else if (path === '/unread-messages') {
-      if (k !== 'channelId' || !NATIVE_UUID_RE.test(v)) return false
-    } else if (path === '/channels/inbox/unread') {
-      if (k === 'channelId') return false
-      if (k !== 'section' || !/^(?:all|projects|direct|shared)$/.test(v)) return false
+    } else if (path === '/unread-messages' || path === '/channels/inbox/unread') {
+      if (params.getAll(k).length !== 1) return false
+      if (k === 'channelId') {
+        if (!NATIVE_UUID_RE.test(v)) return false
+      } else if (k !== 'section' || !/^(?:all|projects|direct|shared)$/.test(v)) return false
     } else if (inbox) {
       if (!MAIL_NATIVE_QUERY.test(k)) return false
     } else if (info) {

@@ -78,6 +78,7 @@ private fun AgentPanel(
                 TranscriptAvatar(session, name, agent, true, "")
                 Column(Modifier.weight(1f)) { AuthorAgent(session, channel, agent, close, compact = true) }
             }
+            ConversationAgentDocumentsLink(session, agent, close)
             NessieButtonRow {
                 AuthorActivity(session, agent, close)
                 NessieButton(t("Conversations"), { openAgentRoom(session, agent, actions, close) },
@@ -110,9 +111,10 @@ private fun openAgentRoom(session: PageSession, agent: JSONObject, actions: Page
 
 @Composable
 private fun AuthorActivity(session: PageSession, agent: JSONObject, close: () -> Unit) {
+    if (!LocalAgentPagesAllowed.current || agent.optBoolean("systemManaged") || agent.id.isEmpty()) return
     NessieButton(session.copy("agentInfo.openActivity"), {
         close()
-        session.open("/admin/agents/${segment(agent.id)}")
+        session.open("/admin/agents/${segment(agent.id)}?tab=activity")
     }, size = NessieButtonSize.Compact)
 }
 
@@ -139,10 +141,7 @@ private fun AuthorAgent(
     compact: Boolean = false,
 ) {
     val t = session.copy
-    val actions = rememberActions()
-    // The room's directory holds a summary; the prompt and model are on the agent's own record.
-    val full = readPage(record.id, actions.version) { session.get("/api/v1/agents/${segment(record.id)}") }
-    val agent = full.value ?: record
+    val agent = record
     listOf(agent.text("role"), if (compact) "" else agent.text("description")).filter { it.isNotEmpty() }
         .forEach { NessieText(it) }
     NessieText(t(when (agent.text("status")) {
@@ -155,23 +154,10 @@ private fun AuthorAgent(
     }), color = NessieColorRole.InkMuted)
     if (!compact) NessieText(agentOwnership(agent, session.route.user, t), color = NessieColorRole.InkMuted)
     ConversationAgentAvailability(session, agent, channel.text("type") == "dm")
-    modelLine(t, agent)?.let { NessieText(it, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted) }
-    val prompt = agent.text("systemPrompt")
-    if (prompt.isNotEmpty()) {
-        NessieText(prompt, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted, maxLines = 3)
+    if (!compact) {
+        AuthorActivity(session, agent, close)
+        ConversationAgentDocumentsLink(session, agent, close)
     }
-    if (!compact) AuthorActivity(session, agent, close)
-}
-
-private fun modelLine(t: PageCopy, agent: JSONObject): String? {
-    val tier = agent.text("modelTier")
-    if (tier in setOf("low", "medium", "high", "xhigh", "max", "ultra")) {
-        val level = t("modelTier.$tier")
-        val thinking = agent.text("thinking")
-        return if (thinking == "quick" || thinking == "deep") t("modelTier.$thinking", level) else level
-    }
-    return listOf(agent.text("provider"), agent.text("model")).filter { it.isNotEmpty() }
-        .joinToString(" / ").ifEmpty { null }
 }
 
 /** Sends into this conversation with the agent named, so that it answers. */

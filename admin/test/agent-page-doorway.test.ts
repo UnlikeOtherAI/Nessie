@@ -86,7 +86,8 @@ describe('the agent page doorway on a conversation header', () => {
 
   it('is spread into the one header action list, for the conversation\'s single agent', () => {
     const header = source('components/features/channels/ChannelHeader.tsx')
-    assert.match(header, /\.\.\.agentPageHeaderActions\(\{ agent: conversationAgent, onOpen: onOpenRoute, t \}\)/)
+    assert.match(header, /const canOpenAgent = useTeamSectionAccess\('admin'\)/)
+    assert.match(header, /\.\.\.agentPageHeaderActions\(\{ agent: canOpenAgent \? conversationAgent : null, onOpen: onOpenRoute, t \}\)/)
     assert.doesNotMatch(header, /<header[\s>]/, 'the header is still ScreenHeader\'s')
     // The subject comes from the one rule that decides the agent sections.
     const surfaceHeader = source('components/features/channels/workspace/ConversationSurfaceHeader.tsx')

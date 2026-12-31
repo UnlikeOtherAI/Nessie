@@ -76,6 +76,10 @@ internal const val UPLOAD_PROGRESS = "upload.progress"
 internal typealias PageRequest = suspend (Map<String, String>, ((PageEvent) -> Unit)?) -> String
 
 internal fun JSONObject.text(name: String) = opt(name) as? String ?: ""
+/** A document can be readable even without access to its agent or project's settings. */
+internal fun JSONObject.permitsTeamSection(team: String, section: String): Boolean =
+    text("teamId") == team && text("teamInterface") != "family" &&
+        (isNull("allowedSections") || section in cardStrings("allowedSections"))
 internal fun JSONObject.obj(name: String) = optJSONObject(name) ?: JSONObject()
 internal fun JSONObject.rows(name: String): List<JSONObject> = optJSONArray(name)?.rows().orEmpty()
 internal fun JSONArray.rows() = (0 until length()).mapNotNull { optJSONObject(it) }

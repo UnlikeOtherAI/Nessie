@@ -17,6 +17,7 @@ import { AdminShellLayout } from './layouts/AdminShellLayout'
 import { RootLayout } from './layouts/RootLayout'
 import { RedirectRoute } from './navigation/RedirectRoute'
 import { OrganizationPageRedirect } from './navigation/OrganizationPageRedirect'
+import { ChannelFilesRedirect } from './navigation/ChannelFilesRedirect'
 import { KnowledgePageRedirect } from './navigation/KnowledgePageRedirect'
 import type { SkeletonVariant } from './components/primitives/Skeleton'
 import { RouteLoading } from './components/shared/RouteLoading'
@@ -129,6 +130,7 @@ export const createAppRouter = (basename = '/') => {
   { path: '/login', element: <LoginRoute /> },
   ...createPublicRoutes(suspended),
   // A redirect has no stack screen; resolve the saved bookmark before mounting the shell.
+  { path: '/channels/:channelId/files', element: <ChannelFilesRedirect /> },
   { path: '/knowledge-base/pages/:pageId', element: <KnowledgePageRedirect /> },
   { path: '/admin/organization', element: <OrganizationPageRedirect /> },
   {
@@ -180,6 +182,7 @@ export const createAppRouter = (basename = '/') => {
           // beside a wide conversation keeps its choice in component state;
           // a single-column layout has no rail and pushes a real screen, so
           // Back and a deep link both resolve.
+          { path: ':channelId/threads/:threadId/tools/:toolId', element: null },
           { path: ':channelId/tools/:toolId', element: null },
           // A conversation's Details are routes, not a transient popup: phone
           // Back, notification deep links and every layout resolve the same

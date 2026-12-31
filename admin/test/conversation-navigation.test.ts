@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  conversationFileMessagePath,
+  conversationFilesPath,
   conversationParentPath,
   getConversationRoute,
   isConversationDetailsRoute,
@@ -49,4 +51,17 @@ test('thread Details cold Back retains the exact conversation and People parent'
     assert.equal(conversationParentPath(route!), parent)
     assert.equal(isConversationDetailsRoute(route), true)
   }
+})
+
+test('Files keeps its named conversation and page, dropping unrelated details and one-shot parameters', () => {
+  assert.equal(conversationFilesPath('room'), '/channels/room?tab=files')
+  assert.equal(conversationFilesPath('c', 't', '?files-page=2&section=agents&message=x&tab=files'),
+    '/channels/c/threads/t?tab=files&files-page=2')
+})
+
+test('an attachment leads to its own thread and only a reply opens the root panel', () => {
+  const file = { threadId: 'other', messageId: 'm' }
+  assert.equal(conversationFileMessagePath('c', file), '/channels/c/threads/other?message=m')
+  assert.equal(conversationFileMessagePath('c', { ...file, source: { rootMessageId: 'root' } }),
+    '/channels/c/threads/other/replies/root?message=m')
 })

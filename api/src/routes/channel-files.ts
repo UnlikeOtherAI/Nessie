@@ -41,6 +41,7 @@ export const registerChannelFileRoutes = (app: FastifyInstance, deps: RouteDeps)
       channelId: params.channelId,
       cursor,
       limit: query.limit ?? DEFAULT_PAGE_LIMIT,
+      personDisplays: deps.personDisplays,
       reader: {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,

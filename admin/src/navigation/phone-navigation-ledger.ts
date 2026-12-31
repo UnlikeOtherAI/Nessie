@@ -98,6 +98,14 @@ export const currentPhoneHistoryEntry = (
   ledger: PhoneHistoryLedger,
 ): PhoneHistoryEntry | null => ledger.entries[ledger.index] ?? null
 
+export type PreviousLocation = { path: string } | { key: string }
+
+/** A staged screen may return to a known parent, never to an unrelated entry. */
+export const matchesPreviousLocation = (ledger: PhoneHistoryLedger, target: PreviousLocation): boolean => {
+  const previous = ledger.entries[ledger.index - 1]
+  return Boolean(previous && ('key' in target ? target.key === previous.key : target.path === previous.path))
+}
+
 export const previousPhoneHistoryPath = (
   ledger: PhoneHistoryLedger,
 ): string | null => ledger.entries[ledger.index - 1]?.path ?? null

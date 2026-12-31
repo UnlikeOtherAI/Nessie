@@ -5,6 +5,7 @@ import SwiftUI
 struct ChatAuthorSheet: View {
   @EnvironmentObject private var palette: ChatPalette
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.chatAgentPagesAllowed) private var canOpenPage
   let api: ChatAPI
   let identity: ChatIdentity
   let channel: ChatValue
@@ -106,9 +107,17 @@ struct ChatAuthorSheet: View {
       dismiss()
       openAgent(identity.agentID)
     }
-    NessieButton(L("agentInfo.openActivity"), size: .compact) {
-      dismiss()
-      navigate("/admin/agents/" + identity.agentID)
+    if canOpenPage && agent.id == identity.agentID && !agent["systemManaged"].yes {
+      NessieButton(L("agentInfo.openActivity"), size: .compact) {
+        dismiss()
+        navigate("/admin/agents/" + identity.agentID + "?tab=activity")
+      }
+    }
+    if agent.id == identity.agentID {
+      ChatAgentDocumentsLink(api: api, agent: agent) { path in
+        dismiss()
+        navigate(path)
+      }
     }
   }
 
@@ -136,23 +145,7 @@ struct ChatAuthorSheet: View {
       ChatAgentAvailabilityView(
         api: api, agent: agent, privateRoom: channel["type"].text == "dm" && !channel["isGroupDm"].yes,
         navigate: { dismiss(); navigate($0) })
-      if let model = modelLine { Text(model).font(.footnote).foregroundStyle(palette.textMuted) }
-      let prompt = agent["systemPrompt"].text
-      if !prompt.isEmpty {
-        Text(prompt).font(.footnote).foregroundStyle(palette.textMuted).lineLimit(3)
-      }
     }
-  }
-
-  private var modelLine: String? {
-    let tier = agent["modelTier"].text
-    if ["low", "medium", "high", "xhigh", "max", "ultra"].contains(tier) {
-      let level = L("modelTier." + tier)
-      let thinking = agent["thinking"].text
-      return ["quick", "deep"].contains(thinking) ? String(format: L("modelTier." + thinking), level) : level
-    }
-    let parts = [agent["provider"].text, agent["model"].text].filter { !$0.isEmpty }
-    return parts.isEmpty ? nil : parts.joined(separator: " / ")
   }
 
   @ViewBuilder private var doorways: some View {

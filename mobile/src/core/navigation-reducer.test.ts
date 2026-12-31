@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { ANDROID_PHONE, IPAD, IPHONE, room } from './core-fixtures'
+import { ANDROID_PHONE, IPAD, IPHONE, id, room } from './core-fixtures'
 import type { CoreLayout } from './navigation/address'
 import {
   emptyNavigation, MAX_ENTRIES, parseSnapshot, placeOf, reduceNavigation, snapshotOf, stackOf, tabOwning, topOf,
@@ -265,4 +265,21 @@ test('a screen that steps aside gives its place away, and is never drawn twice',
   assert.deepEqual(addresses(aside(made, room(3))), ['/channels', room(1), room(3)])
   assert.deepEqual(addresses(aside(made, room(1))), ['/channels', room(1)])
   assert.equal(aside(made, '/projects').selected, 'projects')
+})
+
+test('Back from an item returns to its channel list or details on phones and tablets', () => {
+  const thread = room(1) + '/threads/' + id(2)
+  const hit = thread + '?message=' + id(3)
+  for (const layout of [IPHONE, ANDROID_PHONE, IPAD]) {
+    for (const [from, to] of [
+      [room(1) + '/search', hit], [room(1) + '?tab=files', hit],
+      [thread + '?tab=files', hit], ['/channels/inbox/unread?section=direct', hit],
+      [thread + '/info', thread + '?tab=files'], [thread + '/info', thread + '/tools/browser'],
+      [room(1) + '/info', room(1) + '/tools/conversations'],
+    ] as const) {
+      const open = after(start(layout), push(from), push(to))
+      assert.equal(topOf(open)?.address, to)
+      assert.equal(topOf(after(open, BACK))?.address, from)
+    }
+  }
 })

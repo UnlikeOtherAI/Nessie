@@ -1,8 +1,26 @@
 import {
   devSectionForLayout, familySectionOf, isNativeFamilyAddress, nativeAdminPage, nativeClientsSectionOf,
   nativeDevQueryAllowed, nativeProjectsQueryAllowed, projectsSectionForLayout,
+  NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_BROWSER_TOOL_RE, NATIVE_CONVERSATIONS_TOOL_RE,
 } from '@nessie/screen-bar'
-import { pathnameOf, queryOf, type CoreLayout } from './address'
+import { messageIn, pathnameOf, queryOf, type CoreLayout } from './address'
+
+/** Follow an item from a channel list without losing the list beneath it on tablets. */
+export const keepsChannelOrigin = (current: string, target: string): boolean => {
+  const from = pathnameOf(current)
+  const to = pathnameOf(target)
+  if (NATIVE_INFO_RE.test(from)) {
+    return NATIVE_BROWSER_TOOL_RE.test(to) || NATIVE_CONVERSATIONS_TOOL_RE.test(to)
+      || (NATIVE_ROOM_RE.test(to) && new URLSearchParams(queryOf(target)).get('tab') === 'files')
+  }
+  if (!NATIVE_ROOM_RE.test(to)) return false
+  if (from === '/unread-messages' || from === '/threads' || from === '/channels/inbox/unread'
+    || from === '/channels/inbox/threads' || from === '/alerts') return true
+  // A native tab can be selected in place. A jump to a specific message
+  // should still return to that tab, even if the address has no tab field.
+  return !!messageIn(target) && (NATIVE_ROOM_RE.test(from)
+    || (from.startsWith('/channels/') && (from.endsWith('/files') || from.endsWith('/search'))))
+}
 
 const RESERVED = 'directory(?:/|$)|security(?:/|$)|shared-boards(?:/|$)'
 const TABS = 'board|backlog|insights|docs|dashboards|architecture|settings'

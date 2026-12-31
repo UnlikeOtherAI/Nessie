@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { useIsOrganizationAdmin } from '../../../../facades/auth/hooks'
 import type { AgentRecord } from '../../../../lib/api-client'
 import { LOCAL_BACK_PRIORITY, useLocalBack } from '../../../../navigation/LocalBackContext'
@@ -105,8 +105,11 @@ export const AgentAdvancedTab = ({ agent, builtIn, canEdit, onDeleted, surfaces 
  */
 export const AgentAdvancedSurfaceBar = ({ onBack, surface }: { onBack: () => void; surface: AgentAdvancedSurface }) => {
   const { t } = useTranslation('agentPage')
+  const state: unknown = useLocation().state
+  const fromChannel = surface === 'activity' && state !== null && typeof state === 'object'
+    && 'fromChannelActivity' in state && state.fromChannelActivity === true
   useLocalBack({
-    active: true,
+    active: !fromChannel,
     id: 'agent-advanced-surface',
     label: t('advanced.back'),
     onBack,

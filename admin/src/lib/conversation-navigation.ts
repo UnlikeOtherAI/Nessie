@@ -39,8 +39,28 @@ export const getConversationRoute = (pathname: string): ConversationRoute | null
 export const isConversationDetailsRoute = (route: ConversationRoute | null): boolean =>
   route !== null && route.step !== 'conversation'
 
+const conversationPath = (channelId: string, threadId?: string): string =>
+  `/channels/${channelId}${threadId ? `/threads/${threadId}` : ''}`
+
+export const conversationFilesPath = (channelId: string, threadId?: string, search = ''): string => {
+  const next = new URLSearchParams({ tab: 'files' })
+  for (const [key, value] of new URLSearchParams(search)) {
+    if (key.startsWith('files-')) next.append(key, value)
+  }
+  return `${conversationPath(channelId, threadId)}?${next}`
+}
+
+export const conversationFileMessagePath = (
+  channelId: string,
+  file: { threadId: string; messageId: string; source?: { rootMessageId: string | null } },
+): string => {
+  const thread = conversationPath(channelId, file.threadId)
+  const root = file.source?.rootMessageId
+  return `${thread}${root ? `/replies/${root}` : ''}?message=${file.messageId}`
+}
+
 export const conversationParentPath = (route: ConversationRoute): string => {
-  const channelPath = `/channels/${route.channelId}${route.threadId ? `/threads/${route.threadId}` : ''}`
+  const channelPath = conversationPath(route.channelId, route.threadId)
 
   switch (route.step) {
     case 'add-members':

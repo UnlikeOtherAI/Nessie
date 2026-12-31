@@ -118,8 +118,8 @@ export type FinderMenuHandlers = {
   retryIndexing: () => void
   refresh: () => void
   openTicket: () => void
-  openProject: () => void
-  openAgent: () => void
+  openProject?: () => void
+  openAgent?: () => void
   newSharedFolder?: () => void
   spaceSettings: () => void
   newFolder?: () => void
@@ -385,7 +385,7 @@ const rootRowItems = (
   if (row.role === 'personal' || row.role === 'project') {
     return tidy([
       item('open', finderText('open', 'Open'), on.open, { icon: KNOWLEDGE_ICONS.folderOpen }),
-      ...(row.role === 'project'
+      ...(row.role === 'project' && on.openProject
         ? [item('open-project', finderText('openProject', 'Open project'), on.openProject, { icon: KNOWLEDGE_ICONS.arrowUpRight })]
         : []),
       SEPARATOR,
@@ -396,7 +396,9 @@ const rootRowItems = (
   if (row.role === 'agent') {
     return tidy([
       item('open', finderText('open', 'Open'), on.open, { icon: KNOWLEDGE_ICONS.folderOpen }),
-      item('open-agent', finderText('openAgent', 'Open agent'), on.openAgent, { icon: KNOWLEDGE_ICONS.arrowUpRight }),
+      ...(on.openAgent
+        ? [item('open-agent', finderText('openAgent', 'Open agent'), on.openAgent, { icon: KNOWLEDGE_ICONS.arrowUpRight })]
+        : []),
       SEPARATOR,
       info,
       item('sharing', finderText('sharingMenu', 'Share'), on.sharing, { icon: KNOWLEDGE_ICONS.users }),

@@ -32,7 +32,7 @@ type UnreadSection = (typeof UNREAD_SECTIONS)[number]
 
 export const ChannelsInboxTriagePage = () => {
   const { t } = useTranslation(['inbox', 'mailConnections', 'shell'])
-  const { pathname } = useLocation()
+  const { pathname, key } = useLocation()
   const { projectId } = useParams<{ projectId?: string }>()
   const [searchParams] = useSearchParams()
   const single = usePhoneLayout()
@@ -73,7 +73,7 @@ export const ChannelsInboxTriagePage = () => {
 
   const openOrPreviewChannel = (item: UnreadChannelRow) => {
     if (single) {
-      void openRoute(item.href)
+      void openRoute(item.href, { state: { interfaceChatOriginKey: key } })
       return
     }
     setSelectedChannelId(item.channelId)
@@ -195,7 +195,7 @@ export const ChannelsInboxTriagePage = () => {
                 ) : (
                   <button
                     className="text-xs font-medium text-[color:var(--lnk)] hover:underline"
-                    onClick={() => void openRoute('/channels/inbox/unread')}
+                    onClick={() => void openRoute('/channels/inbox/unread', { state: { interfaceChatOriginKey: key } })}
                     type="button"
                   >
                     {t('inbox:unread.openTriage')}

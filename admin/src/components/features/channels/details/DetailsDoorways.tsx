@@ -19,7 +19,7 @@ const Disclosure = ({
   >
     <span className="min-w-0 flex-1">
       <span className="block text-sm font-semibold text-[color:var(--tx)]">{label}</span>
-      {detail ? <span className="mt-0.5 block truncate text-xs text-[color:var(--tx3)]">{detail}</span> : null}
+      {detail ? <span className="mt-0.5 block text-xs text-[color:var(--tx3)]">{detail}</span> : null}
     </span>
     <svg aria-hidden="true" className="h-5 w-5 flex-shrink-0 text-[color:var(--tx3)]" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24">
       <path d="m9 18 6-6-6-6" strokeLinecap="round" strokeLinejoin="round" />
@@ -29,6 +29,8 @@ const Disclosure = ({
 
 type DetailsDoorwaysProps = {
   onOpenFiles: () => void
+  onOpenMembers: () => void
+  memberSummary: string
   onOpenTool: (tool: ChatToolId) => void
   threadId: string | null
   /**
@@ -40,23 +42,26 @@ type DetailsDoorwaysProps = {
 
 /**
  * What else this conversation holds, as doorways: its agent's Conversations
- * and Browser, and its Files and links. The tool rows read the same table as
+ * and Browser, and its Files. The tool rows read the same table as
  * the rail (`CHAT_TOOLS`) and open the same route the conversation header's
  * own tool action opens — a second doorway, never a second implementation.
  */
-export const DetailsDoorways = ({ onOpenFiles, onOpenTool, threadId, tools }: DetailsDoorwaysProps) => {
+export const DetailsDoorways = ({
+  onOpenFiles, onOpenMembers, onOpenTool, threadId, tools, memberSummary,
+}: DetailsDoorwaysProps) => {
   const { t } = useTranslation('channels')
   const sessions = useThreadBrowserSessions(tools.length > 0 ? threadId : null, {
     refetchInterval: RAIL_POLL_MS,
   })
   const browsing = (sessions.data?.sessions.length ?? 0) > 0
   const actions = [
+    { id: 'files', role: 'link' as const, label: t('tabs.files'), detail: t('files.caption'), activate: onOpenFiles },
+    { id: 'members', role: 'link' as const, label: t('child.info.members'), detail: memberSummary, activate: onOpenMembers },
     ...tools.map(tool => ({
       id: tool.id, role: 'link' as const, label: t(tool.label),
       detail: tool.id === 'browser' && browsing ? t('child.info.browsingDetail') : t(tool.description),
       activate: () => onOpenTool(tool.id),
     })),
-    { id: 'files', role: 'link' as const, label: t('overhaul.filesLinks'), detail: t('overhaul.filesLinksDetail'), activate: onOpenFiles },
   ]
   const label = t('overhaul.inConversation')
   return <ChannelPanelHost id="conversation-tools" label={label} actions={actions}>

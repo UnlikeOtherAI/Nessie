@@ -36,19 +36,20 @@ export const DETAILS_PARAM_SECTIONS = [
   'webhooks',
 ] as const satisfies readonly DetailsSectionId[]
 
-type DetailsChannel = Pick<ChannelRecord, 'systemChannelType' | 'type'>
+type DetailsChannel = Pick<ChannelRecord, 'systemChannelType' | 'type'> & Partial<Pick<ChannelRecord, 'viewerCanManage'>>
 
 /**
- * A room (a standard, non-system channel) has all seven sections. A direct
+ * People and agents share Members in every room. A direct
  * message — one-to-one, a group, or an agent's own home — has General, People
- * and Notifications: agents are placed only in rooms, a decision policy is
+ * and Notifications. Agent placement is available only in rooms, a decision policy is
  * accepted only on a standard channel (docs/standards/channel-decision-policy.md),
  * and automations and incoming webhooks belong to rooms. Whole sections a conversation can
  * never have are absent rather than empty (plan R9).
  */
 export const detailsSections = (channel: DetailsChannel): DetailsSectionId[] =>
   isRoom(channel)
-    ? ['general', 'people', 'agents', 'notifications', 'responses', 'automations', 'webhooks']
+    ? ['general', 'people', 'notifications', 'responses', 'automations',
+      ...(channel.viewerCanManage === false ? [] : ['webhooks' as const])]
     : ['general', 'people', 'notifications']
 
 export const isRoom = (channel: DetailsChannel): boolean =>
@@ -68,6 +69,7 @@ export const canLeaveChannel = (
 export const detailsSectionFromLocation = (pathname: string, search: string): DetailsSectionId => {
   if (/\/info\/members(?:\/add)?\/?$/.test(pathname)) return 'people'
   const named = new URLSearchParams(search).get('section')
+  if (named === 'agents') return 'people'
   return DETAILS_PARAM_SECTIONS.find((section) => section === named) ?? 'general'
 }
 

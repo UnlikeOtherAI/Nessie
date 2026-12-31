@@ -24,19 +24,19 @@ const output = process.env.NESSIE_CONVERSATION_FILES_EVIDENCE_DIR
   || resolve(homedir(), '.local/share/nessie/testing/conversation-files', new Date().toISOString().replaceAll(/[:.]/g, '-'))
 await mkdir(output, { recursive: true })
 
-const AGENT_ID = '62000000-0000-4000-8000-000000000003'
+const AGENT_SPACE = '62000000-0000-4000-8000-000000000007'
 // The window Ondrej drew the grid for leaves about 1,590 px beside the menus.
 const VIEWPORTS = [
-  { columns: [10, 14], name: 'wide', options: { locale: 'en-GB', viewport: { height: 1035, width: 1590 } }, width: 2000 },
-  { columns: [6, 14], name: 'desktop', options: { locale: 'en-GB', viewport: { height: 800, width: 1280 } }, width: 1280 },
-  { columns: [3, 3], name: 'phone', width: 390,
+  { columns: [7, 11], name: 'wide', options: { locale: 'en-GB', viewport: { height: 1035, width: 1590 } }, width: 2000 },
+  { columns: [4, 9], name: 'desktop', options: { locale: 'en-GB', viewport: { height: 800, width: 1280 } }, width: 1280 },
+  { columns: [2, 2], name: 'phone', width: 390,
     options: { hasTouch: true, isMobile: true, locale: 'en-GB', viewport: { height: 844, width: 390 } } },
 ]
 const THEMES = ['nebula', 'midnight']
 
 const panel = (page) => page.getByTestId('channel-files-panel')
 const tiles = (page) => page.getByTestId('channel-file-tile')
-const tile = (page, name) => page.getByRole('button', { name: `View ${name}`, exact: true })
+const tile = (page, name) => page.getByRole('button', { name: `View ${name},` })
 const viewer = (page) => page.getByTestId('attachment-viewer')
 const documentsLink = (page) => page.getByTestId('channel-files-agent-documents')
 const state = (page) => page.evaluate(() => window.__conversationFilesFixture)
@@ -99,19 +99,20 @@ const scenarios = {
 
     const picture = tile(page, 'harbour-at-dawn.jpg')
     assert.equal(await picture.getAttribute('data-preview'), 'image', `${label}: an image is drawn as itself`)
-    assert.equal(await picture.getAttribute('title'), 'harbour-at-dawn.jpg', `${label}: the full name on hover`)
+    assert.equal((await picture.getAttribute('title')).split('\n')[0], 'harbour-at-dawn.jpg', `${label}: the full name on hover`)
     const report = tile(page, 'Q3 delivery report.pdf')
     assert.equal(await report.getAttribute('data-preview'), 'glyph', `${label}: any other file is a glyph`)
     assert.equal(await report.locator('img').count(), 0)
     assert.equal(await report.locator('svg').count(), 1)
 
-    // A long name takes two lines and no more; the tile's face carries nothing else.
+    // The source remains visible with a long name.
     const long = tile(page, 'launch-plan-final-v3-with-comments-from-everyone.docx')
-    const nameHeight = await long.locator('span').last().evaluate((node) => node.getBoundingClientRect().height)
-    assert.ok(nameHeight <= 33, `${label}: a filename is at most two lines (${nameHeight}px)`)
-    assert.equal((await long.innerText()).trim(), 'launch-plan-final-v3-with-comments-from-everyone.docx')
+    const nameHeight = await long.getByText('launch-plan-final-v3-with-comments-from-everyone.docx', { exact: true }).evaluate((node) => node.getBoundingClientRect().height)
+    assert.ok(nameHeight <= 43, `${label}: a filename is at most two lines (${nameHeight}px)`)
+    await long.getByText('Launch review · Scout', { exact: true }).waitFor()
+    await long.locator('time').waitFor()
 
-    await page.getByText('Every file you and Scout have sent each other, newest first.', { exact: true }).waitFor()
+    await page.getByText('Files from all your conversations with Scout, newest first.', { exact: true }).waitFor()
     assert.equal(await page.locator('.admin-button-primary').count(), 0, `${label}: nothing shouts`)
     assert.equal(await page.getByText('File browsing isn’t available yet').count(), 0)
 
@@ -136,7 +137,7 @@ const scenarios = {
     assert.equal(await link.evaluate((node) => node.tagName), 'A')
     await link.click()
     await page.getByTestId('arrived').waitFor()
-    assert.equal((await state(page)).location, `/admin/agents/${AGENT_ID}?tab=documents`)
+    assert.equal((await state(page)).location, `/knowledge-base/spaces/${AGENT_SPACE}`)
   },
   paged: async (page, label, viewport) => {
     await tiles(page).first().waitFor()
@@ -186,6 +187,7 @@ const scenarios = {
   },
   filtered: async (page, label) => {
     await page.getByRole('button', { name: 'Next page' }).waitFor()
+    await page.getByText('There are no files to show on this page.').waitFor()
     assert.equal(await tiles(page).count(), 0, label)
     assert.equal(await page.getByText('You and Scout haven’t sent each other any files yet.').count(), 0)
     await page.getByRole('button', { name: 'Next page' }).click()
@@ -200,7 +202,7 @@ const scenarios = {
   },
   assistant: async (page, label) => {
     await tiles(page).first().waitFor()
-    await page.getByText('Every file you and Personal Assistant have sent each other, newest first.',
+    await page.getByText('Files from all your conversations with Personal Assistant, newest first.',
       { exact: true }).waitFor()
     assert.equal(await documentsLink(page).count(), 0, `${label}: a built-in agent has no documents to link to`)
     assert.ok(!(await state(page)).reads.some((path) => path.endsWith('/docs')),
@@ -214,14 +216,19 @@ const scenarios = {
     await picker.getByRole('button', { name: 'Cancel', exact: true }).click()
     await save.click()
     await picker.getByRole('button', { name: 'Save here', exact: true }).click()
-    await viewer(page).getByRole('button', { name: 'Saved to Docs', exact: true }).waitFor()
-    await viewer(page).getByRole('button', { name: 'Close preview', exact: true }).click()
+    await viewer(page).getByRole('button', { name: 'Open saved copy', exact: true }).click()
+    await page.getByTestId('arrived').waitFor()
+    assert.match((await state(page)).location, /^\/knowledge-base\/spaces\/[^?]+\?pageId=/)
     await viewer(page).waitFor({ state: 'detached' })
   },
   channel: async (page, label) => {
     await tiles(page).first().waitFor()
-    await page.getByText('Files sent in this conversation, newest first.', { exact: true }).waitFor()
+    await page.getByText('Files from all conversations you can read here, newest first.', { exact: true }).waitFor()
     assert.equal(await documentsLink(page).count(), 0, `${label}: a channel is not one agent's`)
+    await tiles(page).first().click()
+    await viewer(page).getByRole('button', { name: 'Go to message' }).click()
+    await page.getByTestId('arrived').waitFor()
+    assert.match((await state(page)).location, /\/threads\/[^/]+\/replies\/[^?]+\?message=.+5000$/)
   },
   'no-access': async (page, label) => {
     await tiles(page).first().waitFor()

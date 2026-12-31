@@ -10,6 +10,8 @@ import SwiftUI
   let boundAgents: [ChatValue]
   let isRoom: Bool
   let startAddingPeople: Bool
+  let agentsFirst: Bool
+  let navigate: (String) -> Void
   let onChannelUpdated: (ChatValue) -> Void
   let onMembersChanged: (Int) -> Void
 
@@ -22,6 +24,7 @@ import SwiftUI
   @State private var readID = UUID()
   @State private var readProblem: String?
   @State private var busy: Set<String> = []
+  @State private var removing: ChatValue?
   @State private var problem: String?
 
   private var canManage: Bool { isRoom && channel["viewerCanManage"].yes }
@@ -41,6 +44,16 @@ import SwiftUI
       let email = userByID[uid]?["email"].text ?? ""
       return matches(row["displayName"].text, email)
     }
+  }
+
+  private var searching: Bool { !query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+  private var agentMatch: Bool {
+    boundAgents.contains { matches($0["name"].text, $0["role"].text) }
+      || channel["personalAssistantPresences"].items.contains { presence in
+        let name = presence["displayName"].text
+        return matches(name.isEmpty ? L("Personal Assistant") : name)
+      }
   }
 
   private var availableCandidates: [ChatValue] {
@@ -99,15 +112,19 @@ import SwiftUI
     }
   }
 
+  private var agents: some View {
+    ChannelInfoAgentsView(
+      api: api, channel: channel, directory: directory, boundAgents: boundAgents, navigate: navigate,
+      onChannelUpdated: onChannelUpdated, query: query)
+  }
+
   var body: some View {
     List {
       Section {
-        TextField(
-          L("Search people"), text: $query,
-          prompt: Text(L("Search people")).foregroundColor(palette.textMuted))
-          .accessibilityLabel(L("Search people"))
+        NessieSearchField(text: $query, placeholder: L(adding ? "Search people" : "channel.searchMembers"))
           .listRowBackground(palette.controlSurface)
       }
+      if agentsFirst && !adding { agents }
 
       if reading {
         NessieSpinner(L("Loading…")).listRowBackground(palette.surface)
@@ -162,14 +179,6 @@ import SwiftUI
               .font(.caption.weight(.semibold))
           }
         }
-      } else {
-        Section {
-          Text(L(isRoom
-            ? "Agents are placed under Agents, by an organisation owner or admin."
-            : "A direct message stays between the people in it. Start a channel to include more people."))
-            .font(.footnote).foregroundStyle(palette.textMuted)
-            .listRowBackground(palette.surface)
-        }
       }
 
       Section {
@@ -204,11 +213,7 @@ import SwiftUI
             }
             Spacer()
             if canManage && uid != api.userID {
-              Button(role: .destructive) {
-                mutate(uid, "details.removePersonFailed") {
-                  try await api.get("/api/v1/messaging/channels/" + channel.id + "/members/" + uid, "DELETE")
-                }
-              } label: {
+              Button(role: .destructive) { removing = row } label: {
                 Image(systemName: "minus.circle")
               }
               .buttonStyle(.borderless)
@@ -217,22 +222,19 @@ import SwiftUI
             }
           }.listRowBackground(palette.surface)
         }
-        if !reading && readProblem == nil && filteredMembers.isEmpty {
+        if !reading && readProblem == nil && filteredMembers.isEmpty && searching && !agentMatch {
           Text(L("Nobody here matches that search.")).foregroundStyle(palette.textMuted)
             .listRowBackground(palette.surface)
         }
-        if canManage && !adding {
+        if canManage && !adding && !searching {
           Button(L("Add people")) { adding = true }
             .listRowBackground(palette.surface)
         }
       } header: {
-        Text(L("People"))
+        if !filteredMembers.isEmpty || !searching { Text(L("People")) }
       }
 
-      if !isRoom && boundAgents.count == 1 {
-        PersonalAssistantPresencesSection(
-          api: api, channel: channel, onChannelUpdated: onChannelUpdated)
-      }
+      if !agentsFirst && !adding { agents }
     }
     .listStyle(.insetGrouped)
     .scrollContentBackground(.hidden)
@@ -240,6 +242,18 @@ import SwiftUI
     .listRowSeparatorTint(palette.divider)
     .onAppear {
       if startAddingPeople && canManage { adding = true }
+    }
+    .alert(String(format: L("channel.removeMemberQuestion"), removing?["displayName"].text ?? L("Member")),
+      isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), presenting: removing
+    ) { person in
+      Button(L("Remove"), role: .destructive) {
+        let uid = person["userId"].text
+        guard canManage, !uid.isEmpty, uid != api.userID, members.contains(where: { $0["userId"].text == uid }) else { return }
+        mutate(uid, "details.removePersonFailed") {
+          try await api.get("/api/v1/messaging/channels/" + channel.id + "/members/" + uid, "DELETE")
+        }
+      }
+      Button(L("Cancel"), role: .cancel) {}
     }
     .task(id: channel.id) { await load() }
     .refreshable { await load() }

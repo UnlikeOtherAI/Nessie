@@ -56,7 +56,7 @@ internal fun ConversationAgentAvailability(session: PageSession, agent: JSONObje
     val value = status.value
     NessieText(status.label, role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
     val canRepair = value.has("availability") && (agent.optBoolean("systemManaged") || agent.text("ownerUserId") == session.route.user)
-    if (canRepair && value.text("availability") != "online" && value.text("reason") != "not_shared") {
+    if (LocalAgentPagesAllowed.current && canRepair && value.text("availability") != "online" && value.text("reason") != "not_shared") {
         NessieLink(session.copy("availability.repair"), onClick = {
             session.open("/admin/agents/${segment(agent.id)}")
         })

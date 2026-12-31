@@ -9,6 +9,7 @@ let replies = conversation + "/replies/" + message
 for path in [room, conversation, replies, replies + "?message=" + message, conversation + "?messageId=" + message,
              room + "/files", room + "/info", room + "/info?section=webhooks", room + "/info/members",
              room + "/info/members/add", conversation + "/info", conversation + "/info/members",
+             conversation + "/tools/browser?take=" + message, conversation + "/tools/conversations",
              room + "/search", room + "/tools/conversations", room + "/tools/browser",
              room + "/tools/browser?session=team", room + "/tools/browser?handoff=" + message,
              room + "/tools/browser?take=" + message, room + "?research=" + thread, room + "?tab=files",
@@ -18,7 +19,7 @@ for path in [room, conversation, replies, replies + "?message=" + message, conve
 }
 for path in [room + "#review", conversation + "?compose=research",
              replies + "?message=invalid", replies + "?tab=files",
-             room + "/threads/invalid", room + "/threads/" + thread + "/unknown", "/channels/new",
+             room + "/threads/invalid/tools/browser", conversation + "/tools/other", room + "/threads/invalid", room + "/threads/" + thread + "/unknown", "/channels/new",
              room + "/tools/unknown", room + "/tools/browser?session=other",
              room + "/tools/browser?take=other",
              "/admin/computers?accessChange=" + channel + "#confirmationToken=test", "//elsewhere.example/channels/" + channel] {
@@ -95,6 +96,19 @@ if case .mailCompose(let target)? = ChatPath.inboxRoute("/channels/inbox/mail/co
 } else {
   preconditionFailure("compose mode=reply_all should normalize to replyAll")
 }
+let mixedGroups: [ChatPath.InboxTriageScope] = [.direct, .project(inboxProjectID), .direct, .shared]
+let directOnly = ChatPath.UnreadSection(path: "/channels/inbox/unread?section=direct")
+precondition(ChatPath.unreadRequests(for: mixedGroups.filter(directOnly.includes)) == [["scope": "direct"]])
+let projectsOnly = ChatPath.UnreadSection(path: "/channels/inbox/unread?section=projects")
+precondition(ChatPath.unreadRequests(for: mixedGroups.filter(projectsOnly.includes)) == [
+  ["scope": "project", "projectId": inboxProjectID],
+])
+precondition(ChatPath.unreadRequests(for: mixedGroups.filter(ChatPath.UnreadSection.shared.includes)) == [
+  ["scope": "shared"],
+])
+precondition(ChatPath.unreadRequests(for: mixedGroups).count == 3)
+precondition(ChatPath.unreadRequests(for: []).isEmpty)
+
 // One channel's unread messages are a list of their own, not the inbox's triage.
 precondition(ChatPath.channelUnread("/channels/inbox/unread?channelId=" + inboxChannelID) == inboxChannelID)
 precondition(ChatPath.inboxRoute("/channels/inbox/unread?channelId=" + inboxChannelID) == nil)

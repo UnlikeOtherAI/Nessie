@@ -18,6 +18,7 @@ import {
   useUpdateAgentTodoStep,
   useUpdateAgentTodoTemplate,
 } from '../facades/agent-todos/hooks'
+import { useConversation } from '../facades/threads/conversation'
 import { useChannels } from '../facades/channels/hooks'
 import { useTodoTemplateApprovals } from '../facades/approvals/hooks'
 import { useAuthSession } from '../providers/AuthSessionProvider'
@@ -28,7 +29,7 @@ import { QueryState } from '../components/shared/QueryState'
 import { FormField } from '../components/shared/FormField'
 import { Select } from '../components/shared/FormControls'
 import { Pill } from '../components/primitives/Pill'
-import { proposalFor, todoCanStart, todoChannels, todoFromTemplate } from '../components/features/agents/todos/todo-detail'
+import { proposalFor, todoCanStart, todoChannels, todoFromTemplate, todoRunTarget } from '../components/features/agents/todos/todo-detail'
 import { TodoInstanceCard } from '../components/features/agents/todos/TodoInstanceCard'
 import { TodoTemplateCard } from '../components/features/agents/todos/TodoTemplateCard'
 import { TodoItemEditor } from '../components/features/agents/todos/TodoItemEditor'
@@ -73,8 +74,11 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
   const runTodo = useRunAgentTodo()
   const [editorMode, setEditorMode] = useState<EditorMode | null>(null)
   const [runChannelId, setRunChannelId] = useState('')
-  const target = channels.isSuccess
-    ? runnableChannels.find((channel) => channel.id === runChannelId) ?? runnableChannels[0] : undefined
+  const linked = useConversation(todo?.threadId ?? undefined)
+  const linkedId = linked.isSuccess && !linked.isPlaceholderData && linked.data?.id === todo?.threadId
+    ? linked.data?.channel.id : undefined
+  const target = channels.isSuccess && !channels.isPlaceholderData
+    ? todoRunTarget(runnableChannels, runChannelId, linkedId) : undefined
   const pending = runTodo.isPending || cancelTodo.isPending || updateStep.isPending
 
   const saveTemplate = async (value: {
@@ -151,13 +155,14 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
             {todoCanStart(todo) ? (
               <QueryState className="py-2" query={channels} loadingLabel={common('loading')}
                 errorLabel={channelText('channels.listLoadFailed')}
-                isEmpty={!target} emptyLabel={t('todos.instances.noChannel')}>
+                isEmpty={runnableChannels.length === 0} emptyLabel={t('todos.instances.noChannel')}>
                 {() => (
                   <FormField className="min-w-0" label={t('todos.instances.channelForRun')}>
                     <Select className="w-full min-w-0 max-w-full sm:w-auto" disabled={pending} size="compact"
                       onChange={(event) => setRunChannelId(event.target.value)} value={target?.id ?? ''}>
+                      {!target ? <option disabled value="">{common('identitySelect.choose')}</option> : null}
                       {runnableChannels.map((channel) => (
-                        <option key={channel.id} value={channel.id}>#{channel.label}</option>
+                        <option key={channel.id} value={channel.id}>{channel.type === 'dm' ? channel.label : '#' + channel.label}</option>
                       ))}
                     </Select>
                   </FormField>

@@ -35,7 +35,7 @@ struct DocsSharingSheet: View {
           owned
         } else {
           DocsAccessReadout(
-            access: access, projectName: info?["home"]["projectName"].text ?? "", names: names, follow: follow,
+            api: api, access: access, projectName: info?["home"]["projectName"].text ?? "", names: names, follow: follow,
             openSettings: { settings = true }, leave: leave)
         }
         DocsPublicLink(api: api, page: page)

@@ -1,5 +1,14 @@
 import Foundation
 
+extension ChatValue {
+  /// The selected team's /auth/me context. A missing response grants no section links.
+  func permitsTeamSection(_ section: String) -> Bool {
+    let allowed = self["allowedSections"]
+    return self != .null && self["teamInterface"].text != "family"
+      && (allowed == .null || allowed.items.contains { $0.text == section })
+  }
+}
+
 /// Card fields are extensible. Keep their wire representation until each native
 /// component decodes the fields it owns, including the presenter's action gate.
 enum ChatValue: Hashable, Decodable {

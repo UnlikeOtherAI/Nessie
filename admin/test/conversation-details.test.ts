@@ -19,10 +19,12 @@ import {
 const source = (path: string): string =>
   readFileSync(new URL(`../src/${path}`, import.meta.url), 'utf8')
 
-test('a room has all seven sections; a direct message has what applies to it', () => {
+test('Members groups people and agents, with room-only settings kept separate', () => {
   assert.deepEqual(detailsSections({ type: 'standard' }), [
-    'general', 'people', 'agents', 'notifications', 'responses', 'automations', 'webhooks',
+    'general', 'people', 'notifications', 'responses', 'automations', 'webhooks',
   ])
+  assert.deepEqual(detailsSections({ type: 'standard', viewerCanManage: false }),
+    ['general', 'people', 'notifications', 'responses', 'automations'])
   // Agents are placed only in rooms, a decision policy is accepted only on a
   // standard channel, and automations are installed on rooms: a direct
   // message — one-to-one, a group, or an agent's own home — has none of them.
@@ -80,6 +82,7 @@ test('an address reads back as its section, and anything else as General', () =>
   assert.equal(detailsSectionFromLocation('/channels/c1/info', '?section=webhooks'), 'webhooks')
   assert.equal(detailsSectionFromLocation('/channels/c1/info/members', ''), 'people')
   assert.equal(detailsSectionFromLocation('/channels/c1/info/members/add', ''), 'people')
+  assert.equal(detailsSectionFromLocation('/channels/c1/info', '?section=agents'), 'people')
   // The route wins over a param that names another section.
   assert.equal(detailsSectionFromLocation('/channels/c1/info/members', '?section=agents'), 'people')
   // A section the address cannot name degrades to General, never to nothing.

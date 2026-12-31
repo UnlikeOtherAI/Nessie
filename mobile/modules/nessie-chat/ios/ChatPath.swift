@@ -10,6 +10,38 @@ enum ChatPath {
     case shared
   }
 
+  enum UnreadSection: String, CaseIterable, Identifiable {
+    case all, projects, direct, shared
+    var id: String { rawValue }
+
+    init(path: String) {
+      self = ChatPath.query(path, "section").flatMap(Self.init(rawValue:)) ?? .all
+    }
+
+    func includes(_ group: InboxTriageScope) -> Bool {
+      switch group {
+      case .project: return self == .all || self == .projects
+      case .direct: return self == .all || self == .direct
+      case .shared: return self == .all || self == .shared
+      case .all: return false
+      }
+    }
+  }
+
+  /// Construct one write per visible group, even when it contains many channels.
+  static func unreadRequests(for entries: [InboxTriageScope]) -> [[String: String]] {
+    var seen = Set<InboxTriageScope>()
+    return entries.compactMap { group in
+      guard seen.insert(group).inserted else { return nil }
+      switch group {
+      case .project(let id): return id.isEmpty ? nil : ["scope": "project", "projectId": id]
+      case .direct: return ["scope": "direct"]
+      case .shared: return ["scope": "shared"]
+      case .all: return nil
+      }
+    }
+  }
+
   struct MailAccountRouteRef: Equatable, Hashable {
     let source: String
     let accountID: String
@@ -345,10 +377,11 @@ enum ChatPath {
       }
       return url.query == nil && ["files", "search"].contains(parts[2])
     }
-    if parts.count == 4 && parts[2] == "tools" && parts[3] == "conversations" {
+    let tool = parts.count == 4 || (parts.count == 6 && parts[2] == "threads" && isUUID(parts[3]))
+    if tool && parts.suffix(2) == ["tools", "conversations"] {
       return url.query == nil
     }
-    if parts.count == 4 && parts[2] == "tools" && parts[3] == "browser" {
+    if tool && parts.suffix(2) == ["tools", "browser"] {
       return hasOnlyQuery(url) { name, value in
         guard let value else { return false }
         return (["handoff", "take"].contains(name) && isUUID(value))

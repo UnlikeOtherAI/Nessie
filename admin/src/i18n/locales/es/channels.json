@@ -399,8 +399,9 @@
     "loadFailed": "No se pudo cargar este ticket."
   },
   "files": {
-    "caption": "Archivos enviados en esta conversación, del más reciente al más antiguo.",
-    "captionWithAgent": "Todos los archivos intercambiados entre {{name}} y tú, del más reciente al más antiguo.",
+    "emptyPage": "No hay archivos que mostrar en esta página.",
+    "caption": "Archivos de todas las conversaciones que puedes leer aquí, del más reciente al más antiguo.",
+    "captionWithAgent": "Archivos de todas tus conversaciones con {{name}}, del más reciente al más antiguo.",
     "empty": "Todavía no se ha enviado ningún archivo en esta conversación.",
     "emptyWithAgent": "Todavía no hay archivos intercambiados entre {{name}} y tú.",
     "loadError": "No se pudieron cargar los archivos.",
@@ -1350,6 +1351,7 @@
     "agentBindingDifferentTeam": "Este agente pertenece a otro equipo. Elige un agente del equipo de este canal.",
     "agentBindingPrivate": "Los agentes privados no pueden trabajar en canales compartidos. Cambia la visibilidad del agente a Equipo antes de añadirlo.",
     "agentBindingReadOnly": "Los agentes no pueden trabajar en un canal de solo lectura. Permite que los miembros publiquen antes de añadir un agente.",
+    "removeMemberQuestion": "¿Quitar a {{name}} de este canal?",
     "removeAgentFromChannel": "Quitar {{name}} del canal",
     "decisionsSaveFailed": "No se pudieron guardar las decisiones.",
     "channelChangeFailed": "No se pudo cambiar el canal.",

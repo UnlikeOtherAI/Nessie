@@ -1,26 +1,19 @@
+import { RemoveChannelMember } from './RemoveChannelMember'
 import { ChannelActionButton } from '../interface/ChannelActionButton'
 import { useTranslation } from 'react-i18next'
 import type { AgentRecord, PersonalAssistantPresenceParticipant } from '../../../lib/api-client'
 import { useAuthSession } from '../../../providers/AuthSessionProvider'
 import { getAgentScope } from '../agent-scope'
-import { AgentVisibilityPill } from '../AgentVisibilityPill'
 import { Pill } from '../../primitives/Pill'
 import { AgentAvatar } from '../AgentAvatar'
 import { Icon } from '../../primitives/icons'
 import { actionBtnClass, rowClass } from './styles'
 
 const agentActionBtnClass = [
-  actionBtnClass,
+  'inline-flex size-11 shrink-0 items-center justify-center rounded-lg transition-colors',
   'text-[color:var(--tx3)] hover:bg-[color:var(--accent-soft)]',
   'hover:text-[color:var(--thinking)]',
 ].join(' ')
-
-/**
- * Who may place or remove an agent, said on the control that needs it. The
- * binding routes take organisation owner or admin standing, which is narrower
- * than being in the channel, so a control somebody could use with that
- * standing stays on screen, disabled, rather than disappearing (plan R9).
- */
 
 /**
  * A global agent is app-provided, so it can be placed here but never copied:
@@ -38,26 +31,17 @@ const GlobalAgentPill = () => (
 
 type CurrentAgentRowProps = {
   agent: AgentRecord
-  /**
-   * `ChannelRecord.viewerCanManageAgents` — organisation owner or admin
-   * standing, which `DELETE /api/v1/agents/:agentId/bindings/:channelId` requires.
-   * Only the removal is gated, and without the standing it is shown disabled:
-   * everyone in the channel may see which agents are in it, and copying one is
-   * its own, wider permission.
-   */
-  canUnbind: boolean
   channelId: string
   clonePending: boolean
   unbindPending: boolean
-  onClone: (agentId: string) => void
-  onView: (agentId: string) => void
-  onUnbind: (agentId: string, channelId: string) => void
+  onClone?: (agentId: string) => void
+  onView?: (agentId: string) => void
+  onUnbind?: (agentId: string, channelId: string) => void
 }
 
 /** An agent bound to the channel. */
 export const CurrentAgentRow = ({
   agent,
-  canUnbind,
   channelId,
   clonePending,
   unbindPending,
@@ -71,20 +55,25 @@ export const CurrentAgentRow = ({
     <div className={rowClass}>
       <AgentAvatar agent={agent} size="sm" token={token} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-medium text-[color:var(--tx)]">
-          {agent.name}
-        </div>
-        <div className="truncate text-xs text-[color:var(--tx3)]">
-          {agent.role}
-        </div>
+        {onView ? (
+          <ChannelActionButton
+            className="block max-w-full truncate text-left text-sm font-semibold text-[color:var(--lnk)] hover:underline"
+            nativeLabel={t('members.viewAgent')}
+            nativeIcon="inspect"
+            onClick={() => onView(agent.id)}
+            title={t('members.viewAgent')}
+            type="button"
+          >
+            {agent.name}
+          </ChannelActionButton>
+        ) : (
+          <div className="truncate text-sm font-semibold text-[color:var(--tx)]">{agent.name}</div>
+        )}
+        {agent.role ? <div className="truncate text-xs text-[color:var(--tx3)]">{agent.role}</div> : null}
       </div>
       {isGlobalAgent(agent) ? <GlobalAgentPill /> : null}
-      {isGlobalAgent(agent) ? null : <AgentVisibilityPill visibility={agent.visibility} />}
-      <Pill className="border border-[color:var(--accent)]/30" radius="chip" size="sm" tone="accent">
-        {t('members.agent')}
-      </Pill>
-      <div className="flex items-center gap-1">
-        {isGlobalAgent(agent) ? null : (
+      <div className="flex shrink-0 items-center">
+        {isGlobalAgent(agent) || !onClone ? null : (
           <ChannelActionButton nativeLabel={t('members.cloneAgent')} nativeIcon="clone"
             className={agentActionBtnClass}
             disabled={clonePending}
@@ -95,25 +84,14 @@ export const CurrentAgentRow = ({
             <Icon className="h-3.5 w-3.5" name="copy" size="sm" />
           </ChannelActionButton>
         )}
-        <ChannelActionButton nativeLabel={t('members.viewAgent')} nativeIcon="inspect"
-          className={agentActionBtnClass}
-          onClick={() => onView(agent.id)}
-          title={t('members.viewAgent')}
-          type="button"
-        >
-          <Icon className="h-3.5 w-3.5" name="eye" size="sm" />
-        </ChannelActionButton>
-        <ChannelActionButton nativeLabel={t('overhaul.removeAgentFromChannel', { name: agent.name })} nativeIcon="remove"
-          aria-label={t('overhaul.removeAgentFromChannel', { name: agent.name })}
-          className={`${actionBtnClass} text-[color:var(--tx3)] hover:bg-[color:var(--danger-soft)] hover:text-[color:var(--danger-text)] disabled:opacity-40`}
-          data-testid="channel-agent-remove"
-          disabled={!canUnbind || unbindPending}
-          onClick={() => onUnbind(agent.id, channelId)}
-          title={canUnbind ? t('overhaul.removeFromChannel') : t('overhaul.agentManagePermission')}
-          type="button"
-        >
-          <Icon className="h-3.5 w-3.5" name="x" size="sm" />
-        </ChannelActionButton>
+        {onUnbind ? (
+          <RemoveChannelMember
+            name={agent.name}
+            onRemove={() => onUnbind(agent.id, channelId)}
+            pending={unbindPending}
+            testId="channel-agent-remove"
+          />
+        ) : null}
       </div>
     </div>
   )
@@ -154,24 +132,18 @@ export const CurrentPersonalAssistantRow = ({
       />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-medium text-[color:var(--tx)]">
-          {t('members.personalAssistant')}
-        </div>
-        <div className="truncate text-xs text-[color:var(--tx3)]">
-          {t('members.personalAssistant')}
+          {presence.displayName || t('members.personalAssistant')}
         </div>
       </div>
       <Pill className="border border-[color:var(--accent)]/30" radius="chip" size="sm" tone="accent">
         PA
       </Pill>
       {isMine ? (
-        <ChannelActionButton nativeLabel={t('members.remove')} nativeIcon="remove"
-          className={`${actionBtnClass} text-[color:var(--tx3)] hover:bg-[color:var(--danger-soft)] hover:text-[color:var(--danger-text)]`}
-          disabled={removePending}
-          onClick={onRemove}
-          type="button"
-        >
-        {t('members.remove')}
-        </ChannelActionButton>
+        <RemoveChannelMember
+          name={presence.displayName || t('members.personalAssistant')}
+          onRemove={onRemove}
+          pending={removePending}
+        />
       ) : null}
     </div>
   )
@@ -190,7 +162,7 @@ type AvailableAgentRowProps = {
   channelId: string
   clonePending: boolean
   bindPending: boolean
-  onClone: (agentId: string) => void
+  onClone?: (agentId: string) => void
   onBind: (agentId: string, channelId: string) => void
 }
 
@@ -218,9 +190,8 @@ export const AvailableAgentRow = ({
         </div>
       </div>
       {isGlobalAgent(agent) ? <GlobalAgentPill /> : null}
-      {isGlobalAgent(agent) ? null : <AgentVisibilityPill visibility={agent.visibility} />}
-      <div className="flex items-center gap-1">
-        {isGlobalAgent(agent) ? null : (
+      <div className="flex shrink-0 items-center">
+        {isGlobalAgent(agent) || !onClone ? null : (
           <ChannelActionButton nativeLabel={t('members.cloneAgent')} nativeIcon="clone"
             className={agentActionBtnClass}
             disabled={clonePending}

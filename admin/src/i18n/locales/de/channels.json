@@ -399,8 +399,9 @@
     "loadFailed": "Das Ticket konnte nicht geladen werden."
   },
   "files": {
-    "caption": "In dieser Unterhaltung gesendete Dateien, die neuesten zuerst.",
-    "captionWithAgent": "Alle Dateien, die Sie und {{name}} einander gesendet haben, die neuesten zuerst.",
+    "emptyPage": "Auf dieser Seite sind keine Dateien sichtbar.",
+    "caption": "Dateien aus allen hier für dich sichtbaren Unterhaltungen, neueste zuerst.",
+    "captionWithAgent": "Dateien aus allen deinen Unterhaltungen mit {{name}}, neueste zuerst.",
     "empty": "In dieser Unterhaltung wurden noch keine Dateien gesendet.",
     "emptyWithAgent": "Sie und {{name}} haben einander noch keine Dateien gesendet.",
     "loadError": "Die Dateien konnten nicht geladen werden.",
@@ -1350,6 +1351,7 @@
     "agentBindingDifferentTeam": "Dieser Agent gehört zu einem anderen Team. Wählen Sie einen Agenten aus dem Team dieses Kanals.",
     "agentBindingPrivate": "Private Agenten können nicht in gemeinsamen Kanälen arbeiten. Ändern Sie vor dem Hinzufügen die Sichtbarkeit des Agenten auf Team.",
     "agentBindingReadOnly": "Agenten können nicht in einem schreibgeschützten Kanal arbeiten. Erlauben Sie Mitgliedern das Schreiben, bevor Sie einen Agenten hinzufügen.",
+    "removeMemberQuestion": "{{name}} aus dem Kanal entfernen?",
     "removeAgentFromChannel": "{{name}} aus Kanal entfernen",
     "decisionsSaveFailed": "Die Entscheidungen konnten nicht gespeichert werden.",
     "channelChangeFailed": "Der Kanal konnte nicht geändert werden.",

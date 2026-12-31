@@ -268,14 +268,14 @@ struct ChannelDetails: View {
   @MainActor private func load(append: Bool = false) async {
     let search = section == "search"
     guard section == "files" || search else { return }
-    if search {
+    if !append {
       rows = []
       cursor = nil
       loaded = false
       problem = nil
       selection = nil
       failedSelection = nil
-      guard !term.isEmpty else { return }
+      if search && term.isEmpty { return }
     }
     var url = URLComponents()
     url.path = "/api/v1/messaging/channels/" + channel.id + (search ? "/messages/search" : "/files")
@@ -299,7 +299,15 @@ struct ChannelDetails: View {
       loaded = true
       problem = nil
     } catch where !Task.isCancelled {
-      if append { paging = .failed(error.localizedDescription) } else { problem = error.localizedDescription }
+      if chatAccessLost(error) {
+        rows = []
+        cursor = nil
+        problem = error.localizedDescription
+      } else if append {
+        paging = .failed(error.localizedDescription)
+      } else {
+        problem = error.localizedDescription
+      }
     } catch {}
   }
 
@@ -308,13 +316,14 @@ struct ChannelDetails: View {
     failedSelection = nil
     problem = nil
     let thread = row["threadId"].text
+    let messageID = section == "files" ? row["messageId"].text : row.id
     do {
-      let message = try await api.get("/api/v1/messaging/threads/" + thread + "/messages/" + row.id)["message"]
+      let message = try await api.get("/api/v1/messaging/threads/" + thread + "/messages/" + messageID)["message"]
       guard !Task.isCancelled, selection?.id == row.id else { return }
       let root = message["rootMessageId"].text
       let room = "/channels/" + channel.id + "/threads/" + thread
       selection = nil
-      navigate((root.isEmpty ? room : room + "/replies/" + root) + "?message=" + row.id)
+      navigate((root.isEmpty ? room : room + "/replies/" + root) + "?message=" + messageID)
     } catch {
       guard !Task.isCancelled, selection?.id == row.id else { return }
       selection = nil
@@ -339,12 +348,17 @@ struct ChannelDetails: View {
             NessieSpinner(L("Searching…")).listRowBackground(palette.surface)
           }
         }
-        if section == "files", let agent {
-          ChatAgentDocumentsLink(api: api, agent: agent, navigate: navigate).listRowBackground(palette.surface)
+        if section == "files" {
+          VStack(alignment: .leading, spacing: 8) {
+            Text(L("files.scope")).font(.subheadline).foregroundStyle(palette.textMuted)
+            if let agent { ChatAgentDocumentsLink(api: api, agent: agent, navigate: navigate) }
+          }.listRowBackground(palette.surface)
         }
         ForEach(rows, id: \.id) { row in
           if section == "files" {
-            ChatFile(api: api, file: row, navigate: navigate).listRowBackground(palette.surface)
+            ChannelFileRow(api: api, file: row, navigate: navigate, opening: selection != nil) {
+              selection = row
+            }.listRowBackground(palette.surface)
           } else {
             Button { selection = row } label: {
               VStack(alignment: .leading) {
@@ -363,6 +377,9 @@ struct ChannelDetails: View {
             palette.textMuted).listRowBackground(palette.surface)
         }
         if cursor != nil {
+          if section == "files" && rows.isEmpty {
+            Text(L("files.emptyPage")).foregroundStyle(palette.textMuted).listRowBackground(palette.surface)
+          }
           NessieLoadMore(paging, title: L("Load more")) { Task { await load(append: true) } }
             .listRowBackground(palette.surface)
         }
@@ -375,7 +392,7 @@ struct ChannelDetails: View {
     }
     .foregroundStyle(palette.text).tint(palette.link)
     .scrollContentBackground(.hidden).background(palette.surface)
-    .task(id: [channel.id, section, term, String(retry)]) { await load() }
+    .task(id: [api.generation, channel.id, section, term, String(retry)]) { await load() }
     .task(id: selection?.id) { await openSelection() }
   }
 }

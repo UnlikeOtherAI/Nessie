@@ -87,6 +87,7 @@ interface ChannelTabPanelsProps {
   isPersonalAssistantConversation: boolean
   activeChannel: ChannelRecord | null
   activeThreadId: string | null
+  agentMap: ReadonlyMap<string, AgentRecord>
   boundAgents: AgentRecord[]
   // The single agent this conversation is with, when there is one. Its To-dos
   // and Triggers sections hang off it, and a conversation that has one has no
@@ -117,6 +118,7 @@ export const ChannelTabPanels = ({
   isPersonalAssistantConversation,
   activeChannel,
   activeThreadId,
+  agentMap,
   boundAgents,
   conversationAgent,
   personalAssistantPresences,
@@ -193,6 +195,7 @@ export const ChannelTabPanels = ({
         <Suspense fallback={<PanelLoading className="p-5" />}>
           <ChannelAgentsPanel
             activeChannel={activeChannel}
+            agents={Array.from(agentMap.values())}
             boundAgents={boundAgents}
             currentUserId={currentUserId}
             isPersonalAssistantConversation={isPersonalAssistantConversation}

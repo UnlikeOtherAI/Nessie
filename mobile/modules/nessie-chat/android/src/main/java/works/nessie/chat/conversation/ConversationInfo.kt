@@ -12,6 +12,8 @@ internal fun ConversationInfo(
     agents: List<JSONObject>,
     actions: PageActions,
     recipient: String?,
+    conversationPath: String,
+    browserAvailable: Boolean,
 ) {
     val copy = session.copy
     val room = channel.text("type") == "standard" && channel.text("systemChannelType").isEmpty()
@@ -20,7 +22,7 @@ internal fun ConversationInfo(
     val startSection = if (route.addPeople || session.uri.pathSegments.contains("members")) "People"
     else session.uri.getQueryParameter("section")?.let {
         mapOf("responses" to "conversation.decisionPolicy", "notifications" to "Notifications",
-            "automations" to "Automations", "people" to "People", "agents" to "Agents", "decision-policy" to "conversation.decisionPolicy",
+            "automations" to "Automations", "people" to "People", "agents" to "People", "decision-policy" to "conversation.decisionPolicy",
             "webhooks" to "Webhooks")[it]
     } ?: "General"
     var section by remember(route, startSection) { mutableStateOf(startSection) }
@@ -60,11 +62,11 @@ internal fun ConversationInfo(
         }
     }
     val sections = listOf(
-        "General", "People", "Agents", "Notifications", "conversation.decisionPolicy",
+        "General", "People", "Notifications", "conversation.decisionPolicy",
         "Automations", "conversation.reminders", "Webhooks",
     ).filter {
         when (it) {
-            "Agents", "Automations", "conversation.decisionPolicy" -> room
+            "Automations", "conversation.decisionPolicy" -> room
             "conversation.reminders" -> route.thread.isNotEmpty()
             "Webhooks" -> room && canManage
             else -> true
@@ -75,17 +77,23 @@ internal fun ConversationInfo(
     var muted by remember(route.channel, storedMute) { mutableStateOf(storedMute) }
     val activeSection = section.takeIf { it in sections } ?: "General"
     NessieChipStrip {
-        sections.forEach { tab -> NessieChip(copy(tab), isSelected = activeSection == tab, onClick = { section = tab }) }
+        sections.forEach { tab ->
+            NessieChip(copy(if (tab == "People") "channel.members" else tab),
+                isSelected = activeSection == tab, onClick = { section = tab })
+        }
     }
     when (activeSection) {
         "People" -> {
-            ConversationPeople(session, route, channel, canManage, actions)
-            if (channel.text("type") == "dm" && agents.count { it.conversationServes(route.channel) } == 1) {
-                ConversationAssistantPresences(session, route, channel, actions)
-            }
+            var query by remember(route.channel) { mutableStateOf("") }
+            NessieSearchField(query, { query = it }, placeholder = copy("channel.searchMembers"))
+            val agentsFirst = session.uri.getQueryParameter("section") == "agents" && !route.addPeople
+            if (agentsFirst) ConversationAgents(session, route, channel, agents, actions, query)
+            val agentMatch = agents.any { it.conversationServes(route.channel) && it.matchesAgentSearch(query.trim()) }
+                || channel.matchesAssistantSearch(copy, query.trim())
+            ConversationPeople(session, route, channel, canManage, query, actions, agentMatch)
+            if (!agentsFirst) ConversationAgents(session, route, channel, agents, actions, query)
         }
         "Automations" -> ConversationAutomations(session, route, actions)
-        "Agents" -> ConversationAgents(session, route, channel, agents, actions)
         "Notifications" -> ConversationNotifications(session, route, channel, actions, muted) { muted = it }
         "conversation.reminders" -> ConversationReminders(session, route)
         "Webhooks" -> if (canManage) ConversationWebhooks(session, route, archived)
@@ -93,6 +101,16 @@ internal fun ConversationInfo(
         else -> {
             val agentCount = agents.count { it.conversationServes(route.channel) }
             ConversationKindLine(session, route, channel, agentCount, actions)
+            NessieSection(title = copy("In this conversation")) {
+                NessieListRow(copy("Files"), onClick = { session.open("$conversationPath?tab=files") })
+                NessieListRow(copy("channel.members"), onClick = { section = "People" })
+                if (channel.text("type") != "dm" && agentCount > 0) {
+                    NessieListRow(copy("Conversations"), onClick = { session.open("$conversationPath/tools/conversations") })
+                }
+                if (browserAvailable) {
+                    NessieListRow(copy("Browser"), onClick = { session.open("$conversationPath/tools/browser") })
+                }
+            }
             NessieSection {
                 val label = conversationHeading(null, channel.conversationLabel(), channel.text("slug"), recipient)
                 NessieListRow(copy("Name"), subtitle = label,

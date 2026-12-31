@@ -15,7 +15,7 @@ internal fun ConversationPanel(
     actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
     when (tab) {
         "files" -> ConversationMedia(session, route, false,
-            agent?.takeIf { channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") })
+            agent?.takeIf { channel.text("type") == "dm" })
         "agents" -> ConversationAgents(session, route, channel, agents, actions)
         "automations" -> ConversationAutomations(session, route, actions)
         "triggers" -> if (agent != null) {
@@ -99,10 +99,24 @@ private fun ConversationTodos(session: PageSession, agent: JSONObject, actions: 
     ConversationReadStatus(session, read, actions)
     val itemsByPath = (read.value?.rows("data").orEmpty() + extra)
         .mapNotNull { conversationTodo(t, agent.id, it) }.distinctBy { it.path }
-    itemsByPath.forEach { item ->
-        NessieListRow(item.title, subtitle = item.detail, accessory = NessieRowAccessory.Chevron,
-            onClick = { session.open(item.path) })
-    }
+    itemsByPath.forEach { item -> key(item.path) {
+        val mayOpenPage = LocalAgentPagesAllowed.current
+        val thread = item.thread
+        val target = when {
+            mayOpenPage -> item.path
+            thread.isEmpty() -> null
+            else -> {
+                val path = "/api/v1/agents/threads/${segment(thread)}/conversation"
+                val linked = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
+                val channel = linked.value?.obj("channel")?.id.orEmpty()
+                if (!linked.rosterReady || linked.value?.id != thread || channel.isEmpty()) null
+                else "/channels/${segment(channel)}/threads/${segment(thread)}"
+            }
+        }
+        NessieListRow(item.title, subtitle = item.detail,
+            accessory = if (target != null) NessieRowAccessory.Chevron else null,
+            onClick = target?.let { path -> ({ session.open(path) }) })
+    } }
     val cursor = next ?: conversationNext(read.value)
     if (cursor.isNotEmpty()) NessieLoadMore(
         if (actions.busy == "more") NessiePagingState.Loading else NessiePagingState.More,

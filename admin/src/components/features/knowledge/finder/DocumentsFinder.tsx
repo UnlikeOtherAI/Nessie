@@ -1,3 +1,4 @@
+import { useTeamSectionAccess } from '../../../../hooks/useTeamSectionAccess'
 import './finder.css'
 import { FinderBulkSelection } from './FinderBulkSelection'
 import { useFinderDesigns } from './useFinderDesigns'
@@ -74,6 +75,7 @@ export const DocumentsFinder = ({
   const knowledge = useKnowledge()
   const { pathname, search } = useLocation()
   const navigate = useOpenRoute()
+  const canOpenAgent = useTeamSectionAccess('admin')
   const single = useNavigationLayout() === 'single'
   const orgScope = scope.kind === 'org'
   const rootQuery = useKnowledgeRoot(orgScope)
@@ -236,7 +238,7 @@ export const DocumentsFinder = ({
 
   const agentOpenAction = buildAgentOpenAction({
     onOpenAgent: (agentId) => void navigate(`/admin/agents/${agentId}`),
-    ownerAgentId: knowledge.selectedSpace?.ownerAgentId,
+    ownerAgentId: canOpenAgent ? knowledge.selectedSpace?.ownerAgentId : null,
     scopeAgentId: scope.kind === 'agent' ? scope.agentId : undefined,
   })
   const rootDrop = {

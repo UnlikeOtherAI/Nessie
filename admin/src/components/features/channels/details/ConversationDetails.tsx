@@ -8,7 +8,7 @@ import type {
   PersonalAssistantPresenceParticipant,
   UserRecord,
 } from '../../../../lib/api-client'
-import { getConversationRoute } from '../../../../lib/conversation-navigation'
+import { conversationFilesPath, getConversationRoute } from '../../../../lib/conversation-navigation'
 import { useNavigationLayout } from '../../../../navigation/mobile-shell'
 import { Sheet } from '../../../overlays/Sheet'
 import { TabBar } from '../../../primitives/TabBar'
@@ -18,7 +18,6 @@ import { ScreenHeader } from '../../../shared/ScreenHeader'
 import { ChannelAutomationsPanel } from '../ChannelAutomationsPanel'
 import { channelRoomLabel } from '../channel-header-presentation'
 import type { ChatTool, ChatToolId } from '../tool-rail/chat-tools'
-import { DetailsAgents } from './DetailsAgents'
 import { DetailsGeneral } from './DetailsGeneral'
 import { DetailsNotifications } from './DetailsNotifications'
 import { DetailsAddPeople, DetailsPeople, canAddPeople } from './DetailsPeople'
@@ -84,6 +83,7 @@ export const ConversationDetails = ({
   const open = route !== null && route.channelId === channel.id && route.step !== 'conversation'
   const offered = detailsSections(channel)
   const [section, selectSection] = useDetailsSection(channel.id, offered)
+  const agentsFirst = route?.step === 'info' && new URLSearchParams(location.search).get('section') === 'agents'
   const adding = route?.step === 'add-members'
   const label = channelRoomLabel(channel, boundAgents.length === 1 ? boundAgents[0] : null)
 
@@ -108,20 +108,15 @@ export const ConversationDetails = ({
     />
   ) : section === 'people' ? (
     <DetailsPeople
-      assistantPresences={!isRoom(channel) && boundAgents.length === 1 ? personalAssistantPresences : undefined}
+      agents={agents}
+      agentsFirst={agentsFirst}
+      boundAgents={boundAgents}
+      personalAssistantPresences={personalAssistantPresences}
       channel={channel}
       channelUsers={channelUsers}
       currentUserId={currentUserId}
       key={channel.id}
       usersQuery={usersQuery}
-    />
-  ) : section === 'agents' ? (
-    <DetailsAgents
-      agents={agents}
-      boundAgents={boundAgents}
-      channel={channel}
-      currentUserId={currentUserId}
-      personalAssistantPresences={personalAssistantPresences}
     />
   ) : section === 'notifications' ? (
     <DetailsNotifications channel={channel} key={channel.id} />
@@ -139,8 +134,11 @@ export const ConversationDetails = ({
       channel={channel}
       currentUserId={currentUserId}
       label={label}
-      onOpenFiles={() => void navigate(`/channels/${channel.id}?tab=files`)}
+      onOpenFiles={() => void navigate(conversationFilesPath(channel.id, route?.threadId, location.search), {
+        state: { interfaceChatOriginKey: location.key },
+      })}
       onOpenTool={onOpenTool}
+      onOpenMembers={() => selectSection('people')}
       peopleCount={channelUsers.length}
       threadId={threadId}
     />
@@ -163,7 +161,9 @@ export const ConversationDetails = ({
           <TabBar
             ariaLabel={t('overhaul.detailsSections')}
             idPrefix="conversation-details"
-            items={offered.map((value) => ({ label: t(`overhaul.section.${value}`), value }))}
+            items={offered.map((value) => ({
+              label: value === 'people' ? t('child.info.members') : t(`overhaul.section.${value}`), value,
+            }))}
             // In the sheet the strip folds into a menu, and a menu on the
             // ordinary popover layer (50) would open beneath the sheet (60):
             // it takes the owned layer above it, as a menu in a dialog does.

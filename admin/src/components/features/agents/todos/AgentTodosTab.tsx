@@ -1,3 +1,5 @@
+import { useTeamSectionAccess } from '../../../../hooks/useTeamSectionAccess'
+import { TodoThreadLink } from './TodoThreadLink'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Suspense, startTransition, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -46,6 +48,7 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
   const location = useLocation()
   const isOrganizationAdmin = useIsOrganizationAdmin()
   const canEdit = useCanEditAgent(agent)
+  const canOpenDetails = useTeamSectionAccess('admin')
   const canManageTemplates = isOrganizationAdmin || hasPersonalAgentTodoScope(agent) || privateHome
   const list = useAgentTodoItems(agent.id, agent.todosEnabled)
   const createTodo = useCreateAgentTodo()
@@ -65,6 +68,7 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
               ? `todos.visibility.${item.template.visibility}`
               : `todos.visibility.${item.todo.visibility}`)}</Pill>
           </span>
+          {!canOpenDetails && item.kind === 'todo' ? <TodoThreadLink threadId={item.todo.threadId} /> : null}
           <span className="block text-xs text-[color:var(--tx3)] sm:hidden">
             {rowStatus(item, t)} · {rowProgress(item, t)} · {formatTodoTimestamp(rowUpdatedAt(item))}
           </span>
@@ -160,7 +164,7 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
             expandable={false}
             label={t('todos.table.label')}
             layout="fixed"
-            onRowClick={openItem}
+            onRowClick={canOpenDetails ? openItem : undefined}
             rowActionLabel={(item) => t('todos.table.open', { name: rowName(item) })}
             rowKey={(item) => `${item.kind}:${item.kind === 'todo' ? item.todo.id : item.template.id}`}
             rows={list.items}

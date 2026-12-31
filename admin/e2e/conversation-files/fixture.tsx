@@ -87,6 +87,10 @@ const file = (index: number, filename: string, mime: string): ChannelFileRecord 
   createdAt: new Date(Date.UTC(2026, 10, 9, 14, 0) - index * 3_600_000).toISOString(),
   filename, hasThumbnail: mime.startsWith('image/'), id: uuid(1000 + index),
   kind: mime.startsWith('image/') ? 'image' : 'file', messageId: uuid(5000 + index), mime,
+  source: {
+    authorName: 'Scout', threadTitle: 'Launch review', rootMessageId: uuid(8),
+    sentAt: new Date(Date.UTC(2026, 10, 9, 14, 0) - index * 3_600_000).toISOString(),
+  },
   organizationId: uuid(9), sizeBytes: String(48_000 + index * 913), threadId: THREAD_ID,
 })
 const FEW = NAMES.map(([filename, mime], index) => file(index, filename, mime))
@@ -245,7 +249,8 @@ const shell = (body: ReactNode) => (
 )
 
 const router = createMemoryRouter([
-  { element: shell(<Arrived />), path: '/admin/agents/:agentId' },
+  { element: shell(<Arrived />), path: '/knowledge-base/spaces/:spaceId' },
+  { element: shell(<Arrived />), path: '/channels/:channelId/threads/:threadId/replies/:rootId' },
   { element: shell(<ChannelFilesPanel agent={agent} channel={channel} />), path: '*' },
 ], { initialEntries: [`/channels/${CHANNEL_ID}?tab=files`] })
 

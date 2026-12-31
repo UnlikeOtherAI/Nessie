@@ -62,6 +62,7 @@ const EARLY_LOAD = 'preloadChannelsPage'
 const ALLOWED_DIRECT_ELEMENTS = [
   ...EAGER_PAGES,
   'AdminShellLayout',
+  'ChannelFilesRedirect',
   'ChannelsThreadsRedirect',
   'ContextualListRoute',
   'FamilyShellLayout',

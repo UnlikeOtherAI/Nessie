@@ -399,8 +399,9 @@
     "loadFailed": "Couldn’t load this ticket."
   },
   "files": {
-    "caption": "Files sent in this conversation, newest first.",
-    "captionWithAgent": "Every file you and {{name}} have sent each other, newest first.",
+    "emptyPage": "There are no files to show on this page.",
+    "caption": "Files from all conversations you can read here, newest first.",
+    "captionWithAgent": "Files from all your conversations with {{name}}, newest first.",
     "empty": "No files have been sent in this conversation yet.",
     "emptyWithAgent": "You and {{name}} haven’t sent each other any files yet.",
     "loadError": "The files could not be loaded.",
@@ -1350,6 +1351,7 @@
     "agentBindingDifferentTeam": "This agent belongs to another team. Choose an agent from this channel’s team.",
     "agentBindingPrivate": "Private agents cannot work in shared channels. Change the agent’s visibility to Team before adding it.",
     "agentBindingReadOnly": "Agents cannot work in a read-only channel. Allow members to post before adding an agent.",
+    "removeMemberQuestion": "Remove {{name}} from this channel?",
     "removeAgentFromChannel": "Remove {{name}} from channel",
     "decisionsSaveFailed": "The decisions could not be saved.",
     "channelChangeFailed": "The channel could not be changed.",

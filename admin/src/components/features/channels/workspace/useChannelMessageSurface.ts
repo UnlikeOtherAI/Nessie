@@ -213,12 +213,10 @@ export const useChannelMessageSurface = ({
     },
   })
   const search = useChannelMessageSearch(activeChannel, visibleThreadId, messageJump)
-  const resetSearch = search.resetSearch
   const joinChannel = useJoinChannel()
 
   useEffect(() => {
     cancelEdit()
-    resetSearch()
     cancelConversationRename()
     setSelectedMessageUser(null)
     setSelectedMessageAgent(null)
@@ -226,7 +224,6 @@ export const useChannelMessageSurface = ({
     activeChannel?.id,
     activeThreadId,
     cancelEdit,
-    resetSearch,
     cancelConversationRename,
     setSelectedMessageAgent,
     setSelectedMessageUser,

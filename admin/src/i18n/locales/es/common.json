@@ -210,6 +210,8 @@
     "downloadUnsupported": "Actualiza Nessie para descargar archivos en la aplicación, o abre Nessie en tu navegador.",
     "downloadTooLarge": "Este archivo es demasiado grande para descargarlo en la aplicación (máximo 64 MiB). Abre Nessie en tu navegador para descargarlo.",
     "saveToDocs": "Guardar en Documentos",
+    "copyAccess": "Cualquier persona con permiso de lectura en esta carpeta puede abrir la copia.",
+    "openSavedCopy": "Abrir la copia guardada",
     "savedToDocs": "Guardado en Documentos",
     "chooseDocsFolder": "Elige una carpeta de Documentos",
     "noWritableDocsFolders": "No tienes carpetas donde puedas guardar.",

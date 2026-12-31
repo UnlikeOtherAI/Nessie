@@ -151,7 +151,7 @@ export const AttachmentViewer = ({
             <div className="attachment-viewer-controls ml-auto flex shrink-0 flex-wrap items-center justify-end gap-1">
               {actions}
               {attachment.messageId && !attachment.knowledgePageId && !attachment.downloadPath && !attachment.localBlob
-                ? <AttachmentSaveToDocs attachmentId={attachment.id} key={attachment.id} /> : null}
+                ? <AttachmentSaveToDocs attachmentId={attachment.id} key={attachment.id} onOpen={close} /> : null}
               <button
                 aria-label={t('attachment.downloadNamed', { name: attachment.filename })}
                 className="admin-button admin-button-secondary min-h-11 min-w-11"
@@ -239,10 +239,14 @@ const MediaPreview = ({ attachment, path, kind, retry, token, ready }: {
  */
 export const useAttachmentViewer = (
   token: string | null,
-  options: { blocking?: boolean } = {},
+  options: {
+    blocking?: boolean
+    description?: (attachment: ViewableAttachment, close: () => void) => ReactNode
+  } = {},
 ) => {
   const [attachment, setAttachment] = useState<ViewableAttachment | null>(null)
   useEffect(() => subscribeTeamContent(() => setAttachment(null)), [])
+  const closeAttachment = useCallback(() => setAttachment(null), [])
   const openAttachment = useCallback(
     (next: ViewableAttachment) => setAttachment(next),
     [],
@@ -255,7 +259,8 @@ export const useAttachmentViewer = (
         attachment={attachment}
         blocking={options.blocking ?? false}
         token={token}
-        onClose={() => setAttachment(null)}
+        description={options.description?.(attachment, closeAttachment)}
+        onClose={closeAttachment}
       />
     ) : null,
   }

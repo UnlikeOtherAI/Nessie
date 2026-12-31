@@ -4,7 +4,10 @@ import { nativeClientsSectionOf } from './clients'
 import { devSectionForLayout } from './dev'
 import { isNativeFamilyAddress } from './family'
 import { projectsSectionForLayout } from './projects'
-import { hasAllowedNativeQuery, isNativeInboxPath, NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE } from './chat-location'
+import {
+  hasAllowedNativeQuery, isNativeInboxPath, NATIVE_BROWSER_TOOL_RE, NATIVE_CONVERSATIONS_TOOL_RE,
+  NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_UUID_RE,
+} from './chat-location'
 
 /** The hosted page stays usable while the Expo renderer paints its first frame. */
 export const ANDROID_PAGE_HANDOFF_MS = 12_000
@@ -77,7 +80,8 @@ export function isComposePage(address: string, besideList = false): boolean {
     || projectsSectionForLayout(path, besideList)) return true
   if (['/channels', '/channels/new', '/threads', '/unread-messages', '/alerts'].includes(path)) return true
   if (isNativeInboxPath(path) || NATIVE_INFO_RE.test(path) || NATIVE_ROOM_RE.test(path)) return true
+  if (NATIVE_BROWSER_TOOL_RE.test(path) || NATIVE_CONVERSATIONS_TOOL_RE.test(path)) return true
   const [, root, id] = path.split('/')
   return root === 'channels' && NATIVE_UUID_RE.test(id ?? '')
-    && /^\/channels\/[^/]+\/(?:files|search|tools\/(?:browser|conversations))\/?$/.test(path)
+    && /^\/channels\/[^/]+\/(?:files|search)\/?$/.test(path)
 }

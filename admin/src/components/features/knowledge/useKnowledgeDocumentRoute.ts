@@ -1,3 +1,4 @@
+import { useKnowledgeBack } from './useKnowledgeBack'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import { useCallback, useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -23,8 +24,9 @@ export const useKnowledgeDocumentRoute = (
   const location = useLocation()
   const queryClient = useQueryClient()
   const navigate = useOpenRoute()
-  const live = useRef({ location, navigate, navigation, pages, sharedItem })
-  live.current = { location, navigate, navigation, pages, sharedItem }
+  const returnToPrevious = useKnowledgeBack()
+  const live = useRef({ location, navigate, navigation, pages, sharedItem, returnToPrevious })
+  live.current = { location, navigate, navigation, pages, sharedItem, returnToPrevious }
   const restored = useRef<string | null>(null)
   const refreshed = useRef<string | null>(null)
 
@@ -54,12 +56,16 @@ export const useKnowledgeDocumentRoute = (
     const currentPath = readKnowledgeDocumentPath(current.location.pathname)
     const query = cleanKnowledgeDocumentSearch(current.location.search, currentPath?.at(-1), path.at(-1))
     if (pathname === current.location.pathname && (query ? `?${query}` : '') === current.location.search) return
-    // Finder's staged panes share a registry screen, so route Back cannot infer
-    // a folder parent. Closing to an ancestor replaces this detail's entry.
-    // A cold document link also has no known predecessor to pop safely.
+    // A cold link has no folder to pop to. Replace it with the entitled
+    // parent so that browser Back cannot immediately reopen this detail.
     const backToAncestor = currentPath && space === current.navigation.selectedSpaceId
       && isKnowledgeAncestorPath(currentPath, path)
-    void current.navigate({ pathname, search: query ? `?${query}` : '' }, { replace: replace || Boolean(backToAncestor) })
+    const search = query ? `?${query}` : ''
+    if (!replace && backToAncestor && current.returnToPrevious(pathname + search)) return
+    void current.navigate({ pathname, search }, {
+      replace: replace || Boolean(backToAncestor),
+      state: replace ? current.location.state : undefined,
+    })
   }, [])
 
   useEffect(() => {

@@ -31,9 +31,7 @@ export const agentPagePath = (agentId: string): string => `/admin/agents/${agent
  * a room's agents are opened from its Details, and a conversation with two has
  * no one page to open.
  *
- * Everybody who can read the conversation can read that agent's page
- * (`GET /api/v1/agents/:id` answers whoever is entitled to the agent, built-in
- * agents included), so the control never leads to a refusal.
+ * The caller supplies an agent only when the selected team allows the Admin section.
  */
 export const agentPageHeaderActions = ({
   agent,

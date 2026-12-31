@@ -1,21 +1,20 @@
 import SwiftUI
 import UIKit
 
-struct NativeUnreadTriageView: View {
-  enum FilterTab: String, CaseIterable, Identifiable {
-    case all, projects, direct, shared
-    var id: String { rawValue }
-    var title: String {
-      switch self {
-      case .all: return L("All")
-      case .projects: return L("Projects")
-      case .direct: return L("Direct")
-      case .shared: return L("Shared")
-      }
+private extension ChatPath.UnreadSection {
+  var title: String {
+    switch self {
+    case .all: return L("All")
+    case .projects: return L("Projects")
+    case .direct: return L("Direct")
+    case .shared: return L("Shared")
     }
   }
+}
 
+struct NativeUnreadTriageView: View {
   private struct TriageEntry: Identifiable {
+    let group: ChatPath.InboxTriageScope
     let model: InboxTriageRowModel
     let lastMessageAt: String
     let channelID: String
@@ -27,11 +26,13 @@ struct NativeUnreadTriageView: View {
   @Environment(\.scenePhase) private var scenePhase
   let api: ChatAPI
   let scope: ChatPath.InboxTriageScope
+  let path: String
   let navigate: (String) -> Void
   let bar: ChatPageBar?
 
   @State private var summary: ChatValue = .null
-  @State private var filterTab: FilterTab = .all
+  @State private var chosenSection: ChatPath.UnreadSection?
+  private var filterTab: ChatPath.UnreadSection { chosenSection ?? .init(path: path) }
   @State private var loading = false
   @State private var markingAll = false
   @State private var busyChannels: Set<String> = []
@@ -50,7 +51,9 @@ struct NativeUnreadTriageView: View {
 
   private var visibleEntries: [TriageEntry] {
     var result: [TriageEntry] = []
-    func mapChannel(_ ch: ChatValue, kind: String, groupTitle: String?) -> TriageEntry? {
+    func mapChannel(
+      _ ch: ChatValue, group: ChatPath.InboxTriageScope, kind: String, groupTitle: String?
+    ) -> TriageEntry? {
       let channelID = ch["channelId"].text
       let href = ch["href"].text
       let unread = ch["unreadCount"].count
@@ -65,6 +68,7 @@ struct NativeUnreadTriageView: View {
         href: href
       )
       return TriageEntry(
+        group: group,
         model: model,
         lastMessageAt: ch["lastMessageAt"].text,
         channelID: channelID,
@@ -72,42 +76,21 @@ struct NativeUnreadTriageView: View {
       )
     }
 
-    switch scope {
-    case .project(let projectID):
-      if let proj = summary["projects"].items.first(where: { $0["projectId"].text == projectID }) {
-        let name = proj["name"].text
-        for ch in proj["channels"].items {
-          if let row = mapChannel(ch, kind: "project", groupTitle: name) { result.append(row) }
-        }
-      }
-    case .direct:
-      for ch in summary["direct"].items {
-        if let row = mapChannel(ch, kind: "direct", groupTitle: L("Direct")) { result.append(row) }
-      }
-    case .shared:
-      for ch in summary["shared"].items {
-        if let row = mapChannel(ch, kind: "shared", groupTitle: L("Shared")) { result.append(row) }
-      }
-    case .all:
-      if filterTab == .all || filterTab == .projects {
-        for proj in summary["projects"].items {
-          let name = proj["name"].text
-          for ch in proj["channels"].items {
-            if let row = mapChannel(ch, kind: "project", groupTitle: name) { result.append(row) }
-          }
-        }
-      }
-      if filterTab == .all || filterTab == .direct {
-        for ch in summary["direct"].items {
-          if let row = mapChannel(ch, kind: "direct", groupTitle: L("Direct")) { result.append(row) }
-        }
-      }
-      if filterTab == .all || filterTab == .shared {
-        for ch in summary["shared"].items {
-          if let row = mapChannel(ch, kind: "shared", groupTitle: L("Shared")) { result.append(row) }
+    func append(_ channels: [ChatValue], group: ChatPath.InboxTriageScope, kind: String, title: String) {
+      guard scope == .all ? filterTab.includes(group) : scope == group else { return }
+      for channel in channels {
+        if let row = mapChannel(channel, group: group, kind: kind, groupTitle: title) {
+          result.append(row)
         }
       }
     }
+    for project in summary["projects"].items {
+      let id = project["projectId"].text
+      guard !id.isEmpty else { continue }
+      append(project["channels"].items, group: .project(id), kind: "project", title: project["name"].text)
+    }
+    append(summary["direct"].items, group: .direct, kind: "direct", title: L("Direct"))
+    append(summary["shared"].items, group: .shared, kind: "shared", title: L("Shared"))
     return result
   }
 
@@ -163,10 +146,10 @@ struct NativeUnreadTriageView: View {
         if showsChips {
           ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-              ForEach(FilterTab.allCases) { tab in
+              ForEach(ChatPath.UnreadSection.allCases) { tab in
                 Button {
                   UISelectionFeedbackGenerator().selectionChanged()
-                  filterTab = tab
+                  chosenSection = tab
                 } label: {
                   Text(tab.title)
                     .font(.subheadline.weight(filterTab == tab ? .semibold : .medium))
@@ -176,6 +159,7 @@ struct NativeUnreadTriageView: View {
                     .background(filterTab == tab ? palette.contentAccent : palette.controlSurface, in: Capsule())
                 }
                 .buttonStyle(.plain)
+                .disabled(markingAll)
               }
             }
           }
@@ -348,23 +332,11 @@ struct NativeUnreadTriageView: View {
     markingAll = true
     defer { markingAll = false }
     UISelectionFeedbackGenerator().selectionChanged()
+    let entries = visibleEntries
+    let scopes = ChatPath.unreadRequests(for: entries.map(\.group))
+    guard !scopes.isEmpty else { return }
     let snapshot = summary
-    var scopes: [[String: Any]] = []
-    switch scope {
-    case .project(let id):
-      scopes = [["scope": "project", "projectId": id]]
-    case .direct:
-      scopes = [["scope": "direct"]]
-    case .shared:
-      scopes = [["scope": "shared"]]
-    case .all:
-      for proj in summary["projects"].items where proj["unreadCount"].count > 0 {
-        scopes.append(["scope": "project", "projectId": proj["projectId"].text])
-      }
-      if summary["directUnreadTotal"].count > 0 { scopes.append(["scope": "direct"]) }
-      if summary["sharedUnreadTotal"].count > 0 { scopes.append(["scope": "shared"]) }
-    }
-    for entry in visibleEntries { applyLocalChannelRemoval(entry.channelID) }
+    for entry in entries { applyLocalChannelRemoval(entry.channelID) }
     do {
       for body in scopes {
         _ = try await api.page("/api/v1/messaging/channels/inbox/mark-read", "POST", body)
@@ -372,7 +344,9 @@ struct NativeUnreadTriageView: View {
       NotificationCenter.default.post(name: .nessieMailDidMutate, object: nil, userInfo: ["origin": "triage"])
       await load()
     } catch {
+      // Earlier groups may already have succeeded. Reconcile before offering another action.
       summary = snapshot
+      await load()
       self.error = chatFormRefusal(error, fallback: mailText("mail.actions.organiseFailed"))
     }
   }

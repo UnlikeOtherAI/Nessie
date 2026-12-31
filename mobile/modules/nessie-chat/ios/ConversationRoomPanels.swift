@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// The workflows installed on this channel: what runs here, its last run, and the controls the
@@ -133,47 +134,27 @@ struct ConversationAutomationsPanel: View {
   }
 }
 
-/// The agents that work in this room, and the way through to each one's own page. Placing or
-/// creating an agent stays on the web, where its identity, tools and setup are.
+/// The Agents shortcut uses the Members roster's agent group and the same access checks.
 struct ConversationAgentsPanel: View {
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let context: ConversationContext
   let navigate: (String) -> Void
+  @State private var query = ""
 
   var body: some View {
     List {
-      ForEach(context.boundAgents, id: \.self) { agent in
-        Button { navigate("/admin/agents/" + agent.id) } label: {
-          HStack(spacing: 10) {
-            ChatAuthorAvatar(
-              api: api,
-              identity: .agent(agent, name: agent["name"].text, viewerID: api.userID),
-              size: 32
-            )
-            .overlay(alignment: .bottomTrailing) {
-              Circle().fill(agentStatusColor(agent["status"].text, palette)).frame(width: 10, height: 10)
-                .overlay(Circle().stroke(palette.surface, lineWidth: 1.5))
-                .offset(x: 2, y: 2)
-                .accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-              Text(agent["name"].text).foregroundStyle(palette.text)
-              Text([agent["role"].text, agentScopeBadge(agent)].filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.caption).foregroundStyle(palette.textMuted)
-            }
-            Spacer()
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(palette.textMuted)
-              .accessibilityHidden(true)
-          }.contentShape(Rectangle())
-        }.listRowBackground(palette.surface)
+      NessieSearchField(text: $query, placeholder: L("Search agents")).listRowBackground(palette.surface)
+      ChannelInfoAgentsView(
+        api: api, channel: context.channel, directory: context.directory, boundAgents: context.boundAgents,
+        navigate: navigate, onChannelUpdated: { _ in
+          NotificationCenter.default.post(name: Notification.Name("NessieChannelsShouldReload"), object: nil)
+        }, query: query)
+      if context.readsExchanges {
+        Button(L("Create agent")) { navigate("/admin/agents/new") }.listRowBackground(palette.surface)
       }
-      if context.boundAgents.isEmpty {
-        PanelNotice(text: L("No agents are bound to this channel yet."))
-      }
-      Button(L("Create agent")) { navigate("/admin/agents/new") }.listRowBackground(palette.surface)
     }
-    .listStyle(.plain).scrollContentBackground(.hidden).background(palette.surface)
+    .scrollContentBackground(.hidden).background(palette.surface)
     .foregroundStyle(palette.text).tint(palette.link)
   }
 }

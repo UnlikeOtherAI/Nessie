@@ -1,15 +1,32 @@
+import { useLocation } from 'react-router-dom'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { destinationsFromRoot } from '../../facades/knowledge/folder-destinations'
 import { useKnowledgeRoot } from '../../facades/knowledge/finder-hooks'
 import { useSaveChatAttachmentToDocs } from '../../facades/knowledge/attachment-save'
+import { useOpenRoute } from '../../navigation/useOpenRoute'
 import { Popover } from '../overlays/Popover'
 import { FormError } from './FormActions'
 import { KnowledgeFolderPicker, type KnowledgeFolderTarget } from './KnowledgeFolderPicker'
 import { QueryState } from './QueryState'
 
+const OpenSavedCopy = ({ path, onOpen }: { path: string; onOpen: () => void }) => {
+  const { t } = useTranslation('common')
+  const navigate = useOpenRoute()
+  const { key, pathname } = useLocation()
+  const state = pathname.startsWith('/channels/') ? { interfaceChatOriginKey: key } : undefined
+  return (
+    <button type="button" className="admin-button admin-button-secondary min-h-11" onClick={() => {
+      onOpen()
+      void navigate(path, { state })
+    }}>
+      {t('attachment.openSavedCopy')}
+    </button>
+  )
+}
+
 /** One in-viewer action; selecting a folder never downloads and reuploads the file through the browser. */
-export const AttachmentSaveToDocs = ({ attachmentId }: { attachmentId: string }) => {
+export const AttachmentSaveToDocs = ({ attachmentId, onOpen }: { attachmentId: string; onOpen: () => void }) => {
   const { t } = useTranslation('common')
   const anchor = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
@@ -25,10 +42,16 @@ export const AttachmentSaveToDocs = ({ attachmentId }: { attachmentId: string })
     if (!target || !targetReady || save.isPending) return
     save.mutate(target, { onSuccess: () => setOpen(false) })
   }
+  if (save.isSuccess) {
+    return <>
+      <span className="sr-only" role="status">{t('attachment.savedToDocs')}</span>
+      <OpenSavedCopy path={save.data.path} onOpen={onOpen} />
+    </>
+  }
   return <>
     <button aria-expanded={open} aria-haspopup="dialog" className="admin-button admin-button-secondary min-h-11"
-      disabled={save.isPending || save.isSuccess} onClick={() => setOpen((value) => !value)} ref={anchor} type="button">
-      {save.isSuccess ? t('attachment.savedToDocs') : t('attachment.saveToDocs')}
+      disabled={save.isPending} onClick={() => setOpen((value) => !value)} ref={anchor} type="button">
+      {t('attachment.saveToDocs')}
     </button>
     <Popover anchorRef={anchor} className="attachment-docs-picker w-[min(360px,calc(100vw-2rem))] rounded-lg border border-[var(--sep)] bg-[var(--panel)] p-3 shadow-xl"
       label={t('attachment.chooseDocsFolder')} layer="modal" onClose={() => { if (!save.isPending) setOpen(false) }}
@@ -41,6 +64,7 @@ export const AttachmentSaveToDocs = ({ attachmentId }: { attachmentId: string })
           {() => <KnowledgeFolderPicker disabled={save.isPending} expanded={expanded} onExpand={setExpanded}
             onSelect={(next) => { save.reset(); setTarget(next) }} roots={destinations} target={target} />}
         </QueryState>
+        {targetReady ? <p className="text-sm text-[color:var(--tx2)]">{t('attachment.copyAccess')}</p> : null}
         <FormError>{save.isError ? t('attachment.saveToDocsFailed') : null}</FormError>
         <div className="flex justify-end gap-2">
           <button className="admin-button admin-button-secondary min-h-11" disabled={save.isPending}

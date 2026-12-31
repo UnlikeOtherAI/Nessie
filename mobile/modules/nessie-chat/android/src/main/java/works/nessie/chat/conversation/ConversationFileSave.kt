@@ -66,6 +66,7 @@ private fun SaveToDocsChoice(
                 NessieNotice(session.docs("attach.noFolders"), tone = NessieTone.Warning)
             }
             else -> NessiePageMargin {
+                NessieText(session.copy("files.copyAccess"), role = NessieTextRole.Footnote)
                 NessieFormField(session.mail("attachments.selectSpace")) {
                     NessieSelect(
                         session.mail("attachments.selectSpace"), space, { space = it },

@@ -28,7 +28,7 @@ export const useDetailsSection = (
   const [paramSection, selectParamSection] = useTabParam('section', DETAILS_PARAM_SECTIONS, 'general')
   const threadId = getConversationRoute(location.pathname)?.threadId
   const onPeople = /\/info\/members\/?$/.test(location.pathname)
-  const named: DetailsSectionId = onPeople ? 'people' : paramSection
+  const named: DetailsSectionId = onPeople || paramSection === 'agents' ? 'people' : paramSection
   const section: DetailsSectionId = offered.includes(named) ? named : 'general'
 
   const select = useCallback(

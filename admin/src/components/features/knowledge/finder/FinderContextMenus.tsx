@@ -1,3 +1,4 @@
+import { useTeamSectionAccess } from '../../../../hooks/useTeamSectionAccess'
 import { useFinderPageActions } from './useFinderPageActions'
 import { copyDocumentLink } from '../../../../lib/document-link'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -76,6 +77,8 @@ export const useFinderMenus = ({
   const pageActions = useFinderPageActions(renderMoveTo)
   const queryClient = useQueryClient()
   const navigate = useOpenRoute()
+  const canOpenAgent = useTeamSectionAccess('admin')
+  const canOpenProject = useTeamSectionAccess('projects')
   const { me } = useAuthSession()
   const { pushToast } = useToasts()
   const { t } = useTranslation('knowledgeFinder')
@@ -237,15 +240,15 @@ export const useFinderMenus = ({
         if (!pageTarget || pageTarget.kind !== 'file') return
         onUnarchive(pageTarget.id, pageTarget.title)
       } : undefined,
-      openAgent: () => {
+      openAgent: canOpenAgent ? () => {
         const agentId = rootRow?.kind === 'space' ? rootRow.space.ownerAgentId : null
         if (agentId) void navigate(`/admin/agents/${agentId}`)
-      },
+      } : undefined,
       openEditor: () => { if (first) knowledge.openEdit(first) },
-      openProject: () => {
+      openProject: canOpenProject ? () => {
         const projectId = rootRow?.kind === 'space' ? rootRow.space.projectId : targetSpace?.projectId
         if (projectId) void navigate(`/projects/${projectId}`)
-      },
+      } : undefined,
       openTicket: () => {
         const taskId = first?.metadata?.taskId as string | undefined
         const projectId = targetSpace?.projectId
@@ -309,7 +312,7 @@ export const useFinderMenus = ({
       ...documentTriggerFor(first),
     }
   }, [
-    archiveSpace, documentTriggerFor, failed, knowledge, leaveShare, navigate, onConvertToSpreadsheet,
+    archiveSpace, canOpenAgent, canOpenProject, documentTriggerFor, failed, knowledge, leaveShare, navigate, onConvertToSpreadsheet,
     onCreateRootFolder, onCreateWebsite, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn,
     onOpenArchive,
     onCreateTable, onOpenRoot, onRefresh, onUploadFiles,

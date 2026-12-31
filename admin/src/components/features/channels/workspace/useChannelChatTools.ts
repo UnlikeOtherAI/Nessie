@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import type { NavigateOptions, To } from 'react-router-dom'
+import { useLocation, type NavigateOptions, type To } from 'react-router-dom'
 
 import type { AgentRecord, ChannelRecord } from '../../../../lib/api-client'
 import {
@@ -24,6 +24,7 @@ type ChannelChatToolsInput = {
   phoneLayout: boolean
   /** The open DM is the viewer's conversation with themselves (`isSelfConversation`). */
   selfConversation: boolean
+  threadId?: string
   toolId: string | undefined
 }
 
@@ -42,6 +43,7 @@ export const useChannelChatTools = ({
   onRouteBack,
   phoneLayout,
   selfConversation,
+  threadId,
   toolId,
 }: ChannelChatToolsInput) => {
   // Inside a conversation the tools are its agent's. In a DM they are the
@@ -67,7 +69,9 @@ export const useChannelChatTools = ({
   )
   const routeTool = parseOpenChatTool(toolId ?? null)
   const openTool = routeTool ?? toolRail.openTool
-  const conversationPath = activeChannel ? channelConversationPath(activeChannel) : '/channels'
+  const { key } = useLocation()
+  const owner = activeChannel ? channelConversationPath(activeChannel) : '/channels'
+  const conversationPath = threadId && owner.startsWith('/channels/') ? `${owner}/threads/${threadId}` : owner
   const closeTool = useCallback(() => {
     if (routeTool !== null) onRouteBack()
     else toolRail.close()
@@ -87,8 +91,8 @@ export const useChannelChatTools = ({
     selectAgent(agentId)
   }, [openTool, phoneLayout, selectAgent])
   const openToolScreen = useCallback((tool: ChatToolId) => {
-    if (activeChannel) void navigate(`${conversationPath}/tools/${tool}`)
-  }, [activeChannel, conversationPath, navigate])
+    if (activeChannel) void navigate(`${conversationPath}/tools/${tool}`, { state: { interfaceChatOriginKey: key } })
+  }, [activeChannel, conversationPath, key, navigate])
 
   return {
     chatToolAgents,

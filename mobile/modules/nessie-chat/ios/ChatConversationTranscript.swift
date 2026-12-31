@@ -105,7 +105,7 @@ extension ChatConversation {
     if let found = ChannelBrowserTool.doorway(
       api: api, channel: channel, agents: agents, mapped: agents.first { $0.id == directAgentID }) {
       ChannelBrowserMiniatureSlot(
-        api: api, channel: channel.id, thread: found.thread, agent: found.agent, navigate: navigate)
+        api: api, channel: channel.id, thread: thread, agent: found.agent, navigate: navigate)
     }
   }
 
