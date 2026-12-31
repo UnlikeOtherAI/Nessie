@@ -4,6 +4,7 @@ import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import { createApiClient } from '@nessie/client-core'
 import { KnowledgeItemInfoSchema, KnowledgePageSummarySchema, type KnowledgeDirectoryPage } from '@nessie/schemas'
 import { activateTeamContent, retireTeamContent } from '../src/lib/team-content-context.js'
+import { agentKeys } from '../src/facades/agents/keys.js'
 import { cacheKnowledgePage } from '../src/facades/knowledge/directory-cache.js'
 import {
   refreshKnowledgeDirectory, retireArchivedKnowledgePage, retireArchivedKnowledgeSpace,
@@ -36,6 +37,25 @@ const withCache = async (run: (cache: QueryClient) => unknown) => {
   admitted()
   try { await run(cache) } finally { cache.clear(); retireTeamContent(); mock.restoreAll() }
 }
+
+test('a lost home clears only its agent links and cached documents, including delegated agents', () =>
+  withCache(async cache => {
+    const home = { space: { canRead: true, id: page.spaceId, name: 'Delivery' },
+      coreDocuments: [{ markdown: 'Private text' }] }
+    const other = { space: { canRead: true, id: id(12), name: 'Operations' } }
+    const agents = [id(8), id(9)]
+    for (const agent of agents) cache.setQueryData(agentKeys.documents(agent), home)
+    cache.setQueryData(agentKeys.documents(id(10)), other)
+    cache.setQueryData(agentKeys.activity(id(8)), home)
+    await retireArchivedKnowledgeSpace(cache, page.spaceId)
+    for (const agent of agents) {
+      const key = agentKeys.documents(agent)
+      assert.deepEqual(cache.getQueryData(key), { space: { canRead: false } })
+      assert.equal(cache.getQueryState(key)?.isInvalidated, true, 'a later visit can restore a new grant')
+    }
+    assert.deepEqual(cache.getQueryData(agentKeys.documents(id(10))), other)
+    assert.deepEqual(cache.getQueryData(agentKeys.activity(id(8))), home)
+  }))
 
 test('archiving a space removes only its own rows, bodies and direct grants without an echo read', () => withCache(async cache => {
   const other = { ...page, id: id(9), spaceId: id(8) }

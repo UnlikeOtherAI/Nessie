@@ -62,7 +62,7 @@
       "title": "Posljednje, Podijeljeno sa mnom, Moji dokumenti, Tabele podataka, Agenti i prostori",
       "items": [
         "<strong>Posljednje</strong> — ono što ste vi i vaš tim najnovije uređivali, najnovije prvo.",
-        "<strong>Podijeljeno sa mnom</strong> — dokumenti koje su vam drugi direktno podijelili. Broj pored toga ih broji. U prikazima Posljednje i Podijeljeno sa mnom desnim klikom ili dugim pritiskom na stavku možete vidjeti dostupne radnje i historiju verzija bez napuštanja liste. Otvorite obavijest o dijeljenju da biste došli direktno do dokumenta. Ako više nemate pristup, ne možete ga otvoriti ni putem obavijesti.",
+        "<strong>Podijeljeno sa mnom</strong> — dokumenti koje su vam drugi direktno podijelili. Broj pored toga ih broji. U prikazima Posljednje i Podijeljeno sa mnom desnim klikom ili dugim pritiskom na stavku možete vidjeti dostupne radnje i historiju verzija bez napuštanja liste. Otvorite obavijest o dijeljenju da biste došli direktno do dokumenta. Ako više nemate pristup, ne možete ga otvoriti ni putem obavijesti. Svoje obavijesti možete otvoriti putem ikone zvona i bez pristupa odjeljku za administraciju.",
         "<strong>Moji dokumenti</strong> — vaši vlastiti dokumenti. Vidite ih samo vi i svako s kim ih podijelite.",
         "<strong>Tabele podataka</strong> — spiskovi vašeg tima sa kolonom za svaku činjenicu, odvojeni od fascikli. Pogledajte <tables>tabele</tables>.",
         "<strong>Projekti</strong> — po jedna fascikla za svaki projekat u kojem ste. Svi u projektu je vide. Vlasnici i administratori organizacije mogu čitati i fascikle projekata u odabranom timu bez pridruživanja projektu.",

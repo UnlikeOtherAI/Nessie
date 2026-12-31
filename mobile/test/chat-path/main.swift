@@ -6,6 +6,12 @@ let message = "25EA1E97-E08C-43AC-80A8-F2C24151D0EA"
 let room = "/channels/" + channel
 let conversation = room + "/threads/" + thread
 let replies = conversation + "/replies/" + message
+for path in ["/alerts?unread=1", "/alerts?unread=true"] {
+  precondition(ChatPath.canOpenFromChannels(path) && ChatPath.unreadAlertsOnly(path), path)
+}
+for path in ["/alerts", "/alerts?unread=false", "/alerts?unread=0"] {
+  precondition(!ChatPath.unreadAlertsOnly(path), path)
+}
 for path in [room, conversation, replies, replies + "?message=" + message, conversation + "?messageId=" + message,
              room + "/files", room + "/info", room + "/info?section=webhooks", room + "/info/members",
              room + "/info/members/add", conversation + "/info", conversation + "/info/members",

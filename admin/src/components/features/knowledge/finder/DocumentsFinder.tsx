@@ -110,7 +110,6 @@ export const DocumentsFinder = ({
   const { browseTo, pagePath, pageById, selectedSpaceId } = knowledge
   const { scopedReadUnresolved, pagesQuery, spaceQuery } = finderKnowledgeReadState(knowledge, orgScope)
 
-  // ── Needs review ──────────────────────────────────────────────────────────
   const [needsReviewOnly, setNeedsReviewOnly] = useState(false)
   useEffect(() => setNeedsReviewOnly(false), [selectedSpaceId])
   const agentDraftCount = useMemo(
@@ -330,6 +329,8 @@ export const DocumentsFinder = ({
     : virtualColumnKey
       ? virtualList.map((row) => row.id)
       : activeRows.map((page) => page.id)
+  const scopeReadUnavailable = (knowledge.pagesLoadFailed && Boolean(selectedSpaceId) && !knowledge.selectedSpace)
+    || scopedReadUnresolved || (!orgScope && knowledge.spacesLoadFailed)
   const statusBar = <FinderStatusStrip
       itemCount={agentsDirectoryActive
         ? rootQuery.data?.agentHomes.length ?? 0
@@ -339,7 +340,7 @@ export const DocumentsFinder = ({
       more={Boolean(virtualColumnKey && virtualQuery.hasNextPage)}
       selectedCount={visibleSelectedCount(selection, statusColumnKey, statusDisplayedIds)}
       showStorage={orgScope}
-      single={single}
+      single={single || scopeReadUnavailable}
       transferRows={transfers.progressRows}
       truncated={agentsDirectoryActive
         ? rootQuery.data?.agentHomesTruncated ?? false
@@ -391,18 +392,17 @@ export const DocumentsFinder = ({
     rootColumn, single, slots: columnSlots, virtualColumnKey,
   })
   const listView = view === 'list' && !single && !virtualColumnKey && !agentsDirectoryOpen && levels.length > 0
-  const toolbar = single ? null : (
-    <ScreenHeader
-      actions={actions}
-      title={finderBarTitle({
-        deepestFolderTitle: pathPages.at(-1)?.title,
-        spaceName: spaceDisplayName ?? knowledge.selectedSpace?.name,
-        virtualKind,
-      })}
-    />
-  )
-  const scopeReadUnavailable = (knowledge.pagesLoadFailed && Boolean(selectedSpaceId) && !knowledge.selectedSpace)
-    || scopedReadUnresolved || (!orgScope && knowledge.spacesLoadFailed)
+  const toolbar = scopeReadUnavailable && orgScope
+    ? <ScreenHeader flowOwnsBack onBack={backToAgents ?? backToRoot} title={finderText('documents', 'Documents')} />
+    : single ? null : (
+      <ScreenHeader actions={actions}
+        title={finderBarTitle({
+          deepestFolderTitle: pathPages.at(-1)?.title,
+          spaceName: spaceDisplayName ?? knowledge.selectedSpace?.name,
+          virtualKind,
+        })}
+      />
+    )
   const treeView = !scopeReadUnavailable && view === 'tree' && !single
   const bulkDialog = bulkOpen ? <FinderBulkSelection key={activeKey} rows={activeRows} initialIds={selection.ids}
     canWrite={spaceCanWrite} menus={menus} folderName={activeLevel?.title ?? finderText('documents', 'Documents')}

@@ -35,6 +35,12 @@ export { useAttentionSummary }
  */
 export type AlertsListResponse = UserAlertRecord[]
 
+/** Android also accepts the numeric spelling on links to the unread list. */
+export const unreadAlertsOnly = (params: URLSearchParams): boolean => {
+  const value = params.get('unread')
+  return value === 'true' || value === '1'
+}
+
 type MarkAlertsReadResponse = {
   read: number
   unreadCount: number

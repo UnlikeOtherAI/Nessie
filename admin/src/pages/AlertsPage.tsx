@@ -14,7 +14,7 @@ import { QueryState } from '../components/shared/QueryState'
 import { RowList } from '../components/shared/RowList'
 import { ScreenHeader } from '../components/shared/ScreenHeader'
 import type { PageHeaderAction } from '../components/shared/ResponsivePageHeader'
-import { navigateToAlert, type UserAlertRecord } from '../facades/alerts/hooks'
+import { navigateToAlert, unreadAlertsOnly, type UserAlertRecord } from '../facades/alerts/hooks'
 import { useAlertReadActions } from '../facades/alerts/read-actions'
 import { useAcceptTeamInvitation } from '../facades/team/invitations'
 import { formErrorMessage } from '../facades/forms/form-errors'
@@ -28,7 +28,7 @@ export const AlertsPage = () => {
   const redirect = useRedirect()
   const location = useLocation()
   const [params, setParams] = useSearchParams()
-  const unreadOnly = params.get('unread') === 'true'
+  const unreadOnly = unreadAlertsOnly(params)
   const toggleUnread = () => {
     // A cursor belongs to one result set. Replace filter and page together so
     // the first read and a subsequent reload both use the right boundary.

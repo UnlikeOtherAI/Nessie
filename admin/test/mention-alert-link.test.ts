@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getAlertLink, navigateToAlert, type UserAlertRecord } from '../src/facades/alerts/hooks.js'
+import { getAlertLink, navigateToAlert, unreadAlertsOnly, type UserAlertRecord } from '../src/facades/alerts/hooks.js'
+
+test('the same unread alert links open the filtered list on web and native', () => {
+  for (const value of ['1', 'true']) {
+    assert.equal(unreadAlertsOnly(new URLSearchParams({ unread: value })), true)
+  }
+  for (const query of ['', 'unread=0', 'unread=false']) {
+    assert.equal(unreadAlertsOnly(new URLSearchParams(query)), false)
+  }
+})
 
 const alert = {
   kind: 'mention', channelId: 'room', threadId: 'conversation', messageId: 'reply', rootMessageId: 'root',

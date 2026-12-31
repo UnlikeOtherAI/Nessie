@@ -4,12 +4,13 @@ import * as React from 'react'
 import { act, createElement as h } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, useLocation } from 'react-router-dom'
-import { ApiClientProvider, type ApiClient } from '@nessie/client-core'
+import { ApiClientError, ApiClientProvider, type ApiClient } from '@nessie/client-core'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { JSDOM } from 'jsdom'
 import { KnowledgeProvider, useKnowledge } from '../src/components/features/knowledge/KnowledgeProvider'
 import { useKnowledgePageDeepLink } from '../src/components/features/knowledge/useKnowledgePageDeepLink'
 import { useKnowledgeRootDirectory } from '../src/components/features/knowledge/useKnowledgeRootDirectory'
+import { agentKeys } from '../src/facades/agents/keys'
 import { knowledgeKeys } from '../src/facades/knowledge/keys'
 import { useTrackLocationKey } from '../src/navigation/redirect'
 import { beginStackTransition } from '../src/navigation/transition-state'
@@ -22,10 +23,11 @@ const Probe = () => {
   useKnowledgePageDeepLink()
   useKnowledgeRootDirectory({ ...knowledge, pathname: location.pathname, routeCovered: false })
   return h('div', null, h('output', { id: 'reader' }, knowledge.openPageId ?? 'none'),
-    h('output', { id: 'uri' }, location.pathname))
+    h('output', { id: 'uri' }, location.pathname),
+    h('output', { id: 'unavailable' }, String(knowledge.spaceUnavailable)))
 }
 
-for (const scenario of ['existing', 'new-in-cached-home', 'refused-refresh'] as const) {
+for (const scenario of ['existing', 'new-in-cached-home', 'refused-refresh', 'temporary-failure'] as const) {
   test(`document arrival waits for intent stripping and restores ${scenario}`, async () => {
     const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'http://localhost/knowledge-base' })
     const globals = { document: dom.window.document, window: dom.window, navigator: dom.window.navigator,
@@ -42,7 +44,8 @@ for (const scenario of ['existing', 'new-in-cached-home', 'refused-refresh'] as 
       if (path === `/api/v1/knowledge/spaces/${spaceId}`) return space as T
       if (path === `/api/v1/knowledge/spaces/${spaceId}/page-summaries`) {
         reads += 1
-        if (scenario === 'refused-refresh') throw new Error('403: document access refused')
+        if (scenario === 'refused-refresh') throw new ApiClientError('Access refused', 'FORBIDDEN', 403)
+        if (scenario === 'temporary-failure') throw new ApiClientError('Try again', 'UNAVAILABLE', 503)
         return [page] as T
       }
       if (path === `/api/v1/knowledge/pages/${pageId}`) return page as T
@@ -56,6 +59,9 @@ for (const scenario of ['existing', 'new-in-cached-home', 'refused-refresh'] as 
         return { spaceId } as T
       }, patch: unavailable, put: unavailable, delete: unavailable } as ApiClient
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 300_000 } } })
+    const agentHome = { space: { id: spaceId, canRead: true, name: space.name } }
+    const agentKey = agentKeys.documents('delegated')
+    client.setQueryData(agentKey, agentHome)
     if (scenario !== 'existing') client.setQueryData(knowledgeKeys.pageSummaries(spaceId), [])
     const container = dom.window.document.createElement('div')
     dom.window.document.body.append(container)
@@ -78,7 +84,11 @@ for (const scenario of ['existing', 'new-in-cached-home', 'refused-refresh'] as 
       await act(async () => { endTransition() })
       await settle()
       assert.equal(container.querySelector('#uri')?.textContent, `/knowledge-base/spaces/${spaceId}/items/${pageId}`)
-      assert.equal(container.querySelector('#reader')?.textContent, scenario === 'refused-refresh' ? 'none' : pageId)
+      const refused = scenario === 'refused-refresh'
+      assert.equal(container.querySelector('#reader')?.textContent,
+        refused || scenario === 'temporary-failure' ? 'none' : pageId)
+      assert.equal(container.querySelector('#unavailable')?.textContent, String(refused))
+      assert.deepEqual(client.getQueryData(agentKey), refused ? { space: { canRead: false } } : agentHome)
       assert.equal(reads, 1, 'the entitled directory is read once, including a still-fresh cache missing the item')
       await settle()
       assert.equal(reads, 1, 'refusal must not cause an unbounded refresh loop')

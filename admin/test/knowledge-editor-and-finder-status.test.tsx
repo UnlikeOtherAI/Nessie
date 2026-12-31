@@ -3,6 +3,7 @@ import test from 'node:test'
 import { JSDOM } from 'jsdom'
 import { act, createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { MemoryRouter } from 'react-router-dom'
 import { initializeLocalization } from '../src/i18n/i18n.js'
 import csFinder from '../src/i18n/locales/cs/knowledgeFinder.json'
 import deFinder from '../src/i18n/locales/de/knowledgeFinder.json'
@@ -83,7 +84,8 @@ test('navigating from Shared with me to Latest clears stale row selection', asyn
   }
 
   try {
-    await act(async () => root.render(h(Harness)))
+    const entry = { initialEntries: ['/knowledge-base/shared-with-me'] }
+    await act(async () => root.render(h(MemoryRouter, entry, h(Harness))))
     openRootRow({ id: 'virtual:latest', kind: 'latest' })
     assert.deepEqual(selection, emptyFinderSelection('virtual:latest'))
 

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { Notice } from '../../../primitives/Notice'
 import { QueryState } from '../../../shared/QueryState'
 import type { useKnowledge } from '../KnowledgeProvider'
 
@@ -8,6 +9,7 @@ export const finderKnowledgeReadState = (knowledge: ReturnType<typeof useKnowled
   return {
     scopedReadUnresolved,
     pagesQuery: {
+      unavailable: knowledge.spaceUnavailable,
       isError: knowledge.pagesLoadFailed || knowledge.spacesLoadFailed,
       isLoading: knowledge.pagesLoading || (scopedReadUnresolved && !knowledge.spacesLoadFailed),
       refetch: () => {
@@ -22,17 +24,21 @@ export const finderKnowledgeReadState = (knowledge: ReturnType<typeof useKnowled
 export const FinderScopeReadState = ({
   query,
 }: {
-  query: { isError: boolean; isLoading: boolean; refetch: () => unknown }
+  query: ReturnType<typeof finderKnowledgeReadState>['pagesQuery']
 }) => {
   const { t } = useTranslation('knowledgeFinder')
   return <div className="min-w-0 flex-1">
-    <QueryState
-      className="py-6"
-      errorLabel={t('couldNotLoadTheseDocuments')}
-      loadingLabel={t('loadingDocuments')}
-      query={query}
-    >
-      {() => null}
-    </QueryState>
+    {query.unavailable ? (
+      <Notice tone="neutral" className="m-4" role="alert">{t('folderUnavailable')}</Notice>
+    ) : (
+      <QueryState
+        className="py-6"
+        errorLabel={t('couldNotLoadTheseDocuments')}
+        loadingLabel={t('loadingDocuments')}
+        query={query}
+      >
+        {() => null}
+      </QueryState>
+    )}
   </div>
 }

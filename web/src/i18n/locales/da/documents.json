@@ -62,7 +62,7 @@
       "title": "Seneste, Delt med mig, Mine dokumenter, Tabeller, Agenter og områder",
       "items": [
         "<strong>Seneste</strong> — det, du og dit team redigerede senest, nyeste først.",
-        "<strong>Delt med mig</strong> — dokumenter, andre har delt direkte med dig. Tallet ved siden af tæller dem. I Seneste og Delt med mig kan du højreklikke på et element eller trykke og holde på det for at se handlingerne og læse versionshistorikken uden at forlade listen. Åbn beskeden om deling for at gå direkte til dokumentet. Hvis du ikke længere har adgang, kan du heller ikke åbne det fra beskeden.",
+        "<strong>Delt med mig</strong> — dokumenter, andre har delt direkte med dig. Tallet ved siden af tæller dem. I Seneste og Delt med mig kan du højreklikke på et element eller trykke og holde på det for at se handlingerne og læse versionshistorikken uden at forlade listen. Åbn beskeden om deling for at gå direkte til dokumentet. Hvis du ikke længere har adgang, kan du heller ikke åbne det fra beskeden. Du kan åbne dine notifikationer via klokken, selv om du ikke har adgang til Admin.",
         "<strong>Mine dokumenter</strong> — dine egne dokumenter. Kun du ser dem, og de, du deler dem med.",
         "<strong>Tabeller</strong> — dit teams lister med en kolonne for hver oplysning, adskilt fra mapperne. Se <tables>tabeller</tables>.",
         "<strong>Projekter</strong> — én mappe for hvert projekt, du er i. Alle i projektet ser den. Organisationens ejere og administratorer kan også læse projektmapper i det valgte team uden at deltage i projektet.",

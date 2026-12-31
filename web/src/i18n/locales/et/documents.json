@@ -62,7 +62,7 @@
       "title": "Viimased, Minuga jagatud, Minu dokumendid, Andmetabelid, Agendid ja ruumid",
       "items": [
         "<strong>Viimased</strong> — mida sina ja su meeskond viimati muutsite, uusim esimesena.",
-        "<strong>Minuga jagatud</strong> — dokumendid, mille teised inimesed otse sinuga jagasid. Selle kõrval olev number loeb need. Vaadetes Viimased ja Minuga jagatud tee üksusel paremklõps või vajuta seda pikalt, et näha toiminguid ja vaadata versiooniajalugu loendist lahkumata. Jagamisteade avab otse dokumendi. Kui sul pole enam juurdepääsu, ei saa sa seda avada ka teate kaudu.",
+        "<strong>Minuga jagatud</strong> — dokumendid, mille teised inimesed otse sinuga jagasid. Selle kõrval olev number loeb need. Vaadetes Viimased ja Minuga jagatud tee üksusel paremklõps või vajuta seda pikalt, et näha toiminguid ja vaadata versiooniajalugu loendist lahkumata. Jagamisteade avab otse dokumendi. Kui sul pole enam juurdepääsu, ei saa sa seda avada ka teate kaudu. Kellaikooni kaudu saad teated avada ka siis, kui sul pole juurdepääsu haldusjaotisele.",
         "<strong>Minu dokumendid</strong> — sinu enda dokumendid. Näed neid ainult sina ja need, kellega sa neid jagad.",
         "<strong>Andmetabelid</strong> — sinu meeskonna loendid, kus on iga fakti jaoks oma veerg, ja need on kaustadest eraldi. Vaata <tables>andmetabeleid</tables>.",
         "<strong>Projektid</strong> — üks kaust iga projekti kohta, kus oled. Kõik projektis näevad seda. Organisatsiooni omanikud ja administraatorid saavad lugeda ka valitud meeskonna projektikaustu ilma projektiga liitumata.",

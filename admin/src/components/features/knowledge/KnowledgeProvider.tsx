@@ -1,4 +1,5 @@
 import { useKnowledgeRouteSelection } from './useKnowledgeRouteSelection'
+import { useDisplayedKnowledgeSpaceRead } from './useDisplayedKnowledgeSpaceRead'
 import { useOpenRoute } from '../../../navigation/useOpenRoute'
 import {
   createContext,
@@ -23,6 +24,7 @@ import {
   type SavePageInput,
   type UpdateSpaceInput,
 } from '../../../facades/knowledge/hooks'
+import { useUnavailableSpace } from '../../../facades/knowledge/useUnavailableSpace'
 import { useKnowledgeItemRead } from './useKnowledgeItemRead'
 import { useKnowledgeDocumentRoute } from './useKnowledgeDocumentRoute'
 import { useKnowledgeMutations } from './useKnowledgeMutations'
@@ -66,6 +68,7 @@ type KnowledgeContextValue = {
   spacesVerified: boolean
   spacesLoadFailed: boolean
   spaceReadPending: boolean
+  spaceUnavailable: boolean
   refetchSpaces: () => unknown
   // The caller's personal "My Docs" space, read separately from the paged
   // shared-space list so its pinned doorway never vanishes on another page.
@@ -147,25 +150,6 @@ export const useKnowledge = (): KnowledgeContextValue => {
   return value
 }
 
-/**
- * Resolve the space currently on screen, even when an explicit deep link
- * points outside the scoped/capped list. The detail response is authoritative
- * for permissions; list membership is only navigation state.
- */
-const useDisplayedKnowledgeSpaceRead = (
-  spaces: KnowledgeSpaceRecord[],
-  selectedSpaceId?: string,
-) => {
-  const listedSpace = spaces.find((space) => space.id === selectedSpaceId)
-  const detailQuery = useKnowledgeSpace(listedSpace ? undefined : selectedSpaceId)
-  // keepPreviousData may still be serving the last space while this one's
-  // detail is in flight. Its permissions and title must never flash here.
-  return {
-    space: listedSpace ?? (detailQuery.data && detailQuery.data.id === selectedSpaceId ? detailQuery.data : null),
-    isSaved: !listedSpace && detailQuery.isSaved,
-  }
-}
-
 export const useDisplayedKnowledgeSpace = (spaces: KnowledgeSpaceRecord[], selectedSpaceId?: string) =>
   useDisplayedKnowledgeSpaceRead(spaces, selectedSpaceId).space
 
@@ -228,20 +212,25 @@ export const KnowledgeProvider = ({
   const shared = itemRead.shared?.page.spaceId === selectedSpaceId ? itemRead.shared : undefined
   const sharedFolder = shared ? itemRead.sharedFolderId : undefined
   const pagesQuery = useKnowledgePages(sharedFolder ? selectedSpaceId : wholeSpaceId, sharedFolder)
+  const spaceUnavailable = useUnavailableSpace(wholeSpaceId, pagesQuery.error,
+    spaceId && wholeSpaceId === spaceId ? spaceQuery.error : displayedRead.error)
   const spaceReadPending = pagesQuery.isSaved || (spaceId ? spaceQuery.isSaved
     : projectId ? projectDocumentsQuery.isSaved : displayedRead.isSaved)
   // A live space grant cannot authorize actions against a saved page revision.
   const selectedSpace = useMemo(
-    () => spaceReadPending && displayedSpace
+    () => spaceUnavailable ? null : spaceReadPending && displayedSpace
       ? { ...displayedSpace, canWrite: false, canManageAccess: false } : displayedSpace,
-    [displayedSpace, spaceReadPending],
+    [displayedSpace, spaceReadPending, spaceUnavailable],
   )
   // A previous space's pages are useful to the query cache, but cannot be
   // rendered beneath the newly selected folder or used to resolve its path.
   const pages = useMemo(
-    () => shared && !sharedFolder ? [shared.page]
-      : pagesQuery.isPlaceholderData || (!wholeSpaceId && !sharedFolder) ? [] : pagesQuery.data ?? [],
-    [pagesQuery.data, pagesQuery.isPlaceholderData, shared, sharedFolder, wholeSpaceId],
+    () => {
+      if (shared && !sharedFolder) return [shared.page]
+      if (spaceUnavailable || pagesQuery.isPlaceholderData || (!wholeSpaceId && !sharedFolder)) return []
+      return pagesQuery.data ?? []
+    },
+    [pagesQuery.data, pagesQuery.isPlaceholderData, shared, sharedFolder, spaceUnavailable, wholeSpaceId],
   )
 
   useEffect(() => {
@@ -271,7 +260,12 @@ export const KnowledgeProvider = ({
   const { refetch: retryItem } = itemRead
   const { refetch: retryPages } = pagesQuery
   const retryExact = itemRead.failed || itemRead.pending || (!wholeSpaceId && !sharedFolder)
-  const refetchPages = useCallback(() => retryExact ? retryItem() : retryPages(), [retryExact, retryItem, retryPages])
+  const retrySpace = displayedRead.retry
+  const refetchPages = useCallback(() => {
+    if (retryExact) return retryItem()
+    if (retrySpace) void retrySpace()
+    return retryPages()
+  }, [retryExact, retryItem, retryPages, retrySpace])
   const documentRoute = useKnowledgeDocumentRoute(navigation, pages, refetchPages, Boolean(shared), itemRead.pending)
 
   const pagesById = useMemo(() => {
@@ -390,6 +384,7 @@ export const KnowledgeProvider = ({
     scopeProjectId: projectId,
     spaces,
     spaceReadPending,
+    spaceUnavailable,
     spacePagination,
     spacesLoaded: spaceId ? spaceQuery.isSuccess
       : projectId ? projectDocumentsQuery.isSuccess : spacesQuery.query.isSuccess,
@@ -418,7 +413,7 @@ export const KnowledgeProvider = ({
     pages,
     pagesLoading: itemRead.pending || pagesQuery.isLoading || pagesQuery.isPlaceholderData
       || (Boolean(projectId) && !spaceId && projectDocumentsQuery.isPending),
-    pagesLoadFailed: itemRead.failed || pagesQuery.isError,
+    pagesLoadFailed: itemRead.failed || spaceUnavailable || Boolean(retrySpace) || pagesQuery.isError,
     refetchPages,
     rootPages,
     childrenOf,
@@ -464,6 +459,7 @@ export const KnowledgeProvider = ({
     pageById,
     pages,
     pagesQuery.isError,
+    retrySpace,
     pagesQuery.isLoading,
     pagesQuery.isPlaceholderData,
     projectId,
@@ -482,6 +478,7 @@ export const KnowledgeProvider = ({
     spaceSettings,
     spaces,
     spaceReadPending,
+    spaceUnavailable,
     spacesQuery.query.isError,
     spacesQuery.query.isSuccess,
     validOpenPageId,

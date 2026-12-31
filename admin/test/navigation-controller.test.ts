@@ -150,7 +150,9 @@ test('an origin screen pops to the real predecessor and says only "Back"', () =>
 
   // A cold deep link falls back to the declared parent, and names it.
   const cold = resolveBack({ pathname: '/alerts', owners: null, ledger: ledgerOf(['/alerts']) })
-  assert.deepEqual(cold, { kind: 'route', label: 'Back to Admin', mode: 'replace', to: '/admin', swipeable: true })
+  assert.deepEqual(cold, {
+    kind: 'route', label: 'Back to Channels', mode: 'replace', to: '/channels', swipeable: true,
+  })
 
   // A Your settings page is opened from the avatar menu anywhere, so it pops
   // to wherever the reader was, and names its own list only on a cold link.
