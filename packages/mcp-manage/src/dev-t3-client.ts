@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { readT3Window, type T3ReadWindow } from './dev-t3-history.js'
-import type { GitHubRepository } from './github-repository.js'
+import { canonicalRepositoryMismatch, type ExpectedT3Repository, type GitHubRepository } from './github-repository.js'
 import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
@@ -18,6 +18,16 @@ const runStatus = z.enum(['preparing', 'queued', 'starting', 'running', 'waiting
   'completed', 'interrupted', 'failed', 'cancelled', 'rolled_back'])
 const threadStatus = z.union([runStatus, z.literal('idle')])
 const project = z.object({ id, title: z.string().max(200) })
+const listedProject = project.extend({
+  repositoryIdentity: z.object({ canonicalKey: wireString }).nullish().catch(null),
+})
+type ListedProject = z.infer<typeof project> & { repositoryMismatch?: true }
+const stripListedProject = (
+  { repositoryIdentity, ...item }: z.infer<typeof listedProject>,
+  expected?: ExpectedT3Repository | readonly ExpectedT3Repository[],
+): ListedProject =>
+  canonicalRepositoryMismatch(repositoryIdentity?.canonicalKey, expected)
+    ? { ...item, repositoryMismatch: true } : item
 // T3 sends full catalogues for some drivers. These are wire limits, not display limits.
 const wireString = z.string().min(1).max(8192)
 const optionValue = z.union([wireString, z.boolean()])
@@ -94,7 +104,7 @@ const timeline = z.object({
   textTruncated: z.boolean(), updatedAt: z.string().datetime(),
 })
 const outputs = {
-  t3_project_list: z.object({ projects: z.array(project).max(200), nextCursor: position.nullable() }),
+  t3_project_list: z.object({ projects: z.array(listedProject).max(200), nextCursor: position.nullable() }),
   t3_project_read: z.object({ id, defaultModelSelection: z.object({
     instanceId: id, model: id, options: selectionOptions.nullish(),
   }).nullable().optional().catch(undefined) }),
@@ -260,21 +270,22 @@ export class DevT3Client {
     return result
   }
 
-  async projectPreview() {
+  async projectPreview(expected?: ExpectedT3Repository | readonly ExpectedT3Repository[]) {
     const page = await this.request('t3_project_list', { cursor: 0, limit: 50 }, z.object({
-      projects: z.array(project.nullable().catch(null)).max(1024), nextCursor: position.nullable(),
+      projects: z.array(listedProject.nullable().catch(null)).max(1024), nextCursor: position.nullable(),
     }))
     const projects = uniqueT3Records(page.projects, item => item.id)
       .filter(item => safeDevT3Field(item.id)).slice(0, 50)
+      .map(item => stripListedProject(item, expected))
     return { projects, projectsTruncated: page.nextCursor !== null || projects.length < page.projects.length }
   }
-  async projects() {
-    const projects: z.infer<typeof project>[] = []
+  async projects(expected?: ExpectedT3Repository | readonly ExpectedT3Repository[]) {
+    const projects: ListedProject[] = []
     let cursor = 0
     while (projects.length < 200) {
       const page = await this.request('t3_project_list', { cursor, limit: Math.min(50, 200 - projects.length) },
         outputs.t3_project_list)
-      projects.push(...page.projects)
+      projects.push(...page.projects.map(item => stripListedProject(item, expected)))
       if (page.nextCursor === null) break
       if (!page.projects.length || page.nextCursor <= cursor) throw new DevT3Error('invalid_response')
       cursor = page.nextCursor

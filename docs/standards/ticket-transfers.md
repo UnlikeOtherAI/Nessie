@@ -54,6 +54,17 @@ remain refused. If the superseded session itself had earlier transfer sources wi
 settlement receipts, both `dev_thread_read({ references: true })` and settlement return an explicit
 `unconfirmedEarlierTransfers` notice so those sources are checked with the owner before Done.
 
+When scanning sibling Computers for matching T3 projects (`dev_thread_read({ imports: true })`,
+`dev_machines`, `dev_t3_readiness`, placement, and transfer proof), `DevT3Client` pre-filters
+`t3_project_list` internally using `repositoryIdentity.canonicalKey` (skipping only well-formed
+`host/owner/repo` keys for a different repository without ever exposing foreign keys outside the
+client, while falling back to `t3_project_read` for matching, missing, or unfamiliar keys under
+bounded concurrency so full `t3RemoteMatches` verification still applies). Peer import scans run
+with bounded concurrency and stay fail-closed when any eligible sibling Computer cannot be fully
+verified; `dev_thread_read({ imports: true })` surfaces scoped `unavailableSources`
+(`{ environmentId, machineId, reason }`) and names the blocking environment(s) in `notice` without
+leaking raw upstream errors, secrets, or foreign repository metadata.
+
 A session whose latest run was cancelled before starting (`status: 'cancelled'`,
 `startedAt: null`, `activeRunId: null`, unique latest run entry, and no active or queued runs) is
 terminal for `dev_thread_organize` (open or archived sessions), for import scanning of archived or

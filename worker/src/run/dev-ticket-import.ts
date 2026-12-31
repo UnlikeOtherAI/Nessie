@@ -2,13 +2,17 @@ import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { allowsExternalTicketLaunch, devThreadAdmission, physicalT3OrganizePolicy,
   verifiedDevEnvironmentMachine } from '@nessie/executor-manage'
-import { DEV_T3_CATALOG_ID, t3TurnBusy, type DevT3Client, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
+import { DEV_T3_CATALOG_ID, DevT3Error, t3TurnBusy, type DevT3Client, type devT3Connection,
+  type SecretResolver } from '@nessie/mcp-manage'
+import type { DevAdmissionReason } from '@nessie/schemas'
 import { canAdoptThreadModel } from './dev-ticket-config.js'
 import { coordinationSession } from './dev-ticket-coordination.js'
 import { busyOrPendingRun, identity, idlePage, importProof, pendingRun, pullLinks,
   type Page } from './dev-ticket-import-proof.js'
-import { currentWorkspace, currentWriter, endedWriter, launchGrant, type TicketWriter } from './dev-ticket-writer.js'
-import { digest, matchingProjects, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { currentWorkspace, currentWriter, endedWriter, launchGrant, WriterWithdrawn,
+  type TicketWriter } from './dev-ticket-writer.js'
+import { digest, mapBounded, matchingProjects, routeExpectedRepository, type TicketWorkspace,
+  type WorkspaceReader } from './dev-ticket-workspace.js'
 
 export const sameRepository = (a: TicketWorkspace['repository'], b: TicketWorkspace['repository']) =>
   a.provider === b.provider && a.host === b.host && a.repositoryId === b.repositoryId
@@ -47,36 +51,89 @@ export async function ticketPeerRegistration(tx: Prisma.TransactionClient, deps:
   return row
 }
 
-async function importScanAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
-  if (env.id === deps.link.environmentId) return
+export type ImportSourceUnavailableReason =
+  | 'registration_incomplete'
+  | 'access_unavailable'
+  | 'grant_unavailable'
+  | 'computer_unavailable'
+  | 'owner_paused'
+  | 'work_paused'
+  | 'offline'
+  | 'turned_off'
+  | 'not_lent'
+  | 'sessions_off'
+  | 'outside_hours'
+  | 't3_signed_out'
+  | 't3_unreachable'
+  | 't3_invalid_response'
+  | 'project_list_truncated'
+  | 'candidate_unverified'
+  | 'scan_failed'
+export type UnavailableImportSource = {
+  environmentId: string
+  machineId: string | null
+  reason: ImportSourceUnavailableReason
+}
+const IMPORT_SCAN_CONCURRENCY = 4
+const MAX_UNAVAILABLE_SOURCES = 20
+
+const mapAdmissionReason = (reason: DevAdmissionReason): ImportSourceUnavailableReason => {
+  switch (reason) {
+    case 'offline':
+    case 'turned_off':
+    case 'owner_paused':
+    case 'work_paused':
+    case 'not_lent':
+    case 'sessions_off':
+    case 'outside_hours':
+      return reason
+    case 'no_access':
+      return 'access_unavailable'
+    default:
+      return 'computer_unavailable'
+  }
+}
+
+async function importScanAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env): Promise<
+  { ok: true; grant: string; admissible: boolean } | { ok: false; reason: ImportSourceUnavailableReason }
+> {
+  if (env.id === deps.link.environmentId) return { ok: false, reason: 'access_unavailable' }
   const { writer } = deps
   const row = await ticketPeerRegistration(tx, deps, env, 'native-import')
-  if (!row) return
+  if (!row) return { ok: false, reason: 'access_unavailable' }
   const reason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId)
   const admissible = !reason || reason === 'slots_full'
   if (!admissible) {
-    if (reason !== 'pinned_elsewhere' && reason !== 'platform_mismatch') return
+    if (reason !== 'pinned_elsewhere' && reason !== 'platform_mismatch') {
+      return { ok: false, reason: mapAdmissionReason(reason) }
+    }
     // Placement checks return before owner_paused, sessions_off, not_lent and outside_hours;
     // re-evaluate without placement so those non-placement refusals still fail closed.
     const scanReason = await devThreadAdmission(tx, deps.encryption, row, writer.taskId, deps.ownerUserId,
       undefined, { ignorePlacement: true })
-    if (scanReason && scanReason !== 'slots_full') return
+    if (scanReason && scanReason !== 'slots_full') return { ok: false, reason: mapAdmissionReason(scanReason) }
   }
-  const grant = await launchGrant(tx, writer, env.instanceId)
-  return { grant, admissible }
+  try {
+    const grant = await launchGrant(tx, writer, env.instanceId)
+    return { ok: true, grant, admissible }
+  } catch (error) {
+    if (error instanceof WriterWithdrawn) return { ok: false, reason: 'grant_unavailable' }
+    throw error
+  }
 }
 
 async function importAuthority(tx: Prisma.TransactionClient, deps: Discovery, env: Env) {
   const access = await importScanAuthority(tx, deps, env)
-  return access?.admissible ? access.grant : undefined
+  return access.ok && access.admissible ? access.grant : undefined
 }
 
 export async function discoverImports(deps: Discovery, pendingMove?: { environmentId: string; threadId: string }) {
   const { db, writer, link, route, readRoutes, resolver, connect, triggerId } = deps
   const candidates: Candidate[] = []
+  const unavailableSources: UnavailableImportSource[] = []
   const watch = { ...writer.intent.importWatch }
   const outstanding = new Set(Object.keys(watch))
-  const denied = { candidates, incomplete: true, movedTo: null, watch }
+  const denied = { candidates, unavailableSources, incomplete: true, movedTo: null, watch }
   if (writer.intent.environmentId !== link.environmentId || writer.intent.t3ProjectId !== link.remoteProjectId
     || writer.teamId !== link.teamId || writer.taskId !== link.taskId || writer.projectId !== link.projectId
     || writer.organizationId !== link.organizationId || writer.workUnitId || (writer.pendingTurn && !pendingMove)
@@ -106,21 +163,36 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
     ...(source.movedTo ? { remoteEnvironmentId: source.movedTo.environmentId } : {}),
   }, orderBy: { id: 'asc' }, take: 51 })
   if (environments.length > 50) return { ...denied, movedTo }
-  let incomplete = watchOnly
-  for (const row of environments) {
+  const peers = environments.flatMap(row => {
+    const base = routes.find(r => r.environmentId === row.id && r.machineId === row.machineId
+      && r.isolation === 'stock' && sameRepository(r.repository, route.repository))
+    return base ? [{ row, base }] : []
+  })
+  const peerResults = await mapBounded(peers, IMPORT_SCAN_CONCURRENCY, async ({ row, base }) => {
     const { id, instanceId, machineId, remoteEnvironmentId } = row
-    const base = routes.find(r => r.environmentId === id && r.machineId === machineId && r.isolation === 'stock'
-      && sameRepository(r.repository, route.repository))
-    if (!base) continue
-    if (!instanceId || !machineId || !remoteEnvironmentId) { incomplete = true; continue }
+    const envCandidates: Candidate[] = []
+    const envUnavailable: UnavailableImportSource[] = []
+    const watchUpdates: Array<{ scope: string; value: string | null }> = []
+    let envIncomplete = false
+    if (!instanceId || !machineId || !remoteEnvironmentId) {
+      return { candidates: envCandidates, watchUpdates, incomplete: true,
+        unavailable: [{ environmentId: id, machineId: machineId ?? null, reason: 'registration_incomplete' as const }] }
+    }
     const env = { id, instanceId, machineId, remoteEnvironmentId }
     try {
       const access = await importScanAuthority(db, deps, env)
-      if (!access) { incomplete = true; continue }
+      if (!access.ok) {
+        return { candidates: envCandidates, watchUpdates, incomplete: true,
+          unavailable: [{ environmentId: id, machineId, reason: access.reason }] }
+      }
       const remote = await connect(db, resolver, organizationId, instanceId, triggerId)
-      const listed = await remote.client.projects()
-      if (listed.length >= 200) incomplete = true
-      const projects = await matchingProjects(base, remote.client, listed.map(p => p.id))
+      const listed = await remote.client.projects(routeExpectedRepository(base))
+      if (listed.length >= 200) {
+        envIncomplete = true
+        envUnavailable.push({ environmentId: id, machineId, reason: 'project_list_truncated' })
+      }
+      const projects = await matchingProjects(base, remote.client,
+        listed.filter(p => !p.repositoryMismatch).map(p => p.id))
       for (const project of projects) {
         // A complete scan of this same project is the only negative evidence. An outage,
         // a missing grant, or a truncated list must never erase a previously observed writer.
@@ -129,9 +201,7 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
         const scope = digest([remoteEnvironmentId, project.t3ProjectId])
         if (watchOnly && !outstanding.has(scope)) continue
         const pages = await remote.client.branchThreads(project.t3ProjectId, writer.branch, true, ids => {
-          outstanding.delete(scope)
-          if (ids.length) watch[scope] = digest(ids.sort())
-          else delete watch[scope]
+          watchUpdates.push({ scope, value: ids.length ? digest(ids.sort()) : null })
         })
         if (watchOnly) continue
         const attempt = writer.intent.importAttempt
@@ -149,23 +219,57 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
           const t = page.thread
           if (t.readOnly || (movedTo && t.threadId !== movedTo.threadId)) continue
           if (!access.admissible || !canAdoptThreadModel(writer, project, t)) {
-            incomplete = true
+            envIncomplete = true
+            envUnavailable.push({ environmentId: id, machineId, reason: 'candidate_unverified' })
             continue
           }
           const proof = await importProof(db, writer, old.client, source, remote.client, t, remoteEnvironmentId)
           if (!proof || await db.devThreadLink.count({ where: { environmentId: id, threadId: t.threadId } })) {
-            incomplete = true
+            envIncomplete = true
+            envUnavailable.push({ environmentId: id, machineId, reason: 'candidate_unverified' })
             continue
           }
           const token = digest([writer.id, writer.generation, identity(source), id, remoteEnvironmentId, instanceId,
             machineId, remote.credentialDigest, access.grant, digest(project), identity(t)])
-          candidates.push({ ...remote, env, route: project, source, sourceClient: old.client, page, proof,
+          envCandidates.push({ ...remote, env, route: project, source, sourceClient: old.client, page, proof,
             grant: access.grant, token })
         }
       }
-    } catch { incomplete = true }
+      return { candidates: envCandidates, unavailable: envUnavailable, watchUpdates, incomplete: envIncomplete }
+    } catch (error) {
+      const reason: ImportSourceUnavailableReason = error instanceof DevT3Error
+        ? error.state === 'signed_out' ? 't3_signed_out'
+          : error.state === 'invalid_response' ? 't3_invalid_response' : 't3_unreachable'
+        : 'scan_failed'
+      console.warn('[dev-ticket-import] peer import scan failed', {
+        writerId: writer.id,
+        environmentId: env.id,
+        machineId: env.machineId,
+        reason,
+        errorName: error instanceof Error ? error.name : 'unknown',
+      })
+      return { candidates: envCandidates, watchUpdates, incomplete: true,
+        unavailable: [...envUnavailable, { environmentId: id, machineId, reason }] }
+    }
+  })
+  let incomplete = watchOnly
+  const seenUnavailable = new Set<string>()
+  for (const result of peerResults) {
+    candidates.push(...result.candidates)
+    if (result.incomplete) incomplete = true
+    for (const update of result.watchUpdates) {
+      outstanding.delete(update.scope)
+      if (update.value) watch[update.scope] = update.value
+      else delete watch[update.scope]
+    }
+    for (const item of result.unavailable) {
+      const key = `${item.environmentId}:${item.reason}`
+      if (seenUnavailable.has(key) || unavailableSources.length >= MAX_UNAVAILABLE_SOURCES) continue
+      seenUnavailable.add(key)
+      unavailableSources.push(item)
+    }
   }
-  return { candidates, movedTo, watch,
+  return { candidates, unavailableSources, movedTo, watch,
     incomplete: incomplete || outstanding.size > 0 || (!!movedTo && !candidates.length) }
 }
 

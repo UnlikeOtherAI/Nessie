@@ -5,7 +5,7 @@ import { authorizeDevThread, hasDevTicketLaunchTool } from './dev-thread-authori
 import { followHandedOffSession } from './dev-ticket-handoff.js'
 import { sessionHistoryKey } from '../control/ticket-session-history.js'
 import { confirmImport, discoverImports, importBinding, selectImport, type Candidate, type Discovery,
-  type Scan } from './dev-ticket-import.js'
+  type Scan, type UnavailableImportSource } from './dev-ticket-import.js'
 import { importPulls, otherWork, verifyRetiredPulls, type FollowUp } from './dev-ticket-linked-pulls.js'
 import { publisher } from './dev-ticket-pull-request.js'
 import { canResumeImport, resumeFollowUp } from './dev-ticket-follow-up.js'
@@ -13,6 +13,14 @@ import { identity, idlePage, importReference, pullLinks } from './dev-ticket-imp
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const retry = 'Verify Computer pairing, access and import history, then inspect again. Do not launch another writer.'
+
+function unavailableNotice(sources: readonly UnavailableImportSource[]) {
+  if (!sources.length) return retry
+  const shown = sources.slice(0, 3).map(s => `${s.environmentId} (${s.reason})`).join(', ')
+  const suffix = sources.length > 3 ? ` (+${sources.length - 3} more)` : ''
+  return `Import verification was incomplete on ${shown}${suffix}. Verify that Computer's T3 Code connection, `
+    + 'pairing or access, then inspect again. Do not launch another writer.'
+}
 
 // Accept a prior worker's exact identifier while a rollout drains.
 const matchesReference = (token: string, ref: string) => ref === token || importReference(token) === ref
@@ -130,6 +138,7 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
     })))
   const cleanNone = !scan.incomplete && !hasKnownImport
   return { sessionId: deps.writer.id, candidates, incomplete: scan.incomplete,
+    ...(scan.unavailableSources.length ? { unavailableSources: scan.unavailableSources } : {}),
     status: !chosen
       ? candidates.length ? 'ambiguous' : cleanNone ? 'none' : 'unavailable'
       : !idlePage(chosen.page) ? 'busy' : 'verified',
@@ -141,7 +150,8 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
       + 'with the original sessionId, its importRef and settleOnly:true. Verify the receipt. '
       + 'Never duplicate a writer.'
       : candidates.length ? 'Inspect by importRef. Confirm the intended destination before relinking.'
-      : cleanNone ? 'No unsettled imported copies were found on any connected eligible sibling Computer.' : retry }
+      : cleanNone ? 'No unsettled imported copies were found on any connected eligible sibling Computer.'
+      : unavailableNotice(scan.unavailableSources) }
 }
 
 export async function relinkImport(ctx: BuiltinToolRuntimeContext, deps: Discovery, ref: string,
