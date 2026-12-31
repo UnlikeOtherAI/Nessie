@@ -1,11 +1,12 @@
-import { createHash, randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 
 import type { PrismaClient, VoiceDeviceCredential } from '@prisma/client'
 import {
-  AuthorizedActionContextSchema, UoaSessionIdentitySchema,
+  UoaSessionIdentitySchema,
   type AuthorizedActionContext, type UoaSessionIdentity,
 } from '@nessie/schemas'
 
+import { delegatedPersonContext } from '../delegated-person-context.js'
 import { hasActiveUserSession } from '../refresh-session-management.js'
 import { authorizeUoaRequest } from '../uoa-request-authorization.js'
 import { readDelegatedCredentialAuthority } from '../uoa-delegated-credential-authority.js'
@@ -206,34 +207,8 @@ export const verifyVoiceDeviceCredential = async (
     message: authority.status === 'unavailable'
       ? 'UnlikeOtherAI could not verify your access. Please retry.' : 'Voice credential revoked', ok: false,
   }
-  const { role, teamRoles, identity: uoaIdentity } = authority
-
   return {
-    // Parsed, never cast. This context reaches the same authorization and
-    // attribution code an ordinary session's does, and a hand-built literal
-    // that merely satisfies TypeScript is exactly how a required field goes
-    // missing without anything failing.
-    actorContext: AuthorizedActionContextSchema.parse({
-      actionContext: {
-        effectiveUserId: credential.userId,
-        requestId: randomUUID(),
-        sessionId: credential.sessionId,
-        uoaTeamRoles: teamRoles,
-        ...(uoaIdentity ? { uoaIdentity } : {}),
-      },
-      actor: {
-        actorId: credential.userId,
-        actorType: 'user',
-        // Read from live authority (UOA for bound organisations), never from
-        // the token, so a demotion takes effect on the next request.
-        roles: [role],
-      },
-      tenant: {
-        organizationId: credential.organizationId,
-        projectId: credential.projectId,
-        teamId: credential.teamId,
-      },
-    }),
+    actorContext: delegatedPersonContext(credential, authority),
     credential,
     ok: true,
   }

@@ -42,6 +42,23 @@
         "<strong>Portretele agenților</strong> stabilește cum sunt desenați agenții echipei dvs. Vedeți <portraits>portretele agenților</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widgeturi pe ecranul principal pe iPhone și iPad",
+      "text": [
+        "Descrieți un widget cu propriile cuvinte, iar Nessie îl desenează cu datele echipei dvs. și cu un fundal creat pentru el, de exemplu „următoarea mea întâlnire peste un răsărit pictat”."
+      ],
+      "steps": [
+        "Pe iPhone sau iPad, deschideți meniul contului → <strong>Widgeturi pe ecranul principal</strong>.",
+        "Apăsați <strong>Descrieți unul propriu</strong> sau deschideți una dintre <strong>Idei</strong>. Spuneți ce trebuie să arate și cum trebuie să fie, și cereți modificări până când vă place previzualizarea. Apoi apăsați <strong>Salvați</strong>.",
+        "Pe ecranul principal, țineți apăsat pe un spațiu gol, atingeți <strong>Editați</strong> → <strong>Adăugați widget</strong> și adăugați Nessie în orice dimensiune.",
+        "Țineți apăsat pe noul widget, atingeți <strong>Editați widgetul</strong> și alegeți-l pe al dvs. Pentru a-i schimba dimensiunea, țineți apăsat pe el și trageți de colț."
+      ],
+      "after": [
+        "Un widget arată doar ce puteți deschide dvs. în Nessie și nu poate modifica nimic.",
+        "Widgeturile vă urmează pe celelalte iPhone-uri și iPad-uri prin iCloud. Deschideți acolo Nessie o dată în aceeași echipă, apoi adăugați widgetul pe acel ecran principal.",
+        "iOS hotărăște când se actualizează un widget. Dacă nu deschideți Nessie o săptămână sau mai mult, un widget poate înceta să se actualizeze până când o faceți."
+      ]
+    },
     "navigation": {
       "title": "Reordonați navigarea și adăugați comenzi rapide pentru proiect",
       "steps": [

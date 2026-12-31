@@ -40,7 +40,8 @@ journey that changes data. `GET /__tablet-state` lists the last requests, the si
 
 `../live-server/run.mjs` is for what made-up answers cannot show: documents, drawings, spreadsheets, and two people in one
 of them. It starts the real API and worker on a disposable database, with a stand-in model that always gives the same
-answer. Docker and built packages are needed, so run it on a build machine:
+answer, and a stand-in widget designer that draws one widget and then makes it blue. `LIVE_SERVER_MODEL_BASE_URL` and
+`LIVE_SERVER_MODEL_NAME` put a real OpenAI-compatible model in their place. Docker and built packages are needed, so run it on a build machine:
 
 ```sh
 pnpm install --frozen-lockfile && pnpm --filter @nessie/api run prisma:generate

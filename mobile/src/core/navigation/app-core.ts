@@ -10,7 +10,7 @@ import type { Setting } from '../services/settings'
 import { PersonRecord } from '../session/person-record'
 import { createSessionRequest, SessionEndedError, type SessionRequest } from '../session/request'
 import { SessionStore, type SessionChange } from '../session/store'
-import { activeTeam, grantTeams, interfaceOfApp, reachableTeams } from '../session/teams'
+import { activeTeam, grantTeams, interfaceOfApp, teamInApp } from '../session/teams'
 import { ScreenActions } from './actions'
 import { type CoreLayout, besideIn, callIn } from './address'
 import type { NoticeShell, ShellNotice } from './admin-shell'
@@ -132,8 +132,7 @@ export class AppCore {
       sendAccounts: (owner, json) => screens.accounts(owner, json),
       switchAccount: async ({ slot }) => { this.settled(await this.store.switchAccount(slot)) },
       switchTeam: async teamId => {
-        const { me } = this.signedIn()
-        const team = reachableTeams(me, interfaceOfApp(links.app)).find(({ id }) => id === teamId)
+        const team = teamInApp(this.signedIn().me, links.app, teamId)
         if (team && !team.active) await this.switchTeam(team.choice)
       },
       signOut: () => this.signOut(),
@@ -159,6 +158,7 @@ export class AppCore {
       open: this.navigation.link,
       request: this.request,
       team: () => activeTeam(this.signedIn().me, interfaceOfApp(links.app))?.choice ?? null,
+      ownTeam: teamId => teamInApp(this.signedIn().me, links.app, teamId)?.choice ?? null,
       switchTeam: async (choice, address) => (await this.switchTeam(choice, address)).kind === 'signed-in',
       refused: () => this.say(this.navigation.copy().missing.title),
       failed: this.failed,

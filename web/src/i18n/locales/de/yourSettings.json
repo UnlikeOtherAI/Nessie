@@ -42,6 +42,23 @@
         "<strong>Agentenporträts</strong> legt fest, wie die Agenten Ihres Teams gezeichnet werden. Siehe <portraits>Agentenporträts</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Homescreen-Widgets auf iPhone und iPad",
+      "text": [
+        "Beschreiben Sie ein Widget in Ihren eigenen Worten, und Nessie zeichnet es mit den Daten Ihres Teams und einem eigens gestalteten Hintergrund, zum Beispiel „mein nächster Termin über einem gemalten Sonnenaufgang“."
+      ],
+      "steps": [
+        "Öffnen Sie auf Ihrem iPhone oder iPad Ihr Kontomenü → <strong>Homescreen-Widgets</strong>.",
+        "Tippen Sie auf <strong>Eigenes beschreiben</strong> oder öffnen Sie eine der <strong>Ideen</strong>. Sagen Sie, was es zeigen und wie es aussehen soll, und lassen Sie es ändern, bis Ihnen die Vorschau gefällt. Tippen Sie dann auf <strong>Sichern</strong>.",
+        "Halten Sie auf dem Homescreen eine freie Stelle gedrückt, tippen Sie auf <strong>Bearbeiten</strong> → <strong>Widget hinzufügen</strong> und fügen Sie Nessie in beliebiger Größe hinzu.",
+        "Halten Sie das neue Widget gedrückt, tippen Sie auf <strong>Widget bearbeiten</strong> und wählen Sie Ihres. Um die Größe zu ändern, halten Sie es gedrückt und ziehen an der Ecke."
+      ],
+      "after": [
+        "Ein Widget zeigt nur, was Sie in Nessie selbst öffnen können, und kann nichts verändern.",
+        "Ihre Widgets folgen Ihnen über iCloud auf Ihre anderen iPhones und iPads. Öffnen Sie Nessie dort einmal im selben Team und legen Sie das Widget dann auf diesen Homescreen.",
+        "iOS entscheidet, wann ein Widget aktualisiert wird. Wenn Sie Nessie eine Woche oder länger nicht öffnen, kann es sein, dass ein Widget erst danach wieder aktualisiert wird."
+      ]
+    },
     "navigation": {
       "title": "Navigation neu anordnen und Projektverknüpfungen hinzufügen",
       "steps": [

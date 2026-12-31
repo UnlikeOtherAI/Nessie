@@ -16,6 +16,8 @@ export type Link =
   | { kind: 'open'; address: string }
   /** An address of one team on its own host. Its team has to be the open one first. */
   | { kind: 'team'; host: string; team: string; address: string }
+  /** An address of a team this person has, by the team's id. */
+  | { kind: 'own-team'; teamId: string; address: string }
   | { kind: 'sign-in'; callbackUrl: string }
   | { kind: 'consent'; callbackUrl: string }
   | { kind: 'outside'; url: string }
@@ -31,12 +33,20 @@ const addressIn = (url: URL, adminUrl: string): string => {
 }
 
 /**
- * What a tap on a live progress opens (`LiveProgress.swift`, `LiveProgressNotification.kt`), on this app's own
- * scheme. It names a page of the app and nothing else, because any program may hand over such an address.
+ * What a tap on a live progress (`LiveProgress.swift`, `LiveProgressNotification.kt`) or on a Home Screen widget
+ * (`HomeWidgetScene.swift`) opens, on this app's own scheme. It names a page of the app and nothing else, because
+ * any program may hand over such an address. A widget also says which of the person's teams it is of.
  */
-const liveProgressAddress = (value: string, { consentCallbackUrl }: LinkConfig): string | null =>
-  value.startsWith(`${consentCallbackUrl.split(':', 1)[0] ?? ''}://live-progress?`)
-    ? internalAdminPath(new URLSearchParams(queryOf(value)).get('path')) : null
+const ownSchemeLink = (value: string, { consentCallbackUrl }: LinkConfig): Link | null => {
+  const [scheme] = consentCallbackUrl.split(':', 1)
+  const widget = value.startsWith(`${scheme}://home-widget?`)
+  if (!widget && !value.startsWith(`${scheme}://live-progress?`)) return null
+  const query = new URLSearchParams(queryOf(value))
+  const address = internalAdminPath(query.get('path'))
+  if (!address) return null
+  const teamId = widget ? query.get('team') : null
+  return teamId ? { kind: 'own-team', teamId, address } : { kind: 'open', address }
+}
 
 /**
  * What a link the system handed to the app means. A link to this app's own
@@ -53,8 +63,8 @@ export const classifyLink = (value: string, config: LinkConfig): Link => {
   }
   // The parser refuses more than unknown sections: a control character or a password in a link is no link.
   if (value.length > 4096 || /[\\\u0000-\u001f\u007f]/.test(value)) return REFUSED
-  const followed = liveProgressAddress(value, config)
-  if (followed) return { kind: 'open', address: followed }
+  const own = ownSchemeLink(value, config)
+  if (own) return own
   let url: URL
   try { url = new URL(value) } catch { return REFUSED }
   if ((url.protocol !== 'https:' && url.protocol !== 'http:') || url.username || url.password) return REFUSED

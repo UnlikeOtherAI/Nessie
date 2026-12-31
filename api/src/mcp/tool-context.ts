@@ -158,6 +158,12 @@ export type McpToolContext = {
   realtime?: Pick<PgRealtimeTransport, 'publishWs'> | null
   scopes: AgentAccessScope[]
   /**
+   * What a cursor, a rate limit or a mailbox read is bound to when the person
+   * reads through their own Home Screen widgets instead of a paired program.
+   * Never an agent credential's id: `contextHolderId` picks the right one.
+   */
+  holderId?: string
+  /**
    * The process's one spreadsheet service — the same instance the HTTP routes
    * hold.
    *
@@ -183,6 +189,10 @@ export type McpToolContext = {
    */
   taskEventOrigin?: TaskEventOrigin
 }
+
+/** The paired program's credential, or the person's own widgets (`holderId`). */
+export const contextHolderId = (context: McpToolContext): string | undefined =>
+  context.holderId ?? context.actorContext.actionContext.agentCredentialId
 
 /** The parts of a task record these tools read. */
 export type TaskWithOrigin = {

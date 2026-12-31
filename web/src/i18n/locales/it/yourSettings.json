@@ -42,6 +42,23 @@
         "<strong>Ritratti degli agenti</strong> imposta come vengono disegnati gli agenti del tuo team. Vedi <portraits>ritratti degli agenti</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widget della schermata Home su iPhone e iPad",
+      "text": [
+        "Descrivi un widget con parole tue e Nessie lo disegna con i dati del tuo team e uno sfondo creato apposta, per esempio «la mia prossima riunione sopra un’alba dipinta»."
+      ],
+      "steps": [
+        "Su iPhone o iPad, apri il menu del tuo account → <strong>Widget della schermata Home</strong>.",
+        "Premi <strong>Descrivi il tuo</strong> o apri una delle <strong>Idee</strong>. Di’ che cosa deve mostrare e che aspetto deve avere, e chiedi modifiche finché l’anteprima non ti piace. Poi premi <strong>Salva</strong>.",
+        "Nella schermata Home, tieni premuto uno spazio vuoto, tocca <strong>Modifica</strong> → <strong>Aggiungi widget</strong> e aggiungi Nessie nella dimensione che vuoi.",
+        "Tieni premuto il nuovo widget, tocca <strong>Modifica widget</strong> e scegli il tuo. Per ridimensionarlo, tienilo premuto e trascina l’angolo."
+      ],
+      "after": [
+        "Un widget mostra solo ciò che puoi aprire tu in Nessie e non può cambiare nulla.",
+        "I tuoi widget ti seguono sugli altri iPhone e iPad tramite iCloud. Apri Nessie lì una volta nello stesso team, poi aggiungi il widget a quella schermata Home.",
+        "È iOS a decidere quando un widget si aggiorna. Se non apri Nessie per una settimana o più, un widget può smettere di aggiornarsi finché non lo fai."
+      ]
+    },
     "navigation": {
       "title": "Riordina la navigazione e aggiungi scorciatoie per i progetti",
       "steps": [

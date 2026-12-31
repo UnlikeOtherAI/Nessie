@@ -42,6 +42,23 @@
         "<strong>Portretet e agjentëve</strong> cakton si vizatohen agjentët e ekipit tuaj. Shihni <portraits>portretet e agjentëve</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Miniaplikacione për ekranin bazë në iPhone dhe iPad",
+      "text": [
+        "Përshkruani një miniaplikacion me fjalët tuaja dhe Nessie e vizaton me të dhënat e ekipit tuaj dhe një sfond të krijuar për të, për shembull “takimi im i radhës mbi një lindje dielli të pikturuar”."
+      ],
+      "steps": [
+        "Në iPhone ose iPad, hapni menynë e llogarisë → <strong>Miniaplikacione për ekranin bazë</strong>.",
+        "Shtypni <strong>Përshkruani tuajin</strong> ose hapni një nga <strong>Idetë</strong>. Thoni çfarë duhet të tregojë dhe si duhet të duket, dhe kërkoni ndryshime derisa t’ju pëlqejë pamja paraprake. Pastaj shtypni <strong>Ruaj</strong>.",
+        "Në ekranin bazë, mbani shtypur një vend bosh, prekni <strong>Modifiko</strong> → <strong>Shto miniaplikacion</strong> dhe shtoni Nessie në çfarëdo madhësie.",
+        "Mbani shtypur miniaplikacionin e ri, prekni <strong>Modifiko miniaplikacionin</strong> dhe zgjidhni tuajin. Për t’i ndryshuar madhësinë, mbajeni shtypur dhe tërhiqni cepin."
+      ],
+      "after": [
+        "Një miniaplikacion tregon vetëm atë që mund ta hapni vetë në Nessie dhe nuk mund të ndryshojë asgjë.",
+        "Miniaplikacionet ju ndjekin në iPhone dhe iPad të tjerë përmes iCloud. Hapni Nessie atje një herë në të njëjtin ekip, pastaj shtoni miniaplikacionin në atë ekran bazë.",
+        "iOS vendos kur përditësohet një miniaplikacion. Nëse nuk e hapni Nessie për një javë ose më shumë, miniaplikacioni mund të ndalojë së përditësuari derisa ta hapni."
+      ]
+    },
     "navigation": {
       "title": "Rirenditni navigimin dhe shtoni shkurtesa projektesh",
       "steps": [

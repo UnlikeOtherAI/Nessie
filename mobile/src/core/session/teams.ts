@@ -57,6 +57,10 @@ export const reachableTeams = (me: MeResponse | SignedInAccount, scope: TeamInte
     })))
 }
 
+/** One of those teams, by its id in Nessie. */
+export const teamInApp = (me: MeResponse, app: 'nessie' | 'family', teamId: string): ReachableTeam | undefined =>
+  reachableTeams(me, interfaceOfApp(app)).find(({ id }) => id === teamId)
+
 export const activeTeam = (me: MeResponse, scope: TeamInterface): ReachableTeam | null =>
   reachableTeams(me, scope).find(({ active }) => active) ?? null
 

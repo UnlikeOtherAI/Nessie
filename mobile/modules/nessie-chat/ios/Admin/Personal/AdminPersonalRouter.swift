@@ -10,6 +10,7 @@ struct AdminPersonalRouter: View {
     case .profile: AdminProfileScreen(session: session)
     case .notifications: AdminNotificationsScreen(session: session)
     case .appearance: AdminAppearanceScreen(session: session)
+    case .homeWidgets: AdminHomeWidgetsScreen(session: session)
     case .statuses: AdminStatusesScreen(session: session)
     case .status(let id): AdminStatusDetail(session: session, statusID: id)
     case .google: AdminGoogleScreen(session: session)

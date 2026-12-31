@@ -1,0 +1,408 @@
+{
+  "cs": {
+    "homeWidgets": {
+      "title": "Widgety na ploše",
+      "intro": "Popište widget a Nessie ho nakreslí s daty vašeho týmu. Ukazuje jen to, co si sami můžete otevřít.",
+      "describe": "Popsat vlastní",
+      "notConnected": "Vaše widgety se na tomto zařízení nemohou aktualizovat: {{reason}}",
+      "yours": "Vaše widgety",
+      "inCloud": "Widgety máte na svém iCloudu. Na jiném iPhonu nebo iPadu jednou otevřete Nessie v tomto týmu a objeví se i tam.",
+      "notInCloud": "iCloud je pro Nessie vypnutý, takže widgety zůstávají jen na tomto zařízení. Zapnete ho v aplikaci Nastavení pod svým jménem, iCloud.",
+      "add": {
+        "title": "Přidání na plochu",
+        "hold": "Podržte prst na prázdném místě plochy, pak klepněte na Upravit a Přidat widget.",
+        "find": "Najděte v seznamu Nessie a přidejte widget v libovolné velikosti.",
+        "choose": "Podržte prst na novém widgetu, klepněte na Upravit widget a vyberte některý ze svých.",
+        "resize": "Velikost změníte tak, že widget podržíte a potáhnete za roh."
+      },
+      "ideas": "Nápady",
+      "ideasDetail": "Použijte ho tak, jak je, nebo ho otevřete a řekněte, co změnit.",
+      "ideasFailed": "Nápady se nepodařilo načíst.",
+      "size": {
+        "small": "Malý",
+        "medium": "Střední",
+        "large": "Velký",
+        "extraLarge": "Extra velký"
+      },
+      "activity": {
+        "thinking": "Přemýšlí…",
+        "read": "Čte vaše data…",
+        "picture": "Maluje pozadí…",
+        "design": "Kreslí widget…"
+      },
+      "studio": {
+        "new": "Nový widget",
+        "save": "Uložit",
+        "size": "Velikost náhledu",
+        "designer": "Návrhář widgetů",
+        "introNew": "Řekněte, co má ukazovat a jak má vypadat. Nessie najde data a nakreslí pozadí.",
+        "introChange": "Řekněte, co změnit: barvy, pozadí, obsah.",
+        "examples": "Například",
+        "describe": "Udělej widget na plochu, který…",
+        "change": "Co se má změnit?",
+        "stop": "Zastavit",
+        "failed": "Návrhář práci nedokončil. Zkuste to znovu.",
+        "leave": "Odejít bez uložení?",
+        "leaveDetail": "Změny tohoto widgetu se ztratí.",
+        "discard": "Zahodit",
+        "stay": "Zůstat",
+        "delete": "Smazat widget",
+        "deleteAsk": "Smazat tento widget?",
+        "deleteDetail": "Zmizí i z vašich ostatních zařízení a z každé plochy, na které je."
+      },
+      "example": {
+        "morning": "ukazuje moji příští schůzku na malovaném východu slunce",
+        "sales": "ukazuje součet faktur za tento měsíc s čárovým grafem na tmavě zelené",
+        "focus": "ukazuje mé tři nejnaléhavější tikety na klidném papírovém pozadí"
+      }
+    }
+  },
+  "de": {
+    "homeWidgets": {
+      "title": "Homescreen-Widgets",
+      "intro": "Beschreibe ein Widget, und Nessie zeichnet es mit den Daten deines Teams. Es zeigt nur, was du selbst öffnen kannst.",
+      "describe": "Eigenes beschreiben",
+      "notConnected": "Deine Widgets können auf diesem Gerät nicht aktualisiert werden: {{reason}}",
+      "yours": "Deine Widgets",
+      "inCloud": "Deine Widgets liegen in deiner iCloud. Öffne Nessie auf einem anderen iPhone oder iPad einmal in diesem Team, dann erscheinen sie auch dort.",
+      "notInCloud": "iCloud ist für Nessie ausgeschaltet, deshalb bleiben diese Widgets auf diesem Gerät. Schalte es in der App „Einstellungen“ unter deinem Namen, iCloud, ein.",
+      "add": {
+        "title": "Auf den Homescreen legen",
+        "hold": "Halte eine freie Stelle des Homescreens gedrückt und tippe dann auf „Bearbeiten“ und „Widget hinzufügen“.",
+        "find": "Suche Nessie in der Liste und füge ein Widget in beliebiger Größe hinzu.",
+        "choose": "Halte das neue Widget gedrückt, tippe auf „Widget bearbeiten“ und wähle eines von deinen.",
+        "resize": "Um die Größe zu ändern, halte es gedrückt und ziehe an der Ecke."
+      },
+      "ideas": "Ideen",
+      "ideasDetail": "Nimm eine, wie sie ist, oder öffne sie und sag, was anders sein soll.",
+      "ideasFailed": "Die Ideen konnten nicht geladen werden.",
+      "size": {
+        "small": "Klein",
+        "medium": "Mittel",
+        "large": "Groß",
+        "extraLarge": "Extragroß"
+      },
+      "activity": {
+        "thinking": "Denkt nach…",
+        "read": "Liest deine Daten…",
+        "picture": "Malt den Hintergrund…",
+        "design": "Zeichnet das Widget…"
+      },
+      "studio": {
+        "new": "Neues Widget",
+        "save": "Sichern",
+        "size": "Größe der Vorschau",
+        "designer": "Widget-Designer",
+        "introNew": "Sag, was es zeigen und wie es aussehen soll. Nessie findet die Daten und zeichnet den Hintergrund.",
+        "introChange": "Sag, was anders sein soll: die Farben, der Hintergrund, der Inhalt.",
+        "examples": "Zum Beispiel",
+        "describe": "Erstelle ein Homescreen-Widget, das…",
+        "change": "Was soll anders sein?",
+        "stop": "Stoppen",
+        "failed": "Der Designer konnte die Arbeit nicht abschließen. Versuche es noch einmal.",
+        "leave": "Ohne Sichern verlassen?",
+        "leaveDetail": "Die Änderungen an diesem Widget gehen verloren.",
+        "discard": "Verwerfen",
+        "stay": "Bleiben",
+        "delete": "Widget löschen",
+        "deleteAsk": "Dieses Widget löschen?",
+        "deleteDetail": "Es verschwindet auch von deinen anderen Geräten und von jedem Homescreen, auf dem es liegt."
+      },
+      "example": {
+        "morning": "meinen nächsten Termin über einem gemalten Sonnenaufgang zeigt",
+        "sales": "die Rechnungssumme dieses Monats mit Liniendiagramm auf Dunkelgrün zeigt",
+        "focus": "meine drei dringendsten Tickets auf ruhigem Papierhintergrund zeigt"
+      }
+    }
+  },
+  "en-GB": {
+    "homeWidgets": {
+      "title": "Home Screen widgets",
+      "intro": "Describe a widget and Nessie draws it with your team's own data. It shows only what you can open yourself.",
+      "describe": "Describe your own",
+      "notConnected": "Your widgets can't update on this device: {{reason}}",
+      "yours": "Your widgets",
+      "inCloud": "Your widgets are in your iCloud. On another iPhone or iPad, open Nessie in this team once and they appear there too.",
+      "notInCloud": "iCloud is off for Nessie, so these widgets stay on this device. Turn it on in the Settings app under your name, iCloud.",
+      "add": {
+        "title": "Put one on your Home Screen",
+        "hold": "Touch and hold an empty part of the Home Screen, then tap Edit and Add Widget.",
+        "find": "Find Nessie in the list and add a widget in any size.",
+        "choose": "Touch and hold the new widget, tap Edit Widget and choose one of yours.",
+        "resize": "To resize it, touch and hold it and drag its corner."
+      },
+      "ideas": "Ideas",
+      "ideasDetail": "Take one as it is, or open it and say what to change.",
+      "ideasFailed": "The ideas could not be loaded.",
+      "size": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "extraLarge": "Extra large"
+      },
+      "activity": {
+        "thinking": "Thinking…",
+        "read": "Reading your data…",
+        "picture": "Painting the background…",
+        "design": "Drawing the widget…"
+      },
+      "studio": {
+        "new": "New widget",
+        "save": "Save",
+        "size": "Size of the preview",
+        "designer": "Widget designer",
+        "introNew": "Say what it should show and how it should look. Nessie finds the data and draws the background.",
+        "introChange": "Say what to change: the colours, the background, what it shows.",
+        "examples": "For example",
+        "describe": "Make a Home Screen widget that…",
+        "change": "What should change?",
+        "stop": "Stop",
+        "failed": "The designer could not finish. Try again.",
+        "leave": "Leave without saving?",
+        "leaveDetail": "The changes to this widget will be lost.",
+        "discard": "Discard",
+        "stay": "Stay",
+        "delete": "Delete widget",
+        "deleteAsk": "Delete this widget?",
+        "deleteDetail": "It also disappears from your other devices and from any Home Screen it is on."
+      },
+      "example": {
+        "morning": "shows my next meeting over a painted sunrise",
+        "sales": "shows this month's invoiced total with a line chart on dark green",
+        "focus": "shows my three most urgent tickets on a calm paper background"
+      }
+    }
+  },
+  "en-US": {
+    "homeWidgets": {
+      "title": "Home Screen widgets",
+      "intro": "Describe a widget and Nessie draws it with your team's own data. It shows only what you can open yourself.",
+      "describe": "Describe your own",
+      "notConnected": "Your widgets can't update on this device: {{reason}}",
+      "yours": "Your widgets",
+      "inCloud": "Your widgets are in your iCloud. On another iPhone or iPad, open Nessie in this team once and they appear there too.",
+      "notInCloud": "iCloud is off for Nessie, so these widgets stay on this device. Turn it on in the Settings app under your name, iCloud.",
+      "add": {
+        "title": "Put one on your Home Screen",
+        "hold": "Touch and hold an empty part of the Home Screen, then tap Edit and Add Widget.",
+        "find": "Find Nessie in the list and add a widget in any size.",
+        "choose": "Touch and hold the new widget, tap Edit Widget and choose one of yours.",
+        "resize": "To resize it, touch and hold it and drag its corner."
+      },
+      "ideas": "Ideas",
+      "ideasDetail": "Take one as it is, or open it and say what to change.",
+      "ideasFailed": "The ideas could not be loaded.",
+      "size": {
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
+        "extraLarge": "Extra large"
+      },
+      "activity": {
+        "thinking": "Thinking…",
+        "read": "Reading your data…",
+        "picture": "Painting the background…",
+        "design": "Drawing the widget…"
+      },
+      "studio": {
+        "new": "New widget",
+        "save": "Save",
+        "size": "Size of the preview",
+        "designer": "Widget designer",
+        "introNew": "Say what it should show and how it should look. Nessie finds the data and draws the background.",
+        "introChange": "Say what to change: the colors, the background, what it shows.",
+        "examples": "For example",
+        "describe": "Make a Home Screen widget that…",
+        "change": "What should change?",
+        "stop": "Stop",
+        "failed": "The designer could not finish. Try again.",
+        "leave": "Leave without saving?",
+        "leaveDetail": "The changes to this widget will be lost.",
+        "discard": "Discard",
+        "stay": "Stay",
+        "delete": "Delete widget",
+        "deleteAsk": "Delete this widget?",
+        "deleteDetail": "It also disappears from your other devices and from any Home Screen it is on."
+      },
+      "example": {
+        "morning": "shows my next meeting over a painted sunrise",
+        "sales": "shows this month's invoiced total with a line chart on dark green",
+        "focus": "shows my three most urgent tickets on a calm paper background"
+      }
+    }
+  },
+  "es": {
+    "homeWidgets": {
+      "title": "Widgets de la pantalla de inicio",
+      "intro": "Describe un widget y Nessie lo dibuja con los datos de tu equipo. Solo muestra lo que tú puedes abrir.",
+      "describe": "Describir el tuyo",
+      "notConnected": "Tus widgets no pueden actualizarse en este dispositivo: {{reason}}",
+      "yours": "Tus widgets",
+      "inCloud": "Tus widgets están en tu iCloud. En otro iPhone o iPad, abre Nessie una vez en este equipo y también aparecerán allí.",
+      "notInCloud": "iCloud está desactivado para Nessie, así que estos widgets se quedan en este dispositivo. Actívalo en la app Ajustes, en tu nombre, iCloud.",
+      "add": {
+        "title": "Ponerlo en la pantalla de inicio",
+        "hold": "Mantén pulsada una zona vacía de la pantalla de inicio y toca Editar y Añadir widget.",
+        "find": "Busca Nessie en la lista y añade un widget de cualquier tamaño.",
+        "choose": "Mantén pulsado el nuevo widget, toca Editar widget y elige uno de los tuyos.",
+        "resize": "Para cambiar el tamaño, mantenlo pulsado y arrastra la esquina."
+      },
+      "ideas": "Ideas",
+      "ideasDetail": "Usa una tal cual, o ábrela y di qué cambiar.",
+      "ideasFailed": "No se pudieron cargar las ideas.",
+      "size": {
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
+        "extraLarge": "Extragrande"
+      },
+      "activity": {
+        "thinking": "Pensando…",
+        "read": "Leyendo tus datos…",
+        "picture": "Pintando el fondo…",
+        "design": "Dibujando el widget…"
+      },
+      "studio": {
+        "new": "Nuevo widget",
+        "save": "Guardar",
+        "size": "Tamaño de la vista previa",
+        "designer": "Diseñador de widgets",
+        "introNew": "Di qué debe mostrar y qué aspecto debe tener. Nessie busca los datos y dibuja el fondo.",
+        "introChange": "Di qué cambiar: los colores, el fondo, lo que muestra.",
+        "examples": "Por ejemplo",
+        "describe": "Crea un widget para la pantalla de inicio que…",
+        "change": "¿Qué debería cambiar?",
+        "stop": "Detener",
+        "failed": "El diseñador no pudo terminar. Inténtalo de nuevo.",
+        "leave": "¿Salir sin guardar?",
+        "leaveDetail": "Se perderán los cambios de este widget.",
+        "discard": "Descartar",
+        "stay": "Quedarme",
+        "delete": "Eliminar widget",
+        "deleteAsk": "¿Eliminar este widget?",
+        "deleteDetail": "También desaparecerá de tus otros dispositivos y de cualquier pantalla de inicio donde esté."
+      },
+      "example": {
+        "morning": "muestre mi próxima reunión sobre un amanecer pintado",
+        "sales": "muestre el total facturado este mes con un gráfico de líneas sobre verde oscuro",
+        "focus": "muestre mis tres tickets más urgentes sobre un fondo de papel tranquilo"
+      }
+    }
+  },
+  "fr": {
+    "homeWidgets": {
+      "title": "Widgets de l’écran d’accueil",
+      "intro": "Décrivez un widget et Nessie le dessine avec les données de votre équipe. Il ne montre que ce que vous pouvez ouvrir vous-même.",
+      "describe": "Décrire le vôtre",
+      "notConnected": "Vos widgets ne peuvent pas être actualisés sur cet appareil : {{reason}}",
+      "yours": "Vos widgets",
+      "inCloud": "Vos widgets sont dans votre iCloud. Sur un autre iPhone ou iPad, ouvrez Nessie une fois dans cette équipe et ils y apparaîtront aussi.",
+      "notInCloud": "iCloud est désactivé pour Nessie : ces widgets restent donc sur cet appareil. Activez-le dans l’app Réglages, sous votre nom, iCloud.",
+      "add": {
+        "title": "L’ajouter à l’écran d’accueil",
+        "hold": "Touchez une zone vide de l’écran d’accueil et maintenez le doigt dessus, puis touchez Modifier et Ajouter un widget.",
+        "find": "Trouvez Nessie dans la liste et ajoutez un widget de la taille de votre choix.",
+        "choose": "Maintenez le doigt sur le nouveau widget, touchez Modifier le widget et choisissez l’un des vôtres.",
+        "resize": "Pour le redimensionner, maintenez le doigt dessus et faites glisser son coin."
+      },
+      "ideas": "Idées",
+      "ideasDetail": "Prenez-en une telle quelle, ou ouvrez-la et dites ce qu’il faut changer.",
+      "ideasFailed": "Impossible de charger les idées.",
+      "size": {
+        "small": "Petit",
+        "medium": "Moyen",
+        "large": "Grand",
+        "extraLarge": "Très grand"
+      },
+      "activity": {
+        "thinking": "Réflexion…",
+        "read": "Lecture de vos données…",
+        "picture": "Peinture du fond…",
+        "design": "Dessin du widget…"
+      },
+      "studio": {
+        "new": "Nouveau widget",
+        "save": "Enregistrer",
+        "size": "Taille de l’aperçu",
+        "designer": "Designer de widgets",
+        "introNew": "Dites ce qu’il doit montrer et à quoi il doit ressembler. Nessie trouve les données et dessine le fond.",
+        "introChange": "Dites ce qu’il faut changer : les couleurs, le fond, le contenu.",
+        "examples": "Par exemple",
+        "describe": "Crée un widget pour l’écran d’accueil qui…",
+        "change": "Que faut-il changer ?",
+        "stop": "Arrêter",
+        "failed": "Le designer n’a pas pu terminer. Réessayez.",
+        "leave": "Quitter sans enregistrer ?",
+        "leaveDetail": "Les modifications de ce widget seront perdues.",
+        "discard": "Abandonner",
+        "stay": "Rester",
+        "delete": "Supprimer le widget",
+        "deleteAsk": "Supprimer ce widget ?",
+        "deleteDetail": "Il disparaîtra aussi de vos autres appareils et de tout écran d’accueil où il se trouve."
+      },
+      "example": {
+        "morning": "montre ma prochaine réunion sur un lever de soleil peint",
+        "sales": "montre le total facturé ce mois-ci avec une courbe sur fond vert foncé",
+        "focus": "montre mes trois tickets les plus urgents sur un fond papier apaisant"
+      }
+    }
+  },
+  "it": {
+    "homeWidgets": {
+      "title": "Widget della schermata Home",
+      "intro": "Descrivi un widget e Nessie lo disegna con i dati del tuo team. Mostra solo ciò che puoi aprire tu.",
+      "describe": "Descrivi il tuo",
+      "notConnected": "I tuoi widget non possono aggiornarsi su questo dispositivo: {{reason}}",
+      "yours": "I tuoi widget",
+      "inCloud": "I tuoi widget sono nel tuo iCloud. Su un altro iPhone o iPad apri Nessie una volta in questo team e compariranno anche lì.",
+      "notInCloud": "iCloud è disattivato per Nessie, quindi questi widget restano su questo dispositivo. Attivalo nell’app Impostazioni, sotto il tuo nome, iCloud.",
+      "add": {
+        "title": "Aggiungerlo alla schermata Home",
+        "hold": "Tieni premuta un’area vuota della schermata Home, poi tocca Modifica e Aggiungi widget.",
+        "find": "Trova Nessie nell’elenco e aggiungi un widget di qualsiasi dimensione.",
+        "choose": "Tieni premuto il nuovo widget, tocca Modifica widget e scegli uno dei tuoi.",
+        "resize": "Per ridimensionarlo, tienilo premuto e trascina l’angolo."
+      },
+      "ideas": "Idee",
+      "ideasDetail": "Prendine una così com’è, oppure aprila e di’ cosa cambiare.",
+      "ideasFailed": "Impossibile caricare le idee.",
+      "size": {
+        "small": "Piccolo",
+        "medium": "Medio",
+        "large": "Grande",
+        "extraLarge": "Extra grande"
+      },
+      "activity": {
+        "thinking": "Sto pensando…",
+        "read": "Lettura dei tuoi dati…",
+        "picture": "Pittura dello sfondo…",
+        "design": "Disegno del widget…"
+      },
+      "studio": {
+        "new": "Nuovo widget",
+        "save": "Salva",
+        "size": "Dimensione dell’anteprima",
+        "designer": "Designer di widget",
+        "introNew": "Di’ cosa deve mostrare e che aspetto deve avere. Nessie trova i dati e disegna lo sfondo.",
+        "introChange": "Di’ cosa cambiare: i colori, lo sfondo, il contenuto.",
+        "examples": "Per esempio",
+        "describe": "Crea un widget per la schermata Home che…",
+        "change": "Cosa deve cambiare?",
+        "stop": "Interrompi",
+        "failed": "Il designer non è riuscito a finire. Riprova.",
+        "leave": "Uscire senza salvare?",
+        "leaveDetail": "Le modifiche a questo widget andranno perse.",
+        "discard": "Scarta",
+        "stay": "Resta",
+        "delete": "Elimina widget",
+        "deleteAsk": "Eliminare questo widget?",
+        "deleteDetail": "Scomparirà anche dagli altri tuoi dispositivi e da ogni schermata Home in cui si trova."
+      },
+      "example": {
+        "morning": "mostri la mia prossima riunione su un’alba dipinta",
+        "sales": "mostri il totale fatturato questo mese con un grafico a linee su verde scuro",
+        "focus": "mostri i miei tre ticket più urgenti su uno sfondo di carta tranquillo"
+      }
+    }
+  }
+}

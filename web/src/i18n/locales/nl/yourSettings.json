@@ -42,6 +42,23 @@
         "<strong>Agentportretten</strong> bepaalt hoe de agents van je team worden getekend. Zie <portraits>agentportretten</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widgets op het beginscherm van iPhone en iPad",
+      "text": [
+        "Beschrijf een widget in je eigen woorden en Nessie tekent hem met de gegevens van je team en een achtergrond die ervoor is gemaakt, bijvoorbeeld ‘mijn volgende afspraak boven een geschilderde zonsopgang’."
+      ],
+      "steps": [
+        "Open op je iPhone of iPad je accountmenu → <strong>Widgets op het beginscherm</strong>.",
+        "Druk op <strong>Beschrijf je eigen widget</strong> of open een van de <strong>Ideeën</strong>. Zeg wat hij moet tonen en hoe hij eruit moet zien, en vraag om wijzigingen tot het voorbeeld je bevalt. Druk daarna op <strong>Bewaar</strong>.",
+        "Houd je vinger op een lege plek op het beginscherm, tik op <strong>Wijzig</strong> → <strong>Voeg widget toe</strong> en voeg Nessie toe in elk formaat.",
+        "Houd je vinger op de nieuwe widget, tik op <strong>Wijzig widget</strong> en kies die van jou. Om het formaat te wijzigen houd je hem vast en sleep je aan de hoek."
+      ],
+      "after": [
+        "Een widget toont alleen wat je zelf in Nessie kunt openen en kan niets wijzigen.",
+        "Je widgets gaan via iCloud mee naar je andere iPhones en iPads. Open Nessie daar één keer in hetzelfde team en voeg de widget dan toe aan dat beginscherm.",
+        "iOS bepaalt wanneer een widget wordt bijgewerkt. Als je Nessie een week of langer niet opent, kan een widget stoppen met bijwerken tot je dat weer doet."
+      ]
+    },
     "navigation": {
       "title": "Navigatie herschikken en projectsnelkoppelingen toevoegen",
       "steps": [

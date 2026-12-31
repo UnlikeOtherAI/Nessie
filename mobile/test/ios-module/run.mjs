@@ -29,6 +29,14 @@ const stampDir = cacheRoot ? join(cacheRoot, 'stamps') : null
 const clangCacheDir = cacheRoot ? join(cacheRoot, 'clang-module-cache') : null
 
 if (cacheRoot) {
+  // Clang's modules name the folder they were compiled in and are refused in any other. A fleet worker gives a kept
+  // cache to a job in another folder, so a cache that moved starts again.
+  const placeFile = join(cacheRoot, 'place')
+  if (!existsSync(placeFile) || readFileSync(placeFile, 'utf8') !== cacheRoot) {
+    for (const dir of [moduleDir, stampDir, clangCacheDir]) rmSync(dir, { recursive: true, force: true })
+    mkdirSync(cacheRoot, { recursive: true })
+    writeFileSync(placeFile, cacheRoot)
+  }
   mkdirSync(moduleDir, { recursive: true })
   mkdirSync(stampDir, { recursive: true })
   mkdirSync(clangCacheDir, { recursive: true })
@@ -110,7 +118,8 @@ try {
   emit('NessieLiveProgress', swiftIn(join(live, 'ios')))
   compileOnly(
     'NessieLiveProgressWidget',
-    ['-parse-as-library', '-application-extension', '-module-name', 'NessieLiveProgressWidget'],
+    ['-parse-as-library', '-application-extension', '-module-name', 'NessieLiveProgressWidget',
+      '-D', 'NESSIE_WIDGET_EXTENSION'],
     widget.map(file => join(live, file)),
   )
 

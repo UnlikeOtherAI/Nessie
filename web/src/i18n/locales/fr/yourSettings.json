@@ -42,6 +42,23 @@
         "<strong>Portraits des agents</strong> définit la façon dont les agents de votre équipe sont dessinés. Voir <portraits>portraits des agents</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widgets de l’écran d’accueil sur iPhone et iPad",
+      "text": [
+        "Décrivez un widget avec vos mots et Nessie le dessine avec les données de votre équipe et un fond créé pour lui, par exemple « ma prochaine réunion sur un lever de soleil peint »."
+      ],
+      "steps": [
+        "Sur votre iPhone ou iPad, ouvrez le menu de votre compte → <strong>Widgets de l’écran d’accueil</strong>.",
+        "Appuyez sur <strong>Décrire le vôtre</strong> ou ouvrez l’une des <strong>Idées</strong>. Dites ce qu’il doit montrer et à quoi il doit ressembler, et demandez des changements jusqu’à ce que l’aperçu vous plaise. Appuyez ensuite sur <strong>Enregistrer</strong>.",
+        "Sur l’écran d’accueil, maintenez le doigt sur un espace vide, touchez <strong>Modifier</strong> → <strong>Ajouter un widget</strong> et ajoutez Nessie dans la taille de votre choix.",
+        "Maintenez le doigt sur le nouveau widget, touchez <strong>Modifier le widget</strong> et choisissez le vôtre. Pour changer sa taille, maintenez le doigt dessus et faites glisser son coin."
+      ],
+      "after": [
+        "Un widget montre uniquement ce que vous pouvez ouvrir vous-même dans Nessie, et il ne peut rien modifier.",
+        "Vos widgets vous suivent sur vos autres iPhone et iPad grâce à iCloud. Ouvrez-y Nessie une fois dans la même équipe, puis ajoutez le widget à cet écran d’accueil.",
+        "iOS décide quand un widget se met à jour. Si vous n’ouvrez pas Nessie pendant une semaine ou plus, un widget peut cesser de se mettre à jour jusqu’à ce que vous le fassiez."
+      ]
+    },
     "navigation": {
       "title": "Réordonner la navigation et ajouter des raccourcis de projet",
       "steps": [

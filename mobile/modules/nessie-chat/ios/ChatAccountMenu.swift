@@ -191,6 +191,9 @@ struct ChatAccountMenu: View {
               ForEach(["small", "medium", "large"], id: \.self) { Text(L("textSize." + $0)).tag($0) }
             }.pickerStyle(.segmented)
           }.padding(.vertical, 4)
+          if HomeWidgetLibrary.isOffered {
+            entry(adminText("homeWidgets.title"), "square.grid.2x2", "/settings/home-widgets")
+          }
         }.listRowBackground(palette.surface)
         Section {
           ForEach(ActionMenuSlot.allCases, id: \.self) { slot in

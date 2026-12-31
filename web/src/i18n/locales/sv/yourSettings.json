@@ -42,6 +42,23 @@
         "<strong>Agentporträtt</strong> avgör hur ditt teams agenter ritas. Se <portraits>agentporträtt</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widgetar på hemskärmen på iPhone och iPad",
+      "text": [
+        "Beskriv en widget med dina egna ord så ritar Nessie den med ditt teams data och en bakgrund som görs för den, till exempel ”mitt nästa möte över en målad soluppgång”."
+      ],
+      "steps": [
+        "Öppna kontomenyn på din iPhone eller iPad → <strong>Widgetar på hemskärmen</strong>.",
+        "Tryck på <strong>Beskriv din egen</strong> eller öppna en av <strong>Idéerna</strong>. Säg vad den ska visa och hur den ska se ut, och be om ändringar tills du gillar förhandsvisningen. Tryck sedan på <strong>Spara</strong>.",
+        "Håll fingret på en tom plats på hemskärmen, tryck på <strong>Redigera</strong> → <strong>Lägg till widget</strong> och lägg till Nessie i valfri storlek.",
+        "Håll fingret på den nya widgeten, tryck på <strong>Redigera widget</strong> och välj din. Ändra storleken genom att hålla fingret på den och dra i hörnet."
+      ],
+      "after": [
+        "En widget visar bara det du själv kan öppna i Nessie och kan inte ändra något.",
+        "Dina widgetar följer med till dina andra iPhone- och iPad-enheter via iCloud. Öppna Nessie där en gång i samma team och lägg sedan till widgeten på den hemskärmen.",
+        "iOS bestämmer när en widget uppdateras. Om du inte öppnar Nessie på en vecka eller mer kan en widget sluta uppdateras tills du gör det."
+      ]
+    },
     "navigation": {
       "title": "Ändra ordning på navigationen och lägg till projektgenvägar",
       "steps": [

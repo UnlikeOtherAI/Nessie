@@ -15,7 +15,7 @@ import { mailboxActingMember } from '../../services/mailbox-acting-member.js'
 import { accountViewer } from '../../services/accounts/account-viewer.js'
 import { CommsChannelError } from '../../services/comms/channel-error.js'
 import { editMailboxConnection } from '../../services/mailbox-connection-edit.js'
-import { listGrantedMailboxes } from '../../services/mcp-agent/mailbox-grants.js'
+import { listGrantedMailboxes, listPersonMailboxes } from '../../services/mcp-agent/mailbox-grants.js'
 import { mailActorOf } from '../../services/mcp-agent/mailbox-selection.js'
 import { CLIENTS_UNAVAILABLE, clientsCall, type McpChannelManagement } from '../clients-runtime.js'
 import { requireScope } from '../scopes.js'
@@ -62,7 +62,9 @@ export const inheritsMailboxAccess = (context: McpToolContext): boolean =>
 
 /** The private sources this program was given: `mailbox:<id>` and `gmail:<id>`. */
 export const selectedPrivateSources = async (context: McpToolContext): Promise<Set<string>> =>
-  new Set(context.scopes.includes('mail_read') ? (await listGrantedMailboxes(context.prisma, context.actorContext, inheritsMailboxAccess(context)))
+  new Set(context.scopes.includes('mail_read') ? (await (context.holderId
+    ? listPersonMailboxes(context.prisma, context.actorContext, context.holderId)
+    : listGrantedMailboxes(context.prisma, context.actorContext, inheritsMailboxAccess(context))))
     .filter((mailbox) => mailbox.scope === 'personal').map((mailbox) => `${mailbox.source}:${mailbox.accountId}`) : [])
 
 /** Refuse a private IMAP/SMTP mailbox the program was not given; a team's mailbox is not this question. */

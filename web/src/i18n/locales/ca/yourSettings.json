@@ -42,6 +42,23 @@
         "<strong>Retrats d’agents</strong> defineix com es dibuixen els agents del teu equip. Mira <portraits>retrats d’agents</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Ginys de la pantalla d’inici a l’iPhone i l’iPad",
+      "text": [
+        "Descriu un giny amb les teves paraules i Nessie el dibuixa amb les dades del teu equip i un fons fet per a ell, per exemple «la meva pròxima reunió sobre una sortida de sol pintada»."
+      ],
+      "steps": [
+        "A l’iPhone o l’iPad, obre el menú del compte → <strong>Ginys de la pantalla d’inici</strong>.",
+        "Prem <strong>Descriu el teu</strong> o obre una de les <strong>Idees</strong>. Digues què ha de mostrar i quin aspecte ha de tenir, i demana canvis fins que t’agradi la previsualització. Després prem <strong>Desa</strong>.",
+        "A la pantalla d’inici, mantén premut un espai buit, toca <strong>Edita</strong> → <strong>Afegeix un giny</strong> i afegeix Nessie en qualsevol mida.",
+        "Mantén premut el giny nou, toca <strong>Edita el giny</strong> i tria el teu. Per canviar-ne la mida, mantén-lo premut i arrossega’n la cantonada."
+      ],
+      "after": [
+        "Un giny mostra només el que tu mateix pots obrir a Nessie i no pot canviar res.",
+        "Els teus ginys et segueixen als altres iPhone i iPad a través d’iCloud. Obre-hi Nessie un cop al mateix equip i afegeix el giny a aquella pantalla d’inici.",
+        "iOS decideix quan s’actualitza un giny. Si no obres Nessie durant una setmana o més, un giny pot deixar d’actualitzar-se fins que l’obris."
+      ]
+    },
     "navigation": {
       "title": "Reordena la navegació i afegeix dreceres de projectes",
       "steps": [

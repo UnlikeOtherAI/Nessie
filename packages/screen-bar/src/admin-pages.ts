@@ -94,6 +94,8 @@ export const NATIVE_ADMIN_PAGES = {
   settingsProfile: '/settings/profile',
   settingsNotifications: '/settings/notifications',
   settingsAppearance: '/settings/appearance',
+  /** Only iOS draws it, and no browser: a widget is on the Home Screen of the device it was added to. */
+  settingsHomeWidgets: '/settings/home-widgets',
   settingsStatuses: '/settings/status',
   settingsStatus: '/settings/status/:statusId',
   settingsGoogle: '/settings/google',

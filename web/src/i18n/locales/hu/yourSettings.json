@@ -42,6 +42,23 @@
         "Az <strong>Ügynökportrék</strong> határozza meg, hogyan jelennek meg csapata ügynökei. Lásd: <portraits>ügynökportrék</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widgetek az iPhone és az iPad Főképernyőjén",
+      "text": [
+        "Írja le a widgetet a saját szavaival, és a Nessie megrajzolja a csapata adataival és egy hozzá készült háttérrel, például „a következő megbeszélésem egy festett napfelkelte felett”."
+      ],
+      "steps": [
+        "iPhone-ján vagy iPadjén nyissa meg a fiókmenüt → <strong>Widgetek a Főképernyőn</strong>.",
+        "Nyomja meg a <strong>Saját leírása</strong> gombot, vagy nyissa meg az <strong>Ötletek</strong> egyikét. Mondja el, mit mutasson és hogyan nézzen ki, és kérjen módosításokat, amíg az előnézet nem tetszik. Ezután nyomja meg a <strong>Mentés</strong> gombot.",
+        "A Főképernyőn tartsa az ujját egy üres helyen, koppintson a <strong>Szerkesztés</strong> → <strong>Widget hozzáadása</strong> lehetőségre, és adja hozzá a Nessie-t bármilyen méretben.",
+        "Tartsa az ujját az új widgeten, koppintson a <strong>Widget szerkesztése</strong> lehetőségre, és válassza ki a sajátját. Az átméretezéshez tartsa rajta az ujját, és húzza a sarkát."
+      ],
+      "after": [
+        "A widget csak azt mutatja, amit Ön is meg tud nyitni a Nessie-ben, és semmit sem tud megváltoztatni.",
+        "A widgetek az iCloudon keresztül a többi iPhone-jára és iPadjére is követik. Ott nyissa meg egyszer a Nessie-t ugyanabban a csapatban, majd adja hozzá a widgetet ahhoz a Főképernyőhöz.",
+        "Az iOS dönti el, mikor frissül egy widget. Ha egy hétig vagy tovább nem nyitja meg a Nessie-t, a widget frissítése leállhat, amíg meg nem nyitja."
+      ]
+    },
     "navigation": {
       "title": "Navigáció átrendezése és projektparancsikonok hozzáadása",
       "steps": [

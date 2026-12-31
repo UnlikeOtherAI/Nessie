@@ -20,6 +20,7 @@ public final class NessieChatModule: Module {
     Function("hasCachedHome") { (origin: String) -> Bool in ChannelsHomeCache.shared.hasLastActive(endpoint: origin) }
     Function("clearCachedHome") { (keepsReads: Bool) in ChatSessions.clearCachedHome(keepsReads: keepsReads) }
     Function("forgetPerson") { (userId: String) in
+      DispatchQueue.main.async { MainActor.assumeIsolated { HomeWidgetLibrary.shared.forget(userId) } }
       try ChatVoiceProvisioner.forget(user: userId)
       try PersonStore.forget(userId)
     }

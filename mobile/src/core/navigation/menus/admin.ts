@@ -259,7 +259,7 @@ export const adminMenu = defineMenu<AdminMenuFacts>({
   },
 })
 
-type SettingsKey = 'profile' | 'notifications' | 'appearance' | 'status' | 'google' | 'accounts' | 'computers' | 'security'
+type SettingsKey = 'profile' | 'notifications' | 'appearance' | 'homeWidgets' | 'status' | 'google' | 'accounts' | 'computers' | 'security'
 
 interface SettingsRow {
   path: string
@@ -267,12 +267,15 @@ interface SettingsRow {
   icon?: string
   mark?: string
   hideForGuest?: boolean
+  /** Only where the app puts widgets on the Home Screen. */
+  homeWidgets?: true
 }
 
 const SETTINGS_ROWS: readonly SettingsRow[] = [
   { path: '/settings/profile', key: 'profile', icon: 'person' },
   { path: '/settings/notifications', key: 'notifications', icon: 'notifications' },
   { path: '/settings/appearance', key: 'appearance', icon: 'appearance' },
+  { path: '/settings/home-widgets', key: 'homeWidgets', icon: 'dashboard', homeWidgets: true },
   { path: '/settings/status', key: 'status', icon: 'smile' },
   { path: '/settings/google', key: 'google', mark: 'google', hideForGuest: true },
   { path: '/settings/accounts', key: 'accounts', icon: 'connections', hideForGuest: true },
@@ -281,7 +284,7 @@ const SETTINGS_ROWS: readonly SettingsRow[] = [
 ]
 
 /** Your settings list, read directly from the signed-in person's standing. */
-export const settingsMenu = defineMenu<null>({
+export const settingsMenu = (device: { homeWidgets: boolean }) => defineMenu<null>({
   id: 'settings',
   root: '/settings',
   read: () => Promise.resolve(null),
@@ -289,7 +292,7 @@ export const settingsMenu = defineMenu<null>({
     const guest = input.me.context.standing === 'guest'
     const pathname = pathOf(input.current)
     const entries: MenuEntry[] = SETTINGS_ROWS
-      .filter(row => !(guest && row.hideForGuest))
+      .filter(row => !(guest && row.hideForGuest) && (device.homeWidgets || !row.homeWidgets))
       .map(row => {
         const label = input.copy.yourSettings.items[row.key]
         const selected = pathname === row.path || pathname.startsWith(`${row.path}/`)

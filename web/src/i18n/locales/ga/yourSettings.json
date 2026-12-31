@@ -42,6 +42,23 @@
         "<strong>Agent portraits</strong> socraíonn conas a tharraingítear gníomhairí do fhoirne. Féach <portraits>portraidí gníomhairí</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Giuirléidí don scáileán baile ar iPhone agus iPad",
+      "text": [
+        "Déan cur síos ar ghiuirléid i d’fhocail féin agus tarraingíonn Nessie í le sonraí d’fhoirne agus le cúlra a rinneadh di, mar shampla “an chéad chruinniú eile atá agam os cionn éirí gréine péinteáilte”."
+      ],
+      "steps": [
+        "Ar d’iPhone nó iPad, oscail roghchlár do chuntais → <strong>Giuirléidí don scáileán baile</strong>.",
+        "Brúigh <strong>Déan cur síos ar do cheann féin</strong>, nó oscail ceann de na <strong>Smaointe</strong>. Abair cad ba cheart di a thaispeáint agus cén chuma ba cheart a bheith uirthi, agus iarr athruithe go dtí go dtaitníonn an réamhamharc leat. Ansin brúigh <strong>Sábháil</strong>.",
+        "Ar an scáileán baile, coinnigh do mhéar ar áit fholamh, tapáil <strong>Cuir in Eagar</strong> → <strong>Cuir Giuirléid Leis</strong>, agus cuir Nessie leis i méid ar bith.",
+        "Coinnigh do mhéar ar an ngiuirléid nua, tapáil <strong>Cuir Giuirléid in Eagar</strong> agus roghnaigh do cheann féin. Chun a méid a athrú, coinnigh do mhéar uirthi agus tarraing a cúinne."
+      ],
+      "after": [
+        "Ní thaispeánann giuirléid ach an méid is féidir leat féin a oscailt in Nessie, agus ní féidir léi aon rud a athrú.",
+        "Leanann do ghiuirléidí thú chuig do iPhone agus iPad eile trí iCloud. Oscail Nessie ansin uair amháin san fhoireann chéanna, agus ansin cuir an ghiuirléid leis an scáileán baile sin.",
+        "Is é iOS a shocraíonn cathain a nuashonraítear giuirléid. Mura n-osclaíonn tú Nessie ar feadh seachtaine nó níos mó, d’fhéadfadh giuirléid stopadh de nuashonrú go dtí go n-osclaíonn tú é."
+      ]
+    },
     "navigation": {
       "title": "Athordaigh nascleanúint agus cuir aicearraí tionscadail leis",
       "steps": [

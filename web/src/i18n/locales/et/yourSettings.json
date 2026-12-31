@@ -42,6 +42,23 @@
         "<strong>Agendi portreed</strong> määrab, kuidas sinu meeskonna agendeid joonistatakse. Vaata <portraits>agendi portreed</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Avakuva vidinad iPhone’is ja iPadis",
+      "text": [
+        "Kirjelda vidinat oma sõnadega ja Nessie joonistab selle sinu tiimi andmete ja just selle jaoks tehtud taustaga, näiteks „minu järgmine kohtumine maalitud päikesetõusu kohal“."
+      ],
+      "steps": [
+        "Ava iPhone’is või iPadis oma konto menüü → <strong>Avakuva vidinad</strong>.",
+        "Vajuta <strong>Kirjelda enda oma</strong> või ava mõni <strong>Ideedest</strong>. Ütle, mida see peaks näitama ja milline välja nägema, ning palu muudatusi, kuni eelvaade sulle meeldib. Seejärel vajuta <strong>Salvesta</strong>.",
+        "Hoia avakuval sõrme tühjal kohal, puuduta <strong>Muuda</strong> → <strong>Lisa vidin</strong> ja lisa Nessie sobivas suuruses.",
+        "Hoia sõrme uuel vidinal, puuduta <strong>Muuda vidinat</strong> ja vali enda oma. Suuruse muutmiseks hoia vidinat ja lohista selle nurka."
+      ],
+      "after": [
+        "Vidin näitab ainult seda, mida sa ise Nessies avada saad, ega saa midagi muuta.",
+        "Vidinad liiguvad iCloudi kaudu sinuga kaasa teistesse iPhone’idesse ja iPadidesse. Ava Nessie seal üks kord samas tiimis ja lisa siis vidin sellele avakuvale.",
+        "iOS otsustab, millal vidin uueneb. Kui sa Nessiet nädala või kauem ei ava, võib vidina uuendamine peatuda, kuni sa seda teed."
+      ]
+    },
     "navigation": {
       "title": "Järjesta navigeerimine ümber ja lisa projektide otseteid",
       "steps": [

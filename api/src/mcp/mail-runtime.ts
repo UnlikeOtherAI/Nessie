@@ -3,7 +3,7 @@ import {
 } from '@nessie/team-admin'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RouteDeps } from '../routes/types.js'
-import { listGrantedMailboxes, type GrantedMailbox } from '../services/mcp-agent/mailbox-grants.js'
+import { listGrantedMailboxes, listPersonMailboxes, type GrantedMailbox } from '../services/mcp-agent/mailbox-grants.js'
 import type { MailboxReach } from '../services/mcp-agent/mailbox-selection.js'
 import { createRateLimiter } from '../services/rate-limit.js'
 import { teamUrlFor } from './team-url.js'
@@ -47,10 +47,15 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
     reverify: (clientsSend?: boolean) => Promise<{
       actorContext: AuthorizedActionContext; inheritanceEnabled: boolean
     } | null>,
-    disconnected: AbortSignal) => {
+    disconnected: AbortSignal,
+    /** The person's own widgets read every mailbox the person can open (`McpToolContext.holderId`). */
+    holderId?: string) => {
     const { organizationId, teamId } = context.tenant
-    const credentialId = context.actionContext.agentCredentialId
+    const credentialId = holderId ?? context.actionContext.agentCredentialId
     if (!credentialId || !teamId || context.actor.actorType !== 'user') return undefined
+    const mailboxesOf = (current: AuthorizedActionContext, inherit: boolean, reach?: MailboxReach) => holderId
+      ? listPersonMailboxes(deps.prisma, current, holderId, reach)
+      : listGrantedMailboxes(deps.prisma, current, inherit, reach)
     const actor = { organizationId, teamId, userId: context.actor.actorId,
       uoaTeamRoles: context.actionContext.uoaTeamRoles }
     const readDeps = (signal: AbortSignal) => ({
@@ -80,7 +85,7 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
         const hit = await limiter.check('mcp.mail.send', { max: 20, windowMs: 60_000 }, credentialId)
         return !hit.limited && hit.count > 0
       },
-      grants: (reach?: MailboxReach) => listGrantedMailboxes(deps.prisma, context, inheritMailboxAccess, reach),
+      grants: (reach?: MailboxReach) => mailboxesOf(context, inheritMailboxAccess, reach),
       threadUrl: resolveUrl,
       requireDeliverable: (mailbox: GrantedMailbox, mail: Parameters<typeof requireDeliverableRecipients>[1]) =>
         requireDeliverableRecipients(deps, mail, mailbox.address),
@@ -91,8 +96,7 @@ export const createMailRuntime = (deps: RouteDeps, observe: (metric: MailReadMet
       async releaseGrants(clientsSend?: boolean, reach?: MailboxReach) {
         deadline.throwIfAborted()
         const current = await reverify(clientsSend)
-        return current
-          ? listGrantedMailboxes(deps.prisma, current.actorContext, current.inheritanceEnabled, reach) : null
+        return current ? mailboxesOf(current.actorContext, current.inheritanceEnabled, reach) : null
       },
       run: <T>(mailbox: GrantedMailbox, work: (signal: AbortSignal) => Promise<T>) =>
         occupy(mailbox, AbortSignal.any([providerDeadline, AbortSignal.timeout(18_000)]), work),

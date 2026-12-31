@@ -25,7 +25,7 @@ import {
 } from '../../services/message-search.js'
 import { getQueryEmbedding } from '../../services/search-query-embedding.js'
 import { requireScope } from '../scopes.js'
-import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { contextHolderId, type McpToolContext, type McpToolDefinition } from '../tool-context.js'
 import { describeWriteFailure } from './boards.js'
 
 /**
@@ -68,7 +68,7 @@ const continuationFor = (
   context: McpToolContext,
   scope: { channelId: string | null; limit: number },
 ) => {
-  const credentialId = context.actorContext.actionContext.agentCredentialId
+  const credentialId = contextHolderId(context)
   const secret = context.cursorSecret
   const organizationId = context.actorContext.tenant.organizationId
   const userId = context.actorContext.actor.actorId

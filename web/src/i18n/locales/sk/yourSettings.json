@@ -42,6 +42,23 @@
         "<strong>Portréty agentov</strong> nastavujú, ako sa kreslia agenti vášho tímu. Pozrite si <portraits>portréty agentov</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widgety na ploche iPhonu a iPadu",
+      "text": [
+        "Opíšte widget vlastnými slovami a Nessie ho nakreslí s údajmi vášho tímu a s pozadím vytvoreným priamo preň, napríklad „moje ďalšie stretnutie na maľovanom východe slnka“."
+      ],
+      "steps": [
+        "Na iPhone alebo iPade otvorte ponuku účtu → <strong>Widgety na ploche</strong>.",
+        "Stlačte <strong>Opísať vlastný</strong> alebo otvorte niektorý z <strong>Nápadov</strong>. Povedzte, čo má ukazovať a ako má vyzerať, a žiadajte zmeny, kým sa vám ukážka nebude páčiť. Potom stlačte <strong>Uložiť</strong>.",
+        "Na ploche podržte prst na prázdnom mieste, klepnite na <strong>Upraviť</strong> → <strong>Pridať widget</strong> a pridajte Nessie v ľubovoľnej veľkosti.",
+        "Podržte prst na novom widgete, klepnite na <strong>Upraviť widget</strong> a vyberte ten svoj. Veľkosť zmeníte tak, že widget podržíte a potiahnete za roh."
+      ],
+      "after": [
+        "Widget ukazuje len to, čo si v Nessie môžete sami otvoriť, a nemôže nič zmeniť.",
+        "Widgety sa cez iCloud prenesú aj na vaše ostatné iPhony a iPady. Raz tam otvorte Nessie v tom istom tíme a potom widget pridajte na tamojšiu plochu.",
+        "O tom, kedy sa widget aktualizuje, rozhoduje iOS. Ak Nessie týždeň alebo dlhšie neotvoríte, widget sa môže prestať aktualizovať, kým ju znova neotvoríte."
+      ]
+    },
     "navigation": {
       "title": "Zmeňte poradie navigácie a pridajte skratky projektov",
       "steps": [

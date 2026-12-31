@@ -20,7 +20,7 @@ import { FinanceNativeReadError } from '../../services/finance-native-read/index
 import { financeNativeFailure } from '../../services/finance-native-transport/failure.js'
 import type { McpFinanceRuntime } from '../finance-runtime.js'
 import { requireScope } from '../scopes.js'
-import { McpImageResult, type McpToolContext, type McpToolDefinition } from '../tool-context.js'
+import { contextHolderId, McpImageResult, type McpToolContext, type McpToolDefinition } from '../tool-context.js'
 
 /**
  * The one way a Finance tool runs: the scopes the person lent, their own live
@@ -156,7 +156,8 @@ const recordEvidence = async (
     action: tool.effect === 'read' ? 'finance.paired.read' : 'finance.paired.saved', resourceType: 'finance',
     resourceId: null, outcome: 'success', reason: null, requestId: actor.actionContext.requestId,
     ipAddress: context.auditRequest?.ipAddress ?? null, userAgent: context.auditRequest?.userAgent ?? null,
-    metadata: { agentCredentialId: actor.actionContext.agentCredentialId!, via: 'mcp_agent_credential',
+    metadata: { ...(context.holderId ? { via: 'home_widget' }
+      : { agentCredentialId: actor.actionContext.agentCredentialId!, via: 'mcp_agent_credential' }),
       tool: tool.name, inputSha256: digest(input), resultSha256: digest(result) } as Prisma.InputJsonValue,
   })
 }
@@ -169,6 +170,8 @@ const requireStillAdmitted = async (session: FinanceToolSession, scopes: readonl
       : 'authority_denied')
   }
   await requireFinanceHumanAccess(context.prisma, actor, reject)
+  // The person's own widgets hold no program credential: the check above is the whole of their standing.
+  if (context.holderId) return
   const credential = await context.prisma.agentAccessCredential.findFirst({
     where: { id: actor.actionContext.agentCredentialId!, userId: actor.actor.actorId, revokedAt: null,
       expiresAt: { gt: new Date() },
@@ -186,7 +189,7 @@ const runFinanceTool = async (context: McpToolContext, tool: FinanceTool, input:
   const { finance, humanAuthority, actorContext } = context
   if (!finance || !humanAuthority) return FINANCE_UNAVAILABLE
   const { organizationId, teamId } = actorContext.tenant
-  if (!teamId || actorContext.actor.actorType !== 'user' || !actorContext.actionContext.agentCredentialId)
+  if (!teamId || actorContext.actor.actorType !== 'user' || !contextHolderId(context))
     return FINANCE_UNAVAILABLE
   const prepared = await prepareActorHumanAuthority(humanAuthority, actorContext,
     { fresh: tool.effect !== 'read' })

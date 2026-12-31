@@ -42,6 +42,23 @@
         "<strong>Portrety agentów</strong> ustawia, jak rysowani są agenci twojego zespołu. Zobacz <portraits>portrety agentów</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widżety na ekranie początkowym iPhone’a i iPada",
+      "text": [
+        "Opisz widżet własnymi słowami, a Nessie narysuje go z danymi twojego zespołu i tłem zrobionym specjalnie dla niego, na przykład „moje następne spotkanie na tle malowanego wschodu słońca”."
+      ],
+      "steps": [
+        "Na iPhonie lub iPadzie otwórz menu konta → <strong>Widżety na ekranie początkowym</strong>.",
+        "Naciśnij <strong>Opisz własny</strong> albo otwórz jeden z <strong>Pomysłów</strong>. Powiedz, co ma pokazywać i jak wyglądać, i proś o zmiany, aż podgląd ci się spodoba. Potem naciśnij <strong>Zapisz</strong>.",
+        "Na ekranie początkowym przytrzymaj palec w pustym miejscu, stuknij <strong>Edycja</strong> → <strong>Dodaj widżet</strong> i dodaj Nessie w dowolnym rozmiarze.",
+        "Przytrzymaj nowy widżet, stuknij <strong>Edytuj widżet</strong> i wybierz swój. Aby zmienić rozmiar, przytrzymaj go i przeciągnij róg."
+      ],
+      "after": [
+        "Widżet pokazuje tylko to, co możesz samodzielnie otworzyć w Nessie, i nie może niczego zmienić.",
+        "Widżety trafiają przez iCloud na twoje pozostałe iPhone’y i iPady. Otwórz tam raz Nessie w tym samym zespole, a potem dodaj widżet do tamtego ekranu początkowego.",
+        "O tym, kiedy widżet się aktualizuje, decyduje iOS. Jeśli nie otworzysz Nessie przez tydzień lub dłużej, widżet może przestać się aktualizować, dopóki tego nie zrobisz."
+      ]
+    },
     "navigation": {
       "title": "Zmień kolejność nawigacji i dodaj skróty do projektów",
       "steps": [

@@ -235,7 +235,7 @@ function matchesTestForComponent(componentId, rel, base) {
     return /^(t3-|dev-|executor-|kelpie-|local-cli-|local-inference-|personal-inference-|personal-automation-|chatgpt-|browser-)/.test(base)
   }
   if (componentId === 'mcp-integrations') {
-    return (/^mcp-/.test(base) && !/^mcp-finance-/.test(base))
+    return (/^(mcp|home-widget)-/.test(base) && !/^mcp-finance-/.test(base))
       || /^(app-connection-|app-locks-|apps-|deeptest-|integration-|mail-|mailbox-|connected-mail-|private-mailbox-|gmail-|email-)/.test(base)
   }
   if (componentId === 'comms') {
@@ -838,6 +838,7 @@ export const API_COMPONENTS = [
     testPatterns: [
       'test/mcp-*.test.ts (excluding mcp-finance-*)', 'test/app-*.test.ts', 'test/apps-*.test.ts',
       'test/deeptest-*.test.ts', 'test/integration-*.test.ts', 'test/mail-*.test.ts', 'test/mailbox-*.test.ts',
+      'test/home-widget-*.test.ts',
       'test/connected-mail-*.test.ts', 'test/private-mailbox-*.test.ts',
       'test/gmail-*.test.ts', 'test/email-*.test.ts',
     ],
@@ -854,6 +855,8 @@ export const API_COMPONENTS = [
       'api/src/mcp/skills/*.ts',
       'api/src/mcp/team-url.ts',
       'api/src/mcp/tool-context.ts',
+      'api/src/mcp/tool-contexts.ts',
+      'api/src/mcp/team-refusal.ts',
       'api/src/mcp/tool-sections.ts',
       'api/src/mcp/tools/board-create.ts',
       'api/src/mcp/tools/channel-search.ts',
@@ -871,6 +874,9 @@ export const API_COMPONENTS = [
       'api/src/routes/connected-mail*.ts',
       'api/src/routes/email-*.ts',
       'api/src/routes/gmail-*.ts',
+      'api/src/routes/home-widgets.ts',
+      'api/src/services/home-widgets/*.ts',
+      'api/src/services/delegated-person-context.ts',
       'api/src/routes/integrations.ts',
       'api/src/routes/integrations/deeptest*.ts',
       'api/src/routes/integrations/external-agent.ts',

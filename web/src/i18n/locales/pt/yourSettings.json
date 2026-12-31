@@ -42,6 +42,23 @@
         "<strong>Retratos dos agentes</strong> define a forma como os agentes da sua equipa são desenhados. Veja <portraits>retratos dos agentes</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widgets do ecrã principal no iPhone e no iPad",
+      "text": [
+        "Descreva um widget por palavras suas e o Nessie desenha-o com os dados da sua equipa e um fundo feito para ele, por exemplo «a minha próxima reunião sobre um nascer do sol pintado»."
+      ],
+      "steps": [
+        "No iPhone ou iPad, abra o menu da sua conta → <strong>Widgets do ecrã principal</strong>.",
+        "Prima <strong>Descrever o seu</strong> ou abra uma das <strong>Ideias</strong>. Diga o que deve mostrar e que aspeto deve ter, e peça alterações até gostar da pré-visualização. Depois prima <strong>Guardar</strong>.",
+        "No ecrã principal, toque sem soltar num espaço vazio, toque em <strong>Editar</strong> → <strong>Adicionar widget</strong> e adicione o Nessie em qualquer tamanho.",
+        "Toque sem soltar no novo widget, toque em <strong>Editar widget</strong> e escolha o seu. Para mudar o tamanho, toque sem soltar e arraste o canto."
+      ],
+      "after": [
+        "Um widget mostra apenas o que a própria pessoa pode abrir no Nessie e não pode alterar nada.",
+        "Os seus widgets acompanham-no nos outros iPhone e iPad através do iCloud. Abra o Nessie nesse dispositivo uma vez na mesma equipa e adicione o widget a esse ecrã principal.",
+        "O iOS decide quando um widget é atualizado. Se não abrir o Nessie durante uma semana ou mais, um widget pode deixar de ser atualizado até o fazer."
+      ]
+    },
     "navigation": {
       "title": "Reordene a navegação e adicione atalhos de projetos",
       "steps": [

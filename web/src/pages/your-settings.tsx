@@ -26,6 +26,7 @@ const sections: GuideSection[] = [
     key: 'themes',
     subsections: [{ id: 'upload-a-theme', key: 'customTheme' }],
   },
+  { id: 'home-screen-widgets', key: 'homeWidgets' },
   { id: 'agent-portraits', key: 'portraits' },
   { id: 'arrange-navigation', key: 'navigation' },
   {

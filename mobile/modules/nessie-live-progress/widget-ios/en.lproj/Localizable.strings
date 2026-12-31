@@ -11,3 +11,12 @@
 "column.in_progress" = "In progress";
 "column.review" = "Review";
 "column.done" = "Done";
+"widget.name" = "Nessie widget";
+"widget.description" = "A widget you described in Nessie, with your team's own data.";
+"widget.choose" = "Choose a widget";
+"widget.choose.description" = "Which of your widgets to show here.";
+"widget.parameter" = "Widget";
+"widget.open" = "Open Nessie to update";
+"widget.waiting" = "Waiting for a connection";
+"widget.empty.title" = "Make your first widget";
+"widget.empty.detail" = "Describe it in Nessie and it appears here.";
