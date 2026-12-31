@@ -15,6 +15,7 @@ const CHECKS = [
   ['node', 'mobile/test/dev-native/run.mjs'],
   ['node', 'mobile/test/docs-native/run.mjs'],
   ['node', 'mobile/test/finance-native/run.mjs'],
+  ['node', 'mobile/test/mail-replies/run.mjs'],
   ['node', 'mobile/test/media-files/run.mjs'],
   ['node', 'mobile/test/newsletter-native/run.mjs'],
   ['node', 'mobile/test/projects-native/run.mjs'],

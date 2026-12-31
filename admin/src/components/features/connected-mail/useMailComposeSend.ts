@@ -17,6 +17,7 @@ import {
   type useUpdateConnectedMailDraft,
 } from '../../../facades/mail/hooks'
 import { claimError } from '../../../lib/claimed-errors'
+import { undeliverableDomains } from '../../../facades/mail/undeliverable-domains'
 import { emailMediaProblems } from '../../shared/email-composer/use-email-media-check'
 import {
   buildMailComposePayload,
@@ -215,7 +216,7 @@ export const useMailComposeSend = ({
         setError(t(cause.code === 'ATTACHMENTS_TOO_LARGE' ? 'reader.filesTooLarge' : 'reader.filesUnavailable', { ns: 'comms' }))
       } else if (cause instanceof ApiClientError && cause.code === 'RECIPIENT_DOMAIN_UNREACHABLE') {
         // Refused before anything was accepted: the address is corrected and sent again.
-        const refused = undeliverableRecipientErrors(current, cause.details,
+        const refused = undeliverableRecipientErrors(current, undeliverableDomains(cause),
           (domains) => t('compose.domainUnreachable', { domains }))
         setRecipientErrors(refused)
         // Named here too: on a phone the address is out of sight once Send is in reach.

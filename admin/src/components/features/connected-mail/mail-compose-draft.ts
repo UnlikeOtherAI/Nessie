@@ -3,7 +3,6 @@ import {
   ConnectedMailForwardedAttachmentSchema,
   ConnectedMailSourceSchema,
   mailReplyRecipients,
-  MailUndeliverableDomainSchema,
   type ConnectedMailForwardedAttachment,
   type ConnectedMailMessage,
   type ConnectedMailSource,
@@ -183,18 +182,12 @@ export const validateMailComposeRecipients = (draft: MailComposeDraft): Recipien
 
 /** The fields that hold an address at a domain the server refused, each with the sentence that names it. */
 export const undeliverableRecipientErrors = (
-  draft: MailComposeDraft, details: unknown, message: (domains: string) => string,
-): RecipientErrors => {
-  const parsed = MailUndeliverableDomainSchema.array()
-    .safeParse((details as { domains?: unknown } | null | undefined)?.domains)
-  if (!parsed.success) return {}
-  return Object.fromEntries(recipientFields.flatMap((field) => {
-    const addresses = recipients(draft[field]).map((address) => address.toLowerCase())
-    const refused = parsed.data.map(({ domain }) => domain)
-      .filter((domain) => addresses.some((address) => address.endsWith(`@${domain}`)))
-    return refused.length > 0 ? [[field, message(refused.join(', '))]] : []
-  }))
-}
+  draft: MailComposeDraft, domains: readonly string[], message: (domains: string) => string,
+): RecipientErrors => Object.fromEntries(recipientFields.flatMap((field) => {
+  const addresses = recipients(draft[field]).map((address) => address.toLowerCase())
+  const refused = domains.filter((domain) => addresses.some((address) => address.endsWith(`@${domain}`)))
+  return refused.length > 0 ? [[field, message(refused.join(', '))]] : []
+}))
 
 const isValidDate = (value: string): boolean => Number.isFinite(Date.parse(value))
 export const isFutureDate = (value: string): boolean => isValidDate(value) && Date.parse(value) > Date.now()

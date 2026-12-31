@@ -182,6 +182,7 @@
         "message_too_large": "e-mail je příliš velký",
         "blocked": "poštovní server ho zablokoval",
         "gave_up": "poštovní server příjemce nebyl dostupný",
+        "draft_changed": "jeho koncept byl před odesláním změněn nebo smazán",
         "sign_in": "schránka se nemohla přihlásit",
         "server_unreachable": "poštovní server neodpověděl",
         "access_ended": "už nemůžete odesílat z této schránky",

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import Fastify from 'fastify'
+import { UndeliverableRecipientError } from '@nessie/team-admin'
 import { registerGmailDraftRoutes } from '../src/routes/gmail-drafts.js'
 
 for (const kind of ['agent', 'agent_credential'] as const) {
@@ -22,6 +23,24 @@ for (const kind of ['agent', 'agent_credential'] as const) {
     } finally { await app.close() }
   })
 }
+
+test('a direct Gmail Send names the domain that cannot receive the email', async () => {
+  const domains = [{ domain: 'exmaple.org', problem: 'missing' as const }]
+  const app = Fastify()
+  registerGmailDraftRoutes(app, {
+    prisma: { gmailDraftAction: { findFirst: async () => { throw new UndeliverableRecipientError(domains) } } },
+    requireActorContext: () => ({ actor: { actorType: 'user', actorId: 'owner' },
+      tenant: { organizationId: 'org', teamId: 'team' }, actionContext: {} }),
+    requireUserActor: () => true,
+  } as never)
+  try {
+    const response = await app.inject({ method: 'POST',
+      url: '/api/v1/comms/gmail/drafts/33333333-3333-4333-8333-333333333333/send', payload: {} })
+    assert.equal(response.statusCode, 422, response.body)
+    const { error } = response.json()
+    assert.deepEqual([error.code, error.details], ['RECIPIENT_DOMAIN_UNREACHABLE', { domains }])
+  } finally { await app.close() }
+})
 
 test('the Mail account Gmail Send route also refuses agent-credential authority', async () => {
   const { registerConnectedMailRoutes } = await import('../src/routes/connected-mail.js')

@@ -182,6 +182,7 @@
         "message_too_large": "l’e-mail est trop volumineux",
         "blocked": "un serveur de messagerie l’a bloqué",
         "gave_up": "le serveur de messagerie du destinataire est injoignable",
+        "draft_changed": "le brouillon a été modifié ou supprimé avant l’envoi",
         "sign_in": "la boîte aux lettres n’a pas pu se connecter",
         "server_unreachable": "le serveur de messagerie n’a pas répondu",
         "access_ended": "vous ne pouvez plus envoyer depuis cette boîte aux lettres",

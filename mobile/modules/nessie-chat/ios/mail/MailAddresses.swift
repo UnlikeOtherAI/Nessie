@@ -59,9 +59,24 @@ enum MailRecipients {
     var count: Int { to.count + cc.count }
   }
 
-  /// Who a reply goes to. A person answering their own message writes to its recipients again.
+  /// The entries of an address header. A comma inside a quoted name does not separate two of them.
+  static func entries(_ header: String) -> [String] {
+    var entries = [""]
+    var quoted = false
+    var escaped = false
+    for letter in header {
+      if letter == "\"", !escaped { quoted.toggle() }
+      if letter == ",", !quoted { entries.append("") } else { entries[entries.count - 1].append(letter) }
+      escaped = letter == "\\" && !escaped
+    }
+    return entries.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+  }
+
+  /// Who a reply goes to: everyone `Reply-To` names, else the sender. A `Reply-To` that names only this mailbox asks
+  /// for nothing. A person answering their own message writes to its recipients again.
   static func reply(to message: MailMessageItem, own: String, all: Bool) -> Reply {
-    var seen: Set<String> = [own.lowercased()]
+    let own = own.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    var seen: Set<String> = [own]
     func unique(_ values: [String]) -> [String] {
       values.compactMap { raw in
         guard let email = MailAddressParser.parse(raw).email, MailAddressParser.isValidEmail(email),
@@ -69,9 +84,12 @@ enum MailRecipients {
         return email
       }
     }
-    let sender = unique([message.replyTo ?? message.fromRaw ?? ""])
-    if !all { return Reply(to: sender.isEmpty ? Array(unique(message.to).prefix(1)) : sender, cc: []) }
-    let to = sender + unique(message.to)
+    func namesOthers(_ values: [String]) -> Bool { values.contains { MailAddressParser.parse($0).email != own } }
+    let asked = entries(message.replyTo ?? "")
+    let answered = namesOthers(asked) ? asked : [message.fromRaw ?? ""]
+    let people = unique(answered)
+    if !all { return Reply(to: namesOthers(answered) ? people : Array(unique(message.to).prefix(1)), cc: []) }
+    let to = people + unique(message.to)
     return Reply(to: to, cc: unique(message.cc))
   }
 }

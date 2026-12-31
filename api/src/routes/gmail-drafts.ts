@@ -9,6 +9,7 @@ import {
   revokeSendAuthorization,
   sendDraftForUser,
   undoHeldSend,
+  UndeliverableRecipientError,
   updateDraftForUser,
   SEND_GRANT_DURATIONS,
 } from '@nessie/team-admin'
@@ -20,6 +21,7 @@ import { loadMailSendFiles } from '../services/mail-send-files.js'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { isOriginAllowed } from '../lib/server-origin-policy.js'
 import { emitAuditEvent } from '../services/audit.js'
+import { sendUndeliverableRecipient } from './connected-mail-route-context.js'
 import type { RouteDeps } from './types.js'
 
 /**
@@ -127,11 +129,15 @@ export const registerGmailDraftRoutes = (
   deps: RouteDeps,
 ): void => {
   const { prisma, requireActorContext, encryptionKeyRing } = deps
-  const draftDeps = { encryptionSecret: encryptionKeyRing }
+  const draftDeps = { encryptionSecret: encryptionKeyRing, recipientDomainDns: deps.recipientDomainDns }
 
   const fail = (reply: Parameters<typeof sendApiError>[0], error: unknown) => {
     if (error instanceof EmailAttachmentError) {
       sendApiError(reply, 400, error.code, 'Email attachments are unavailable or too large')
+      return reply
+    }
+    if (error instanceof UndeliverableRecipientError) {
+      sendUndeliverableRecipient(reply, error)
       return reply
     }
     if (error instanceof GmailDraftError) {

@@ -113,16 +113,27 @@ continues to occupy its account's slot until it settles.
 
 **A reply needs `replyToThreadRef` and `body`.** Nessie reads the email it
 answers and takes the rest from there (`api/src/mcp/mail-reply.ts`): the address
-in `Reply-To`, or the sender when there is none, the subject, and the whole
+in `Reply-To` (all of them when it names several), or the sender when there is
+none, the subject, and the whole
 `References` chain in its senders' own spelling, because other mail systems
 compare ids exactly. It answers the newest message somebody else wrote;
 `inReplyTo` names another one. `nessie_mail_thread_get` shows each message's
 `replyTo`. Refused, with nothing sent:
 
-- `REPLY_ADDRESS_DIFFERS`: `to` names the sender although the email asks for
-  replies elsewhere. The answer carries that address in `replyTo`.
+- `REPLY_ADDRESS_DIFFERS`: `to` names the sender and none of the addresses the
+  email asks for replies at. The answer carries those in `replyTo`.
 - `REPLY_THREAD_REQUIRED`: `inReplyTo` or `replyAll` without the conversation.
 - `RECIPIENT_DOMAIN_UNREACHABLE`: a recipient's domain cannot receive mail.
+
+**One `idempotencyKey` is one email.** A repeated call with the same content
+answers with what that email has come to: held, sent, undone or not known. It
+sends again only an email that did not leave. This holds for Gmail and Microsoft
+365 as well, where the provider keeps a draft in between. The same key with
+other content is refused.
+
+`nessie_mail_send_status` and `nessie_mail_send_undo` read Nessie's own record,
+so they also answer for an account that has to sign in again. Every other mail
+tool leaves such an account out. A new sign-in still needs a new approval.
 
 A refusal is sent twice in one MCP answer: as text, and as `structuredContent`
 with the same `code` and `error`. A client that reads only structured content

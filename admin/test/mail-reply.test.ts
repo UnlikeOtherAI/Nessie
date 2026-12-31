@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { ApiClientError } from '@nessie/client-core'
 import { type ConnectedMailMessage } from '@nessie/schemas'
 import {
   initialMailReplyDraft, mailComposeReplyHeaders, undeliverableRecipientErrors,
 } from '../src/components/features/connected-mail/mail-compose-draft.js'
 import { mailComposeOriginal } from '../src/components/features/connected-mail/connected-mail-page-helpers.js'
 import { mailReplyPath } from '../src/facades/mail/hooks.js'
+import { undeliverableDomains } from '../src/facades/mail/undeliverable-domains.js'
 
 const original: ConnectedMailMessage = {
   id: 'original', threadId: 'provider/thread', messageId: 'original@example.test', inReplyTo: 'parent@example.test',
@@ -52,10 +54,19 @@ test('a reply carries the answered message’s whole chain, and never another me
 test('a refused domain is named on the field that holds it', () => {
   const draft = { to: 'ada@example.test, bob@Exmaple.org', cc: '', bcc: 'eve@exmaple.org', subject: '', body: '' }
   const named = (domains: string) => `cannot receive: ${domains}`
-  assert.deepEqual(undeliverableRecipientErrors(draft, { domains: [{ domain: 'exmaple.org', problem: 'missing' }] }, named),
+  assert.deepEqual(undeliverableRecipientErrors(draft, ['exmaple.org'], named),
     { to: 'cannot receive: exmaple.org', bcc: 'cannot receive: exmaple.org' })
-  assert.deepEqual(undeliverableRecipientErrors(draft, undefined, named), {})
-  assert.deepEqual(undeliverableRecipientErrors(draft, { domains: [{ domain: 'maple.org', problem: 'missing' }] }, named), {})
+  assert.deepEqual(undeliverableRecipientErrors(draft, [], named), {})
+  assert.deepEqual(undeliverableRecipientErrors(draft, ['maple.org'], named), {})
+})
+
+test('only a refusal for its recipients’ domains names any', () => {
+  const details = { domains: [{ domain: 'exmaple.org', problem: 'missing' }] }
+  const refusal = (code: string, body: unknown) => new ApiClientError('no', code, 422, body)
+  assert.deepEqual(undeliverableDomains(refusal('RECIPIENT_DOMAIN_UNREACHABLE', details)), ['exmaple.org'])
+  assert.deepEqual(undeliverableDomains(refusal('RECIPIENT_DOMAIN_UNREACHABLE', { domains: 'all' })), [])
+  assert.deepEqual(undeliverableDomains(refusal('DRAFT_CHANGED', details)), [])
+  assert.deepEqual(undeliverableDomains(new Error('offline')), [])
 })
 
 test('direct and chat-style reply links keep an original separate from new and provider drafts', () => {

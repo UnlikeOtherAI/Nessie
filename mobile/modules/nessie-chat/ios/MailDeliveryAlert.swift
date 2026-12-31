@@ -38,6 +38,7 @@ enum MailDeliveryAlert {
     case "message_too_large": L("the email is too large")
     case "blocked": L("a mail server blocked it")
     case "gave_up": L("the recipient’s mail server couldn’t be reached")
+    case "draft_changed": L("its draft was changed or deleted before it left")
     case "sign_in": L("the mailbox couldn’t sign in")
     case "server_unreachable": L("the mail server didn’t respond")
     case "access_ended": L("you can no longer send from this mailbox")
