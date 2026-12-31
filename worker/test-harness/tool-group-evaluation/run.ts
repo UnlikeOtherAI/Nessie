@@ -50,7 +50,18 @@ const config: ModelProviderConfig | undefined = values.provider
   ? { provider: values.provider as ModelProviderConfig['provider'], modelName: values.model,
     serviceId: values.service ?? values.provider }
   : values.model ? profiles[values.model] : undefined
-const sourceRevision = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim()
+const resolveSourceRevision = (requireRevision: boolean): string => {
+  const fromEnv = process.env['NESSIE_SOURCE_REVISION']?.trim()
+  if (fromEnv) return fromEnv
+  try {
+    return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch (error) {
+    if (requireRevision) throw error
+    return 'unavailable'
+  }
+}
+
+const sourceRevision = resolveSourceRevision(values.run)
 const caseBankFingerprint = createHash('sha256').update(JSON.stringify(CASES)).digest('hex')
 if (!values.run) {
   console.log(JSON.stringify({ mode: 'PLAN_ONLY', sourceRevision, caseBankFingerprint, fixtureSetup, inventory,

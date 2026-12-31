@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fix Builderella worker-test-unit-tools snapshot failures and raise unit CPU reservations",
+  "changes": [
+    "Raised Builderella `worker-test-unit-runtime` and `worker-test-unit-tools` CPU reservations from 2 to 4 to match `node --test --test-concurrency=4` and stop hard-cgroup CPU throttling (`1999/2000m` `high_cpu` warnings).",
+    "Allowed `worker/test-harness/tool-group-evaluation/matrix.ts` and plan-only `run.ts` to fall back to `NESSIE_SOURCE_REVISION` or `unavailable` when `.git` is absent in Builderella source snapshots.",
+    "Updated `agent-conversations.fixture.ts` `agent.findFirst` mocks to include `bindings`, `name`, and `systemManaged` matching `findConversationAgent` so `worker-test-unit-tools` passes cleanly."
+  ]
+}
