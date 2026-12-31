@@ -8,6 +8,7 @@ import { connect } from 'node:net'
 import { withPermissionDatabase, pnpm } from '../../../scripts/agent-permissions/suite-database.mjs'
 import { createMockLlmServer } from '../../../packages/mock-llm/dist/index.js'
 import { SIGN_IN_CODE } from '../tablet-native/sign-in.mjs'
+import { startWidgetDesigner } from './widget-designer.mjs'
 
 const PORT = Number(process.env.TABLET_NATIVE_PORT || 6517)
 // Where the door listens on this machine, when another session's server already has 6517 here. The apps' own address
@@ -36,6 +37,8 @@ const model = await createMockLlmServer({
     })),
   },
 })
+
+const designer = await startWidgetDesigner(model.url.replace(/\/v1$/, ''))
 
 const readBody = async incoming => {
   const chunks = []
@@ -92,7 +95,9 @@ await withPermissionDatabase('installed_apps', async ({ url }) => {
   const database = url('installed_apps')
   Object.assign(process.env, {
     DATABASE_URL: database,
-    NESSIE_MODEL_BASE_URL: model.url + (model.url.endsWith('/v1') ? '' : '/v1'),
+    // A real model, for a check that made-up answers cannot give: LIVE_SERVER_MODEL_BASE_URL and _NAME.
+    NESSIE_MODEL_BASE_URL: process.env.LIVE_SERVER_MODEL_BASE_URL || designer.url + '/v1',
+    ...(process.env.LIVE_SERVER_MODEL_NAME ? { NESSIE_MODEL_NAME: process.env.LIVE_SERVER_MODEL_NAME } : {}),
     // Every device signs in from one address, again and again.
     NESSIE_RATE_LIMIT_LOGIN_IP_MAX: '2000',
     NESSIE_RATE_LIMIT_LOGIN_ACCOUNT_MAX: '2000',
@@ -127,6 +132,7 @@ await withPermissionDatabase('installed_apps', async ({ url }) => {
     door.closeAllConnections()
   } finally {
     await stopProcess(api)
+    await designer.close()
     await model.close()
   }
 })
