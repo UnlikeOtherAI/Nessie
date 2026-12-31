@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Faster T3 project discovery and per-Computer import scan diagnostics",
+  "changes": [
+    "Pre-filter T3 project lists internally inside DevT3Client using repositoryIdentity.canonicalKey (without exposing foreign repository keys) and run projectRead and peer import scans with bounded concurrency.",
+    "Surface scoped unavailableSources (environmentId, machineId, typed reason) and actionable notice details in dev_thread_read(imports: true) when a sibling Computer prevents complete import verification."
+  ]
+}

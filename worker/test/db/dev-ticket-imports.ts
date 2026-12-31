@@ -74,8 +74,28 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   const empty = await inspect()
   assert.equal(empty.status, 'none')
   assert.equal(empty.incomplete, false)
+  assert.equal('unavailableSources' in empty, false)
   assert.deepEqual(empty.candidates, [])
   assert.match(empty.notice, /No unsettled imported copies/)
+  // Unrelated T3 projects with a canonicalKey for another repo skip t3_project_read, while missing keys still check.
+  host.extraProjects.push(
+    { id: 'foreign-proj', title: 'Other', repositoryIdentity: { canonicalKey: 'github.com/other-org/unrelated' } },
+    { id: 'scratch-proj', title: 'Scratch' },
+  )
+  const callOffset = host.calls.length
+  try {
+    const filtered = await inspect()
+    assert.equal(filtered.status, 'none')
+    assert.equal(filtered.incomplete, false)
+    const readIds = host.calls.slice(callOffset)
+      .filter(call => call.tool === 't3_project_read').map(call => call.args.projectId)
+    assert.ok(readIds.includes('proj-b'))
+    assert.ok(readIds.includes('scratch-proj'))
+    assert.ok(!readIds.includes('foreign-proj'))
+    assert.ok(!JSON.stringify(filtered).includes('unrelated'))
+  } finally {
+    host.extraProjects.length = 0
+  }
   // A stale importRef on an empty scan must still stay unavailable rather than denying a known copy.
   const staleRef = await inspect('00000000-0000-8000-a000-000000000001')
   assert.equal(staleRef.status, 'unavailable')
@@ -96,6 +116,9 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
       assert.equal(pinnedStray.status, 'unavailable')
       assert.equal(pinnedStray.incomplete, true)
       assert.deepEqual(pinnedStray.candidates, [])
+      assert.deepEqual(pinnedStray.unavailableSources, [
+        { environmentId, machineId: sibling.machineId, reason: 'candidate_unverified' },
+      ])
       host.threads.delete(stray.threadId)
       const pinnedEmpty = await inspect()
       assert.equal(pinnedEmpty.status, 'none')
@@ -106,8 +129,22 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
         const pausedEmpty = await inspect()
         assert.equal(pausedEmpty.status, 'unavailable')
         assert.equal(pausedEmpty.incomplete, true)
+        assert.deepEqual(pausedEmpty.unavailableSources, [
+          { environmentId, machineId: sibling.machineId, reason: 'owner_paused' },
+        ])
+        assert.ok(pausedEmpty.notice.includes(environmentId) && pausedEmpty.notice.includes('owner_paused'))
       } finally {
         await db.executor.update({ where: { id: sibling.machineId! }, data: { ownerPausedAt: null } })
+      }
+      // An inaccessible sibling omits both IDs as null.
+      await db.executor.update({ where: { id: sibling.machineId! }, data: { removedAt: new Date() } })
+      try {
+        const deniedPeer = await inspect()
+        assert.equal(deniedPeer.status, 'unavailable')
+        assert.deepEqual(deniedPeer.unavailableSources, [{ environmentId: null, machineId: null, reason: 'access_unavailable' }])
+        assert.ok(!deniedPeer.notice.includes(environmentId))
+      } finally {
+        await db.executor.update({ where: { id: sibling.machineId! }, data: { removedAt: null } })
       }
       // Platform mismatch on an empty sibling also scans cleanly.
       await db.devTicketPlacement.update({ where: { taskId: original.taskId },
@@ -203,10 +240,18 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   }
   const first = add('a')
   await db.devEnvironment.update({ where: { id: environmentId }, data: { remoteEnvironmentId: null } })
-  assert.equal((await inspect()).status, 'unavailable')
+  const missingReg = await inspect()
+  assert.equal(missingReg.status, 'unavailable')
+  assert.deepEqual(missingReg.unavailableSources, [
+    { environmentId, machineId: sibling.machineId, reason: 'registration_incomplete' },
+  ])
   await db.devEnvironment.update({ where: { id: environmentId }, data: { remoteEnvironmentId: 't3-env-linux-b' } })
   first.items[1]!.text = 'pasted'
-  assert.equal((await inspect()).status, 'unavailable')
+  const unverified = await inspect()
+  assert.equal(unverified.status, 'unavailable')
+  assert.deepEqual(unverified.unavailableSources, [
+    { environmentId, machineId: sibling.machineId, reason: 'candidate_unverified' },
+  ])
   first.items[1]!.text = 'first reply'
   first.pending = 1
   const pending = await inspect()
@@ -239,6 +284,13 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   assert.equal(busy.withdrawnAt, null, 'an archived source can have a verified busy native import')
   assert.ok(busy.intent.importWatch && !JSON.stringify(busy.intent.importWatch).includes(first.threadId))
   host.setOffline(true)
+  const offlineInspect = await inspect()
+  assert.equal(offlineInspect.status, 'unavailable')
+  assert.equal(offlineInspect.incomplete, true)
+  assert.deepEqual(offlineInspect.unavailableSources, [
+    { environmentId, machineId: sibling.machineId, reason: 't3_unreachable' },
+  ])
+  assert.ok(offlineInspect.notice.includes(environmentId) && offlineInspect.notice.includes('t3_unreachable'))
   const offline = await refresh()
   assert.equal(offline.withdrawnAt, null, 'an outage cannot retire a known writer after a log refresh')
   assert.deepEqual(offline.intent.importWatch, busy.intent.importWatch)
@@ -302,7 +354,11 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     actorUserId: instance.scopeId!, actorTeamId: original.teamId, agentId: original.agentId,
     organizationId: original.organizationId, toolRegistryEntryId: tool.id })
   await grant(false)
-  assert.equal((await inspect()).status, 'unavailable')
+  const deniedGrant = await inspect()
+  assert.equal(deniedGrant.status, 'unavailable')
+  assert.deepEqual(deniedGrant.unavailableSources, [
+    { environmentId, machineId: sibling.machineId, reason: 'grant_unavailable' },
+  ])
   await assert.rejects(relink(), /Do not launch/)
   await grant(true)
   await assert.rejects(relink(), /Do not launch/)

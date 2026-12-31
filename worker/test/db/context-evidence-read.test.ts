@@ -123,6 +123,35 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
         sourceReceipts: [currentContextSourceReceipt(context)] })
       await assert.rejects(controller.execute({ action: 'evidence', evidenceId: child.evidenceRef,
         parentEvidenceId: wrong }, 'wrong-call'), /another|not returned/)
+      // Interrupted inline worker (or ordinary tool call) with no workerEvidence receipt:
+      // evidence_directory confirms no archive cleanly instead of throwing a raw ZodError for workerEvidence.
+      const interruptedArchive = retainRunToolEvidence(pipeline.deps, context, { executeTool: () => Promise.resolve({
+        output: 'Tool error: inline research worker interrupted before returning.', success: false,
+        inputSummary: 'interrupted-worker',
+      }) })
+      const interrupted = await interruptedArchive.executeTool('delegate', {}, 'interrupted-outer-tool')
+      assert(interrupted.evidenceRef)
+      const emptyDirRes = await controller.execute({ action: 'evidence_directory',
+        parentEvidenceId: interrupted.evidenceRef }, 'interrupted-directory')
+      assert.equal(emptyDirRes.success, true)
+      const emptyDir = JSON.parse(emptyDirRes.output)
+      assert.deepEqual(emptyDir.refs, [])
+      assert.equal(emptyDir.count, 0)
+      assert.equal(emptyDir.countScope, 'page')
+      assert.equal(emptyDir.nextCursor, null)
+      assert.equal(emptyDir.archiveAvailable, false)
+      assert.match(emptyDir.notice, /retained no inline worker evidence archive/i)
+      await assert.rejects(controller.execute({ action: 'evidence_directory',
+        parentEvidenceId: interrupted.evidenceRef, cursor: child.evidenceRef }, 'interrupted-cursor'),
+      /outside this admitted archive scope/)
+      await assert.rejects(controller.execute({ action: 'evidence', evidenceId: child.evidenceRef,
+        parentEvidenceId: interrupted.evidenceRef }, 'interrupted-evidence'),
+      /retained no inline worker evidence archive/)
+      const malformed = await retainContextEvidence({ investigations: [], prisma: pipeline.prisma, runId: seeded.runId,
+        payload: { toolCallId: 'malformed-outer', workerEvidence: 'bad' },
+        sourceReceipts: [currentContextSourceReceipt(context)] })
+      await assert.rejects(controller.execute({ action: 'evidence_directory',
+        parentEvidenceId: malformed }, 'malformed-worker-evidence'), /not returned/)
       await pipeline.prisma.run.update({ where: { id: seeded.runId }, data: { goalBudgetRootRunId: seeded.runId } })
       const next = await seedRun(pipeline.prisma, scope, 'Continue the exact admitted work.', 'owner',
         { threadId: seeded.threadId })

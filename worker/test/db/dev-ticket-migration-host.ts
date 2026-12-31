@@ -62,6 +62,7 @@ export type MockThread = {
 
 export function createMockHost(spec: {
   projectId: string; remoteUrl: string; providers: ProviderSpec[]; rejectOriginBranch?: () => boolean; groups?: boolean
+  extraProjects?: Array<{ id: string; title: string; repositoryIdentity?: { canonicalKey: string } | null }>
 }) {
   // Settings → Labs → Thread groups on this Computer. T3 hides the tool and the field while it is off.
   const labs = { groups: spec.groups ?? false }
@@ -69,6 +70,7 @@ export function createMockHost(spec: {
   const calls: Array<{ tool: string; args: Record<string, unknown> }> = []
   let seq = 0
   let offline = false
+  const extraProjects = [...(spec.extraProjects ?? [])]
   const client = new DevT3Client(async (tool, args) => {
     calls.push({ tool, args })
     if (offline) throw new Error('Host unreachable')
@@ -76,7 +78,9 @@ export function createMockHost(spec: {
     const err = (code: string, message = code) => ({ isError: true, content: [], structuredContent: { code, message } })
     const at = new Date().toISOString()
     if (tool === 't3_environment_read') return ok({ environmentId: 'env', label: 'Mock', serverVersion: '0.1.40' })
-    if (tool === 't3_project_list') return ok({ projects: [{ id: spec.projectId, title: 'App' }], nextCursor: null })
+    if (tool === 't3_project_list') return ok({
+      projects: [{ id: spec.projectId, title: 'App' }, ...extraProjects], nextCursor: null,
+    })
     if (tool === 't3_project_read') {
       if (args.projectId !== spec.projectId) return err('invalid_request', 'The project was not found.')
       return ok({ id: spec.projectId,
@@ -213,5 +217,5 @@ export function createMockHost(spec: {
     }
     throw new Error('Unexpected mock tool: ' + tool)
   }, async () => {}, async () => [{ name: 't3_thread_organize' }, ...(labs.groups ? [{ name: 't3_thread_group' }] : [])])
-  return { client, threads, calls, labs, setOffline: (value: boolean) => { offline = value } }
+  return { client, threads, calls, labs, extraProjects, setOffline: (value: boolean) => { offline = value } }
 }

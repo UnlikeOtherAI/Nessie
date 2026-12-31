@@ -6,7 +6,8 @@ import { devT3Readiness, DevT3Error, DevT3ProjectUnlisted, readDevT3Connection, 
 import { projectTicketStatus, readableProjectTickets } from './dev-project-tickets.js'
 import { DevT3ReadinessInputSchema, redactDetectedSecrets } from '@nessie/schemas'
 import { authorizeDevReadiness, devReadinessEnvironments, stampDevSetupDisclosure } from './dev-thread-authority.js'
-import { approvedT3Projects, ticketWorkspaces, type TicketWorkspace, type WorkspaceReader } from './dev-ticket-workspace.js'
+import { approvedT3Projects, routesExpectedRepositories, ticketWorkspaces, type TicketWorkspace,
+  type WorkspaceReader } from './dev-ticket-workspace.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 
 type Access = NonNullable<Awaited<ReturnType<typeof authorizeDevReadiness>>>
@@ -25,9 +26,12 @@ async function readCatalog(ctx: BuiltinToolRuntimeContext, env: Environment, pro
   if (!ctx.mcpSecrets) throw new DevT3Error('unreachable')
   const client = await connect(ctx.prisma, ctx.mcpSecrets.resolver, env.organizationId, env.instanceId, signal)
   signal.throwIfAborted()
-  const preview = routes.length ? await client.projectPreview() : { projects: [], projectsTruncated: false }
+  const preview = routes.length
+    ? await client.projectPreview(routesExpectedRepositories(routes))
+    : { projects: [], projectsTruncated: false }
   const projects = await approvedT3Projects(routes, client,
-    [...new Set([...preview.projects.map(item => item.id), ...(projectId ? [projectId] : [])])])
+    [...new Set([...preview.projects.filter(item => !item.repositoryMismatch).map(item => item.id),
+      ...(projectId ? [projectId] : [])])])
   signal.throwIfAborted()
   const capabilities = await client.capabilities()
   signal.throwIfAborted()

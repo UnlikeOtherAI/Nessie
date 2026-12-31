@@ -3,7 +3,7 @@ import { devT3Connection, devT3ChoiceId, DevT3Error } from '@nessie/mcp-manage'
 import { DevPlacementSchema } from '@nessie/schemas'
 import { ACCOUNT_UNKNOWN_MIN_PP, accountAdvantage, accountDecision, bestHostAllowance, effectiveAllowance,
   monitorProvider, requireAccount, ticketAccountCapacity, type AccountReadings } from './dev-ticket-accounts.js'
-import { matchingProjects, providersFor, verifyChoice, type Choice, type EquivalentAccount,
+import { matchingProjects, providersFor, routeExpectedRepository, verifyChoice, type Choice, type EquivalentAccount,
   type StartArgs, type TicketWorkspace } from './dev-ticket-workspace.js'
 import type { RunContext } from './execute/types.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
@@ -173,7 +173,9 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       let projects: TicketWorkspace[]
       let capabilities: Awaited<ReturnType<typeof client.client.capabilities>>
       try {
-        const ids = other.isolation === 'stock' ? (await client.client.projects()).map(project => project.id) : []
+        const ids = other.isolation === 'stock'
+          ? (await client.client.projects(routeExpectedRepository(other)))
+            .filter(project => !project.repositoryMismatch).map(project => project.id) : []
         projects = await matchingProjects(other, client.client, ids)
         capabilities = await client.client.capabilities()
       } catch (error) {

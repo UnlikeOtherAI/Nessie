@@ -7,7 +7,7 @@ import { fenceUntrusted } from '@deep/agent'
 import { listReturnedWorkerEvidence, readReturnedWorkerEvidence } from './returned-worker-evidence.js'
 import { listInheritedContextEvidence, readInheritedContextEvidence,
   readInheritedContextEvidenceEnvelope } from './inherited-context-evidence.js'
-import { listContextEvidencePage } from './context-evidence-directory.js'
+import { listInlineEvidencePage, resolveInlineEvidenceEnvelope } from './context-evidence-directory.js'
 import { goalRevisionReceipt, retainGoalRevisionArchives } from './context-goal-archive.js'
 import { loadRunContextPolicy } from './context-policy-read.js'
 import {
@@ -290,16 +290,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     const origin = await readInheritedContextEvidenceEnvelope({ prisma: deps.prisma, runId: context.run.id,
       contextKey, scope, evidenceId: parentEvidenceId, authorizeInvestigations,
       authorize: receipts => authorizeContextSources(deps, payload, context, receipts) })
-    const parent = z.object({ toolCallId: z.string(), workerKey: z.string().optional(),
-      workerEvidence: z.object({ runId: z.string(),
-      contextKey: z.string(), refs: z.array(z.string()).max(16), count: z.number().int().nonnegative() }) })
-      .parse(origin.evidence)
-    if (parent.workerEvidence.runId !== origin.runId
-      // A capability worker's key is the server-recorded one its outer call retained.
-      || parent.workerEvidence.contextKey !== `inline:${hashJsonValue(parent.workerKey ?? parent.toolCallId)}`) {
-      throw new ContextDurabilityError('Evidence was not returned by this inline worker')
-    }
-    return { runId: origin.runId, contextKey: parent.workerEvidence.contextKey }
+    return resolveInlineEvidenceEnvelope(origin)
   }
   const resolveEvidence = async (evidenceId: string,
     route: { assignmentId?: string; parentEvidenceId?: string },
@@ -307,8 +298,12 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     if (route.assignmentId && route.parentEvidenceId) throw new ContextDurabilityError('Evidence route is ambiguous')
     if (route.assignmentId) return readReturnedWorkerEvidence({ deps, payload, context, authorizeInvestigations,
       assignmentId: route.assignmentId, evidenceId, authorize })
-    if (route.parentEvidenceId) return readContextEvidence({ prisma: deps.prisma,
-      ...await inlineEvidenceScope(route.parentEvidenceId), evidenceId, authorize, authorizeInvestigations })
+    if (route.parentEvidenceId) {
+      const location = await inlineEvidenceScope(route.parentEvidenceId)
+      if (location.kind === 'no_archive') throw new ContextDurabilityError('This tool call retained no inline worker evidence archive')
+      return readContextEvidence({ prisma: deps.prisma, runId: location.runId, contextKey: location.contextKey,
+        evidenceId, authorize, authorizeInvestigations })
+    }
     return readInheritedContextEvidence({ prisma: deps.prisma, runId: context.run.id, contextKey, scope,
       evidenceId, authorize, authorizeInvestigations })
   }
@@ -420,8 +415,8 @@ export const createRunContextController = async (deps: ExecutionDependencies,
         prisma: deps.prisma, runId: context.run.id, contextKey, scope, cursor: page.cursor,
         limit: page.limit, authorize, authorizeInvestigations })) }
       const location = await inlineEvidenceScope(page.parentEvidenceId)
-      return { success: true, output: JSON.stringify(await listContextEvidencePage({ prisma: deps.prisma,
-        where: location, cursor: page.cursor, limit: page.limit, authorize, authorizeInvestigations })) }
+      return { success: true, output: JSON.stringify(await listInlineEvidencePage({ prisma: deps.prisma,
+        location, cursor: page.cursor, limit: page.limit, authorize, authorizeInvestigations })) }
     }
     if (args.action === 'evidence' && typeof args.evidenceId === 'string') {
       const { offset, limit, ...route } = EvidencePage.parse(args)
