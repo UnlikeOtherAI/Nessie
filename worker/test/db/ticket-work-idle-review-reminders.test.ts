@@ -23,6 +23,7 @@ import { runBlockedIdleReminderTests } from './ticket-work-blocked-idle-cases.js
 import {
   drainTicketJobs, finishRuns, move, newTask, seedTicketWork, ticketWorkToolContext, type TicketWorkSeed,
 } from './ticket-work-fixture.js'
+import { runImportPeerRecoveryReminderCases } from './ticket-work-import-peer-recovery-cases.js'
 
 const startWork = async (prisma: PrismaClient, s: TicketWorkSeed, seen: Set<string>) => {
   const task = await newTask(prisma, s)
@@ -182,6 +183,10 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   await prisma.$executeRaw`DELETE FROM dev_ticket_writers WHERE id = ${supersededId}::uuid`
   await prisma.devThreadLink.delete({ where: { id: supersededId } })
   await prisma.devEnvironment.delete({ where: { id: supEnv.id } })
+
+  await runImportPeerRecoveryReminderCases(prisma, s, {
+    workId: work.id, writerId, context, clearPending, pendingOf,
+  })
 
   // A later non-PR writer released with shutdown.missing=true keeps the ticket hourly
   // even when an earlier writer was cleanly archived, while a provably unstarted

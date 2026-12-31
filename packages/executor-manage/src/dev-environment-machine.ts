@@ -6,8 +6,9 @@ type Scope = { organizationId: string; teamId: string }
 
 /** T3 Connect's endpoint must be the one discovered in the pairing owner's signed heartbeat. */
 export async function verifiedDevEnvironmentMachine(db: Prisma.TransactionClient,
-  scope: Scope, instanceId: string, expectedId?: string, now = new Date()) {
-  const map = await verifiedDevEnvironmentMachines(db, scope, [{ instanceId, expectedId }], now)
+  scope: Scope, instanceId: string, expectedId?: string, now = new Date(),
+  options?: { requireLive?: boolean }) {
+  const map = await verifiedDevEnvironmentMachines(db, scope, [{ instanceId, expectedId }], now, options)
   return map.get(instanceId) ?? null
 }
 
@@ -17,6 +18,7 @@ export async function verifiedDevEnvironmentMachines(
   scope: Scope,
   items: ReadonlyArray<{ instanceId: string; expectedId?: string }>,
   now = new Date(),
+  options?: { requireLive?: boolean },
 ): Promise<Map<string, string | null>> {
   const result = new Map<string, string | null>()
   if (!items.length) return result
@@ -40,6 +42,7 @@ export async function verifiedDevEnvironmentMachines(
     for (const item of items) result.set(item.instanceId, null)
     return result
   }
+  const requireLive = options?.requireLive ?? true
   const cutoff = executorHeartbeatCutoff(now)
   const candidates = await db.executor.findMany({
     where: {
@@ -48,15 +51,19 @@ export async function verifiedDevEnvironmentMachines(
       removedAt: null,
       scopeKind: 'private',
       pairingOwnerUserId: { in: ownerIds },
-      t3ConnectHost: { not: null },
-      status: { in: ['online', 'draining'] },
-      lastSeenAt: { gte: cutoff },
-      t3ConnectObservedAt: { gte: cutoff },
+      ...(requireLive ? {
+        t3ConnectHost: { not: null },
+        status: { in: ['online', 'draining'] },
+        lastSeenAt: { gte: cutoff },
+        t3ConnectObservedAt: { gte: cutoff },
+      } : {}),
     },
     select: { id: true, pairingOwnerUserId: true, t3ConnectHost: true },
   })
   const byOwnerAndUrl = new Map<string, string[]>()
+  const byId = new Map<string, { id: string; pairingOwnerUserId: string | null; t3ConnectHost: string | null }>()
   for (const row of candidates) {
+    byId.set(row.id, row)
     if (!row.pairingOwnerUserId || !row.t3ConnectHost) continue
     const key = `${row.pairingOwnerUserId}|https://${row.t3ConnectHost}/mcp`
     const list = byOwnerAndUrl.get(key) ?? []
@@ -67,6 +74,13 @@ export async function verifiedDevEnvironmentMachines(
     const info = validInstances.get(item.instanceId)
     if (!info) { result.set(item.instanceId, null); continue }
     const matches = byOwnerAndUrl.get(`${info.ownerId}|${info.url}`) ?? []
+    if (!requireLive && item.expectedId) {
+      const exact = byId.get(item.expectedId)
+      if (exact && exact.pairingOwnerUserId === info.ownerId && exact.t3ConnectHost === null && matches.length === 0) {
+        result.set(item.instanceId, exact.id)
+        continue
+      }
+    }
     if (matches.length !== 1 || (item.expectedId && matches[0] !== item.expectedId)) {
       result.set(item.instanceId, null)
     } else {

@@ -1,3 +1,4 @@
+import { EXECUTOR_HEARTBEAT_FRESHNESS_MS } from '@nessie/db'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { CLOSED_DEPENDENCY_STATUSES } from '@nessie/schemas'
 
@@ -74,6 +75,64 @@ export const archivedUnsettledLinkSql = Prisma.sql`
     AND COALESCE(l.organize_state->>'settled', 'false') = 'false')
     OR d.intent ? 'archiveRetirement')`
 
+// A released PR writer whose last import scan hit a recoverable peer outage needs
+// one recheck once any blocking peer reconnects (epoch advances) or returns online
+// and unpaused. While the peer stays unchanged/offline, or once acknowledged for a
+// recovery check (or settled), 12h backoff holds.
+const recoveredImportPeerSql = Prisma.sql`
+  (d.pr_number IS NOT NULL
+    AND d.work_unit_id IS NULL
+    AND d.intent->>'importSuccessor' IS NULL
+    AND NOT (d.intent ? 'importSettlement'
+      AND d.intent#>>'{importSettlement,sha}' = d.feedback_state->>'mergeWake')
+    AND jsonb_typeof(d.intent->'importScanUnavailable') = 'object'
+    AND d.intent->'importScanUnavailable'->>'acknowledgedAt' IS NULL
+    AND jsonb_typeof(d.intent->'importScanUnavailable'->'peers') = 'array'
+    AND EXISTS (
+      SELECT 1
+      FROM jsonb_array_elements(d.intent->'importScanUnavailable'->'peers') peer
+      JOIN executors e ON e.id::text = peer->>'machineId'
+        AND e.organization_id = d.organization_id
+      JOIN dev_environments env ON env.id::text = peer->>'environmentId'
+        AND env.organization_id = d.organization_id
+        AND env.team_id = d.team_id
+        AND env.machine_id = e.id
+      WHERE jsonb_typeof(peer) = 'object'
+        AND e.removed_at IS NULL
+        AND e.status = 'online'
+        AND e.last_seen_at >= now() - (${EXECUTOR_HEARTBEAT_FRESHNESS_MS} * interval '1 millisecond')
+        AND e.t3_connect_host IS NOT NULL
+        AND e.t3_connect_observed_at >= now() - (${EXECUTOR_HEARTBEAT_FRESHNESS_MS} * interval '1 millisecond')
+        AND (e.dev_paused_at IS NULL OR e.dev_paused_until <= now())
+        AND e.owner_paused_at IS NULL
+        AND (
+          peer->>'status' IS DISTINCT FROM 'online'
+          OR peer->>'paused' = 'true'
+          OR (
+            COALESCE(peer->>'epoch', '') ~ '^[0-9]{1,18}$'
+            AND e.active_connection_epoch > (peer->>'epoch')::bigint
+          )
+        )
+    ))`
+
+/** Mark any recovered import-scan peer outage on this work as acknowledged for one
+ * recheck so a grant-rotated or unreachable-origin ticket never loops hourly. */
+export const acknowledgeRecoveredImportPeers = async (
+  tx: PrismaClient | Prisma.TransactionClient,
+  workId: string,
+  now: Date = new Date(),
+): Promise<boolean> => {
+  const acknowledgedAt = now.toISOString()
+  const count = await tx.$executeRaw`
+    UPDATE dev_ticket_writers d
+    SET intent = jsonb_set(d.intent, '{importScanUnavailable,acknowledgedAt}', to_jsonb(${acknowledgedAt}::text), true)
+    WHERE d.work_id = ${workId}::uuid
+      AND d.released_at IS NOT NULL
+      AND (${recoveredImportPeerSql})
+  `
+  return count > 0
+}
+
 // Released writers that still owe a settlement receipt, import check, transfer
 // check, archive retirement, or were reopened and are active again.
 const pendingSettlementCondition = Prisma.sql`
@@ -100,6 +159,7 @@ const pendingSettlementCondition = Prisma.sql`
     AND (d.intent#>>'{importSettlement,sha}' IS DISTINCT FROM d.feedback_state->>'mergeWake'
       OR d.intent#>>'{importSettlement,token}' IS DISTINCT FROM
         COALESCE(d.intent#>>'{importAttempt,token}', d.intent->>'importToken')))
+  OR (${recoveredImportPeerSql})
   OR ((d.intent ? 'archiveRetirement') AND NOT (${archiveRetirementOwnerCheckSql}))
   OR EXISTS (
     SELECT 1 FROM dev_thread_links l
@@ -229,7 +289,8 @@ export const isIdleSettledReviewWork = async (
  * automatic fallback checks:
  * - `'idle_review'`: in Review with all coding sessions settled/released (including
  *   after a confirmed settled merge while waiting on human UAT/closure, or when a
- *   superseded archive-retirement reversal has already been escalated to the owner),
+ *   superseded archive-retirement reversal has already been escalated to the owner,
+ *   unless a peer Computer that blocked a released import scan has since recovered),
  *   or awaiting a human answer with no active sessions, pending reviewers, or open-PR failing CI.
  * - `'blocked_idle'`: in In progress or Review, blocked on open formal prerequisites
  *   or awaiting a human answer, with no active native sessions or pending T3 reviewers,
