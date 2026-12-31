@@ -14,7 +14,7 @@ struct ChatTodoSummary: View {
     Group {
       if let room {
         NessieListRow(title, subtitle: detail, accessory: .chevron) {
-          navigate("/channels/" + room + "/threads/" + thread)
+          navigate("/channels/" + room + "/threads/" + thread + "?tab=messages")
         }
       } else {
         NessieListRow(title, subtitle: detail)

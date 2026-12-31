@@ -5,15 +5,26 @@ import {
 } from '@nessie/screen-bar'
 import { messageIn, pathnameOf, queryOf, type CoreLayout } from './address'
 
-/** Follow an item from a channel list without losing the list beneath it on tablets. */
-export const keepsChannelOrigin = (current: string, target: string): boolean => {
+/** Follow an item without replacing its list or the agent that led to it on tablets. */
+export const keepsDetailOrigin = (current: string, target: string): boolean => {
   const from = pathnameOf(current)
   const to = pathnameOf(target)
+  const page = nativeAdminPage(current)
+  if (page === 'agent' && nativeAdminPage(target) === 'agent') {
+    return from !== to && new URLSearchParams(queryOf(target)).get('tab') === 'sub-agents'
+  }
   if (NATIVE_INFO_RE.test(from)) {
     return NATIVE_BROWSER_TOOL_RE.test(to) || NATIVE_CONVERSATIONS_TOOL_RE.test(to)
       || (NATIVE_ROOM_RE.test(to) && new URLSearchParams(queryOf(target)).get('tab') === 'files')
   }
   if (!NATIVE_ROOM_RE.test(to)) return false
+  if (page === 'agentTodo') return true
+  if (NATIVE_ROOM_RE.test(from)) {
+    const tab = new URLSearchParams(queryOf(current)).get('tab')
+    // A linked thread may be the very conversation holding an in-place To-dos tab.
+    if (tab === 'to-dos' || (from === to && tab === 'messages')
+      || new URLSearchParams(queryOf(target)).get('tab') === 'messages') return true
+  }
   if (from === '/unread-messages' || from === '/threads' || from === '/channels/inbox/unread'
     || from === '/channels/inbox/threads' || from === '/alerts') return true
   // A native tab can be selected in place. A jump to a specific message

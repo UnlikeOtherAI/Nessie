@@ -16,7 +16,7 @@ import { AvailableAgentRow, CurrentAgentRow } from '../../../shared/channel-memb
 import { sectionHeadingClass } from '../../../shared/channel-members/styles'
 import { ChannelPersonalAssistantPresences } from '../panels/ChannelPersonalAssistantPresences'
 import { AgentDocumentsLink } from '../panels/AgentDocumentsLink'
-import { useTeamSectionAccess } from '../../../../hooks/useTeamSectionAccess'
+import { useTeamSectionAccess } from '../../../../providers/useTeamSectionAccess'
 import { DetailsRosterFrame } from './DetailsRosterFrame'
 import { isRoom } from './details-sections'
 import { FormError } from '../../../shared/FormActions'
@@ -137,7 +137,9 @@ export const DetailsAgents = ({
               channelId={channel.id}
               clonePending={cloneAgent.isPending}
               key={agent.id}
-              onBind={(agentId, channelId) => bindAgent.mutate({ agentId, channelId }, { onSuccess: () => setAdding(false) })}
+              onBind={(agentId, channelId) => bindAgent.mutate({ agentId, channelId }, {
+                onSuccess: () => setAdding(false),
+              })}
               onClone={canView ? (agentId) => cloneAgent.mutate(agentId) : undefined}
             />
           ))}

@@ -84,7 +84,7 @@ const imagesDrawn = (page) => page.waitForFunction(() => {
     const box = node.getBoundingClientRect()
     return box.bottom > 0 && box.top < window.innerHeight
   })
-  return visible.length > 0 && visible.every((node) => !node.getAttribute('aria-label')?.match(/\.(jpg|png)$/)
+  return visible.length > 0 && visible.every((node) => node.dataset.preview !== 'image'
     || node.querySelector('img')?.naturalWidth > 0)
 })
 
@@ -213,6 +213,7 @@ const scenarios = {
     const picker = page.getByRole('dialog', { name: 'Choose a Docs folder', exact: true })
     await picker.getByRole('button', { name: 'Expand My Documents', exact: true }).click()
     await picker.getByRole('button', { name: 'Conversation notes', exact: true }).click()
+    await picker.getByText('Anyone who can read this folder can open the copy.', { exact: true }).waitFor()
     await picker.getByRole('button', { name: 'Cancel', exact: true }).click()
     await save.click()
     await picker.getByRole('button', { name: 'Save here', exact: true }).click()

@@ -16,7 +16,7 @@ import {
 import { useThreadPosting } from './useThreadPosting'
 import { usePersonalAssistantCall, useVoiceCapability } from '../../../../facades/voice/hooks'
 import { useUsers } from '../../../../facades/users/hooks'
-import { useTeamSectionAccess } from '../../../../hooks/useTeamSectionAccess'
+import { useTeamSectionAccess } from '../../../../providers/useTeamSectionAccess'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useIsOrganizationAdmin, useNavigationStyle } from '../../../../facades/auth/hooks'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../channel-participants'
@@ -212,7 +212,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     toolId,
   })
   const titleFavorite = useChannelTitleFavorite({ activeChannel, conversationAgent, personalAssistantAgent })
-  const openRoute = (path: string) => { void navigate(path) }
+  const openRoute = (path: string) => { void navigate(path, { state: { interfaceChatOriginKey: location.key } }) }
   const callEligible =
     !isPersonalAssistantConversation && channelUsers.length >= 2
 

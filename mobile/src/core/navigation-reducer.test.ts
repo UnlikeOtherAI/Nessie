@@ -276,6 +276,11 @@ test('Back from an item returns to its channel list or details on phones and tab
       [thread + '?tab=files', hit], ['/channels/inbox/unread?section=direct', hit],
       [thread + '/info', thread + '?tab=files'], [thread + '/info', thread + '/tools/browser'],
       [room(1) + '/info', room(1) + '/tools/conversations'],
+      [thread + '?tab=to-dos', thread],
+      [thread, thread + '?tab=messages'], [thread + '?tab=messages', thread],
+      [thread + '?tab=to-dos', room(4) + '/threads/' + id(5) + '?tab=messages'],
+      ['/admin/agents/' + id(4) + '/todos/' + id(5) + '?tab=todos', thread],
+      ['/admin/agents/' + id(4) + '?tab=sub-agents', '/admin/agents/' + id(5) + '?tab=sub-agents'],
     ] as const) {
       const open = after(start(layout), push(from), push(to))
       assert.equal(topOf(open)?.address, to)

@@ -1,4 +1,4 @@
-import { useTeamSectionAccess } from '../../../../hooks/useTeamSectionAccess'
+import { useTeamSectionAccess } from '../../../../providers/useTeamSectionAccess'
 import './finder.css'
 import { FinderBulkSelection } from './FinderBulkSelection'
 import { useFinderDesigns } from './useFinderDesigns'

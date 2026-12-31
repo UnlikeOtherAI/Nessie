@@ -7,7 +7,7 @@ import type { AgentRecord, CallRecord, ChannelRecord, UserRecord } from '../../.
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../shared/ScreenHeader'
-import { useTeamSectionAccess } from '../../../hooks/useTeamSectionAccess'
+import { useTeamSectionAccess } from '../../../providers/useTeamSectionAccess'
 import { agentPageHeaderActions } from './agent-page-doorway'
 import {
   channelCallHeaderAction,

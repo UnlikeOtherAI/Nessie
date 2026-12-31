@@ -109,7 +109,9 @@ const DetailPage = ({ agent, onBack, template, todo }: DetailPageProps) => {
     templateId?: string; visibility: 'private' | 'team' }) => {
     const sourceTemplate = editorMode === 'create-from-template' ? template : undefined
     const created = await createTodo.mutateAsync(todoFromTemplate(agent.id, sourceTemplate, value))
-    if (todo || template) void navigate(`/admin/agents/${agent.id}/todos/${created.id}${location.search}`, { replace: true })
+    if (todo || template) void navigate(`/admin/agents/${agent.id}/todos/${created.id}?tab=todos`, {
+      replace: true, state: location.state,
+    })
   }
 
   const run = (record: AgentTodoRecord) => {

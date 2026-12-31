@@ -90,7 +90,7 @@ try {
         assert.ok(bounds && bounds.height >= 44 && bounds.width >= 44)
       }
       // A tile is a button: the keyboard opens the file in the shared viewer, and Escape returns to the grid.
-      const notes = page.getByRole('button', { name: 'View delivery-notes.txt', exact: true })
+      const notes = page.getByRole('button', { name: /^View delivery-notes\.txt,/ })
       await notes.focus()
       await notes.press('Enter')
       await page.getByTestId('attachment-viewer').getByText('Delivered 31 tickets this week.').waitFor()

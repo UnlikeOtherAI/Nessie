@@ -110,7 +110,11 @@ private fun ConversationTodos(session: PageSession, agent: JSONObject, actions: 
                 val linked = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) { session.get(path) }
                 val channel = linked.value?.obj("channel")?.id.orEmpty()
                 if (!linked.rosterReady || linked.value?.id != thread || channel.isEmpty()) null
-                else "/channels/${segment(channel)}/threads/${segment(thread)}"
+                else {
+                    val address = "/channels/${segment(channel)}/threads/${segment(thread)}"
+                    // The tab changes in place. Give even this thread a separate visit for Back.
+                    if (session.route.address == "$address?tab=messages") address else "$address?tab=messages"
+                }
             }
         }
         NessieListRow(item.title, subtitle = item.detail,

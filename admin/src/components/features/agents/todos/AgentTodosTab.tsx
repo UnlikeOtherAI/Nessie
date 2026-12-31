@@ -1,4 +1,4 @@
-import { useTeamSectionAccess } from '../../../../hooks/useTeamSectionAccess'
+import { useTeamSectionAccess } from '../../../../providers/useTeamSectionAccess'
 import { TodoThreadLink } from './TodoThreadLink'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
 import { Suspense, startTransition, useState } from 'react'
@@ -101,7 +101,9 @@ export const AgentTodosTab = ({ agent, privateHome = false }: {
     const target = item.kind === 'todo'
       ? `/admin/agents/${agent.id}/todos/${item.todo.id}`
       : `/admin/agents/${agent.id}/todo-templates/${item.template.id}`
-    void navigate(`${target}${location.search}`, { state: { returnTo: `${location.pathname}${location.search}` } })
+    void navigate(`${target}?tab=todos`, {
+      state: { interfaceChatOriginKey: location.key, returnTo: `${location.pathname}${location.search}` },
+    })
   }
 
   const saveTodo = async (input: { title: string; steps: AgentTodoTemplateStepInput[];

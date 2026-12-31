@@ -1,6 +1,6 @@
 import { ChannelActionButton } from '../../../shared/interface/ChannelActionButton'
 import { useState } from 'react'
-import { useTeamSectionAccess } from '../../../../hooks/useTeamSectionAccess'
+import { useTeamSectionAccess } from '../../../../providers/useTeamSectionAccess'
 import { DetailsAgents } from '../details/DetailsAgents'
 import { DetailsRosterFrame } from '../details/DetailsRosterFrame'
 

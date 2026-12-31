@@ -14,7 +14,7 @@ import {
  *
  * A tab is never a history entry (docs/navigation/page-types-and-motion.md §1),
  * so every choice replaces. Four of the sections are `?section=` and go through
- * the one hook, `useTabParam`; People is its own kept route,
+ * the one hook, `useTabParam`. Members is its own route,
  * `/channels/:id/info/members`, so choosing it — or leaving it — is a
  * replacing navigation between two addresses the surface registry treats as
  * one screen. A section this conversation does not offer reads as General.

@@ -187,7 +187,7 @@ export const createAppRouter = (basename = '/') => {
           // A conversation's Details are routes, not a transient popup: phone
           // Back, notification deep links and every layout resolve the same
           // hierarchy. `/info` is Details (its sections are `?section=`),
-          // `/info/members` its People section, `/add` a screen over People.
+          // `/info/members` the Members list, `/add` a screen over Members.
           { path: ':channelId/threads/:threadId/info', element: null },
           { path: ':channelId/threads/:threadId/info/members', element: null },
           { path: ':channelId/threads/:threadId/info/members/add', element: null },

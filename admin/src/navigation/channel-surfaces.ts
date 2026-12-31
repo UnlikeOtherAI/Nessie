@@ -169,8 +169,8 @@ export const createChannelSurfaces = (CHANNELS_ROOT: string): Surface[] => [
     type: 'nested',
   },
   {
-    // The conversation. Its Messages / Files / Automations / Agents strip is
-    // component state, not routes, so there is nothing to classify beneath it.
+    // Messages, Files, Automations and Agents share a conversation URL.
+    // The tab query preserves the choice through a handoff or Back.
     // It fills the viewport: a fixed header and bottom-anchored composer with a
     // scrolling feed between them, so on `single` its page shell must be a
     // non-scrolling flex column rather than the block scroller (see
@@ -184,7 +184,7 @@ export const createChannelSurfaces = (CHANNELS_ROOT: string): Surface[] => [
       state: ['tab', 'research', 'message'],
     },
     parentOf: toChannels,
-    pattern: /^\/channels\/(?!(?:inbox|threads)(?:\/|$))([^/]+)(?:\/(?!(?:files|search)$|threads\/[^/]+\/tools\/[^/]+$).*)?$/,
+    pattern: /^\/channels\/(?!(?:inbox|threads)(?:\/|$))([^/]+)(?:\/(?!files$|search$|threads\/[^/]+\/tools\/).*)?$/,
     root: CHANNELS_ROOT,
     section: 'channels',
     type: 'detail',

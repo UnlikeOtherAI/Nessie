@@ -1,4 +1,4 @@
-import { useTeamSectionAccess } from '../../../hooks/useTeamSectionAccess'
+import { useTeamSectionAccess } from '../../../providers/useTeamSectionAccess'
 import { useTranslation } from 'react-i18next'
 import { usePageInfo } from '../../../facades/knowledge/finder-hooks'
 import { projectSettingsPath } from '../../../navigation/project-sections'

@@ -143,7 +143,10 @@ struct ConversationChrome<Content: View>: View {
         agent: context.agent)
     case "to-dos":
       if let agent = context.agent {
-        AgentTodosPanel(api: api, agent: agent, privateHome: context.isPrivateHome, navigate: navigate)
+        AgentTodosPanel(api: api, agent: agent, privateHome: context.isPrivateHome) { target in
+          // The tab changes in place. Give even this thread a separate visit for Back.
+          navigate(target == path ? String(target.prefix { $0 != "?" }) : target)
+        }
       }
     case "triggers":
       if dashboard, let agent = context.agent {

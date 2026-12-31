@@ -64,7 +64,8 @@ export const useKnowledgeDocumentRoute = (
     if (!replace && backToAncestor && current.returnToPrevious(pathname + search)) return
     void current.navigate({ pathname, search }, {
       replace: replace || Boolean(backToAncestor),
-      state: replace ? current.location.state : undefined,
+      state: replace && current.location.state?.interfaceChatOriginKey
+        ? { interfaceChatOriginKey: current.location.state.interfaceChatOriginKey } : undefined,
     })
   }, [])
 

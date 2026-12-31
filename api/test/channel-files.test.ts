@@ -67,6 +67,7 @@ const withFiles = async (run: (harness: Harness) => Promise<void>) => {
 const sendFiles = async (
   { fileService, prisma, seed }: Harness,
   input: {
+    agentId?: string
     basisUserId?: string
     deleted?: boolean
     filenames: string[]
@@ -84,7 +85,8 @@ const sendFiles = async (
       role: input.role ?? 'user',
       rootMessageId: input.rootMessageId,
       threadId: input.threadId ?? seed.threadId,
-      userId: seed.senderId,
+      agentId: input.agentId,
+      userId: input.agentId ? null : seed.senderId,
       ...(input.basisUserId ? {
         basisScopes: {
           create: { organizationId: seed.organizationId, scopeId: input.basisUserId, scopeType: 'user' },
@@ -118,7 +120,10 @@ runDatabaseTest('a conversation lists every thread\'s files newest first, a page
     const second = await prisma.thread.create({ data: { channelId: seed.channelId, title: 'Second' } })
     await sendFiles(harness, { filenames: ['one.txt'], minute: 1 })
     const root = await sendFiles(harness, { filenames: ['two.txt'], minute: 2, threadId: second.id })
-    await sendFiles(harness, { filenames: ['three.txt'], minute: 3, role: 'assistant' })
+    const agent = await prisma.agent.create({ data: {
+      name: 'Scout', organizationId: seed.organizationId, projectId: seed.projectId, teamId: seed.teamId,
+    } })
+    await sendFiles(harness, { agentId: agent.id, filenames: ['three.txt'], minute: 3, role: 'assistant' })
     await sendFiles(harness, { filenames: ['four.txt'], minute: 4, threadId: second.id, rootMessageId: root })
     await sendFiles(harness, { filenames: ['five.txt'], minute: 5 })
     // None of these is a file of the conversation: a deleted message's, a
@@ -148,8 +153,9 @@ runDatabaseTest('a conversation lists every thread\'s files newest first, a page
     assert.deepEqual(whole.data.map((file) => file.threadId),
       [seed.threadId, second.id, seed.threadId, second.id, seed.threadId])
     assert.deepEqual(whole.data[1]?.source, {
-      threadTitle: 'Second', rootMessageId: root, sentAt: '2026-01-01T09:04:00.000Z', authorName: null,
+      threadTitle: 'Second', rootMessageId: root, sentAt: '2026-01-01T09:04:00.000Z', authorName: 'Sender',
     })
+    assert.equal(whole.data[2]?.source?.authorName, 'Scout')
     assert.equal(whole.data[3]?.source?.rootMessageId, null)
     assert.equal(whole.meta.hasMore, false)
   })

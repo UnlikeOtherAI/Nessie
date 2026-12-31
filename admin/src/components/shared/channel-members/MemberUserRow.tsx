@@ -67,7 +67,11 @@ export const CurrentUserRow = ({
       <Pill radius="chip" size="sm">{user.guest ? t('members.guest') : t('members.user')}</Pill>
     ) : null}
     {canRemove && user.id !== currentUserId && (channelRoster ? (
-      <RemoveChannelMember name={userDisplayLabel(user.displayName)} onRemove={() => onRemove(user.id)} pending={removePending} />
+      <RemoveChannelMember
+        name={userDisplayLabel(user.displayName)}
+        onRemove={() => onRemove(user.id)}
+        pending={removePending}
+      />
     ) : (
       <ChannelActionButton nativeLabel={removeLabel} nativeIcon="remove"
         className={`${actionBtnClass} text-[color:var(--tx3)] hover:bg-[color:var(--danger-soft)] hover:text-[color:var(--danger-text)]`}

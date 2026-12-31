@@ -2,7 +2,7 @@ import type { OpenIntent } from '../contract'
 import { type CoreLayout, besideIn, layoutFor, pathnameOf } from './address'
 import { listColumnOf } from './list-columns'
 import { resolveAddress, type NavEntry, type Resolved } from './presenter'
-import { keepsChannelOrigin, replacesEntry } from './replace'
+import { keepsDetailOrigin, replacesEntry } from './replace'
 import {
   CHANNELS_ROOT, matchSurface, normalizeNavigationPathname, surfaceRootPath, surfaceScreen, surfaceSeedChain,
 } from './surfaces'
@@ -228,7 +228,7 @@ const push = (state: NavState, target: Resolved): NavState => {
   const stack = stackOf(state)
   const top = stack.at(-1)
   if (!top || top.address === target.address) return state
-  const keepOrigin = keepsChannelOrigin(top.address, target.address)
+  const keepOrigin = keepsDetailOrigin(top.address, target.address)
   // Opening an item from a list must retain the list even when the item was open before it.
   if (!keepOrigin && stack.at(-2)?.address === target.address) {
     return withStack(state, state.selected, stack.slice(0, -1))

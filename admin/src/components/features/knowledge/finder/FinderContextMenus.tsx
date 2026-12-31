@@ -1,4 +1,4 @@
-import { useTeamSectionAccess } from '../../../../hooks/useTeamSectionAccess'
+import { useTeamSectionAccess } from '../../../../providers/useTeamSectionAccess'
 import { useFinderPageActions } from './useFinderPageActions'
 import { copyDocumentLink } from '../../../../lib/document-link'
 import { useOpenRoute } from '../../../../navigation/useOpenRoute'
@@ -312,7 +312,8 @@ export const useFinderMenus = ({
       ...documentTriggerFor(first),
     }
   }, [
-    archiveSpace, canOpenAgent, canOpenProject, documentTriggerFor, failed, knowledge, leaveShare, navigate, onConvertToSpreadsheet,
+    archiveSpace, canOpenAgent, canOpenProject, documentTriggerFor, failed, knowledge, leaveShare, navigate,
+    onConvertToSpreadsheet,
     onCreateRootFolder, onCreateWebsite, onCreateWireframe, onCreateSpreadsheet, onImportSpreadsheet, onNewFolderIn,
     onOpenArchive,
     onCreateTable, onOpenRoot, onRefresh, onUploadFiles,

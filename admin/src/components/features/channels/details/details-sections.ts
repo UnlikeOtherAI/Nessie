@@ -6,10 +6,10 @@
  * of the sections are `?section=` on the first of them:
  *
  *   `/channels/:id/info`                 General (or `?section=` below)
- *   `/channels/:id/info/members`         People
- *   `/channels/:id/info/members/add`     adding people, a screen over People
+ *   `/channels/:id/info/members`         Members
+ *   `/channels/:id/info/members/add`     adding people, a screen over Members
  *
- * so each section has exactly one address — People is never also
+ * so each section has a canonical address — Members is never
  * `?section=people` — and switching sections replaces the entry: the surface
  * registry folds `/info` and `/info/members` into one screen at one depth.
  * Pure, so the rule is pinned without rendering React.
@@ -26,7 +26,7 @@ export type DetailsSectionId =
   | 'automations'
   | 'webhooks'
 
-/** What `?section=` may name on `/info`: every section but People, which is a route. */
+/** Members has a route. The old agents section still opens that roster with agents first. */
 export const DETAILS_PARAM_SECTIONS = [
   'general',
   'agents',
@@ -40,7 +40,7 @@ type DetailsChannel = Pick<ChannelRecord, 'systemChannelType' | 'type'> & Partia
 
 /**
  * People and agents share Members in every room. A direct
- * message — one-to-one, a group, or an agent's own home — has General, People
+ * message — one-to-one, a group, or an agent's own home — has General, Members
  * and Notifications. Agent placement is available only in rooms, a decision policy is
  * accepted only on a standard channel (docs/standards/channel-decision-policy.md),
  * and automations and incoming webhooks belong to rooms. Whole sections a conversation can
@@ -65,7 +65,7 @@ export const canLeaveChannel = (
   channel: DetailsChannel & Pick<ChannelRecord, 'dashboardId' | 'viewerIsMember'>,
 ): boolean => isRoom(channel) && !channel.dashboardId && channel.viewerIsMember === true
 
-/** The section an address shows: People on its route, else `?section=`, else General. */
+/** The section an address shows: Members on its route, else `?section=`, else General. */
 export const detailsSectionFromLocation = (pathname: string, search: string): DetailsSectionId => {
   if (/\/info\/members(?:\/add)?\/?$/.test(pathname)) return 'people'
   const named = new URLSearchParams(search).get('section')
