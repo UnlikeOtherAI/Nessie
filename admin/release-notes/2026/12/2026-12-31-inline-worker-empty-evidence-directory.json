@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Handle interrupted or empty inline worker archives in context_view",
+  "changes": [
+    "Return a structured empty archive page (archiveAvailable: false) from context_view(action: 'evidence_directory', parentEvidenceId) when an interrupted inline worker or ordinary tool call retained no workerEvidence receipt, instead of throwing a raw Zod validation error requiring workerEvidence."
+  ]
+}
