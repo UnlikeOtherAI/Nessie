@@ -446,6 +446,12 @@ runDatabaseTest('concurrent markRecallApplied calls resolve once without false w
       query: 'zebra',
       limit: 10,
     }
+    const applyViaPrisma = (thoughtId: string) => prisma.$transaction(async (tx) => {
+      const db = recallLedgerDbOf(tx)
+      const scope = { organizationId: s.organizationId, runId, thoughtId }
+      await lockRecallApply(scope, db)
+      return markRecallApplied(scope, db)
+    })
     const searchConfig = { modelClient: {} as never, pool, lexicalOnly: true }
     const [firstBatch, secondBatch, firstSearch, secondSearch] = await Promise.all([
       applyBatch([a, b]),
@@ -454,8 +460,8 @@ runDatabaseTest('concurrent markRecallApplied calls resolve once without false w
       searchAndLogThoughtsInScopes(scopes, searchConfig),
       markRecallsReferenced(loggedFirst.map((row) => row.id), runId, pool),
       markRecallsReferenced(loggedSecond.map((row) => row.id), runId, pool),
-      markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: a }, recallLedgerDbOf(prisma)),
-      markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: b }, recallLedgerDbOf(prisma)),
+      applyViaPrisma(a),
+      applyViaPrisma(b),
     ])
     assert.equal(firstBatch.length, 2)
     assert.equal(secondBatch.length, 2)
@@ -463,6 +469,17 @@ runDatabaseTest('concurrent markRecallApplied calls resolve once without false w
     assert.deepEqual(secondSearch.map((row) => row.id).sort(), [a, b].sort())
     assert.equal((await counters(pool, a)).applied_count, 1)
     assert.equal((await counters(pool, b)).applied_count, 1)
+
+    // Autocommit Prisma callers racing without a transaction recover cleanly via P2010/fresh read.
+    const prismaRaced = await insertThought(pool, s, 'Autocommit Prisma apply race.')
+    await recall(pool, s, runId, [prismaRaced])
+    await recall(pool, s, runId, [prismaRaced])
+    const prismaResults = await Promise.all(Array.from({ length: 4 }, () =>
+      markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: prismaRaced }, recallLedgerDbOf(prisma))))
+    assert.ok(prismaResults.every((row) => row !== null))
+    assert.equal(prismaResults.filter((row) => row?.fresh).length, 1)
+    assert.equal(new Set(prismaResults.map((row) => row?.recallId)).size, 1)
+    assert.equal((await counters(pool, prismaRaced)).applied_count, 1)
     assert.equal(await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: withdrawn }, pool), null)
   })
 })

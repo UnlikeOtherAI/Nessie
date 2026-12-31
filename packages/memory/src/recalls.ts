@@ -279,8 +279,10 @@ const readAppliedRecall = async (
 /**
  * Serialises concurrent apply writes for one `(organization, run, thought)`
  * inside an active transaction, preventing READ COMMITTED false misses and
- * unique-index collisions across parallel `memory_search`/`memory_read` calls.
- * Callers locking multiple thoughts must sort by `thoughtId` first.
+ * unique-index collisions across parallel tool calls (`memory_search`,
+ * `memory_read`, `recordKeptMemories`). Every caller that can overlap a
+ * transactional apply must take this lock; multi-thought batches sort by
+ * `thoughtId` first.
  */
 export const lockRecallApply = async (
   input: Pick<MarkRecallAppliedInput, 'organizationId' | 'runId' | 'thoughtId'>,
@@ -360,8 +362,8 @@ export const markRecallApplied = async (
     try {
       return await readAppliedRecall(input, db)
     } catch {
-      // Explicit transactions without `lockRecallApply` abort on 23505 (25P02);
-      // surface the original conflict instead of masking it.
+      // An unlocked caller racing a transactional apply can trigger 23505 inside
+      // that transaction, aborting it (25P02); rethrow the original conflict.
       throw error
     }
   }
