@@ -38,10 +38,14 @@ export function untriedPeers<P extends { other: Pick<TicketWorkspace, 'environme
   return places.filter(place => !tried.has(key(place)))
 }
 
+export const peerCapacityMeasured = (
+  machine: Pick<Machine, 'load' | 'activeT3Sessions' | 't3SessionsServiceOnly'>,
+) => pressure(machine) === 0 && (machine.t3SessionsServiceOnly || machine.activeT3Sessions !== null)
+
 export function betterPlaces<P extends { machine: Machine; active: number; other: Pick<TicketWorkspace, 'environmentId'> }>(
   run: Pick<RunContext, 'triedTicketPlaces'> | undefined, taskId: string, places: P[], chosen: P) {
   return untriedPeers(run, taskId, places, chosen)
-    .filter(place => placementOrder(place, chosen) < 0)
+    .filter(place => peerCapacityMeasured(place.machine) && placementOrder(place, chosen) < 0)
     .sort(placementOrder)
 }
 
@@ -142,9 +146,10 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       route.quotaSources, readings, now, chosenSingle)
     const chosenSaturated = pressure(chosen.machine) >= 2
     const rankedPeers = (choice.pinAccount || recovering ? [] : peers)
+      .filter(peer => peerCapacityMeasured(peer.machine))
       .map(peer => {
         const peerAllowance = bestHostAllowance(checked.driver, peer.usage, peer.other.quotaSources, readings, now)
-        const betterAccount = pressure(peer.machine) < 2 && accountAdvantage(chosenAllowance, peerAllowance)
+        const betterAccount = accountAdvantage(chosenAllowance, peerAllowance)
         const betterLoad = placementOrder(peer, chosen) < 0
         return { peer, betterAccount, betterLoad, peerRemaining: peerAllowance?.remainingPercent ?? -1 }
       })
@@ -177,7 +182,6 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
       }
       const peerHostDriverCount = capabilities.providers.filter(p => p?.driverKind === checked.driver).length
       const peerSingle = peerHostDriverCount === 1
-      const peerSaturated = pressure(peer.machine) >= 2
       for (const project of projects) {
         for (const instance of providersFor(project, capabilities)) {
           if (limited(project, checked.driver, instance, peer.usage, peerSingle, now)) continue
@@ -191,10 +195,10 @@ export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: St
           if (available?.driver !== checked.driver) continue
           const exactPeer = effectiveAllowance(checked.driver, instance, peer.usage, project.quotaSources,
             readings, now, peerSingle)
-          const exactBetterAccount = !peerSaturated && accountAdvantage(chosenAllowance, exactPeer)
+          const exactBetterAccount = accountAdvantage(chosenAllowance, exactPeer)
           if (!exactBetterAccount) {
             if (!betterLoad) continue
-            const protectAllowance = !(chosenSaturated && !peerSaturated)
+            const protectAllowance = !chosenSaturated
             const worseThanChosen = accountAdvantage(exactPeer, chosenAllowance)
             const tooLowForUnknown = !chosenAllowance && exactPeer !== undefined
               && exactPeer.remainingPercent < ACCOUNT_UNKNOWN_MIN_PP

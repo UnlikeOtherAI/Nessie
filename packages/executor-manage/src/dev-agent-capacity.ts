@@ -162,6 +162,7 @@ export const readDevAgentCapacity = async (db: Prisma.TransactionClient, encrypt
       ? apps.data.some(item => item.server === 't3-code' && item.available) ? 'available' as const : 'unavailable' as const
       : 'unknown' as const
     rows.push({ activeT3Sessions: host.activeT3Sessions, memoryFreeBytes: host.memoryFreeBytes,
+      t3SessionsServiceOnly: machine.t3SessionsServiceOnly,
       toolchain: host.toolchain,
       localT3, standaloneT3: standaloneT3Admission(machine, hardware, running, ownsWork, now),
       id: machine.id, label: machine.label,
