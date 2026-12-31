@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Right-size Builderella reservations for api-test-work-boards and mobile-android-emulator-app",
+  "changes": [
+    "Raised Builderella api-test-work-boards memory reservation from 4GiB to 7GiB after observed 5.87 GiB peak memory triggered underreserved_memory warnings.",
+    "Raised Builderella mobile-android-emulator-app CPU reservation from 2 to 4 after sustained 1.96/2.0 CPU saturation warnings during arm64 Android emulator builds."
+  ]
+}

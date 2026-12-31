@@ -335,7 +335,7 @@ description = "Builds the whole Android app for an arm64 emulator, against the j
 artifacts = ["mobile/android/app/build/outputs/apk/emulator/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
-cpu = 2
+cpu = 4
 memory = "13GiB"
 timeout = "240m"
 # Nothing under mobile/android: the build makes that folder itself and refuses one that is already there.
@@ -2283,7 +2283,7 @@ run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs knowled
 description = "Run @nessie/api projects, boards, tasks & workflows test component"
 hosts = ["any"]
 cpu = 2
-memory = "4GiB"
+memory = "7GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
