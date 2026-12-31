@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Expose approvalStatus and agentCanDecide in dev_thread_coordinate status and preserve questionDigest on classifier retry failure",
+  "changes": [
+    "Surface approvalStatus, privateCardDelivered (including closed or expired cards with an approvalId) and agentCanDecide in dev_thread_coordinate(status) without exposing question text, requestId or questionDigest.",
+    "Preserve verified questionDigest when readQuestion succeeds but classifier.evaluate fails on retry, and emit non-sensitive structured failure warnings in dev-ticket-question-classifier."
+  ]
+}
