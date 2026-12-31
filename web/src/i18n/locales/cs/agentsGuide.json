@@ -375,7 +375,7 @@
     "title": "Kdo ho může používat a kdo ho může měnit",
     "items": [
       "<strong>Soukromý</strong> — agenta vidíte a píšete mu jen vy a pracuje jen ve vaší soukromé konverzaci s ním.",
-      "<strong>Sdílený</strong> — agent může pracovat ve sdílených kanálech. Lidé, kteří ty kanály vidí, ho mohou najít; lidé, kteří tam mohou psát, ho mohou oslovit. Přidejte ho do kanálu v <strong>Podrobnostech</strong> kanálu → <strong>Agenti</strong>.",
+      "<strong>Sdílený</strong> — agent může pracovat ve sdílených kanálech. Lidé, kteří ty kanály vidí, ho mohou najít; lidé, kteří tam mohou psát, ho mohou oslovit. Přidejte ho do kanálu v <strong>Podrobnostech</strong> kanálu → <strong>Členové</strong>.",
       "Zda je agent soukromý, nebo sdílený, se volí při vytvoření a později se to změnit nedá."
     ],
     "ownershipIntro": "Otevřete <strong>Pokročilé</strong> → <strong>Přístup</strong> → <strong>Kdo ho může měnit</strong> a zjistěte, kdo agenta spravuje:",

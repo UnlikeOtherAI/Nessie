@@ -41,7 +41,7 @@
   "channel": {
     "title": "Adăugați asistentul într-un canal",
     "steps": [
-      "Deschideți un canal din care faceți parte și alegeți <strong>Detalii</strong> → <strong>Agenți</strong>.",
+      "Deschideți un canal din care faceți parte și alegeți <strong>Detalii</strong> → <strong>Membri</strong>.",
       "Apăsați <strong>Adăugați asistentul meu</strong>. Persoanele din canal îi pot da acum o sarcină.",
       "Ca să-l scoateți, apăsați <strong>Eliminați din canal</strong> de lângă el."
     ],

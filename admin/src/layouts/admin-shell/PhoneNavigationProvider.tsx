@@ -11,6 +11,7 @@ import { useLocation, useNavigate, useNavigationType } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import {
   createPhoneHistoryLedger,
+  matchesPreviousLocation,
   previousPhoneHistoryPathname,
   recordPhoneHistory,
   resolvePhoneTabPress,
@@ -162,6 +163,11 @@ export const PhoneNavigationProvider = ({ children }: { children: ReactNode }) =
           state: stateRef.current.location.state,
         })
         if (action) performBackAction(action)
+      },
+      popIfPrevious: (target) => {
+        if (!matchesPreviousLocation(currentLedger(), target)) return false
+        void stateRef.current.navigate(-1)
+        return true
       },
       performRouteBack: () => {
         const action = resolveBack({

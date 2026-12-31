@@ -6,28 +6,11 @@ import { launchBrowser } from '../navigation/lib/browser.mjs'
 import { ADMIN_URL, REPO_ROOT } from '../navigation/lib/config.mjs'
 import { startAdmin, stopProcess } from '../navigation/lib/servers.mjs'
 
-/**
- * A control is usable only by somebody the server would let use it, and is
- * shown to somebody who could with more standing — disabled, saying who can.
- *
- * `POST`/`DELETE /api/v1/agents/:agentId/bindings` require organisation OWNER or
- * ADMIN standing, while adding a person is any member of the channel. The old
- * members popup drew the agent Add and Remove for everybody, so an ordinary
- * member had two buttons whose only outcome was 403 `POLICY_DENIED`; it then
- * hid them. Details › Agents shows them disabled with the reason (plan R9).
- *
- * Channel membership is deliberately NOT part of the agent authority. An
- * organisation admin administering a room they never joined keeps the agent
- * controls, because management is not participation and placing an agent must
- * not silently make them a member. The third case below is that person, as the
- * server answers for them: the agent controls live, and adding a person too —
- * `POST /api/v1/messaging/channels/:id/members` is `canModifyChannel`, which admits an
- * organisation admin. What they lack is the composer, which is participation
- * and the visibility-affordances suite's.
- */
+/** Members can search across the whole roster. Only a manager gets the
+ * placement picker, including a manager who hasn't joined the room. */
 
 const screenshots = resolve(REPO_ROOT, 'e2e/screenshots/project-usability/channel-agent-controls')
-const memberPath = resolve(screenshots, 'member-sees-agent-controls-disabled.png')
+const memberPath = resolve(screenshots, 'member-roster.png')
 const ownerPath = resolve(screenshots, 'owner-has-agent-controls.png')
 const adminNonMemberPath = resolve(screenshots, 'admin-non-member-has-agent-controls.png')
 const admin = await startAdmin({ reuseExisting: false })
@@ -39,26 +22,26 @@ try {
 
   const agentAdd = page.getByTestId('channel-agent-add')
   const agentRemove = page.getByTestId('channel-agent-remove')
-  const reason = page.getByText('Only an organisation owner or admin can add or remove agents here.', { exact: true })
+  const offer = page.getByRole('button', { name: 'Add to this channel', exact: true })
   const addPeople = page.getByRole('button', { name: 'Add people', exact: true })
 
   // A channel member who is not an organisation owner or admin.
   await page.getByText('Sales agent', { exact: true }).waitFor()
-  assert.equal(await agentAdd.count(), 1, 'the agent Add is shown to a member')
-  assert.equal(await agentAdd.isDisabled(), true, 'but disabled: only an owner or admin may place an agent')
-  assert.equal(await agentRemove.isDisabled(), true, 'and so is its Remove')
-  await reason.waitFor()
-  assert.equal(
-    await agentAdd.getAttribute('title'),
-    'Only an organisation owner or admin can add or remove agents here.',
-    'the disabled control says who can use it',
-  )
-
-  // The rows and the wider permissions beside them are untouched: the agents
-  // are still listed, copying one is still offered, and adding a PERSON — which
-  // really is any member of the channel — still works.
-  await page.getByText('Support agent', { exact: true }).waitFor()
-  assert.ok(await page.getByTitle('Create a copy you own').count() > 0)
+  assert.equal(await agentAdd.count(), 0)
+  assert.equal(await agentRemove.count(), 0)
+  assert.equal(await offer.count(), 0)
+  assert.equal(await page.getByText('Support agent', { exact: true }).count(), 0)
+  const filter = page.getByPlaceholder('Search members')
+  await filter.fill('researcher')
+  await page.getByText('Sales agent', { exact: true }).waitFor()
+  assert.equal(await page.getByText('Colleague', { exact: true }).count(), 0)
+  assert.equal(await page.getByText('Nobody here matches that search.').count(), 0)
+  await filter.fill('nonexistent')
+  assert.equal(await page.getByText('Nobody here matches that search.').count(), 1)
+  await filter.clear()
+  await page.getByText('Colleague', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Remove Colleague from channel' }).click()
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click()
   await page.getByText('Colleague', { exact: true }).waitFor()
   assert.equal(await addPeople.isEnabled(), true, 'a member may add a person')
   await mkdir(screenshots, { recursive: true })
@@ -68,10 +51,12 @@ try {
   await page.evaluate(() => {
     window.__channelAgentControlsFixture.setCanManageAgents(true)
   })
-  await page.waitForFunction(() => !document.querySelector('[data-testid="channel-agent-add"]')?.hasAttribute('disabled'))
+  await offer.waitFor()
+  assert.equal(await agentAdd.count(), 0)
+  await offer.click()
+  await agentAdd.waitFor()
   assert.equal(await agentAdd.isEnabled(), true)
   assert.equal(await agentRemove.isEnabled(), true)
-  assert.equal(await reason.count(), 0, 'nobody is told what they can already do')
   await page.screenshot({ fullPage: true, path: ownerPath })
 
   // An organisation admin who is NOT in this channel. The agent controls stay,
@@ -95,8 +80,9 @@ try {
     const errors = []
     bindingPage.on('pageerror', (error) => errors.push(String(error)))
     await bindingPage.goto(`${ADMIN_URL}/e2e/channel-agent-controls/index.html`)
-    await bindingPage.getByText('Support agent', { exact: true }).waitFor()
+    await bindingPage.getByText('Sales agent', { exact: true }).waitFor()
     await bindingPage.evaluate(() => window.__channelAgentControlsFixture.setCanManageAgents(true))
+    await bindingPage.getByRole('button', { name: 'Add to this channel' }).click()
     const add = bindingPage.getByRole('button', { name: 'Add Support agent to channel', exact: true })
     for (const [code, key] of Object.entries({
       AGENT_VISIBILITY_PRIVATE: 'agentBindingPrivate',
@@ -110,7 +96,8 @@ try {
     }
     await bindingPage.evaluate(() => window.__channelAgentControlsFixture.setBindingRefusal(null))
     await add.click()
-    await bindingPage.getByRole('button', { name: 'Remove Support agent from channel', exact: true }).waitFor()
+    const remove = bindingPage.getByRole('button', { name: 'Remove Support agent from channel', exact: true })
+    await remove.waitFor()
     assert.equal(await bindingPage.getByRole('alert').count(), 0, 'successful retry clears the typed refusal')
     assert.equal(await add.count(), 0)
     assert.deepEqual(errors, [])
@@ -121,6 +108,14 @@ try {
         right: element.getBoundingClientRect().right })))
     assert.ok(await bindingPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
       JSON.stringify(overflow))
+    await remove.click()
+    await bindingPage.getByText('Remove Support agent from this channel?').waitFor()
+    await bindingPage.getByRole('button', { name: 'Cancel', exact: true }).click()
+    await remove.click()
+    await bindingPage.getByRole('button', { name: 'Remove from channel', exact: true }).click()
+    await remove.waitFor({ state: 'detached' })
+    assert.equal(await bindingPage.getByText('Support agent', { exact: true }).count(), 0)
+    assert.deepEqual(errors, [])
     await bindingContext.close()
   }
   console.log(

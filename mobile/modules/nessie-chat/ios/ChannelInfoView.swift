@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 /// Native Channel & Conversation Information (`/channels/:id[/threads/:tid]/info[/members[/add]]`)
@@ -74,6 +75,10 @@ import SwiftUI
   private var isOrgAdmin: Bool {
     directory.me["user"]["roleIds"].items.contains { ["owner", "admin"].contains($0.text) }
   }
+  private var conversationPath: String {
+    "/channels/" + channelID + (threadID.isEmpty ? "" : "/threads/" + threadID)
+  }
+
   private var activeThreadID: String {
     threadID.isEmpty ? activeChannel["defaultThreadId"].text : threadID
   }
@@ -104,23 +109,23 @@ import SwiftUI
     if isRoom {
       return [
         ("general", L("General"), "info.circle"),
-        ("people", L("People"), "person.2"),
-        ("agents", L("Agents"), "sparkles"),
+        ("people", L("channel.members"), "person.2"),
         ("notifications", L("Notifications"), "bell"),
         ("responses", L("How agents respond"), "slider.horizontal.3"),
         ("automations", L("Automations"), "bolt"),
         ("webhooks", L("Webhooks"), "arrow.triangle.branch"),
-      ]
+      ].filter { $0.0 != "webhooks" || canManage }
     }
     return [
       ("general", L("General"), "info.circle"),
-      ("people", L("People"), "person.2"),
+      ("people", L("channel.members"), "person.2"),
       ("notifications", L("Notifications"), "bell"),
     ]
   }
 
   private var resolvedSection: String {
-    offeredSections.contains(where: { $0.id == section }) ? section : "general"
+    if section == "agents" { return "people" }
+    return offeredSections.contains(where: { $0.id == section }) ? section : "general"
   }
 
   private func applyUpdatedChannel(_ fresh: ChatValue) {
@@ -246,26 +251,9 @@ import SwiftUI
   }
 
   private var sectionStrip: some View {
-    ScrollView(.horizontal, showsIndicators: false) {
-      HStack(spacing: 8) {
-        ForEach(offeredSections, id: \.id) { item in
-          let selected = item.id == resolvedSection
-          Button {
-            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-            section = item.id
-          } label: {
-            Label(item.label, systemImage: item.symbol)
-              .font(.subheadline.weight(selected ? .semibold : .regular))
-              .padding(.horizontal, 12).padding(.vertical, 6)
-              .background(selected ? palette.selection : Color.clear, in: Capsule())
-              .contentShape(Capsule())
-          }
-          .buttonStyle(.plain)
-          .foregroundStyle(selected ? palette.text : palette.textMuted)
-        }
-      }.padding(.horizontal, 12).padding(.vertical, 6)
-    }
-    .background(palette.controlSurface)
+    NessieTabStrip(
+      selection: Binding(get: { resolvedSection }, set: { section = $0 }),
+      tabs: offeredSections.map { NessieTab($0.id, $0.label) })
   }
 
   @ViewBuilder private var sectionContent: some View {
@@ -278,17 +266,10 @@ import SwiftUI
         boundAgents: boundAgents,
         isRoom: isRoom,
         startAddingPeople: startAddingPeople,
+        agentsFirst: section == "agents",
+        navigate: navigate,
         onChannelUpdated: applyUpdatedChannel,
         onMembersChanged: { memberCount = $0 }
-      )
-    case "agents":
-      ChannelInfoAgentsView(
-        api: api,
-        channel: activeChannel,
-        directory: directory,
-        boundAgents: boundAgents,
-        navigate: navigate,
-        onChannelUpdated: applyUpdatedChannel
       )
     case "notifications":
       notificationsSection
@@ -324,13 +305,19 @@ import SwiftUI
       }
 
       Section(L("In this conversation")) {
+        Button { navigate(conversationPath + "?tab=files") } label: {
+          Label(L("Files"), systemImage: "paperclip")
+        }.listRowBackground(palette.surface)
+        Button { section = "people" } label: {
+          Label(L("channel.members"), systemImage: "person.2")
+        }.listRowBackground(palette.surface)
         if showsChatsDoorway {
-          Button { navigate("/channels/" + channelID + "/tools/conversations") } label: {
-            Label(L("Chats"), systemImage: "bubble.left.and.bubble.right")
+          Button { navigate(conversationPath + "/tools/conversations") } label: {
+            Label(L("Conversations"), systemImage: "bubble.left.and.bubble.right")
           }.listRowBackground(palette.surface)
         }
         if showsBrowserDoorway {
-          Button { navigate("/channels/" + channelID + "/tools/browser") } label: {
+          Button { navigate(conversationPath + "/tools/browser") } label: {
             HStack {
               Label(L("Browser"), systemImage: "safari")
               Spacer()
@@ -341,9 +328,6 @@ import SwiftUI
             }
           }.listRowBackground(palette.surface)
         }
-        Button { navigate("/channels/" + channelID + "/files") } label: {
-          Label(L("Files and links"), systemImage: "paperclip")
-        }.listRowBackground(palette.surface)
       }
 
       if !activeThreadID.isEmpty, activeChannel["systemChannelType"].text.isEmpty,

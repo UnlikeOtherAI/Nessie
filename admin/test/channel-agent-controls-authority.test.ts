@@ -80,7 +80,12 @@ const room = (flags: { viewerCanManageAgents: boolean; viewerIsMember: boolean }
     visibility: 'public',
   })
 
-const render = (flags: { viewerCanManageAgents?: boolean; viewerIsMember?: boolean } = {}): string =>
+const render = (flags: {
+  viewerCanManageAgents?: boolean
+  viewerIsMember?: boolean
+  adminOnlyPosting?: boolean
+  candidates?: AgentRecord[]
+} = {}): string =>
   renderToStaticMarkup(
     createElement(
       QueryClientProvider,
@@ -95,12 +100,13 @@ const render = (flags: { viewerCanManageAgents?: boolean; viewerIsMember?: boole
             MemoryRouter,
             { initialEntries: ['/'] },
             createElement(DetailsAgents, {
-              agents: [BOUND, AVAILABLE],
+              agents: [BOUND, ...(flags.candidates ?? [AVAILABLE])],
+              search: '',
               boundAgents: [BOUND],
-              channel: room({
+              channel: { ...room({
                 viewerCanManageAgents: flags.viewerCanManageAgents ?? false,
                 viewerIsMember: flags.viewerIsMember ?? true,
-              }),
+              }), adminOnlyPosting: flags.adminOnlyPosting ?? false },
               currentUserId: VIEWER,
               personalAssistantPresences: [],
             }),
@@ -116,35 +122,45 @@ const buttonAttributes = (html: string, testId: string): string =>
 
 await initializeTestLocalization()
 
-test('an owner or admin gets working agent Add and Remove controls', () => {
+test('only placed agents appear until a manager chooses Add to this channel', () => {
   const html = render({ viewerCanManageAgents: true })
-  assert.doesNotMatch(buttonAttributes(html, 'channel-agent-add'), /disabled=""/)
-  assert.doesNotMatch(buttonAttributes(html, 'channel-agent-remove'), /disabled=""/)
+  assert.match(html, /Bound agent/)
+  assert.doesNotMatch(html, /Available agent/)
+  assert.match(html, /aria-expanded="false"/)
+  assert.ok(html.includes(catalogText('channels', 'overhaul.addToChannel')))
+  const remove = buttonAttributes(html, 'channel-agent-remove')
+  assert.ok(remove)
+  assert.doesNotMatch(remove, /disabled=""/)
   assert.doesNotMatch(html, new RegExp(REASON_KEY))
 })
 
-test('a member without that standing sees the agent controls disabled, and who can use them', async () => {
-  // The exact shape of the reported defect: a member of the channel, whom the
-  // binding routes still refuse. The controls stay on screen, disabled, rather
-  // than pressed into a 403 or silently gone (plan R9).
-  const html = render({ viewerCanManageAgents: false, viewerIsMember: true })
-  const add = buttonAttributes(html, 'channel-agent-add')
-  const remove = buttonAttributes(html, 'channel-agent-remove')
-  assert.match(add, /disabled=""/)
-  assert.match(remove, /disabled=""/)
-  assert.match(add, new RegExp(`title="${catalogText('channels', REASON_KEY)}"`))
-  assert.ok(html.includes(catalogText('channels', REASON_KEY)))
+test('no Add control when the only choices would be refused or the room is read-only', () => {
+  for (const options of [
+    { candidates: [{ ...AVAILABLE, visibility: 'private' as const }] },
+    { candidates: [{ ...AVAILABLE, systemManaged: true, surfacePolicy: 'dm_only' as const }] },
+    { candidates: [{ ...AVAILABLE, agentKind: 'personal_assistant' as const }] },
+    { adminOnlyPosting: true },
+  ]) {
+    const html = render({ viewerCanManageAgents: true, ...options })
+    assert.ok(!html.includes(catalogText('channels', 'overhaul.addToChannel')))
+    assert.ok(buttonAttributes(html, 'channel-agent-remove'))
+  }
+})
 
-  // The rows themselves stay: seeing which agents are in a channel, and
-  // copying one, are wider permissions than placing one.
+test('a member sees who is here without inaccessible placement controls', () => {
+  const html = render({ viewerCanManageAgents: false, viewerIsMember: true })
   assert.match(html, /Bound agent/)
-  assert.match(html, /Available agent/)
-  assert.ok(html.includes(`title="${catalogText('channels', 'members.cloneAgent')}"`))
+  assert.doesNotMatch(html, /Available agent/)
+  assert.equal(buttonAttributes(html, 'channel-agent-remove'), '')
+  assert.equal(buttonAttributes(html, 'channel-agent-add'), '')
+  assert.ok(!html.includes(catalogText('channels', 'overhaul.addToChannel')))
 })
 
 test('an admin outside the room keeps the agent controls: management is not participation', () => {
   const html = render({ viewerCanManageAgents: true, viewerIsMember: false })
-  assert.doesNotMatch(buttonAttributes(html, 'channel-agent-add'), /disabled=""/)
+  assert.match(html, /aria-expanded="false"/)
+  assert.ok(html.includes(catalogText('channels', 'overhaul.addToChannel')))
+  assert.ok(buttonAttributes(html, 'channel-agent-remove'))
 })
 
 test('the personal assistant offer is withheld from somebody who has not joined', async () => {

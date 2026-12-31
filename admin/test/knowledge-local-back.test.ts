@@ -83,7 +83,8 @@ test('a document inside a folder returns to that folder browser, not folder deta
   assert.match(team, /const closeDocument = parentPage\?\.kind === 'folder'/)
   assert.match(team, /browseTo\(pagePath\.slice\(0, -1\)\)/)
   assert.match(team, /popTo\(depth\)/)
-  assert.match(team, /const documentBackLabel = parentPage\?\.kind === 'folder'/)
+  assert.match(team, /documentBackLabel = typeof state\?\.interfaceChatOriginKey === 'string' \? common\('back'\)/)
+  assert.match(team, /parentPage\?\.kind === 'folder'\s+\? t\('backToFolder'\)/)
   assert.match(team, /label=\{documentBackLabel\}/)
 })
 

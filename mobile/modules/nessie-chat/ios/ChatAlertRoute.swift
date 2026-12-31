@@ -103,7 +103,8 @@ enum ChatAlertRoute {
       let event = alert["calendarShift"]["eventId"].text
       return event.isEmpty ? "/calendar" : "/calendar/events/" + event
     case "knowledge_shared":
-      return "/knowledge-base/shared-with-me"
+      let page = alert["knowledgePageId"].text
+      return "/knowledge-base/shared-with-me" + (page.isEmpty ? "" : "?pageId=" + ClientsLink.segment(page))
     default: return conversationDestination(alert, kind: kind)
     }
   }

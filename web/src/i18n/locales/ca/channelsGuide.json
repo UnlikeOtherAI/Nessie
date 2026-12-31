@@ -62,7 +62,7 @@
     "items": [
       "<strong>Menciona algú.</strong> Escriu @ i tria una persona o un agent. Fes servir les fletxes amunt i avall per moure’t per la llista, Intro o Tab per triar, i Esc per tancar-la. Consulta <mention>què passa quan no són al canal</mention>. Just després d’enviar un missatge, pots escriure @ per triar qui vols mencionar al següent. Al web, l’esborrany conserva les mencions que has triat encara que tornis a carregar la pàgina.",
       "<strong>Menciona un canal.</strong> Escriu # i tria un canal.",
-      "<strong>Afegeix fitxers.</strong> Prem <strong>Adjunta fitxers</strong>, arrossega fitxers a la conversa o enganxa una captura de pantalla. Al web, pots enviar com a fitxer un text llarg que enganxis. El que ja havies escrit es queda al quadre del missatge. Mentre es puja el fitxer, pots cancel·lar l’enviament. Si la conversa passa a ser només de lectura durant la pujada, el fitxer no s’enviarà.",
+      "<strong>Afegeix fitxers.</strong> Prem <strong>Adjunta fitxers</strong>, arrossega fitxers a la conversa o enganxa una captura de pantalla. Al web, pots enviar com a fitxer un text llarg que enganxis. El que ja havies escrit es queda al quadre del missatge. Mentre es puja el fitxer, pots cancel·lar l’enviament. Si la conversa passa a ser només de lectura durant la pujada, el fitxer no s’enviarà. Per tornar a trobar un adjunt, obriu <files>Fitxers</files> a la conversa o des de <strong>Detalls</strong>.",
       "<strong>Reacciona.</strong> Prem <strong>Afegeix una reacció amb emoji</strong> en un missatge. Prem una reacció sota el missatge per afegir la teva o treure-la. En una conversa de només lectura, pots veure el nombre de reaccions, però no pots afegir ni treure la teva."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Tria una persona per a una conversa privada, diverses per a un grup o el teu nom per escriure’t una nota. Al web, pots escurçar un esborrany llarg abans de triar destinatari.",
       "Les persones d’un missatge directe es mantenen les mateixes. Per afegir-ne més, comença un canal.",
       "Un propietari o administrador de l’organització pot iniciar una conversa que reuneixi agents amb altres persones. Qualsevol pot escriure d’una a una a un agent compartit que pot fer servir, o al seu propi assistent. Si canvia el nom de l’agent, al xat directe i als detalls del xat hi veuràs el nom nou. Es conserven els títols que has triat.",
-      "A <strong>Detalls</strong> d’un missatge directe hi ha <strong>General</strong>, <strong>Persones</strong> i <strong>Notificacions</strong>. Per donar-li un altre nom, consulta <agentChat>treballar amb agents</agentChat>."
+      "A <strong>Detalls</strong> d’un missatge directe hi ha <strong>General</strong>, <strong>Membres</strong> i <strong>Notificacions</strong>. Per donar-li un altre nom, consulta <agentChat>treballar amb agents</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Canvia el <strong>Nom</strong>, el <strong>Tema</strong> o la <strong>Descripció</strong>, o tria qui pot veure el canal a <strong>Qui pot veure’l</strong>. Al web, els canvis d’altres persones apareixen als camps que no has editat."
     ],
     "items": [
-      "<strong>Persones.</strong> Cerca els membres, prem <strong>Afegeix persones</strong> o <strong>Elimina del canal</strong>. El recompte de membres a la capçalera obre la mateixa llista. Si la llista no es carrega, torna-ho a provar sense tornar a escriure la cerca.",
-      "<strong>Agents.</strong> Un propietari o administrador de l’organització afegeix i elimina agents. Els membres poden fer servir <strong>Afegeix el meu assistent</strong>. Un agent privat no pot unir-se a un canal compartit, i un canal de només lectura no admet agents.",
+      "<strong>Membres.</strong> Cerca els membres, prem <strong>Afegeix persones</strong> o <strong>Elimina del canal</strong>. El recompte de membres a la capçalera obre la mateixa llista. Si la llista no es carrega, torna-ho a provar sense tornar a escriure la cerca.",
+      "<strong>Agents.</strong> Un propietari o administrador de l’organització afegeix i elimina agents. Els membres poden fer servir <strong>Afegeix el meu assistent</strong>. Un agent privat no pot unir-se a un canal compartit, i un canal de només lectura no admet agents. Cerqueu persones, agents i assistents alhora. Si hi teniu accés, trieu <strong>Obre l’activitat</strong> per veure la feina de l’agent.",
       "<strong>Notificacions.</strong> Els membres poden prémer <strong>Silencia aquesta conversa</strong>. Els teus dispositius es mantenen en silenci per als missatges nous, però les mencions de tu encara arriben a les teves alertes. Consulta <mute>silenciar una conversa</mute>.",
       "<strong>Webhooks.</strong> Permet que un altre sistema publiqui al canal. Consulta <webhooks>webhooks del canal</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Prem <strong>Cerca missatges</strong> a la capçalera del canal.",
       "Escriu a <strong>Cerca missatges en aquest canal</strong>. Cada resultat mostra l’autor, l’hora i un fragment del missatge.",
-      "Tria un resultat per obrir el missatge a la conversa o al fil de respostes corresponent. Si la cerca falla, torna-ho a provar. Prem Esc per tancar la cerca. Al web, si canvieu de pestanya mentre es carrega un resultat, no s’obrirà. Torneu-lo a seleccionar per obrir-lo."
+      "Tria un resultat per obrir el missatge a la conversa o al fil de respostes corresponent. Si la cerca falla, torna-ho a provar. Prem Esc per tancar la cerca. Al web, si canvieu de pestanya mentre es carrega un resultat, no s’obrirà. Torneu-lo a seleccionar per obrir-lo. Al web, el botó Enrere us torna als resultats."
     ]
   },
   "star": {

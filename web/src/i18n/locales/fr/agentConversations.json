@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Tout marquer comme lu",
-    "text": "Dans le menu Canaux, ouvrez la Boîte de réception, puis Fils ou une ligne avec des non-lus, et choisissez Tout marquer comme lu en haut. Un clic droit sur un élément du menu Canaux propose la même action."
+    "text": "Dans le menu Canaux, ouvrez la Boîte de réception, puis Fils ou une ligne avec des non-lus, et choisissez Tout marquer comme lu en haut. Un clic droit sur un élément du menu Canaux propose la même action. La commande Tout marquer comme lu s’applique à la section ou au canal sélectionné."
   },
   "intro": "Vous travaillez avec un agent comme avec un collègue : vous lui demandez quelque chose dans une conversation ou un canal, il fait le travail et répond à cet endroit. Pendant qu’il travaille, vous pouvez suivre son avancement, ajouter une information qu’il doit connaître ou l’arrêter. Lorsqu’il a besoin d’une décision, il vous la demande sur une carte.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Les agents dans un canal",
     "items": [
       "Si un canal semble vide, ouvrez <strong>Messages non lus</strong> depuis le canal pour retrouver les conversations contenant des messages non lus.",
-      "Ajoutez un agent partagé à un canal depuis <strong>Détails</strong> → <strong>Agents</strong> du canal. Les agents privés ne fonctionnent que dans la conversation privée de leur propriétaire.",
+      "Ajoutez un agent partagé à un canal depuis <strong>Détails</strong> → <strong>Membres</strong> du canal. Les agents privés ne fonctionnent que dans la conversation privée de leur propriétaire.",
       "Mentionnez l’agent avec <strong>@</strong> pour lui poser une question. Dans un canal avec d’autres personnes, il répond dans le fil de réponses sous votre message, afin que la conversation principale reste lisible ; dans une conversation où vous êtes seul, il répond dans la conversation principale.",
       "Pendant qu’il travaille à partir d’un message, ce message porte une réaction 👀. Ouvrez les réactions d’un message pour parcourir ou rechercher des emojis. Pour ajouter un emoji à votre brouillon, touchez + puis Emoji. Dans les deux cas, vous pouvez choisir la catégorie et la couleur de peau.",
       "Sans mention, Jev, le modèle de décision de Nessie, détermine si un message a besoin d’un agent. <strong>Détails</strong> → <strong>Réponses des agents</strong> règle ces choix pour le canal : quelles réactions les agents peuvent utiliser et quelles décisions déclenchent un travail de suivi.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Gérez qui est dans une conversation et quelles alertes vous recevez",
     "items": [
-      "Dans un canal, ouvrez <strong>Détails</strong> → <strong>Personnes</strong> pour voir qui est dans la conversation. Si vous pouvez gérer le canal, choisissez <strong>Ajouter des personnes</strong> et sélectionnez un membre de l’équipe. Pour retirer quelqu’un, utilisez <strong>Retirer du canal</strong> à côté de son nom.",
-      "Pour changer quels agents peuvent répondre, un propriétaire ou un administrateur d’organisation ouvre <strong>Détails</strong> → <strong>Agents</strong>. Les personnes dans un message direct restent les mêmes. Démarrez un canal si vous devez faire entrer plus de personnes dans la discussion.",
-      "Si vous êtes membre du canal, ouvrez <strong>Détails</strong> → <strong>Agents</strong> → <strong>Ajouter mon assistant</strong> pour ajouter votre assistant personnel. Les autres membres peuvent l’interroger sur la conversation partagée. Vos documents privés restent privés. Sélectionnez <strong>Retirer du canal</strong> à côté de l’assistant pour le retirer du canal. S’il a besoin d’une nouvelle autorisation, retirez-le puis ajoutez-le à nouveau.",
+      "Dans un canal, ouvrez <strong>Détails</strong> → <strong>Membres</strong> pour voir qui est dans la conversation. Si vous pouvez gérer le canal, choisissez <strong>Ajouter des personnes</strong> et sélectionnez un membre de l’équipe. Pour retirer quelqu’un, utilisez <strong>Retirer du canal</strong> à côté de son nom. Recherchez des personnes, des agents et des assistants à la fois. Si vous y avez accès, sélectionnez <strong>Ouvrir l’activité</strong> pour voir le travail de l’agent.",
+      "Pour changer quels agents peuvent répondre, un propriétaire ou un administrateur d’organisation ouvre <strong>Détails</strong> → <strong>Membres</strong>. Les personnes dans un message direct restent les mêmes. Démarrez un canal si vous devez faire entrer plus de personnes dans la discussion.",
+      "Si vous êtes membre du canal, ouvrez <strong>Détails</strong> → <strong>Membres</strong> → <strong>Ajouter mon assistant</strong> pour ajouter votre assistant personnel. Les autres membres peuvent l’interroger sur la conversation partagée. Vos documents privés restent privés. Sélectionnez <strong>Retirer du canal</strong> à côté de l’assistant pour le retirer du canal. S’il a besoin d’une nouvelle autorisation, retirez-le puis ajoutez-le à nouveau.",
       "Pour réduire le bruit d’une conversation, ouvrez <strong>Détails</strong> → <strong>Notifications</strong> et activez <strong>Mettre cette conversation en sourdine</strong>. Les mentions de vous apparaissent toujours dans vos alertes.",
       "Pour donner à une conversation un nom que vous pouvez retrouver plus tard, choisissez <strong>Renommer</strong> dans son en-tête. Cela est disponible pour la personne qui l’a démarrée et pour les personnes qui peuvent gérer son canal. Pour renommer le canal lui-même, ouvrez <strong>Détails</strong> → <strong>Général</strong>. Sur le Web, appuyez sur Entrée ou activez une autre commande pour enregistrer le titre. En cas d’échec, revenez au titre et réessayez. Échap annule les modifications non enregistrées. Sur mobile, saisissez un autre titre de 80 caractères maximum et touchez <strong>Enregistrer</strong>."
     ]
@@ -292,14 +292,14 @@
     "title": "Retrouver un fichier depuis une conversation",
     "intro": "Chaque fichier envoyé dans une conversation, par vous, par quelqu’un d’autre ou par un agent, figure dans son onglet <strong>Fichiers</strong>. Inutile de remonter jusqu’au message auquel il était joint.",
     "steps": [
-      "Ouvrez la conversation et choisissez <strong>Fichiers</strong> dans la rangée d’onglets au-dessus des messages.",
-      "Les fichiers s’affichent sous forme de vignettes, les plus récents en premier. Une image s’affiche directement ; tout autre fichier affiche une icône correspondant à son type. Le nom du fichier est sous chaque vignette, et le nom complet apparaît lorsque vous le survolez.",
-      "Appuyez sur une vignette pour ouvrir le fichier. Vous pouvez alors choisir <strong>Télécharger</strong> ou <strong>Enregistrer dans Documents</strong>.",
-      "Lorsqu’une conversation contient plus de fichiers qu’il n’en tient sur une page, <strong>Suivant</strong> et <strong>Précédent</strong> sous les vignettes permettent de changer de page. Si une page ne se charge pas, réessayez ou revenez à la page précédente."
+      "Ouvrez la conversation et choisissez <strong>Fichiers</strong> dans la rangée d’onglets au-dessus des messages. Dans une discussion qui porte un nom, choisissez <strong>Toutes les discussions</strong> ou <strong>Cette discussion</strong>.",
+      "La conversation, l’expéditeur et la date permettent de distinguer les fichiers de même nom. Ouvrez un fichier et choisissez <strong>Aller au message</strong> pour savoir où il a été partagé.",
+      "Appuyez sur une vignette pour ouvrir le fichier. Vous pouvez alors choisir <strong>Télécharger</strong> ou <strong>Enregistrer dans Documents</strong>. Toute personne ayant accès en lecture au dossier de destination peut ouvrir la copie. Après l’enregistrement, choisissez <strong>Ouvrir la copie enregistrée</strong> pour la vérifier.",
+      "Sur le Web, utilisez <strong>Suivant</strong> et <strong>Précédent</strong> pour changer de page. Dans l’application, choisissez <strong>Charger plus</strong>. Si un lien ouvre des fichiers plus anciens, choisissez <strong>Afficher les fichiers les plus récents</strong> pour revenir en haut de la liste."
     ],
     "notes": [
       "Avec un agent, l’onglet couvre toutes vos conversations avec lui et leurs fils de réponses, pas seulement la conversation ouverte.",
-      "Dans une conversation avec un seul agent, un lien portant le nom de l’agent, par exemple <strong>Documents de Scout</strong>, figure en haut de l’onglet. Il ouvre les documents que l’agent conserve sur sa propre page. Il concerne les agents créés par des personnes, lorsque vous êtes autorisé à consulter leurs documents. L’Assistant personnel et les autres agents intégrés ne conservent aucun document propre ; leurs conversations n’affichent donc aucun lien.",
+      "Si vous y avez accès, un lien tel que <strong>Documents de Scout</strong> ouvre le dossier de l’agent dans Documents. Ce dossier peut contenir des documents qui n’ont jamais été envoyés dans la conversation.",
       "Vous ne voyez que les fichiers que vous êtes autorisé à ouvrir. Un fichier rattaché à un message supprimé n’apparaît plus dans la liste.",
       "Un fichier envoyé pendant que l’onglet est ouvert apparaît à la prochaine ouverture de l’onglet."
     ]

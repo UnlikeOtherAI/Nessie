@@ -22,7 +22,7 @@ import {
 
 import { AgentTodosSetting } from '../src/components/features/agents/page/AgentConfigFields.js'
 import { TodoInstanceCard, canChangeTodo } from '../src/components/features/agents/todos/TodoInstanceCard.js'
-import { proposalFor, todoCanStart, todoChannels } from '../src/components/features/agents/todos/todo-detail.js'
+import { proposalFor, todoCanStart, todoChannels, todoRunTarget } from '../src/components/features/agents/todos/todo-detail.js'
 import { TodoTemplateCard } from '../src/components/features/agents/todos/TodoTemplateCard.js'
 import { TodoItemEditor } from '../src/components/features/agents/todos/TodoItemEditor.js'
 import { agentTodoKeys } from '../src/facades/agent-todos/keys.js'
@@ -298,6 +298,20 @@ test('template cards let owners edit and archive but refuse the same buttons to 
   } finally {
     await member.unmount()
   }
+})
+
+test('Run now uses an eligible linked room, a sole choice or an explicit selection', () => {
+  const a = { id: 'shared' }
+  const b = { id: 'direct' }
+  for (const rooms of [[a, b], [b, a]]) {
+    assert.equal(todoRunTarget(rooms, '', b.id), b)
+    assert.equal(todoRunTarget(rooms, a.id, b.id), a)
+    assert.equal(todoRunTarget(rooms, '', 'unavailable'), undefined)
+    assert.equal(todoRunTarget(rooms, ''), undefined)
+  }
+  assert.equal(todoRunTarget([b], ''), b)
+  assert.equal(todoRunTarget([b], a.id), undefined)
+  assert.equal(todoRunTarget([], ''), undefined)
 })
 
 test('Run now requires membership in a bound channel and preserves the separate schedule rules', () => {

@@ -62,7 +62,7 @@
     "items": [
       "<strong>Valaki megemlítése.</strong> Írja be a @ jelet, és válasszon személyt vagy ügynököt. A listában a fel és le nyilakkal lépkedhet, az Enter vagy a Tab billentyűvel választhat, az Escape billentyűvel pedig bezárhatja. Lásd: <mention>mi történik, ha nincs a csatornában</mention>. Az üzenet elküldése után rögtön beírhatja a @ jelet, és kiválaszthatja, kit említ meg a következő üzenetben. A webes alkalmazásban a piszkozat az oldal újratöltése után is megőrzi a kiválasztott említéseket.",
       "<strong>Csatorna megemlítése.</strong> Írja be a # jelet, és válasszon csatornát.",
-      "<strong>Fájlok csatolása.</strong> Nyomja meg a <strong>Fájlok csatolása</strong> gombot, húzza a fájlokat a beszélgetésre, vagy illesszen be egy képernyőképet. A webes alkalmazásban a beillesztett hosszú szöveget fájlként is elküldheted. A korábban beírt szöveg az üzenetmezőben marad. A fájl feltöltése közben megszakíthatja a küldést. Ha a beszélgetés feltöltés közben írásvédetté válik, a fájl küldése elmarad.",
+      "<strong>Fájlok csatolása.</strong> Nyomja meg a <strong>Fájlok csatolása</strong> gombot, húzza a fájlokat a beszélgetésre, vagy illesszen be egy képernyőképet. A webes alkalmazásban a beillesztett hosszú szöveget fájlként is elküldheted. A korábban beírt szöveg az üzenetmezőben marad. A fájl feltöltése közben megszakíthatja a küldést. Ha a beszélgetés feltöltés közben írásvédetté válik, a fájl küldése elmarad. Korábbi melléklet kereséséhez nyissa meg a <files>Fájlok</files> lapot a beszélgetésben vagy a <strong>Részletek</strong> nézetben.",
       "<strong>Reagálás.</strong> Nyomja meg az <strong>Hangulatjel-reakció hozzáadása</strong> gombot egy üzenetnél. Az üzenet alatti reakcióra kattintva hozzáadhatja a sajátját, vagy visszavonhatja. A csak olvasható beszélgetésekben láthatja a reakciók számát, de saját reakciót nem adhat hozzá és nem is távolíthat el."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Négyszemközti beszélgetéshez egy embert, csoporthoz többet, saját jegyzethez pedig a saját nevedet válaszd. A weben a címzett kiválasztása előtt is lerövidítheted a hosszú piszkozatot.",
       "A közvetlen üzenetben lévő személyek nem változnak. Újabb személyek bevonásához indítson csatornát.",
       "A szervezet tulajdonosa vagy rendszergazdája olyan beszélgetést indíthat, amelyben ügynökök más személyekkel vannak együtt. Bárki írhat egy-egy beszélgetésben egy megosztott ügynöknek, akit használhat, vagy saját asszisztensének. Ha az ügynök neve megváltozik, a közvetlen csevegésben és annak részleteinél is az új név jelenik meg. A saját címek változatlanok maradnak.",
-      "A közvetlen üzenet <strong>Részletek</strong> része tartalmazza az <strong>Általános</strong>, a <strong>Személyek</strong> és az <strong>Értesítések</strong> részt. Másik nevet adni neki lásd: <agentChat>munka ügynökökkel</agentChat>."
+      "A közvetlen üzenet <strong>Részletek</strong> része tartalmazza az <strong>Általános</strong>, a <strong>Tagok</strong> és az <strong>Értesítések</strong> részt. Másik nevet adni neki lásd: <agentChat>munka ügynökökkel</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Módosítsa a <strong>Nevet</strong>, a <strong>Témát</strong> vagy a <strong>Leírást</strong>, vagy a <strong>Ki láthatja</strong> alatt válassza ki, ki láthatja a csatornát. A webes felületen mások módosításai azokban a mezőkben jelennek meg, amelyeket nem szerkesztett."
     ],
     "items": [
-      "<strong>Személyek.</strong> Keressen a tagok között, nyomja meg a <strong>Személyek hozzáadása</strong> vagy az <strong>Eltávolítás a csatornáról</strong> gombot. A fejlécben lévő tagszám ugyanezt a listát nyitja meg. Ha a lista nem töltődik be, próbálja újra. A keresőkifejezést nem kell újra beírnia.",
-      "<strong>Ügynökök.</strong> A szervezet tulajdonosa vagy rendszergazdája ad hozzá és távolít el ügynököket. A tagok használhatják az <strong>Asszisztens hozzáadása</strong> lehetőséget. Egy privát ügynök nem csatlakozhat megosztott csatornához, és egy csak olvasható csatorna nem fogad ügynököket.",
+      "<strong>Tagok.</strong> Keressen a tagok között, nyomja meg a <strong>Személyek hozzáadása</strong> vagy az <strong>Eltávolítás a csatornáról</strong> gombot. A fejlécben lévő tagszám ugyanezt a listát nyitja meg. Ha a lista nem töltődik be, próbálja újra. A keresőkifejezést nem kell újra beírnia.",
+      "<strong>Ügynökök.</strong> A szervezet tulajdonosa vagy rendszergazdája ad hozzá és távolít el ügynököket. A tagok használhatják az <strong>Asszisztens hozzáadása</strong> lehetőséget. Egy privát ügynök nem csatlakozhat megosztott csatornához, és egy csak olvasható csatorna nem fogad ügynököket. Egyszerre kereshet személyeket, ügynököket és asszisztenseket. Ha van hozzáférése, az ügynök munkáját a <strong>Tevékenység megnyitása</strong> paranccsal tekintheti meg.",
       "<strong>Értesítések.</strong> A tagok megnyomhatják a <strong>Beszélgetés némítása</strong> gombot. Az eszközei ekkor csendesek maradnak az új üzenetekre, de a Önt érintő megemlítések továbbra is eljutnak a riasztásaihoz. Lásd: <mute>beszélgetés némítása</mute>.",
       "<strong>Webhookok.</strong> Más rendszerek üzenetet küldhetnek a csatornába. Lásd: <webhooks>csatorna-webhookok</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Nyomja meg a <strong>Üzenetek keresése</strong> gombot a csatorna fejlécében.",
       "Írjon be a <strong>Üzenetek keresése ebben a csatornában</strong> mezőbe. Minden találat megmutatja a szerzőt, az időt és az üzenet egy részletét.",
-      "Válasszon ki egy találatot az üzenet megnyitásához a hozzá tartozó beszélgetésben vagy válaszszálban. Ha a keresés sikertelen, próbálja újra. A keresést az Esc billentyűvel zárhatja be. Ha a weben a találat betöltése közben másik lapra vált, a találat nem nyílik meg. A megnyitásához válassza ki újra."
+      "Válasszon ki egy találatot az üzenet megnyitásához a hozzá tartozó beszélgetésben vagy válaszszálban. Ha a keresés sikertelen, próbálja újra. A keresést az Esc billentyűvel zárhatja be. Ha a weben a találat betöltése közben másik lapra vált, a találat nem nyílik meg. A megnyitásához válassza ki újra. A weben a Vissza gombbal visszatérhet a találatokhoz."
     ]
   },
   "star": {

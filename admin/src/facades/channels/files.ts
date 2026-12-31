@@ -1,8 +1,12 @@
 import { ChannelFileRecordSchema, MAX_PAGE_LIMIT, type ChannelFileRecord } from '@nessie/schemas'
+import { pagedListParamNames } from '../pagination/cursor-trail'
 import { usePagedList } from '../pagination/usePagedList'
 import { channelKeys } from './keys'
 
 export type { ChannelFileRecord }
+
+const PREFIX = 'files-'
+export const FILE_PAGE_FIELDS = Object.values(pagedListParamNames(PREFIX))
 
 /**
  * A conversation's files, newest first, a page at a time
@@ -14,16 +18,17 @@ export type { ChannelFileRecord }
  * `files-` (`backward: 'trail'`). A file sent while the tab is open arrives
  * with the next read; there is no live lane.
  */
-export const useChannelFiles = (channelId: string | undefined) =>
+export const useChannelFiles = (channelId: string | undefined, threadId?: string) =>
   usePagedList<ChannelFileRecord>({
     backward: 'trail',
     enabled: Boolean(channelId),
     limit: MAX_PAGE_LIMIT,
     maxPageSize: MAX_PAGE_LIMIT,
-    paramPrefix: 'files-',
+    paramPrefix: PREFIX,
+    params: { threadId },
     path: `/api/v1/messaging/channels/${channelId}/files`,
     preferenceKey: 'conversation-files',
     queryKey: channelKeys.files(channelId),
     schema: ChannelFileRecordSchema.array(),
-    scope: channelId,
+    scope: threadId ?? channelId,
   })

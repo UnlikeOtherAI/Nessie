@@ -41,7 +41,7 @@
   "channel": {
     "title": "Dodajte svojega pomočnika v kanal",
     "steps": [
-      "Odprite kanal, ki mu pripadate, in izberite <strong>Podrobnosti</strong> → <strong>Agenti</strong>.",
+      "Odprite kanal, ki mu pripadate, in izberite <strong>Podrobnosti</strong> → <strong>Člani</strong>.",
       "Pritisnite <strong>Dodaj mojega pomočnika</strong>. Ljudje v kanalu mu lahko zdaj dodelijo nalogo.",
       "Če ga želite odstraniti, pritisnite <strong>Odstrani iz kanala</strong> ob njem."
     ],

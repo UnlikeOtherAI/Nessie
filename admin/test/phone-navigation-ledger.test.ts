@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   createPhoneHistoryLedger,
   currentPhoneHistoryEntry,
+  matchesPreviousLocation,
   previousPhoneHistoryPath,
   recordPhoneHistory,
   resolvePhoneLedgerBackAction,
@@ -21,6 +22,23 @@ const ledgerOf = (
   }
   return ledger
 }
+
+test('folder Back preserves the adjacent Channels origin, including query, without guessing on deep links', () => {
+  const space = '/knowledge-base/spaces/a'
+  const files = '/channels/chat/threads/t?tab=files'
+  const ledger = ledgerOf(
+    ['PUSH', 'sender', files],
+    ['PUSH', 'space', space],
+    ['PUSH', 'folder', space + '/items/f'],
+  )
+  assert.equal(matchesPreviousLocation(ledger, { key: 'sender' }), false)
+  assert.equal(matchesPreviousLocation(ledger, { path: space + '?view=tree' }), false)
+  assert.equal(matchesPreviousLocation(ledger, { path: space }), true)
+  const root = recordPhoneHistory(ledger, 'POP', 'space', space)
+  assert.equal(matchesPreviousLocation(root, { key: 'sender' }), true)
+  assert.equal(matchesPreviousLocation(root, { path: files }), true)
+  assert.equal(matchesPreviousLocation(createPhoneHistoryLedger('space', space), { key: 'sender' }), false)
+})
 
 test('a push appends and stores the full pathname+search+hash', () => {
   const ledger = ledgerOf(

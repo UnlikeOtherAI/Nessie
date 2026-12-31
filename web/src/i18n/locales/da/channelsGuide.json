@@ -62,7 +62,7 @@
     "items": [
       "<strong>Nævn nogen.</strong> Skriv @ og vælg en person eller en agent. Brug pil op og pil ned for at bevæge dig gennem listen, Enter eller Tab for at vælge og Escape for at lukke den. Se <mention>hvad der sker, når de ikke er i kanalen</mention>. Lige efter at du har sendt en besked, kan du skrive @ for at vælge, hvem du vil nævne i den næste. På nettet beholder kladden de valgte omtaler, også når du genindlæser siden.",
       "<strong>Nævn en kanal.</strong> Skriv # og vælg en kanal.",
-      "<strong>Tilføj filer.</strong> Tryk på <strong>Vedhæft filer</strong>, træk filer ind i samtalen, eller indsæt et skærmbillede. På nettet kan du sende en lang tekst, du indsætter, som en fil. Det, du allerede har skrevet, bliver i beskedfeltet. Du kan annullere afsendelsen, mens filen uploades. Hvis samtalen bliver skrivebeskyttet under overførslen, bliver filen ikke sendt.",
+      "<strong>Tilføj filer.</strong> Tryk på <strong>Vedhæft filer</strong>, træk filer ind i samtalen, eller indsæt et skærmbillede. På nettet kan du sende en lang tekst, du indsætter, som en fil. Det, du allerede har skrevet, bliver i beskedfeltet. Du kan annullere afsendelsen, mens filen uploades. Hvis samtalen bliver skrivebeskyttet under overførslen, bliver filen ikke sendt. Find en tidligere vedhæftning under <files>Filer</files> i samtalen eller via <strong>Detaljer</strong>.",
       "<strong>Reagér.</strong> Tryk på <strong>Tilføj emoji-reaktion</strong> på en besked. Tryk på en reaktion under beskeden for at tilføje din egen eller fjerne den igen. I en samtale med skrivebeskyttelse kan du se antallet af reaktioner, men du kan ikke tilføje eller fjerne din egen."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Vælg én person til en privat samtale, flere til en gruppe eller dit eget navn til en note til dig selv. På nettet kan du forkorte en lang kladde, før du vælger en modtager.",
       "Personerne i en direkte besked forbliver de samme. For at få flere med starter du en kanal.",
       "En organisationsejer eller -administrator kan starte en samtale, der samler agenter med andre personer. Alle kan skrive én-til-én til en delt agent, de må bruge, eller til deres egen assistent. Hvis agenten skifter navn, vises det nye navn i den direkte chat og i oplysningerne om chatten. Dine egne titler bevares.",
-      "Under en direkte beskeds <strong>Detaljer</strong> findes <strong>Generelt</strong>, <strong>Personer</strong> og <strong>Underretninger</strong>. For at give den et andet navn, se <agentChat>at arbejde med agenter</agentChat>."
+      "Under en direkte beskeds <strong>Detaljer</strong> findes <strong>Generelt</strong>, <strong>Medlemmer</strong> og <strong>Underretninger</strong>. For at give den et andet navn, se <agentChat>at arbejde med agenter</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Ændr <strong>Navn</strong>, <strong>Emne</strong> eller <strong>Beskrivelse</strong>, eller vælg, hvem der kan se kanalen, under <strong>Hvem kan se den</strong>. På nettet vises andres ændringer i de felter, du ikke har redigeret."
     ],
     "items": [
-      "<strong>Personer.</strong> Søg blandt medlemmerne, tryk på <strong>Tilføj personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet af medlemmer i headeren åbner den samme liste. Hvis listen ikke indlæses, kan du prøve igen uden at skrive din søgning på ny.",
-      "<strong>Agenter.</strong> En organisationsejer eller -administrator tilføjer og fjerner agenter. Medlemmer kan bruge <strong>Tilføj min assistent</strong>. En privat agent kan ikke deltage i en delt kanal, og en skrivebeskyttet kanal tager ingen agenter.",
+      "<strong>Medlemmer.</strong> Søg blandt medlemmerne, tryk på <strong>Tilføj personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet af medlemmer i headeren åbner den samme liste. Hvis listen ikke indlæses, kan du prøve igen uden at skrive din søgning på ny.",
+      "<strong>Agenter.</strong> En organisationsejer eller -administrator tilføjer og fjerner agenter. Medlemmer kan bruge <strong>Tilføj min assistent</strong>. En privat agent kan ikke deltage i en delt kanal, og en skrivebeskyttet kanal tager ingen agenter. Søg efter personer, agenter og assistenter på én gang. Vælg <strong>Åbn aktivitet</strong> for at se agentens arbejde, hvis du har adgang.",
       "<strong>Underretninger.</strong> Medlemmer kan trykke på <strong>Slå denne samtale på lydløs</strong>. Dine enheder forbliver så stille ved nye beskeder, men omtaler af dig når stadig dine advarsler. Se <mute>slå en samtale på lydløs</mute>.",
       "<strong>Webhooks.</strong> Lad et andet system skrive i kanalen. Se <webhooks>webhooks i kanaler</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Tryk på <strong>Søg i beskeder</strong> i kanalens header.",
       "Skriv i <strong>Søg i beskeder i denne kanal</strong>. Hvert resultat viser afsenderen, tidspunktet og et uddrag af beskeden.",
-      "Vælg et resultat for at åbne beskeden i den samtale eller svartråd, den hører til. Hvis søgningen mislykkes, kan du prøve igen. Tryk på Esc for at lukke søgningen. Hvis du skifter fane på nettet, mens et resultat indlæses, åbnes det ikke. Vælg det igen for at åbne det."
+      "Vælg et resultat for at åbne beskeden i den samtale eller svartråd, den hører til. Hvis søgningen mislykkes, kan du prøve igen. Tryk på Esc for at lukke søgningen. Hvis du skifter fane på nettet, mens et resultat indlæses, åbnes det ikke. Vælg det igen for at åbne det. På nettet fører Tilbage dig tilbage til resultaterne."
     ]
   },
   "star": {

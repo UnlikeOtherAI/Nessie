@@ -76,6 +76,21 @@ export const exerciseDocumentsFold = async ({
   })
 
   const thread = `/channels/${fixture.publicRoom.id}/threads/${seeded.threadId}`
+  const activity = `/admin/agents/${fixture.agent.id}?tab=activity`
+  await goto(desktop, activity)
+  const reviews = desktop.getByTestId('agent-conversation-documents').last()
+  const toggle = reviews.getByRole('button', { name: /Documents/ })
+  await toggle.click()
+  const review = reviews.getByTestId('agent-conversation-row').filter({ hasText: seeded.title })
+  await review.click()
+  await desktop.waitForURL((url) => url.pathname === thread)
+  await waitForComposer(desktop)
+  await desktop.goBack()
+  await review.waitFor()
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true', 'Back restores the review group in Activity')
+  await desktop.waitForFunction(() => document.activeElement?.getAttribute('data-testid') === 'agent-conversation-row')
+  assert.equal(await review.evaluate((el) => el === document.activeElement), true, 'Back focuses the selected review')
+
   await goto(desktop, thread)
   await waitForComposer(desktop)
   const wake = desktop.locator('[data-testid="ticket-work-event-row"]:visible')

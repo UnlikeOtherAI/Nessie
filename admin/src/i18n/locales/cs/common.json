@@ -212,6 +212,8 @@
     "downloadUnsupported": "Chcete-li stahovat soubory v aplikaci, aktualizujte Nessie nebo ji otevřete v prohlížeči.",
     "downloadTooLarge": "Tento soubor je příliš velký pro stažení v aplikaci (maximum 64 MiB). Stáhněte si ho přes Nessie v prohlížeči.",
     "saveToDocs": "Uložit do Dokumentů",
+    "copyAccess": "Kopii může otevřít každý, kdo má oprávnění číst tuto složku.",
+    "openSavedCopy": "Otevřít uloženou kopii",
     "savedToDocs": "Uloženo do Dokumentů",
     "chooseDocsFolder": "Vyberte složku v Dokumentech",
     "noWritableDocsFolders": "Nemáte žádnou složku, do které můžete ukládat.",

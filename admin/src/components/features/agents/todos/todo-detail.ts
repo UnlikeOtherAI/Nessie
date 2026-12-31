@@ -26,6 +26,14 @@ export function todoChannels(agent: AgentRecord, channels: ChannelRecord[], visi
   }
 }
 
+/** A missing choice never silently reroutes a run to the first room in the list. */
+export function todoRunTarget<T extends { id: string }>(
+  rooms: readonly T[], chosenId: string, linkedId?: string,
+): T | undefined {
+  if (chosenId) return rooms.find(room => room.id === chosenId)
+  return rooms.find(room => room.id === linkedId) ?? (rooms.length === 1 ? rooms[0] : undefined)
+}
+
 export const canChangeTodo = (
   todo: AgentTodoRecord,
   agent: AgentRecord,

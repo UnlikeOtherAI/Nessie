@@ -375,7 +375,7 @@
     "title": "Siapa yang dapat menggunakannya dan siapa yang dapat mengubahnya",
     "items": [
       "<strong>Pribadi</strong> — hanya Anda yang dapat melihat dan mengirim pesan kepada agen, dan agen hanya bekerja dalam percakapan pribadi Anda dengannya.",
-      "<strong>Bersama</strong> — agen dapat bekerja di saluran bersama. Orang yang dapat melihat saluran tersebut dapat menemukannya; orang yang dapat memposting di sana dapat menyapanya. Tambahkan ke saluran dari <strong>Rincian</strong> → <strong>Agen</strong> pada saluran itu.",
+      "<strong>Bersama</strong> — agen dapat bekerja di saluran bersama. Orang yang dapat melihat saluran tersebut dapat menemukannya; orang yang dapat memposting di sana dapat menyapanya. Tambahkan ke saluran dari <strong>Rincian</strong> → <strong>Anggota</strong> pada saluran itu.",
       "Apakah agen pribadi atau bersama dipilih saat dibuat dan tidak dapat diubah setelahnya."
     ],
     "ownershipIntro": "Buka <strong>Lanjutan</strong> → <strong>Akses</strong> → <strong>Siapa yang boleh mengubahnya</strong> untuk melihat siapa yang mengelola agen:",

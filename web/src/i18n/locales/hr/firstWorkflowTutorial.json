@@ -51,7 +51,7 @@
       "Pokretanje je <strong>Dovršeno</strong>, a tri retka agenta o stranici pojavljuju se u vašem kanalu. Ako pokretanje nije uspjelo:"
     ],
     "items": [
-      "Ako korak agenta kaže <strong>Cilj zadatka agenta nije dostupan za ovo pokretanje tijeka rada.</strong>, agent nije u tom kanalu. Dodajte ga iz <strong>Pojedinosti</strong> → <strong>Agenti</strong> kanala, zatim ponovno pokrenite.",
+      "Ako korak agenta kaže <strong>Cilj zadatka agenta nije dostupan za ovo pokretanje tijeka rada.</strong>, agent nije u tom kanalu. Dodajte ga iz <strong>Pojedinosti</strong> → <strong>Članovi</strong> kanala, zatim ponovno pokrenite.",
       "Ako je korak Web Fetch nije uspio, provjerite da se adresa u <strong>URL</strong> otvara bez prijave. Greška je na koraku; pogledajte <failed>Popravite neuspjelo ili blokirano pokretanje</failed>."
     ]
   },

@@ -79,14 +79,14 @@ test('only sign-in, recipient pages, not-found and standalone windows live outsi
 
 test('a redirect route is listed but never classifies a screen', () => {
   // Landing and previously generated bookmarks resolve to the owning surface.
-  for (const redirect of ['/', '/knowledge-base/pages/page-id', '/admin/organization']) {
+  for (const redirect of ['/', '/channels/a/files', '/knowledge-base/pages/page-id', '/admin/organization']) {
     assert.equal(matchSurface(redirect)?.surface.type, 'redirect')
     assert.equal(surfaceScreen(redirect), null)
     assert.equal(surfaceParent(redirect), null)
   }
   assert.deepEqual(
     SURFACES.filter((surface) => surface.type === 'redirect').map((surface) => surface.pattern.source),
-    ['^\\/$', '^\\/knowledge-base\\/pages\\/[^/]+$', '^\\/admin\\/organization$'],
+    ['^\\/$', '^\\/channels\\/[^/]+\\/files$', '^\\/knowledge-base\\/pages\\/[^/]+$', '^\\/admin\\/organization$'],
   )
   for (const retired of [
     '/work', '/chats', '/workflows', '/settings/tools', '/settings/account', '/agents', '/agents/a1',

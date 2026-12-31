@@ -375,7 +375,7 @@
     "title": "Hver getur notað hann og hver getur breytt honum",
     "items": [
       "<strong>Einkaumboðsmaður</strong> — aðeins þú getur séð umboðsmanninn og sent honum skilaboð, og hann vinnur aðeins í þínu einkasamtali við hann.",
-      "<strong>Sameiginlegur</strong> — umboðsmaðurinn getur unnið í sameiginlegum rásum. Fólk sem sér þær rásir getur fundið hann; fólk sem getur skrifað þar getur ávarpað hann. Bættu honum við rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Umboðsmenn</strong>.",
+      "<strong>Sameiginlegur</strong> — umboðsmaðurinn getur unnið í sameiginlegum rásum. Fólk sem sér þær rásir getur fundið hann; fólk sem getur skrifað þar getur ávarpað hann. Bættu honum við rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Meðlimir</strong>.",
       "Hvort umboðsmaður er einkamál eða sameiginlegur er valið þegar hann er búinn til og ekki hægt að breyta því síðar."
     ],
     "ownershipIntro": "Opnaðu <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong> til að sjá hver stjórnar umboðsmanninum:",

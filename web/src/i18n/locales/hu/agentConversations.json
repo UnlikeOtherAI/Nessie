@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Az összes megjelölése olvasottként",
-    "text": "A Csatornák menüben nyissa meg a Beérkezett részt, majd a Szálakat vagy egy olvasatlant tartalmazó sort, és felül válassza az Összes megjelölése olvasottként lehetőséget. A Csatornák menü elemén jobb kattintással is elérhető ugyanez."
+    "text": "A Csatornák menüben nyissa meg a Beérkezett részt, majd a Szálakat vagy egy olvasatlant tartalmazó sort, és felül válassza az Összes megjelölése olvasottként lehetőséget. A Csatornák menü elemén jobb kattintással is elérhető ugyanez. Az Összes megjelölése olvasottként parancs a kiválasztott szakaszra vagy csatornára vonatkozik."
   },
   "intro": "Egy ügynökkel úgy dolgozik, ahogy egy munkatársával: beszélgetésben vagy csatornában kér tőle valamit, ő elvégzi a munkát, és ott válaszol. Miközben dolgozik, figyelheti, hozzáadhat valamit, amit tudnia kell, vagy leállíthatja. Ha döntésre van szüksége, egy kártyán kérdezi meg Öntől.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Ügynökök egy csatornában",
     "items": [
       "Ha egy csatorna üresnek tűnik, nyisd meg benne az <strong>Olvasatlan üzenetek</strong> nézetet az olvasatlan üzeneteket tartalmazó beszélgetésekhez.",
-      "Egy megosztott ügynököt a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhat hozzá a csatornához. A privát ügynökök csak tulajdonosuk privát beszélgetésében dolgoznak.",
+      "Egy megosztott ügynököt a csatorna <strong>Részletek</strong> → <strong>Tagok</strong> menüpontjából adhat hozzá a csatornához. A privát ügynökök csak tulajdonosuk privát beszélgetésében dolgoznak.",
       "Az ügynököt a <strong>@</strong> jellel említve kérdezhet tőle valamit. Egy több emberből álló csatornában a válaszát az Ön üzenete alatti válaszszálban adja, így a fő csevegés átlátható marad; egy csak Önt és az ügynököt tartalmazó beszélgetésben a fő csevegésben válaszol.",
       "Amíg egy üzenetből dolgozik, ahhoz az üzenethez 👀 reakció tartozik. Nyissa meg egy üzenet reakcióit az emojik böngészéséhez vagy kereséséhez. Ha emojit szeretne beszúrni a piszkozatba, koppintson a + jelre, majd válassza az Emoji lehetőséget. Mindkét helyen kiválaszthatja a kategóriát és a bőrszínt.",
       "Megemlítés nélkül a Jev, a Nessie döntési modellje megítéli, hogy egy üzenethez kell-e egyáltalán ügynök. A <strong>Részletek</strong> → <strong>Hogyan válaszolnak az ügynökök</strong> menüpontban állítható be ez a csatornára: mely reakciókat használhatnak az ügynökök, és mely döntések vezetnek további munkához.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Kezeld, kik vesznek részt a beszélgetésben, és milyen értesítéseket kapsz",
     "items": [
-      "A csatornán nyisd meg a <strong>Részletek</strong> → <strong>Személyek</strong> menüt, hogy lásd, ki vesz részt a beszélgetésben. Ha kezelheted a csatornát, válaszd a <strong>Személyek hozzáadása</strong> lehetőséget, majd válassz egy csapattársat. Valaki eltávolításához a neve mellett használd az <strong>Eltávolítás a csatornáról</strong> lehetőséget.",
-      "Annak módosításához, hogy mely ügynökök válaszolhatnak, a szervezet tulajdonosa vagy adminisztrátora nyissa meg a <strong>Részletek</strong> → <strong>Ügynökök</strong> menüt. A közvetlen üzenet résztvevői változatlanok maradnak. Ha több embert szeretnél bevonni, indíts csatornát a beszélgetéshez.",
-      "Ha tagja vagy a csatornának, a <strong>Részletek</strong> → <strong>Ügynökök</strong> → <strong>Saját asszisztens hozzáadása</strong> útvonalon adhatod hozzá a személyes asszisztensedet. A többi tag kérdezhet tőle a közös beszélgetésről. A privát dokumentumaid továbbra is privátak maradnak. Az asszisztens mellett válaszd a(z) <strong>Eltávolítás a csatornáról</strong> lehetőséget, ha el szeretnéd távolítani a csatornából. Ha új engedélyre van szüksége, távolítsd el, majd add hozzá újra.",
+      "A csatornán nyisd meg a <strong>Részletek</strong> → <strong>Tagok</strong> menüt, hogy lásd, ki vesz részt a beszélgetésben. Ha kezelheted a csatornát, válaszd a <strong>Személyek hozzáadása</strong> lehetőséget, majd válassz egy csapattársat. Valaki eltávolításához a neve mellett használd az <strong>Eltávolítás a csatornáról</strong> lehetőséget. Egyszerre kereshet személyeket, ügynököket és asszisztenseket. Ha van hozzáférése, az ügynök munkáját a <strong>Tevékenység megnyitása</strong> paranccsal tekintheti meg.",
+      "Annak módosításához, hogy mely ügynökök válaszolhatnak, a szervezet tulajdonosa vagy adminisztrátora nyissa meg a <strong>Részletek</strong> → <strong>Tagok</strong> menüt. A közvetlen üzenet résztvevői változatlanok maradnak. Ha több embert szeretnél bevonni, indíts csatornát a beszélgetéshez.",
+      "Ha tagja vagy a csatornának, a <strong>Részletek</strong> → <strong>Tagok</strong> → <strong>Saját asszisztens hozzáadása</strong> útvonalon adhatod hozzá a személyes asszisztensedet. A többi tag kérdezhet tőle a közös beszélgetésről. A privát dokumentumaid továbbra is privátak maradnak. Az asszisztens mellett válaszd a(z) <strong>Eltávolítás a csatornáról</strong> lehetőséget, ha el szeretnéd távolítani a csatornából. Ha új engedélyre van szüksége, távolítsd el, majd add hozzá újra.",
       "Egy zsúfolt beszélgetés elcsendesítéséhez nyisd meg a <strong>Részletek</strong> → <strong>Értesítések</strong> menüt, és kapcsold be <strong>A beszélgetés némítása</strong> lehetőséget. A téged említő üzenetek továbbra is megjelennek az értesítéseid között.",
       "Ha később is megtalálható nevet szeretnél adni a beszélgetésnek, válaszd a fejlécben az <strong>Átnevezés</strong> lehetőséget. Ezt a beszélgetést indító személy és a csatornát kezelő személyek használhatják. Magának a csatornának az átnevezéséhez nyisd meg a <strong>Részletek</strong> → <strong>Általános</strong> menüt. A weben az Enter megnyomásával vagy egy másik vezérlőelem aktiválásával mentheti a címet. Ha a mentés nem sikerül, térjen vissza a címhez, és próbálja újra. Az Esc elveti a nem mentett módosításokat. Mobilon adjon meg egy másik, legfeljebb 80 karakteres címet, majd koppintson a <strong>Mentés</strong> gombra."
     ]
@@ -292,14 +292,14 @@
     "title": "Fájl keresése egy beszélgetésből",
     "intro": "Minden fájl, amelyet egy beszélgetésben küldtek — Ön, valaki más vagy egy ügynök —, a <strong>Fájlok</strong> lapon található. Nem kell visszagörgetnie az üzenethez, amellyel érkezett.",
     "steps": [
-      "Nyissa meg a beszélgetést, és válassza a <strong>Fájlok</strong> lapot az üzenetek fölötti lapsorban.",
-      "A fájlok csempeként jelennek meg, a legújabbak elöl. A kép magát mutatja; minden más fájl a típusának ikonját. A fájl neve minden csempe alatt látszik, a teljes név a mutatóval ráirányítva jelenik meg.",
-      "Nyomjon egy csempét a fájl megnyitásához. Innen <strong>Letöltés</strong> vagy <strong>Mentés a Docs-ba</strong> lehetőség áll rendelkezésre.",
-      "Ha egy beszélgetésben több fájl van, mint amennyi egy oldalra fér, a csempék alatti <strong>Következő</strong> és <strong>Előző</strong> gombok lapozzák. Ha egy oldal nem töltődik be, próbálja újra, vagy térjen vissza az előző oldalra."
+      "Nyissa meg a beszélgetést, és válassza a <strong>Fájlok</strong> lapot az üzenetek fölötti lapsorban. Az elnevezett beszélgetésekben választhat az <strong>Összes csevegés</strong> és az <strong>Ez a csevegés</strong> lehetőség közül.",
+      "Az azonos nevű fájlokat a beszélgetés, a küldő és a dátum alapján különböztetheti meg. Nyissa meg a fájlt, és válassza az <strong>Ugrás az üzenethez</strong> lehetőséget a megosztás helyének megtekintéséhez.",
+      "Nyomjon egy csempét a fájl megnyitásához. Innen <strong>Letöltés</strong> vagy <strong>Mentés a Docs-ba</strong> lehetőség áll rendelkezésre. A másolatot bárki megnyithatja, aki olvashatja a célmappát. Mentés után a <strong>Mentett másolat megnyitása</strong> paranccsal ellenőrizheti.",
+      "A weben a lapozáshoz használja a <strong>Következő</strong> és az <strong>Előző</strong> gombot. Az alkalmazásban válassza a <strong>Továbbiak betöltése</strong> lehetőséget. Ha egy hivatkozás régebbi fájlokat nyit meg, a <strong>Legújabb fájlok megjelenítése</strong> lehetőséggel térhet vissza a lista elejére."
     ],
     "notes": [
       "Egy ügynöknél a lap az ügynökkel folytatott összes beszélgetését és azok válaszszálait lefedi, nem csak a megnyitott beszélgetést.",
-      "Egy beszélgetésben egyetlen ügynökkel a lap tetején ott van az ügynök nevével ellátott hivatkozás, például <strong>Scout dokumentumai</strong>. Ez megnyitja azokat a dokumentumokat, amelyeket az ügynök a saját oldalán tart. Az emberek által létrehozott ügynökök esetében van, ha megnyithatja a dokumentumaikat. A Személyi asszisztens és a beépített ügynökök nem tartanak saját dokumentumokat, ezért beszélgetéseikben nincs ilyen hivatkozás.",
+      "Ha van hozzáférése, például a <strong>Scout dokumentumai</strong> hivatkozás az ügynök mappáját nyitja meg a Docsban. Itt olyan dokumentumok is lehetnek, amelyeket soha nem küldtek el a csevegésben.",
       "Csak azokat a fájlokat látja, amelyeket megnyithat. Egy törölt üzenethez tartozó fájl már nem szerepel a listában.",
       "A lap nyitva közben elküldött fájl a lap következő megnyitásakor jelenik meg."
     ]

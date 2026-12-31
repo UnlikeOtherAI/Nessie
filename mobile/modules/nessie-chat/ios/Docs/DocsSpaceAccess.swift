@@ -3,6 +3,7 @@ import SwiftUI
 
 /// Who can see something this person does not hand out themselves, and the way to where that is decided.
 struct DocsAccessReadout: View {
+  let api: ChatAPI
   let access: ChatValue
   let projectName: String
   let names: DocsNames
@@ -13,6 +14,7 @@ struct DocsAccessReadout: View {
   var leave: (() async -> Void)?
 
   @State private var leaving = false
+  @State private var permission: ChatValue = .null
 
   var body: some View {
     let read = DocsReadout(access: access, projectName: projectName, names: names)
@@ -21,21 +23,30 @@ struct DocsAccessReadout: View {
       if !read.body.isEmpty { Text(read.body).nessieText(.label, .inkMuted) }
     }
     .nessiePageMargin()
+    .task(id: [api.teamID, access["mode"].text]) {
+      permission = .null
+      guard ["agent", "project"].contains(access["mode"].text),
+        let me = try? await api.get("/api/auth/me"), !Task.isCancelled,
+        api.isActive, me["context"]["teamId"].text == api.teamID else { return }
+      permission = me["context"]
+    }
     doorways
   }
 
   @ViewBuilder private var doorways: some View {
     switch access["mode"].text {
-    case "project":
+    case "project" where permission.permitsTeamSection("projects") && !access["projectId"].text.isEmpty:
       NessieButton(docsText("access.openProjectMembers"), fullWidth: true) {
         follow("/projects/" + ClientsLink.segment(access["projectId"].text) + "/settings?section=people")
       }
       .nessiePageMargin()
     case "agent":
-      NessieButton(docsText("access.openAgent"), fullWidth: true) {
-        follow("/admin/agents/" + ClientsLink.segment(access["agentId"].text))
+      if permission.permitsTeamSection("admin"), !access["agentId"].text.isEmpty {
+        NessieButton(docsText("access.openAgent"), fullWidth: true) {
+          follow("/admin/agents/" + ClientsLink.segment(access["agentId"].text))
+        }
+        .nessiePageMargin()
       }
-      .nessiePageMargin()
       settings
     case "space":
       settings
@@ -85,7 +96,7 @@ struct DocsSpaceAccess: View {
         DocsSpaceSettings(api: api, spaceID: spaceID) { follow("/knowledge-base") }
       } else if let info {
         DocsAccessReadout(
-          access: info["access"], projectName: info["home"]["projectName"].text, names: names, follow: follow,
+          api: api, access: info["access"], projectName: info["home"]["projectName"].text, names: names, follow: follow,
           openSettings: offersSettings ? { settings = true } : nil)
       } else {
         NessieSkeleton(.list)

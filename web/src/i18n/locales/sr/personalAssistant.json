@@ -41,7 +41,7 @@
   "channel": {
     "title": "Dodajte svog asistenta u kanal",
     "steps": [
-      "Otvorite kanal čiji ste član i izaberite <strong>Detalji</strong> → <strong>Agenti</strong>.",
+      "Otvorite kanal čiji ste član i izaberite <strong>Detalji</strong> → <strong>Članovi</strong>.",
       "Pritisnite <strong>Dodaj mog asistenta</strong>. Ljudi u kanalu mu sada mogu predati zadatak.",
       "Da ga uklonite, pritisnite <strong>Ukloni iz kanala</strong> pored njega."
     ],

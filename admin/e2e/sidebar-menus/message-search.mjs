@@ -92,6 +92,11 @@ export const verifyMessageSearch = async (browser) => {
       && url.searchParams.get('message') === reply.id)
     await page.locator('[data-message-id="' + reply.id + '"].admin-msg-highlight').waitFor()
 
+    await page.goBack()
+    await page.waitForURL(url => url.pathname === conversation + '/search')
+    await notes.waitFor()
+    assert.equal(await input.inputValue(), 'notes')
+
     await page.goto(ADMIN_URL + conversation)
     const showSearch = page.getByRole('button', { name: 'Search messages', exact: true })
     await showSearch.click()
@@ -107,6 +112,8 @@ export const verifyMessageSearch = async (browser) => {
     await page.waitForURL(url => url.pathname === conversation)
     await waitForStackSettled(page)
     await page.locator('[data-message-id="' + root.id + '"]').waitFor()
+    await notes.waitFor()
+    assert.equal(await input.inputValue(), 'notes')
     assert.equal(await page.locator('.admin-msg-highlight').count(), 0, 'Back must not replay the previous search')
 
     await page.goto(ADMIN_URL + conversation)

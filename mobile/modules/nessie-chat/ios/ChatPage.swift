@@ -17,8 +17,9 @@ struct ChatPageIdentity {
     guard let id = ChatPath.research(path), UUID(uuidString: id) != nil else { return nil }
     return id
   }
-  var isConversationsTool: Bool { parts.count == 4 && parts[2] == "tools" && parts[3] == "conversations" }
-  var isBrowserTool: Bool { parts.count == 4 && parts[2] == "tools" && parts[3] == "browser" }
+  private var toolRoute: Bool { parts.count == 4 || (parts.count == 6 && parts[2] == "threads") }
+  var isConversationsTool: Bool { toolRoute && parts.suffix(2) == ["tools", "conversations"] }
+  var isBrowserTool: Bool { toolRoute && parts.suffix(2) == ["tools", "browser"] }
   var isInfoRoute: Bool {
     (parts.count >= 3 && parts[2] == "info")
       || (parts.count >= 5 && parts[2] == "threads" && parts[4] == "info")
@@ -253,7 +254,7 @@ extension NativeChatPage {
       case .threads:
         NativeThreadsInboxView(api: api, navigate: go, bar: bar)
       case .unread(let scope):
-        NativeUnreadTriageView(api: api, scope: scope, navigate: go, bar: bar)
+        NativeUnreadTriageView(api: api, scope: scope, path: path, navigate: go, bar: bar)
       case .mailAccounts:
         NativeMailAccountsView(api: api, navigate: go)
       case .mailInbox(let account, let folder, let filter):
@@ -296,7 +297,7 @@ extension NativeChatPage {
         api: api,
         channelID: parts[1],
         initialChannel: channel,
-        threadID: thread,
+        threadID: parts[2] == "threads" ? thread : "",
         directory: directory,
         initialSection: identity.initialInfoSection,
         startAddingPeople: identity.isAddPeopleRoute,
@@ -317,7 +318,7 @@ extension NativeChatPage {
     } else if let channel, parts.count == 3 {
       ChannelDetails(
         api: api, channel: channel, section: parts[2], navigate: go,
-        agent: channel["isGroupDm"].yes ? nil : directory?.agent(for: channel))
+        agent: directory.flatMap { ConversationContext(channel: channel, directory: $0, thread: "").agent })
     } else if root != nil, let context = identity.transcriptContext, context.directAgent != nil,
       !context.thread.isEmpty, context.thread != context.channel["defaultThreadId"].text,
       context.direct(conversation.extras) == nil {

@@ -62,7 +62,7 @@
       "title": "Latest, Shared with me, My Documents, Tables, Agents and spaces",
       "items": [
         "<strong>Latest</strong> — what you and your team edited most recently, newest first.",
-        "<strong>Shared with me</strong> — documents other people shared with you directly. The number beside it counts them. In Latest and Shared with me, right-click or press and hold an item to see its actions and read version history without leaving the list.",
+        "<strong>Shared with me</strong> — documents other people shared with you directly. The number beside it counts them. In Latest and Shared with me, right-click or press and hold an item to see its actions and read version history without leaving the list. Open a sharing alert to go straight to the document. If you no longer have access, the alert cannot reopen it.",
         "<strong>My Documents</strong> — your own documents. Only you see them, and anyone you share them with.",
         "<strong>Tables</strong> — your team’s lists with a column for each fact, kept apart from the folders. See <tables>tables</tables>.",
         "<strong>Projects</strong> — one folder for each project you are in. Everyone in the project sees it. Organization owners and admins can also read project folders in the selected team without joining the project.",

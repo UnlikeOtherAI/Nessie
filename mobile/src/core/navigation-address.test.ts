@@ -40,6 +40,18 @@ test('an address keeps what a page asks of the next one', () => {
     `/admin/automations?agent=${id(1)}`)
 })
 
+test('unread links keep the selected channel or group on every device', () => {
+  const unread = '/channels/inbox/unread'
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
+    for (const query of ['channelId=' + id(7), 'section=projects', 'section=direct', 'section=shared']) {
+      const path = unread + '?' + query
+      assert.equal(resolveAddress(path, layout)?.address, path)
+      assert.equal(resolveAddress(path, layout)?.missing, false)
+    }
+    assert.equal(resolveAddress(unread + '?channelId=invalid', layout)?.address, unread)
+  }
+})
+
 test('a link the server writes opens its screen', () => {
   const channel = room(1)
   assert.equal(canonicalAddress(`${channel}?rootMessageId=${id(2)}`, IPHONE), channel)
@@ -112,6 +124,38 @@ test('a query field no screen reads is dropped, as the web ignores it', () => {
       '/finance/live/month-end?month=2026-01')
   }
   assert.equal(shown('/no-such-page?view=all'), 'missing')
+})
+
+test('a file filter carries only the conversation named in the address', () => {
+  const address = room(1) + '/threads/' + id(2) + '?tab=files&files-view=thread'
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
+    assert.equal(resolveAddress(address, layout)?.address, address)
+    assert.equal(resolveAddress(address, layout)?.missing, false)
+  }
+})
+
+test('a web Files page keeps its starting point in a room and a named chat', () => {
+  const cursor = '&files-cursor=after_200-a&files-page=2&files-trail=after_100&files-scope='
+  const channel = room(1) + '?tab=files' + cursor + id(1)
+  const thread = room(1) + '/threads/' + id(2) + '?tab=files&files-view=thread' + cursor + id(2)
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
+    for (const address of [channel, thread]) {
+      assert.deepEqual(resolveAddress(address, layout), { address, presenter: 'chat', missing: false })
+      assert.equal(resolveAddress(address + '&utm_source=mail', layout)?.address, address)
+    }
+    const messages = room(1) + '?tab=messages'
+    assert.equal(resolveAddress(messages + cursor + id(1), layout)?.address, messages)
+    assert.equal(resolveAddress(room(1) + '?tab=files&files-cursor=%2F', layout)?.address, room(1) + '?tab=files')
+  }
+})
+
+test('a tool opened from a named conversation retains the same conversation', () => {
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
+    for (const tool of ['browser?take=' + id(5), 'conversations']) {
+      const address = room(1) + '/threads/' + id(2) + '/tools/' + tool
+      assert.deepEqual(resolveAddress(address, layout), { address, presenter: 'page', missing: false })
+    }
+  }
 })
 
 test('the browser tool keeps which browser to take control of', () => {

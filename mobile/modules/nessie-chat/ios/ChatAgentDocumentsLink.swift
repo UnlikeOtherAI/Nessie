@@ -7,23 +7,27 @@ struct ChatAgentDocumentsLink: View {
   let api: ChatAPI
   let agent: ChatValue
   let navigate: (String) -> Void
-  @State private var readable = false
+  @State private var home: (key: [String], path: String)?
+  private var key: [String] { [api.owner, api.generation, agent.id] }
 
   var body: some View {
     Group {
-      if readable {
+      if let home, home.key == key {
         NessieLink(String(format: L("files.agentDocuments"), agent["name"].text)) {
-          navigate("/admin/agents/" + agent.id + "?tab=documents")
+          navigate(home.path)
         }
       } else {
         LoadStandIn()
       }
     }
-    .task(id: agent.id) {
+    .task(id: key) {
+      home = nil
       guard !agent.id.isEmpty, !agent["systemManaged"].yes,
         let documents = try? await api.get("/api/v1/agents/" + agent.id + "/docs")
       else { return }
-      readable = documents["space"]["canRead"].yes
+      let space = documents["space"]
+      guard !Task.isCancelled, space["canRead"].yes, !space.id.isEmpty else { return }
+      home = (key, DocsOwner.space(space.id).address(spaceID: space.id, chain: []))
     }
   }
 }

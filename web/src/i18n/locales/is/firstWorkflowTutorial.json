@@ -51,7 +51,7 @@
       "Keyrslan er <strong>Completed</strong>, og þrjár línur umboðsmannsins um síðuna birtast í rásinni þinni. Ef keyrslan mistókst:"
     ],
     "items": [
-      "Ef umboðsskrefið segir <strong>Markmið umboðsskrefsins er ekki tiltækt fyrir þessa keyrslu vinnuflæðisins.</strong>, þá er umboðsmaðurinn ekki í þeirri rás. Bættu honum við úr <strong>Details</strong> → <strong>Umboðsmenn</strong> í rásinni, og keyrðu síðan aftur.",
+      "Ef umboðsskrefið segir <strong>Markmið umboðsskrefsins er ekki tiltækt fyrir þessa keyrslu vinnuflæðisins.</strong>, þá er umboðsmaðurinn ekki í þeirri rás. Bættu honum við úr <strong>Details</strong> → <strong>Meðlimir</strong> í rásinni, og keyrðu síðan aftur.",
       "Ef Web Fetch skrefið mistókst, athugaðu að vefslóðin í <strong>URL</strong> opnast án innskráningar. Villan er á skrefinu; sjá <failed>Lagaðu keyrslu sem mistókst eða var lokað</failed>."
     ]
   },

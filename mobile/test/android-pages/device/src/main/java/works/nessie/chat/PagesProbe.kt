@@ -28,7 +28,8 @@ class PagesProbe : ComponentActivity() {
         val launch = PageCopy.read(this, language, true)
         getSharedPreferences("nessie-launch", MODE_PRIVATE).edit().putString("origin", "https://example.invalid").apply()
         if (intent.getBooleanExtra("clearMenu", false)) ChannelsLaunchCache.clear(this)
-        val direct = intent.getStringExtra("direct")
+        val channelWalk = intent.data?.host == "channels"
+        val direct = if (channelWalk && intent.data?.path == "/direct") "studio" else intent.getStringExtra("direct")
         val financeScope = intent.data?.host == "finance"
         val family = intent.getStringExtra("familyOrigin")
             ?.let { FamilyServer(it, intent.getStringExtra("familyToken") ?: "parent") }
@@ -36,9 +37,17 @@ class PagesProbe : ComponentActivity() {
         val organization = if (family != null) FAMILY_ORG else if (financeScope) SAMPLE_FINANCE_ORG else "org"
         val responses = ExampleTeam(ExampleClients(getSharedPreferences("reply-server", MODE_PRIVATE), intent.getStringExtra("fault")),
             intent.getStringExtra("ticketGate").orEmpty(), intent.getStringExtra("approval"),
-            intent.getBooleanExtra("guest", false), direct, team, organization, cacheDir, intent.data?.path.takeIf { financeScope })
+            intent.getBooleanExtra("guest", false), direct, team, organization, cacheDir, if (channelWalk) "channels" else intent.data?.path.takeIf { financeScope })
         setContent {
             var history by remember { mutableStateOf(listOf(intent.getStringExtra("path") ?: when (intent.data?.host) {
+                "channels" -> when (intent.data?.path) {
+                    "/direct" -> "/channels/room/threads/proof?tab=files"
+                    "/members" -> "/channels/room/info/members"
+                    "/files" -> "/channels/room/files"
+                    "/search" -> "/channels/room/search"
+                    "/unread" -> "/channels/inbox/unread?section=direct"
+                    else -> "/channels/room/info"
+                }
                 "news" -> "/news"
                 "dev" -> if (intent.data?.path == "/history") "/dev/t3/studio/review" else "/dev"
                 "admin" -> when (intent.data?.path) {
@@ -200,6 +209,7 @@ private class ExampleTeam(
     private val dev = ExampleDev()
     private val outbox = ExampleOutbox(clients.fault)
     private val liveProgress = ExampleLiveProgress()
+    private val channelExample = if (fixture == "channels") ExampleChannelFiles() else null
     private val project = ExampleProject()
     private val finance = ExampleFinance(team, organization)
     private val approvalId = "aa403853-483b-4bac-89db-c6a804cac8cc"
@@ -266,6 +276,7 @@ private class ExampleTeam(
             else -> throw PageFailure("RENDER_FAILED")
         }
         val path = options.getValue("path")
+        channelExample?.answer(path, options["body"], direct != null)?.let { return it }
         if (path.startsWith("$FINANCE_API/native/issuer/logo") || path.startsWith("$FINANCE_API/native/issuer/preview")) {
             return finance.branding(options, cache)
         }

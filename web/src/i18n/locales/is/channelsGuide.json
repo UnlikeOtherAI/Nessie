@@ -62,7 +62,7 @@
     "items": [
       "<strong>Nefndu einhvern.</strong> Skrifaðu @ og veldu manneskju eða agent. Notaðu upp- og niðurörvarnar til að fara um listann, Enter eða Tab til að velja og Escape til að loka honum. Sjá <mention>hvað gerist þegar þeir eru ekki í rásinni</mention>. Strax eftir að þú sendir skilaboð geturðu slegið inn @ til að velja hvern þú vilt nefna í næstu skilaboðum. Á vefnum haldast þær tilvísanir sem þú valdir í drögunum þótt þú endurhleður síðuna.",
       "<strong>Nefndu rás.</strong> Skrifaðu # og veldu rás.",
-      "<strong>Bættu við skrám.</strong> Ýttu á <strong>Hengja skrár við</strong>, dragðu skrár inn í samtalið eða límdu inn skjámynd. Í vefforritinu geturðu sent langan texta sem þú límir inn sem skrá. Það sem þú hafðir þegar skrifað verður áfram í skilaboðareitnum. Þú getur hætt við að senda skrána á meðan henni er hlaðið upp. Ef samtalið verður skrifvarið á meðan skránni er hlaðið upp verður hún ekki send.",
+      "<strong>Bættu við skrám.</strong> Ýttu á <strong>Hengja skrár við</strong>, dragðu skrár inn í samtalið eða límdu inn skjámynd. Í vefforritinu geturðu sent langan texta sem þú límir inn sem skrá. Það sem þú hafðir þegar skrifað verður áfram í skilaboðareitnum. Þú getur hætt við að senda skrána á meðan henni er hlaðið upp. Ef samtalið verður skrifvarið á meðan skránni er hlaðið upp verður hún ekki send. Til að finna viðhengi aftur skaltu opna <files>Skrár</files> í samtalinu eða í <strong>Upplýsingum</strong>.",
       "<strong>Bregðastu við.</strong> Ýttu á <strong>Bæta við emoji-viðbrögðum</strong> á skilaboði. Ýttu á viðbrögð undir skilaboðunum til að bæta þínum við eða taka þau til baka. Í samtali sem þú getur aðeins lesið sérðu fjölda viðbragða en getur hvorki bætt við né fjarlægt eigin viðbrögð."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Veldu einn einstakling fyrir einkasamtal, fleiri fyrir hóp eða eigið nafn fyrir minnispunkt til þín. Á vefnum geturðu stytt löng drög áður en þú velur viðtakanda.",
       "Fólkið í beinskilaboðum helst það sama. Til að bæta fleirum við skaltu hefja rás.",
       "Eigandi eða stjórnandi fyrirtækisins getur hafið samtal sem setur agenta saman með öðru fólki. Hver sem er getur skrifað í samtal milli tveggja aðila við sameiginlegan agent sem hann má nota, eða við sinn eigin aðstoðarmann. Ef nafn fulltrúa breytist birtist nýja nafnið í einkaspjallinu og í upplýsingum um það. Titlar sem þú valdir haldast óbreyttir.",
-      "<strong>Upplýsingar</strong> beinskilaboðanna hafa <strong>Almennt</strong>, <strong>Fólk</strong> og <strong>Viðvaranir</strong>. Til að gefa þeim annað heiti skaltu sjá <agentChat>vinna með agentum</agentChat>."
+      "<strong>Upplýsingar</strong> beinskilaboðanna hafa <strong>Almennt</strong>, <strong>Meðlimir</strong> og <strong>Viðvaranir</strong>. Til að gefa þeim annað heiti skaltu sjá <agentChat>vinna með agentum</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Breyttu <strong>Heiti</strong>, <strong>Umræðuefni</strong> eða <strong>Lýsingu</strong>, eða veldu hver getur séð rásina undir <strong>Hver getur séð hana</strong>. Á vefnum birtast breytingar annarra í reitum sem þú hefur ekki breytt."
     ],
     "items": [
-      "<strong>Fólk.</strong> Leitaðu meðal meðlima, ýttu á <strong>Bæta við fólki</strong> eða <strong>Fjarlægja úr rás</strong>. Fjöldi meðlima í hausnum opnar sama lista. Ef listinn hleðst ekki skaltu reyna aftur. Leitarorðið helst í reitnum.",
-      "<strong>Agentar.</strong> Eigandi eða stjórnandi fyrirtækisins bætir agentum við og fjarlægir þá. Meðlimir geta notað <strong>Bæta aðstoðarmanninum mínum við</strong>. Einkaagent getur ekki tekið þátt í sameiginlegri rás, og rás sem aðeins er hægt að lesa tekur engum agentum.",
+      "<strong>Meðlimir.</strong> Leitaðu meðal meðlima, ýttu á <strong>Bæta við fólki</strong> eða <strong>Fjarlægja úr rás</strong>. Fjöldi meðlima í hausnum opnar sama lista. Ef listinn hleðst ekki skaltu reyna aftur. Leitarorðið helst í reitnum.",
+      "<strong>Agentar.</strong> Eigandi eða stjórnandi fyrirtækisins bætir agentum við og fjarlægir þá. Meðlimir geta notað <strong>Bæta aðstoðarmanninum mínum við</strong>. Einkaagent getur ekki tekið þátt í sameiginlegri rás, og rás sem aðeins er hægt að lesa tekur engum agentum. Leitaðu samtímis að fólki, umboðsmönnum og aðstoðarmönnum. Ef þú hefur aðgang skaltu velja <strong>Opna virkni</strong> til að sjá vinnu umboðsmannsins.",
       "<strong>Viðvaranir.</strong> Meðlimir geta ýtt á <strong>Þagga þetta samtal</strong>. Tækin þín eru þá hljóð fyrir ný skilaboð, en nefningar á þér ná samt í viðvaranir þínar. Sjá <mute>þagga samtal</mute>.",
       "<strong>Vefkróka.</strong> Leyfðu öðru kerfi að birta skilaboð í rásinni. Sjá <webhooks>vefkróka rásar</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Ýttu á <strong>Leita í skilaboðum</strong> í haus rásarinnar.",
       "Skrifaðu í <strong>Leita í skilaboðum í þessari rás</strong>. Hver niðurstaða sýnir höfundinn, tímann og brot úr skilaboðunum.",
-      "Veldu niðurstöðu til að opna skilaboðin í viðkomandi samtali eða svarþræði. Ef leitin mistekst skaltu reyna aftur. Ýttu á Esc til að loka leitinni. Ef þú skiptir um flipa á vefnum á meðan niðurstaða er að hlaðast opnast hún ekki. Veldu hana aftur til að opna hana."
+      "Veldu niðurstöðu til að opna skilaboðin í viðkomandi samtali eða svarþræði. Ef leitin mistekst skaltu reyna aftur. Ýttu á Esc til að loka leitinni. Ef þú skiptir um flipa á vefnum á meðan niðurstaða er að hlaðast opnast hún ekki. Veldu hana aftur til að opna hana. Á vefnum ferðu aftur í leitarniðurstöðurnar með Til baka."
     ]
   },
   "star": {

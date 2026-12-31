@@ -51,7 +51,7 @@
       "Ekzekutimi është <strong>Përfunduar</strong>, dhe tre rreshtat e agjentit për faqen shfaqen në kanalin tuaj. Nëse ekzekutimi dështoi:"
     ],
     "items": [
-      "Nëse hapi i agjentit thotë <strong>Objektivi i detyrës së agjentit nuk është i disponueshëm për këtë ekzekutim të rrjedhës së punës.</strong>, agjenti nuk është në atë kanal. Shtojeni nga <strong>Detajet</strong> → <strong>Agjentët</strong> i kanalit, më pas ekzekutoni përsëri.",
+      "Nëse hapi i agjentit thotë <strong>Objektivi i detyrës së agjentit nuk është i disponueshëm për këtë ekzekutim të rrjedhës së punës.</strong>, agjenti nuk është në atë kanal. Shtojeni nga <strong>Detajet</strong> → <strong>Anëtarët</strong> i kanalit, më pas ekzekutoni përsëri.",
       "Nëse hapi Web Fetch dështoi, kontrolloni që adresa te <strong>URL</strong> hapet pa hyrje. Gabimi është te hapi; shihni <failed>Rregulloni një ekzekutim të dështuar ose të bllokuar</failed>."
     ]
   },

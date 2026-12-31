@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Marcáil gach rud mar léite",
-    "text": "Sa roghchlár Cainéil, oscail Bosca isteach, ansin Snáitheanna nó sraith le teachtaireachtaí neamhléite, agus roghnaigh Marcáil gach ceann mar léite ag an mbarr. Is féidir freisin deaschliceáil ar mhír sa roghchlár Cainéil agus an gníomh céanna a roghnú."
+    "text": "Sa roghchlár Cainéil, oscail Bosca isteach, ansin Snáitheanna nó sraith le teachtaireachtaí neamhléite, agus roghnaigh Marcáil gach ceann mar léite ag an mbarr. Is féidir freisin deaschliceáil ar mhír sa roghchlár Cainéil agus an gníomh céanna a roghnú. Baineann an rogha Marcáil gach ceann mar léite leis an rannán nó leis an gcainéal atá roghnaithe."
   },
   "intro": "Oibríonn tú le gníomhaire mar a oibríonn tú le comhghleacaí: iarrann tú i gcomhrá nó i gcainéal, déanann sé an obair agus freagraíonn sé ann. Agus é ag obair, is féidir leat féachaint air, rud a bhfuil eolas air a chur leis, nó stad a chur leis. Nuair a theastaíonn cinneadh uaidh, iarrann sé ort ar chárta.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Gníomhairí i gcainéal",
     "items": [
       "Má tá cuma fholamh ar chainéal, oscail <strong>Teachtaireachtaí neamhléite</strong> sa chainéal chun comhráite le teachtaireachtaí neamhléite a aimsiú.",
-      "Cuir gníomhaire comhroinnte le cainéal ó <strong>Sonraí</strong> an chainéil → <strong>Gníomhairí</strong>. Ní oibríonn gníomhairí príobháideacha ach i gcomhrá príobháideach a n-úinéara.",
+      "Cuir gníomhaire comhroinnte le cainéal ó <strong>Sonraí</strong> an chainéil → <strong>Baill</strong>. Ní oibríonn gníomhairí príobháideacha ach i gcomhrá príobháideach a n-úinéara.",
       "Luaigh an gníomhaire le <strong>@</strong> chun rud a iarraidh air. I gcainéal le daoine eile, freagraíonn sé sa snáithe freagartha faoi do theachtaireacht, ionas go mbeidh an phríomhchomhrá inléite; i gcomhrá a bhfuil tú féin ann amháin, freagraíonn sé sa phríomhchomhrá.",
       "Agus é ag obair ó theachtaireacht, bíonn freagairt 👀 ar an teachtaireacht sin. Oscail frithghníomhartha teachtaireachta chun emoji a bhrabhsáil nó a chuardach. Chun emoji a chur leis an dréacht, tapáil + agus roghnaigh Emoji. Is féidir leat catagóir agus ton craicinn a roghnú sa dá áit.",
       "Gan luaíocht, déanann Jev, samhail chinnidh Nessie, breithiúnas an gá gníomhaire ar theachtaireacht ar bith. Socraíonn <strong>Sonraí</strong> → <strong>Conas a fhreagraíonn gníomhairí</strong> na roghanna don chainéal: cad iad na freagairtí a fhéadann gníomhairí a úsáid, agus cad iad na cinntí a threoraíonn chuig obair leantach.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Bainistigh cé atá i gcomhrá agus na foláirimh a fhaigheann tú",
     "items": [
-      "I gcainéal, oscail <strong>Details</strong> → <strong>People</strong> chun a fheiceáil cé atá sa chomhrá. Má tá tú in ann an cainéal a bhainistiú, roghnaigh <strong>Add people</strong> agus roghnaigh comhghleacaí. Chun duine a bhaint, úsáid <strong>Remove from channel</strong> in aice lena ainm.",
-      "Chun na gníomhairí atá in ann freagra a thabhairt a athrú, osclaíonn úinéir nó riarthóir na heagraíochta <strong>Details</strong> → <strong>Agents</strong>. Fanann na daoine i dteachtaireacht dhíreach mar atá. Tosaigh cainéal más gá duit níos mó daoine a thabhairt isteach sa phlé.",
-      "Más ball den chainéal thú, oscail <strong>Details</strong> → <strong>Agents</strong> → <strong>Cuir mo chúntóir leis</strong> chun do chúntóir pearsanta a chur leis. Is féidir le baill eile ceisteanna a chur air faoin gcomhrá comhroinnte. Fanann do dhoiciméid phríobháideacha príobháideach. Roghnaigh <strong>Remove from channel</strong> in aice leis an gcúntóir chun é a bhaint den chainéal. Má bhíonn údarú nua ag teastáil uaidh, bain é agus cuir leis arís é.",
+      "I gcainéal, oscail <strong>Details</strong> → <strong>Baill</strong> chun a fheiceáil cé atá sa chomhrá. Má tá tú in ann an cainéal a bhainistiú, roghnaigh <strong>Add people</strong> agus roghnaigh comhghleacaí. Chun duine a bhaint, úsáid <strong>Remove from channel</strong> in aice lena ainm. Cuardaigh daoine, gníomhairí agus cúntóirí le chéile. Má tá rochtain agat, roghnaigh <strong>Oscail gníomhaíocht</strong> chun obair an ghníomhaire a fheiceáil.",
+      "Chun na gníomhairí atá in ann freagra a thabhairt a athrú, osclaíonn úinéir nó riarthóir na heagraíochta <strong>Details</strong> → <strong>Baill</strong>. Fanann na daoine i dteachtaireacht dhíreach mar atá. Tosaigh cainéal más gá duit níos mó daoine a thabhairt isteach sa phlé.",
+      "Más ball den chainéal thú, oscail <strong>Details</strong> → <strong>Baill</strong> → <strong>Cuir mo chúntóir leis</strong> chun do chúntóir pearsanta a chur leis. Is féidir le baill eile ceisteanna a chur air faoin gcomhrá comhroinnte. Fanann do dhoiciméid phríobháideacha príobháideach. Roghnaigh <strong>Remove from channel</strong> in aice leis an gcúntóir chun é a bhaint den chainéal. Má bhíonn údarú nua ag teastáil uaidh, bain é agus cuir leis arís é.",
       "Chun comhrá gnóthach a chiúnú, oscail <strong>Details</strong> → <strong>Notifications</strong> agus cuir <strong>Mute this conversation</strong> ar siúl. Beidh tagairtí duit fós le feiceáil i d’fhógraí.",
       "Chun ainm a thabhairt don chomhrá ar féidir leat a aimsiú níos déanaí, roghnaigh <strong>Rename</strong> ina cheanntásc. Tá sé seo ar fáil don duine a thosaigh é agus do dhaoine atá in ann a chainéal a bhainistiú. Chun an cainéal féin a athainmniú, oscail <strong>Details</strong> → <strong>General</strong>. Ar an ngréasán, brúigh Enter nó gníomhachtaigh rialtán eile chun an teideal a shábháil. Mura sábháiltear é, fill ar an teideal agus bain triail eile as. Cealaíonn Esc athruithe nár sábháladh. Ar an bhfón, cuir isteach teideal eile nach faide ná 80 carachtar agus tapáil <strong>Sábháil</strong>."
     ]
@@ -292,14 +292,14 @@
     "title": "Faigh comhad ó chomhrá",
     "intro": "Gach comhad a seoltar i gcomhrá, ag tú féin, ag duine eile nó ag gníomhaire, tá sé ar a chluaisín <strong>Comhaid</strong>. Ní gá duit scrollú siar go dtí an teachtaireacht ar tháinig sé léi.",
     "steps": [
-      "Oscail an comhrá agus roghnaigh <strong>Comhaid</strong> sa sraith cluaisíní os cionn na dteachtaireachtaí.",
-      "Taispeántar na comhaid mar thíleanna, is nuaí ar dtús. Taispeánann pictiúr é féin; taispeánann comhad ar bith eile deilbhín dá chineál. Tá ainm an chomhaid faoi gach tíle, agus feictear an t-ainm iomlán nuair a dhíríonn tú air.",
-      "Brúigh tíle chun an comhad a oscailt. As sin is féidir leat <strong>Íoslódáil</strong> é nó <strong>Sábháil go Docs</strong>.",
-      "Nuair a bhíonn níos mó comhad i gcomhrá ná mar a oireann ar leathanach amháin, bogann <strong>Ar aghaidh</strong> agus <strong>Ar ais</strong> faoi na tíleanna idir na leathanaigh. Mura lódálann leathanach, bain triail eile as nó téigh ar ais go dtí an leathanach roimhe sin."
+      "Oscail an comhrá agus roghnaigh <strong>Comhaid</strong> sa sraith cluaisíní os cionn na dteachtaireachtaí. I gcomhrá a bhfuil ainm air, roghnaigh <strong>Gach comhrá</strong> nó <strong>An comhrá seo</strong>.",
+      "Úsáid an comhrá, an seoltóir agus an dáta chun comhaid a bhfuil an t-ainm céanna orthu a aithint. Oscail comhad agus roghnaigh <strong>Téigh chuig an teachtaireacht</strong> chun a fheiceáil cá háit ar comhroinneadh é.",
+      "Brúigh tíle chun an comhad a oscailt. As sin is féidir leat <strong>Íoslódáil</strong> é nó <strong>Sábháil go Docs</strong>. Is féidir le duine ar bith a bhfuil cead léite aige ar an spriocfhillteán an chóip a oscailt. Tar éis í a shábháil, roghnaigh <strong>Oscail an chóip shábháilte</strong> chun í a sheiceáil.",
+      "Ar an ngréasán, bain úsáid as <strong>Ar aghaidh</strong> agus <strong>Ar ais</strong> chun an leathanach a athrú. San aip, roghnaigh <strong>Lódáil tuilleadh</strong>. Má osclaíonn nasc comhaid níos sine, roghnaigh <strong>Taispeáin na comhaid is déanaí</strong> chun filleadh ar bharr an liosta."
     ],
     "notes": [
       "Le gníomhaire, clúdaíonn an cluaisín gach comhrá a bhí agat leis agus a snáithe freagartha, ní hamháin an comhrá atá oscailte.",
-      "I gcomhrá le gníomhaire amháin, bíonn nasc lena ainm, mar <strong>Doiciméid Scout</strong>, ag barr an chluaisín. Osclaíonn sé na doiciméid a choinníonn an gníomhaire ar a leathanach féin. Tá sé ann do ghníomhairí a rinne daoine, nuair is féidir leat a ndoiciméid a oscailt. Ní choinníonn an Cúntóir Pearsanta agus na gníomhairí ionsuite doiciméid dá gcuid féin, mar sin ní thaispeántar nasc ina gcomhráite.",
+      "Má tá rochtain agat, osclaíonn nasc ar nós <strong>Doiciméid Scout</strong> fillteán an ghníomhaire in Docs. Seans go bhfuil doiciméid ann nár seoladh sa chomhrá riamh.",
       "Feiceann tú na comhaid a fhéadfaidh tú a oscailt amháin. Ní liostaítear comhad ar theachtaireacht scriosta a thuilleadh.",
       "Feictear comhad a seoladh agus an cluaisín ar oscailt an chéad uair eile a osclaíonn tú an cluaisín."
     ]

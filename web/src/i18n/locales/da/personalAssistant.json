@@ -41,7 +41,7 @@
   "channel": {
     "title": "Tilføj din assistent til en kanal",
     "steps": [
-      "Åbn en kanal, du er medlem af, og vælg <strong>Detaljer</strong> → <strong>Agenter</strong>.",
+      "Åbn en kanal, du er medlem af, og vælg <strong>Detaljer</strong> → <strong>Medlemmer</strong>.",
       "Tryk på <strong>Tilføj min assistent</strong>. Personer i kanalen kan nu give den en opgave.",
       "For at fjerne den, tryk på <strong>Fjern fra kanal</strong> ved siden af."
     ],

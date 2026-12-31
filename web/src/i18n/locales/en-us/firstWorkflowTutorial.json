@@ -51,7 +51,7 @@
       "The run is <strong>Completed</strong>, and the agent’s three lines about the page appear in your channel. If the run failed:"
     ],
     "items": [
-      "If the agent step says <strong>Agent task target is unavailable for this workflow run.</strong>, the agent is not in that channel. Add it from the channel’s <strong>Details</strong> → <strong>Agents</strong>, then run again.",
+      "If the agent step says <strong>Agent task target is unavailable for this workflow run.</strong>, the agent is not in that channel. Add it from the channel’s <strong>Details</strong> → <strong>Members</strong>, then run again.",
       "If the Web Fetch step failed, check the address in <strong>URL</strong> opens without a sign-in. The error is on the step; see <failed>Fix a failed or blocked run</failed>."
     ]
   },

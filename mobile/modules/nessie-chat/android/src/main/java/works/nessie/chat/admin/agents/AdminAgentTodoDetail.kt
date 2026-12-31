@@ -54,8 +54,9 @@ private fun TodoView(
             actions.refresh()
         }
     }
-    TodoOverview(session, todo)
-    if (active && todo.text("activeRunId").isEmpty()) StartTodo(session, todo, rules, actions) { channel ->
+    var linked by remember(todo.id, todo.text("threadId")) { mutableStateOf<String?>(null) }
+    TodoOverview(session, todo) { linked = it }
+    if (active && todo.text("activeRunId").isEmpty()) StartTodo(session, todo, rules, actions, linked) { channel ->
         act("run", "/run", session.adminText("agents.todos.startFailed"), agentBody("channelId" to channel))
     }
     if (active && editable) AdminAgentButton(
@@ -87,7 +88,7 @@ private fun TodoView(
 }
 
 @Composable
-private fun TodoOverview(session: AdminSession, todo: JSONObject) {
+private fun TodoOverview(session: AdminSession, todo: JSONObject, onLinked: (String?) -> Unit) {
     val words = session.agentWords
     val status = todo.text("status")
     val thread = todo.text("threadId")
@@ -110,7 +111,12 @@ private fun TodoOverview(session: AdminSession, todo: JSONObject) {
     if (thread.isEmpty()) return
     AdminAgentLoad(session, "/api/v1/agents/threads/" + segment(thread) + "/conversation", quiet = true) { answer ->
         val channel = answer.obj("data").obj("channel").id
-        if (channel.isNotEmpty()) NessieSection {
+        if (answer.obj("data").id != thread || channel.isEmpty()) return@AdminAgentLoad
+        DisposableEffect(channel) {
+            onLinked(channel)
+            onDispose { onLinked(null) }
+        }
+        NessieSection {
             NessieListRow(
                 session.adminText("agents.todos.instances.openThread"),
                 leading = NessieRowLeading.Icon(NessieIconName.Message), accessory = NessieRowAccessory.Chevron,
@@ -124,23 +130,26 @@ private fun TodoOverview(session: AdminSession, todo: JSONObject) {
 @Composable
 private fun StartTodo(
     session: AdminSession, todo: JSONObject, rules: AdminAgentTodoRules, actions: AdminAgentActions,
-    start: (String) -> Unit,
+    linked: String?, start: (String) -> Unit,
 ) {
     val rooms = rules.rooms(todo.text("visibility")).filter { it.optBoolean("viewerIsMember") }
-    var room by remember { mutableStateOf("") }
-    val target = rooms.firstOrNull { it.id == room } ?: rooms.firstOrNull()
-        ?: return AdminAgentNote(session.adminText("agents.todos.instances.noChannel"))
+    if (rooms.isEmpty()) return AdminAgentNote(session.adminText("agents.todos.instances.noChannel"))
+    var room by remember(todo.id) { mutableStateOf("") }
+    val target = if (room.isNotEmpty()) rooms.firstOrNull { it.id == room }
+        else rooms.firstOrNull { it.id == linked } ?: rooms.singleOrNull()
     val label = session.adminText("agents.todos.instances.channelForRun")
     AdminAgentField(label) {
         NessieSelect(
-            label, target.id, { room = it }, options = rooms.map { NessieOption(it.id, "#" + it.text("label")) },
+            label, target?.id, { room = it }, options = rooms.map {
+                NessieOption(it.id, (if (it.text("type") == "dm") "" else "#") + it.text("label"))
+            },
             enabled = actions.busy == null,
         )
     }
     AdminAgentButton(
         session.adminText("agents.todos.instances.runNow"), icon = NessieIconName.Play,
-        variant = NessieButtonVariant.Primary, busy = actions.busy == "run", enabled = actions.busy == null,
-    ) { start(target.id) }
+        variant = NessieButtonVariant.Primary, busy = actions.busy == "run", enabled = actions.busy == null && target != null,
+    ) { target?.let { start(it.id) } }
 }
 
 @Composable

@@ -62,7 +62,7 @@
     "items": [
       "<strong>Iemand noemen.</strong> Typ @ en kies een persoon of een agent. Gebruik de pijltjestoetsen omhoog en omlaag om door de lijst te bewegen, Enter of Tab om te kiezen, en Escape om te sluiten. Zie <mention>wat er gebeurt als zij niet in het kanaal zitten</mention>. Meteen nadat je een bericht hebt verzonden, kun je @ typen om te kiezen wie je in het volgende bericht wilt vermelden. Op het web blijven de gekozen vermeldingen in je concept staan, ook als je de pagina opnieuw laadt.",
       "<strong>Een kanaal noemen.</strong> Typ # en kies een kanaal.",
-      "<strong>Bestanden toevoegen.</strong> Druk op <strong>Bestanden bijvoegen</strong>, sleep bestanden naar het gesprek of plak een schermafbeelding. Op het web kun je een lange tekst die je plakt als bestand versturen. Wat je al had getypt, blijft in het berichtvak staan. Tijdens het uploaden van het bestand kun je het verzenden annuleren. Als je tijdens het uploaden het gesprek alleen nog kunt lezen, wordt het bestand niet verzonden.",
+      "<strong>Bestanden toevoegen.</strong> Druk op <strong>Bestanden bijvoegen</strong>, sleep bestanden naar het gesprek of plak een schermafbeelding. Op het web kun je een lange tekst die je plakt als bestand versturen. Wat je al had getypt, blijft in het berichtvak staan. Tijdens het uploaden van het bestand kun je het verzenden annuleren. Als je tijdens het uploaden het gesprek alleen nog kunt lezen, wordt het bestand niet verzonden. Open <files>Bestanden</files> in het gesprek of via <strong>Details</strong> om een bijlage terug te vinden.",
       "<strong>Reageren.</strong> Druk bij een bericht op <strong>Emoji-reactie toevoegen</strong>. Druk op een reactie onder het bericht om je eigen reactie toe te voegen of weer weg te halen. In een gesprek dat je alleen kunt lezen, zie je het aantal reacties, maar kun je je eigen reactie niet toevoegen of verwijderen."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Kies één persoon voor een privégesprek, meerdere personen voor een groep of je eigen naam voor een notitie aan jezelf. Op het web kun je een lang concept inkorten voordat je een ontvanger kiest.",
       "De personen in een direct bericht blijven hetzelfde. Om meer mensen erbij te halen, start je een kanaal.",
       "Een eigenaar of beheerder van de organisatie kan een gesprek starten waarin agenten samen met andere mensen zitten. Iedereen kan één-op-één schrijven naar een gedeelde agent die hij mag gebruiken, of naar zijn eigen assistent. Als de naam van een agent verandert, zie je de nieuwe naam in de privéchat en in de chatgegevens. Zelfgekozen titels blijven staan.",
-      "Bij <strong>Details</strong> van een direct bericht staan <strong>Algemeen</strong>, <strong>Mensen</strong> en <strong>Meldingen</strong>. Om het een andere naam te geven, zie <agentChat>met agenten werken</agentChat>."
+      "Bij <strong>Details</strong> van een direct bericht staan <strong>Algemeen</strong>, <strong>Leden</strong> en <strong>Meldingen</strong>. Om het een andere naam te geven, zie <agentChat>met agenten werken</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Wijzig de <strong>Naam</strong>, het <strong>Onderwerp</strong> of de <strong>Beschrijving</strong>, of kies onder <strong>Wie kan het zien</strong> wie het kanaal ziet. Op het web zie je wijzigingen van anderen in de velden die je niet hebt bewerkt."
     ],
     "items": [
-      "<strong>Mensen.</strong> Zoek de leden, druk op <strong>Personen toevoegen</strong> of <strong>Uit kanaal verwijderen</strong>. Het aantal leden in de koptekst opent dezelfde lijst. Als de lijst niet wordt geladen, probeer het dan opnieuw. Je zoekterm blijft staan.",
-      "<strong>Agenten.</strong> Een eigenaar of beheerder van de organisatie voegt agenten toe en verwijdert ze. Leden kunnen <strong>Mijn assistent toevoegen</strong> gebruiken. Een privéagent kan niet aan een gedeeld kanaal deelnemen, en een kanaal met alleen-lezen neemt geen agenten op.",
+      "<strong>Leden.</strong> Zoek de leden, druk op <strong>Personen toevoegen</strong> of <strong>Uit kanaal verwijderen</strong>. Het aantal leden in de koptekst opent dezelfde lijst. Als de lijst niet wordt geladen, probeer het dan opnieuw. Je zoekterm blijft staan.",
+      "<strong>Agenten.</strong> Een eigenaar of beheerder van de organisatie voegt agenten toe en verwijdert ze. Leden kunnen <strong>Mijn assistent toevoegen</strong> gebruiken. Een privéagent kan niet aan een gedeeld kanaal deelnemen, en een kanaal met alleen-lezen neemt geen agenten op. Zoek tegelijk naar mensen, agents en assistenten. Kies <strong>Activiteit openen</strong> om het werk van een agent te bekijken als je toegang hebt.",
       "<strong>Meldingen.</strong> Leden kunnen op <strong>Dit gesprek dempen</strong> drukken. Je apparaten blijven daarna stil bij nieuwe berichten, maar vermeldingen van jou komen nog wel bij je meldingen aan. Zie <mute>een gesprek dempen</mute>.",
       "<strong>Webhooks.</strong> Laat een ander systeem berichten in het kanaal plaatsen. Zie <webhooks>webhooks van kanalen</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Druk in de koptekst van het kanaal op <strong>Berichten zoeken</strong>.",
       "Typ in <strong>Berichten in dit kanaal zoeken</strong>. Elk resultaat toont de auteur, het tijdstip en een stukje van het bericht.",
-      "Kies een resultaat om het bericht te openen in het bijbehorende gesprek of de antwoordthread. Als de zoekopdracht mislukt, probeer het dan opnieuw. Druk op Esc om de zoekfunctie te sluiten. Als je op het web van tabblad wisselt terwijl een resultaat wordt geladen, gaat het niet open. Selecteer het opnieuw om het te openen."
+      "Kies een resultaat om het bericht te openen in het bijbehorende gesprek of de antwoordthread. Als de zoekopdracht mislukt, probeer het dan opnieuw. Druk op Esc om de zoekfunctie te sluiten. Als je op het web van tabblad wisselt terwijl een resultaat wordt geladen, gaat het niet open. Selecteer het opnieuw om het te openen. In de browser brengt de knop Terug je weer bij de zoekresultaten."
     ]
   },
   "star": {

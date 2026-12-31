@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Pažymėti viską kaip perskaityta",
-    "text": "Kanalų meniu atverkite Gautuosius, tada Gijas ar eilutę su neskaitytomis žinutėmis ir viršuje pasirinkite Žymėti viską kaip skaitytą. Tą patį veiksmą rasite ir dešiniuoju spustelėję Kanalų meniu elementą."
+    "text": "Kanalų meniu atverkite Gautuosius, tada Gijas ar eilutę su neskaitytomis žinutėmis ir viršuje pasirinkite Žymėti viską kaip skaitytą. Tą patį veiksmą rasite ir dešiniuoju spustelėję Kanalų meniu elementą. Komanda Pažymėti viską kaip perskaityta taikoma pasirinktai skilčiai arba kanalui."
   },
   "intro": "Su agentu dirbate taip, kaip dirbtumėte su kolega: klausiate pokalbyje ar kanale, jis atlieka darbą ir atsako ten pat. Kol jis dirba, galite stebėti, pridėti ko jam reikia žinoti ar jį sustabdyti. Kai jam reikia sprendimo, jis klausia jūsų kortelėje.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agentai kanale",
     "items": [
       "Jei kanalas atrodo tuščias, jame atverkite <strong>Neperskaityti pranešimai</strong> ir raskite pokalbius su neperskaitytais pranešimais.",
-      "Bendrą agentą į kanalą pridėkite iš kanalo <strong>Išsami informacija</strong> → <strong>Agentai</strong>. Privatūs agentai veikia tik savininko privačiame pokalbyje.",
+      "Bendrą agentą į kanalą pridėkite iš kanalo <strong>Išsami informacija</strong> → <strong>Nariai</strong>. Privatūs agentai veikia tik savininko privačiame pokalbyje.",
       "Pažymėkite agentą su <strong>@</strong>, kad jį ko nors paklaustumėte. Kanale su kitais žmonėmis jis atsako atsakymų gijoje po jūsų žinute, kad pagrindinis pokalbis liktų skaitomas; pokalbyje tik su jumis jis atsako pagrindiniame pokalbyje.",
       "Kol jis dirba pagal žinutę, ta žinutė gauna 👀 reakciją. Atverkite žinutės reakcijas, kad naršytumėte ar ieškotumėte jaustukų. Norėdami į juodraštį įterpti jaustuką, palieskite + ir pasirinkite Emoji. Abiem atvejais galite pasirinkti kategoriją ir odos atspalvį.",
       "Be paminėjimo Jev, Nessie sprendimų modelis, nusprendžia, ar žinutei apskritai reikia agento. <strong>Išsami informacija</strong> → <strong>Kaip agentai reaguoja</strong> nustato kanalo pasirinkimus: kokias reakcijas agentai gali naudoti ir kokie sprendimai veda prie tolesnio darbo.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Tvarkykite, kas dalyvauja pokalbyje, ir kokius įspėjimus gaunate",
     "items": [
-      "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Žmonės</strong>, kad pamatytumėte, kas dalyvauja pokalbyje. Jei galite tvarkyti kanalą, pasirinkite <strong>Pridėti žmonių</strong> ir pasirinkite komandos narį. Norėdami ką nors pašalinti, šalia jo vardo pasirinkite <strong>Pašalinti iš kanalo</strong>.",
-      "Norėdamas pakeisti, kurie agentai gali atsakyti, organizacijos savininkas arba administratorius atidaro <strong>Išsami informacija</strong> → <strong>Agentai</strong>. Tiesioginio pranešimo dalyviai lieka tie patys. Jei į diskusiją reikia įtraukti daugiau žmonių, pradėkite kanalą.",
-      "Jei esate kanalo narys, atverkite <strong>Išsami informacija</strong> → <strong>Agentai</strong> → <strong>Pridėti mano asistentą</strong> ir pridėkite savo asmeninį asistentą. Kiti nariai gali jo klausti apie bendrą pokalbį. Jūsų privatūs dokumentai lieka privatūs. Norėdami pašalinti asistentą iš kanalo, šalia jo pasirinkite <strong>Pašalinti iš kanalo</strong>. Jei asistentui reikia naujo leidimo, pašalinkite jį ir vėl pridėkite.",
+      "Atidarykite kanale <strong>Išsami informacija</strong> → <strong>Nariai</strong>, kad pamatytumėte, kas dalyvauja pokalbyje. Jei galite tvarkyti kanalą, pasirinkite <strong>Pridėti žmonių</strong> ir pasirinkite komandos narį. Norėdami ką nors pašalinti, šalia jo vardo pasirinkite <strong>Pašalinti iš kanalo</strong>. Vienu metu ieškokite žmonių, agentų ir asistentų. Jei turite prieigą, pasirinkite <strong>Atverti veiklą</strong>, kad pamatytumėte agento atliktus darbus.",
+      "Norėdamas pakeisti, kurie agentai gali atsakyti, organizacijos savininkas arba administratorius atidaro <strong>Išsami informacija</strong> → <strong>Nariai</strong>. Tiesioginio pranešimo dalyviai lieka tie patys. Jei į diskusiją reikia įtraukti daugiau žmonių, pradėkite kanalą.",
+      "Jei esate kanalo narys, atverkite <strong>Išsami informacija</strong> → <strong>Nariai</strong> → <strong>Pridėti mano asistentą</strong> ir pridėkite savo asmeninį asistentą. Kiti nariai gali jo klausti apie bendrą pokalbį. Jūsų privatūs dokumentai lieka privatūs. Norėdami pašalinti asistentą iš kanalo, šalia jo pasirinkite <strong>Pašalinti iš kanalo</strong>. Jei asistentui reikia naujo leidimo, pašalinkite jį ir vėl pridėkite.",
       "Norėdami nutildyti triukšmingą pokalbį, atidarykite <strong>Išsami informacija</strong> → <strong>Pranešimai</strong> ir įjunkite <strong>Nutildyti šį pokalbį</strong>. Jūsų paminėjimai vis tiek rodomi įspėjimuose.",
       "Norėdami suteikti pokalbiui vėliau randamą pavadinimą, antraštėje pasirinkite <strong>Pervadinti</strong>. Tai gali padaryti pokalbį pradėjęs asmuo ir žmonės, galintys tvarkyti jo kanalą. Norėdami pervadinti patį kanalą, atidarykite <strong>Išsami informacija</strong> → <strong>Bendra</strong>. Žiniatinklyje pavadinimą išsaugosite paspaudę Enter arba suaktyvinę kitą valdiklį. Jei išsaugoti nepavyksta, grįžkite į pavadinimo lauką ir bandykite dar kartą. Esc atšaukia neišsaugotus pakeitimus. Telefone įveskite kitą, ne ilgesnį nei 80 ženklų pavadinimą ir bakstelėkite <strong>Išsaugoti</strong>."
     ]
@@ -292,14 +292,14 @@
     "title": "Raskite failą pokalbyje",
     "intro": "Kiekvienas pokalbyje siųstas failas – nesvarbu, ar jį siuntėte jūs, kas nors kitas, ar agentas – yra skirtuke <strong>Failai</strong>. Jums nereikia ritinėti iki žinutės, su kuria jis buvo atsiųstas.",
     "steps": [
-      "Atidarykite pokalbį ir virš žinučių esančioje skirtukų eilutėje pasirinkite <strong>Failai</strong>.",
-      "Failai rodomi plytelėmis, naujausi – pirmiausia. Paveikslėlis rodomas pats; kiti failai rodo savo tipo piktogramą. Failo pavadinimas yra po kiekviena plytele, o pilnas pavadinimas atsiranda užvedus žymeklį.",
-      "Paspauskite plytelę, kad atidarytumėte failą. Iš čia galite jį <strong>Atsisiųsti</strong> arba <strong>Išsaugoti Docs</strong>.",
-      "Kai pokalbyje failų yra daugiau, nei telpa viename puslapyje, <strong>Kitas</strong> ir <strong>Ankstesnis</strong> po plytelėmis perjungia puslapius. Jei puslapis neįkeliamas, bandykite dar kartą arba grįžkite į ankstesnį puslapį."
+      "Atidarykite pokalbį ir virš žinučių esančioje skirtukų eilutėje pasirinkite <strong>Failai</strong>. Pavadintame pokalbyje pasirinkite <strong>Visi pokalbiai</strong> arba <strong>Šis pokalbis</strong>.",
+      "Failus vienodais pavadinimais atskirkite pagal pokalbį, siuntėją ir datą. Atverkite failą ir pasirinkite <strong>Eiti į žinutę</strong>, kad pamatytumėte, kur jis bendrintas.",
+      "Paspauskite plytelę, kad atidarytumėte failą. Iš čia galite jį <strong>Atsisiųsti</strong> arba <strong>Išsaugoti Docs</strong>. Kopiją gali atverti visi, turintys teisę skaityti paskirties aplanką. Išsaugoję pasirinkite <strong>Atverti išsaugotą kopiją</strong> ir ją patikrinkite.",
+      "Žiniatinklyje puslapius verskite mygtukais <strong>Kitas</strong> ir <strong>Ankstesnis</strong>. Programėlėje pasirinkite <strong>Įkelti daugiau</strong>. Jei nuoroda atveria senesnius failus, pasirinkite <strong>Rodyti naujausius failus</strong>, kad grįžtumėte į sąrašo pradžią."
     ],
     "notes": [
       "Su agentu skirtukas apima visus jūsų pokalbius su juo ir jų atsakymų gijas, o ne tik atidarytą pokalbį.",
-      "Pokalbyje su vienu agentu skirtuko viršuje yra nuoroda su agento vardu, pavyzdžiui <strong>Scout dokumentai</strong>. Ji atveria dokumentus, kuriuos agentas laiko savo puslapyje. Ji skirta žmonių sukurtiems agentams, kai galite atverti jų dokumentus. Asmeninis asistentas ir kiti įmontuoti agentai neturi savo dokumentų, todėl jų pokalbiuose nuorodos nėra.",
+      "Jei turite prieigą, nuoroda, pavyzdžiui, <strong>Agento Scout dokumentai</strong>, atveria agento aplanką programoje „Docs“. Jame gali būti dokumentų, kurie niekada nebuvo siųsti pokalbyje.",
       "Matote tik tuos failus, kuriuos galite atverti. Failas ištrintoje žinutėje nebesirodo sąraše.",
       "Failas, išsiųstas kol skirtukas atidarytas, pasirodo kitą kartą atidarius skirtuką."
     ]

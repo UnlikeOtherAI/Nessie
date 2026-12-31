@@ -41,7 +41,7 @@
   "channel": {
     "title": "अपने सहायक को एक चैनल में जोड़ें",
     "steps": [
-      "वह चैनल खोलें जिसके आप सदस्य हैं और <strong>Details</strong> → <strong>एजेंट</strong> चुनें।",
+      "वह चैनल खोलें जिसके आप सदस्य हैं और <strong>Details</strong> → <strong>सदस्य</strong> चुनें।",
       "<strong>मेरा सहायक जोड़ें</strong> दबाएँ। चैनल के लोग अब उसे काम सौंप सकते हैं।",
       "उसे निकालने के लिए उसके बगल में <strong>Remove from channel</strong> दबाएँ।"
     ],

@@ -14,14 +14,13 @@ internal fun conversationRename(input: String, opened: String, current: String):
 @Composable
 internal fun conversationHeaderActions(
     session: PageSession, route: ConversationRoute, channel: JSONObject?, agent: JSONObject?, record: JSONObject?,
-    viewer: JSONObject?, actions: PageActions,
+    viewer: JSONObject?, actions: PageActions, canOpenAgent: Boolean,
 ): List<NessieMenuItem> {
     val copy = session.copy
     val favorites = readPage(session.route.owner, actions.version) {
         session.page("/api/v1/messaging/favorites").rows("data")
     }
     if (channel == null) return emptyList()
-    val direct = channel.text("type") == "dm" && !channel.optBoolean("isGroupDm")
     val target = conversationStar(channel, agent)
     val preferences = viewer?.obj("user")?.obj("preferences")?.rows("starred").orEmpty()
     val saved = favorites.value.orEmpty().map { Star(it.text("targetType"), it.text("targetId")) }.toSet()
@@ -55,7 +54,7 @@ internal fun conversationHeaderActions(
         }
     }
     return buildList {
-        if (direct && agent != null && agent.id.isNotEmpty()) add(NessieMenuItem(copy("Open agent page"), onClick = {
+        if (canOpenAgent && channel.text("type") == "dm" && agent != null && agent.id.isNotEmpty()) add(NessieMenuItem(copy("Open agent page"), onClick = {
             session.open("/admin/agents/${segment(agent.id)}")
         }))
         if (!channel.optBoolean("viewerIsMember", true) && channel.text("visibility") == "public") {

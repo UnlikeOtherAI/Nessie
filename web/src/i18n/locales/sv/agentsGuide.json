@@ -375,7 +375,7 @@
     "title": "Vem som kan använda den och vem som kan ändra den",
     "items": [
       "<strong>Privat</strong> — bara du kan se och skriva till agenten, och den arbetar bara i din privata konversation med den.",
-      "<strong>Delad</strong> — agenten kan arbeta i delade kanaler. Personer som kan se de kanalerna kan hitta den; personer som kan skriva där kan vända sig till den. Lägg till den i en kanal via kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>.",
+      "<strong>Delad</strong> — agenten kan arbeta i delade kanaler. Personer som kan se de kanalerna kan hitta den; personer som kan skriva där kan vända sig till den. Lägg till den i en kanal via kanalens <strong>Detaljer</strong> → <strong>Medlemmar</strong>.",
       "Om en agent är privat eller delad väljs när den skapas och kan inte ändras i efterhand."
     ],
     "ownershipIntro": "Öppna <strong>Avancerat</strong> → <strong>Åtkomst</strong> → <strong>Vem får ändra den</strong> för att se vem som hanterar agenten:",

@@ -26,13 +26,13 @@ import works.nessie.ui.*
  */
 @Composable
 internal fun ConversationBrowserMiniature(
-    session: PageSession, route: ConversationRoute, channel: JSONObject, doorway: BrowserDoorway,
+    session: PageSession, route: ConversationRoute, doorway: BrowserDoorway,
 ) {
     if (LocalConfiguration.current.smallestScreenWidthDp < 600) return
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
         if (maxWidth <= 520.dp) return@BoxWithConstraints
         val width = (maxWidth * 0.34f).coerceIn(208.dp, 288.dp)
-        val thread = channel.text("defaultThreadId")
+        val thread = route.thread
         val owner = doorway.agent?.id.orEmpty()
         var live by remember(thread, owner) { mutableStateOf("") }
         // No other agent's session is ever shown here.
@@ -50,7 +50,7 @@ internal fun ConversationBrowserMiniature(
         if (live.isNotEmpty()) {
             key(live) {
                 Box(Modifier.padding(NessieSpace.s12).width(width)) {
-                    BrowserMiniatureFace(session, live, "${route.roomPath}/tools/browser",
+                    BrowserMiniatureFace(session, live, "${route.conversationPath}/tools/browser",
                         doorway.agent?.text("name"))
                 }
             }

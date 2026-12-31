@@ -12,6 +12,8 @@ Authoritative standard for durable `UserAlert` rows, bell reads, mentions, invit
 
 Bell doorway: desktop top bar, phone home header, account menu Alerts row ([native-shell.md](../navigation/native-shell.md) §10). API: `GET /api/v1/messaging/alerts`, `POST /api/v1/messaging/alerts/read`, realtime `alert.created` / `alert.read`.
 
+A `knowledge_shared` alert opens `/knowledge-base/shared-with-me?pageId=<knowledgePageId>`. The recipient's current read determines access. Never derive a path through the owner's folders from an alert. Older alerts without a page ID open Shared with me. On web, an unavailable grant leaves that list usable, and a temporary failure offers Retry. Back follows the adjacent Alerts or bell visit.
+
 On the web, `/alerts?unread=true` keeps the unread filter with the current page on reload and Back. Changing between all and unread alerts clears the previous list's pagination parameters in the same navigation and keeps the chosen page size.
 When a successful unread list refresh confirms that the page no longer exists, replace its cursor with the first page and keep the filter and size. This includes an empty backward page when another device has read every newer alert but older ones remain. Check Next then Previous in the Alerts fixture with `?limit=10&unread=true&readElsewhere=newer`. Caller 21 should become the first unread row. A pending or rejected mark does not move the reader. The full list keeps its page when alerts are read.
 

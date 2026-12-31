@@ -26,16 +26,14 @@ import { createSmsSurfaces } from './sms-surfaces'
 import { createEmailAddressSurfaces } from './email-address-surfaces'
 import { createKnowledgeSurfaces } from './knowledge-surfaces'
 import { createAdminSurfaces } from './admin-surfaces'
-import { createChannelsInboxSurfaces, createConnectedMailSurfaces } from './connected-mail-surfaces'
+import { createChannelSurfaces } from './channel-surfaces'
+import { createConnectedMailSurfaces } from './connected-mail-surfaces'
 import { createClientsSurfaces } from './clients-surfaces'
 import { createDevSurfaces } from './dev-surfaces'
 import { createProjectTablesSurfaces, createTablesSurfaces } from './tables-surfaces'
 import { FAMILY_SURFACES } from './family-surfaces'
 import { createAdminPersonalSettingsSurfaces, createSettingsSurfaces } from './settings-surfaces'
-import {
-  toChannels,
-  toProjects,
-} from './surface-parents'
+import { toProjects } from './surface-parents'
 
 
 // Strip query/hash and trailing slashes so route-family checks compare the
@@ -108,9 +106,9 @@ const REVIEW_INTENT: SurfaceIntent = {
 
 export const SURFACES: Surface[] = [
   // ── Redirects ────────────────────────────────────────────────────────────
-  // The landing route only: it resolves a notification or billing return, or
-  // forwards to Channels. Retired addresses are deleted, never forwarded.
+  // Resolve the landing page and old native Files links before the shell creates a stack.
   redirect({ pattern: /^\/$/, root: CHANNELS_ROOT, section: 'channels' }),
+  redirect({ pattern: /^\/channels\/[^/]+\/files$/, root: CHANNELS_ROOT, section: 'channels' }),
 
   // ── Connected mail ───────────────────────────────────────────────────────
   ...createConnectedMailSurfaces(COMMS_ROOT),
@@ -119,199 +117,7 @@ export const SURFACES: Surface[] = [
   ...createClientsSurfaces(COMMS_ROOT, ADMIN_ROOT),
 
   // ── Channels ─────────────────────────────────────────────────────────────
-  {
-    contextualList: true,
-    depth: 0,
-    pattern: /^\/channels$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    type: 'root',
-  },
-  {
-    // Compose is a Flow over the Channels root, not a conversation: it keeps
-    // its own identity so switching from a conversation to it swaps in place,
-    // while opening it from the root pushes. Listed before the conversation
-    // row, which would otherwise swallow `/channels/new` as a channel id.
-    depth: 1,
-    identityOf: () => 'compose',
-    keyScope: () => 'compose',
-    parentOf: toChannels,
-    pattern: /^\/channels\/new$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    type: 'flow',
-  },
-  ...createChannelsInboxSurfaces(CHANNELS_ROOT),
-  {
-    // Thread Details retain their exact conversation through tabs, reload and cold Back.
-    depth: 4,
-    identityOf: (match) => `channel:${match[1]}:thread:${match[2]}`,
-    keyScope: () => 'channel',
-    parentOf: (match) => ({ label: 'Back to People',
-      pathname: `/channels/${match[1]}/threads/${match[2]}/info/members` }),
-    pattern: /^\/channels\/([^/]+)\/threads\/([^/]+)\/info\/members\/add$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    splitInline: true,
-    type: 'nested',
-  },
-  {
-    depth: 3,
-    identityOf: (match) => `channel:${match[1]}:thread:${match[2]}`,
-    intent: { state: ['section', 'tab'] },
-    keyScope: () => 'channel',
-    parentOf: (match) => ({ label: 'Back to conversation',
-      pathname: `/channels/${match[1]}/threads/${match[2]}` }),
-    pattern: /^\/channels\/([^/]+)\/threads\/([^/]+)\/info(?:\/members)?$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    splitInline: true,
-    type: 'nested',
-  },
-  {
-    // Adding people is a screen over Details › People, and Back returns there.
-    depth: 3,
-    identityOf: (match) => `channel:${match[1]}`,
-    keyScope: () => 'channel',
-    parentOf: (match) => ({
-      label: 'Back to People',
-      pathname: `/channels/${match[1]}/info/members`,
-    }),
-    pattern: /^\/channels\/([^/]+)\/info\/members\/add$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    splitInline: true,
-    type: 'nested',
-  },
-  {
-    // A conversation's Details. `/info` holds its sections under `?section=`
-    // and `/info/members` is its People section, so the two are one screen at
-    // one depth: switching between them replaces the entry and never slides,
-    // and Back from either leaves Details for the conversation. On `split`
-    // the conversation's page draws Details itself, as a sheet over it.
-    depth: 2,
-    identityOf: (match) => `channel:${match[1]}`,
-    intent: { state: ['section', 'tab'] },
-    keyScope: () => 'channel',
-    parentOf: (match) => ({
-      label: 'Back to conversation',
-      pathname: `/channels/${match[1]}`,
-    }),
-    pattern: /^\/channels\/([^/]+)\/info(?:\/members)?$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    splitInline: true,
-    type: 'nested',
-  },
-  {
-    depth: 2,
-    identityOf: (match) => `channel:${match[1]}`,
-    keyScope: () => 'channel',
-    parentOf: (match) => ({ label: 'Back to conversation', pathname: `/channels/${match[1]}` }),
-    pattern: /^\/channels\/([^/]+)\/search$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    splitInline: true,
-    type: 'nested',
-  },
-  {
-    // An agent tool is a full phone screen over its conversation, exactly as a
-    // reply thread is, and closes back to the same place.
-    depth: 2,
-    identityOf: (match) => `channel:${match[1]}`,
-    keyScope: () => 'channel',
-    parentOf: (match) => ({
-      label: 'Back to conversation',
-      pathname: `/channels/${match[1]}`,
-    }),
-    pattern: /^\/channels\/([^/]+)\/tools\/([^/]+)$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    splitInline: true,
-    type: 'nested',
-  },
-  {
-    // A reply thread is a full phone screen over its conversation, so the
-    // retained conversation slides back into view when it closes.
-    depth: 2,
-    identityOf: (match) => `channel:${match[1]}`,
-    keyScope: () => 'channel',
-    // A research brief opened from the reply thread (or its conversation) shows over it.
-    intent: { state: ['research', 'message'] },
-    parentOf: (match) => ({
-      label: 'Back to conversation',
-      pathname: `/channels/${match[1]}`,
-    }),
-    pattern: /^\/channels\/([^/]+)\/threads\/([^/]+)\/replies\/([^/]+)$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    splitInline: true,
-    type: 'nested',
-  },
-  {
-    // One conversation with the room's agent — a second thread in the same
-    // channel (docs/plans/2026-09-08-agent-conversations.md). It is a pushed
-    // detail under the room on `single`, so Back returns to the room's General
-    // thread rather than to the Channels root; on `split` the page swaps the
-    // feed in place, which is what `splitInline` says.
-    depth: 2,
-    fillsViewport: true,
-    identityOf: (match) => `channel:${match[1]}`,
-    // A research brief opened from this conversation shows over it.
-    intent: { state: ['research', 'message'] },
-    keyScope: () => 'channel',
-    parentOf: (match) => ({
-      label: 'Back to conversation',
-      pathname: `/channels/${match[1]}`,
-    }),
-    pattern: /^\/channels\/([^/]+)\/threads\/([^/]+)$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    splitInline: true,
-    type: 'nested',
-  },
-  {
-    // The conversation. Its Messages / Files / Automations / Agents strip is
-    // component state, not routes, so there is nothing to classify beneath it.
-    // It fills the viewport: a fixed header and bottom-anchored composer with a
-    // scrolling feed between them, so on `single` its page shell must be a
-    // non-scrolling flex column rather than the block scroller (see
-    // `fillsViewport`).
-    depth: 1,
-    fillsViewport: true,
-    identityOf: (match) => `channel:${match[1]}`,
-    keyScope: () => 'channel',
-    intent: {
-      consume: ['messageId', 'incomingCall', 'acceptCall'],
-      state: ['tab', 'research', 'message'],
-    },
-    parentOf: toChannels,
-    pattern: /^\/channels\/(?!(?:inbox|threads)(?:\/|$))([^/]+)(?:\/(?!search$).*)?$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    type: 'detail',
-  },
-  {
-    // The Threads inbox and the unread list are Channels-section lists, one
-    // step in from the root — not tab roots of their own. The inbox shows a
-    // research brief over itself (its cards and composers open one there).
-    depth: 1,
-    fillsViewport: true,
-    intent: { state: ['research', 'cursor', 'page', 'scope', 'trail', 'limit'] },
-    parentOf: toChannels,
-    pattern: /^\/(?:channels\/)?threads$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    type: 'detail',
-  },
-  {
-    depth: 1,
-    parentOf: toChannels,
-    pattern: /^\/unread-messages$/,
-    root: CHANNELS_ROOT,
-    section: 'channels',
-    type: 'detail',
-  },
+  ...createChannelSurfaces(CHANNELS_ROOT),
   {
     // Calendar: the reader's own days, the team's free time, its shifts, and
     // what those are made of, a tab each. The part, the view, the days on

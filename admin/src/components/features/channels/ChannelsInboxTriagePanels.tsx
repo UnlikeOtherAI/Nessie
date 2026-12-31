@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { useChannelsInboxUnread } from '../../../facades/channels/hooks'
 import {
@@ -346,6 +347,7 @@ export const ChannelsInboxPreviewPane = ({
   selectedChannel: UnreadChannelRow & { groupLabel: string }
 }) => {
   const { i18n, t } = useTranslation(['inbox'])
+  const { key } = useLocation()
   const openRoute = useOpenRoute()
   const locale = i18n.resolvedLanguage ?? i18n.language
 
@@ -369,7 +371,7 @@ export const ChannelsInboxPreviewPane = ({
         <div className="flex items-center gap-2">
           <button
             className="admin-button admin-button-primary flex-1"
-            onClick={() => void openRoute(selectedChannel.href)}
+            onClick={() => void openRoute(selectedChannel.href, { state: { interfaceChatOriginKey: key } })}
             type="button"
           >
             {t('inbox:unread.openConversation')}

@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
+import { createVisitMemory } from '../../../../navigation/visit-memory'
 import type { ChannelRecord } from '../../../../lib/api-client'
 import { useLocateThreadMessage } from '../../../../facades/threads/hooks'
 import { notifyMutationError } from '../../../../providers/ToastProvider'
@@ -11,13 +12,17 @@ import { conversationMessageRoute, useConversationRouteBase } from '../conversat
 import type { useMessageJump } from '../useMessageJump'
 import { useMessageSearch } from '../../../../facades/messages/hooks'
 
+type SearchReturn = { channelId: string; query: string; messageId: string }
+
+const searches = createVisitMemory<SearchReturn>()
+
 /** Channel search controls share the feed's paginated message jump. */
 export const useChannelMessageSearch = (
   channel: ChannelRecord | null,
   visibleThreadId: string | undefined,
   jump: ReturnType<typeof useMessageJump>,
 ) => {
-  const { pathname, search } = useLocation()
+  const { key, pathname, search } = useLocation()
   const covered = useOverlayLayerCovered()
   const { t } = useTranslation('channels')
   const locate = useLocateThreadMessage()
@@ -28,6 +33,7 @@ export const useChannelMessageSearch = (
   const room = '/channels/' + activeChannelId
   const linked = Boolean(activeChannelId) && pathname === room + '/search'
   const [searchOpen, setSearchOpen] = useState(false)
+  const [returnId, setReturnId] = useState<string>()
   const [searchQuery, setQuery] = useState('')
   const results = useMessageSearch(activeChannelId, searchQuery)
   const selection = useRef<symbol | null>(null)
@@ -36,6 +42,7 @@ export const useChannelMessageSearch = (
   const setSearchQuery = useCallback((value: string) => {
     selection.current = null
     setLocating(false)
+    setReturnId(undefined)
     setQuery(value)
   }, [])
   // Switching to Files changes the visit without changing the pathname. A
@@ -50,13 +57,29 @@ export const useChannelMessageSearch = (
     setSearchOpen(false)
     setSearchQuery('')
   }, [setSearchQuery])
+  const visit = useRef<{ path: string; channel?: string } | null>(null)
+  useLayoutEffect(() => {
+    if (covered || !activeChannelId) return
+    const previous = visit.current
+    visit.current = { path: pathname, channel: activeChannelId }
+    const entry = searches.get(key)
+    if (entry?.channelId === activeChannelId) {
+      setSearchOpen(true)
+      setQuery(entry.query)
+      setReturnId(entry.messageId)
+    } else if (previous?.path !== pathname || previous.channel !== activeChannelId) {
+      resetSearch()
+    }
+  }, [activeChannelId, covered, key, pathname, resetSearch])
+
   const closeSearch = useCallback(() => {
+    searches.forget(key)
     resetSearch()
     if (linked) {
       if (navigation) navigation.performRouteBack()
       else void open(room, { replace: true })
     }
-  }, [linked, navigation, open, resetSearch, room])
+  }, [key, linked, navigation, open, resetSearch, room])
   const toggleSearch = useCallback(() => {
     if (linked || searchOpen) closeSearch()
     else setSearchOpen(true)
@@ -78,11 +101,17 @@ export const useChannelMessageSearch = (
         return
       }
       resetSearch()
-      if (!linked && !message.rootMessageId && message.threadId === visibleThreadId) {
+      const local = !linked && !message.rootMessageId && message.threadId === visibleThreadId
+      if (local && !pathname.startsWith('/channels/')) {
         jump.jumpToMessage(id)
-      } else {
-        void open(conversationMessageRoute(routeBase, channel.id, channel, message), { replace: linked })
+        return
       }
+      searches.remember(key, { channelId: channel.id, query: searchQuery, messageId: id })
+      // Use the one-shot arrival for a hit in this feed. Returning from the
+      // next hit should restore the search without replaying a highlight.
+      const target = local ? pathname + '?messageId=' + encodeURIComponent(id)
+        : conversationMessageRoute(routeBase, channel.id, channel, message)
+      void open(target, { state: { interfaceChatOriginKey: key } })
     } catch {
       if (request === selection.current) notifyMutationError(t('messageFeed.error'))
     } finally {
@@ -92,7 +121,7 @@ export const useChannelMessageSearch = (
 
   return {
     closeSearch,
-    resetSearch,
+    returnId,
     ...jump,
     selectResult,
     searchOpen: searchOpen || linked,

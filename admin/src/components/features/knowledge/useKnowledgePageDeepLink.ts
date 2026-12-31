@@ -1,4 +1,6 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useReducer, useRef } from 'react'
+import { ApiClientError } from '@nessie/client-core'
+import { claimError } from '../../../lib/claimed-errors'
 import { useKnowledgePageLookup } from '../../../facades/knowledge/hooks'
 import { useConsumedIntents } from '../../../navigation/intent'
 import { useKnowledge } from './KnowledgeProvider'
@@ -15,7 +17,8 @@ import { useKnowledge } from './KnowledgeProvider'
 // the page record first.
 const PAGE_INTENTS = ['spaceId', 'pageId'] as const
 
-export const useKnowledgePageDeepLink = (): void => {
+export const useKnowledgePageDeepLink = (showFailure = false) => {
+  const [attempt, retry] = useReducer((value: number) => value + 1, 0)
   const { openPageDeepLink } = useKnowledge()
   const pageLookup = useKnowledgePageLookup()
   const { pending, serial, values } = useConsumedIntents(PAGE_INTENTS)
@@ -28,8 +31,8 @@ export const useKnowledgePageDeepLink = (): void => {
   // would re-fire the jump and, in the pageId-only branch, re-POST the lookup
   // without bound. `serial` still makes the same document linked twice open
   // twice, which is the one repeat that is wanted.
-  const openers = useRef({ openPageDeepLink, pageLookup })
-  openers.current = { openPageDeepLink, pageLookup }
+  const openers = useRef({ openPageDeepLink, pageLookup, showFailure })
+  openers.current = { openPageDeepLink, pageLookup, showFailure }
 
   useEffect(() => {
     // A canonical item address must follow the shared deferred strip; otherwise
@@ -47,14 +50,21 @@ export const useKnowledgePageDeepLink = (): void => {
     void lookup
       .mutateAsync(pageId)
       .then((page) => {
-        if (cancelled) return
+        if (cancelled || page.id !== pageId) return
         openers.current.openPageDeepLink({ pageId: page.id, spaceId: page.spaceId, replace: true })
       })
-      .catch(() => {
-        // Page no longer exists / not visible to this user — nothing to open.
+      .catch((error: unknown) => {
+        if (cancelled || openers.current.showFailure) claimError(error)
       })
     return () => {
       cancelled = true
     }
-  }, [pageId, pending, serial, spaceId])
+  }, [attempt, pageId, pending, serial, spaceId])
+
+  if (!showFailure || pending || !pageId || spaceId || pageLookup.variables !== pageId || !pageLookup.isError) {
+    return null
+  }
+  const error = pageLookup.error
+  const missing = error instanceof ApiClientError && [403, 404, 410].includes(error.status ?? 0)
+  return { missing, retry }
 }

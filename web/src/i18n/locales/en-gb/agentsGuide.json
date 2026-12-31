@@ -375,7 +375,7 @@
     "title": "Who can use it and who can change it",
     "items": [
       "<strong>Private</strong> — only you can see and message the agent, and it works only in your private conversation with it.",
-      "<strong>Shared</strong> — the agent can work in shared channels. People who can see those channels can find it; people who can post there can address it. Add it to a channel from the channel’s <strong>Details</strong> → <strong>Agents</strong>.",
+      "<strong>Shared</strong> — the agent can work in shared channels. People who can see those channels can find it; people who can post there can address it. Add it to a channel from the channel’s <strong>Details</strong> → <strong>Members</strong>.",
       "Whether an agent is private or shared is chosen when it is created and cannot be changed afterwards."
     ],
     "ownershipIntro": "Open <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong> to see who manages the agent:",

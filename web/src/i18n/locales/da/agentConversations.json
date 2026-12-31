@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Markér alt som læst",
-    "text": "Åbn Indbakke i menuen Kanaler, derefter Tråde eller en række med ulæste beskeder, og vælg Markér alle som læst øverst. Du kan også højreklikke på et punkt i menuen Kanaler og vælge samme handling."
+    "text": "Åbn Indbakke i menuen Kanaler, derefter Tråde eller en række med ulæste beskeder, og vælg Markér alle som læst øverst. Du kan også højreklikke på et punkt i menuen Kanaler og vælge samme handling. Markér alle som læst gælder for det valgte afsnit eller den valgte kanal."
   },
   "intro": "Du arbejder med en agent, ligesom du ville med en kollega: du spørger i en samtale eller en kanal, den udfører arbejdet og svarer dér. Mens den arbejder, kan du følge med, tilføje noget, den bør vide, eller stoppe den. Når den har brug for en beslutning, spørger den dig på et kort.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agenter i en kanal",
     "items": [
       "Hvis en kanal ser tom ud, skal du åbne <strong>Ulæste beskeder</strong> i kanalen for at finde samtaler med ulæste beskeder.",
-      "Tilføj en delt agent til en kanal under kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>. Private agenter arbejder kun i deres ejers private samtale.",
+      "Tilføj en delt agent til en kanal under kanalens <strong>Detaljer</strong> → <strong>Medlemmer</strong>. Private agenter arbejder kun i deres ejers private samtale.",
       "Nævn agenten med <strong>@</strong> for at spørge den om noget. I en kanal med andre svarer den i svartråden under din besked, så hovedchatten forbliver læsbar; i en samtale med kun dig svarer den i hovedchatten.",
       "Mens den arbejder ud fra en besked, har den besked en 👀-reaktion. Åbn reaktionerne på en besked for at gennemse eller søge efter emoji. Tryk på + og vælg Emoji for at føje en emoji til kladden. Begge steder kan du vælge kategori og hudtone.",
       "Uden en omtale vurderer Jev, Nessies beslutningsmodel, om en besked overhovedet har brug for en agent. <strong>Detaljer</strong> → <strong>Hvordan agenter svarer</strong> sætter valgene for kanalen: hvilke reaktioner agenter må bruge, og hvilke beslutninger der fører til opfølgende arbejde.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Administrer, hvem der er med i en samtale, og hvilke underretninger du får",
     "items": [
-      "I en kanal skal du åbne <strong>Detaljer</strong> → <strong>Personer</strong> for at se, hvem der er med i samtalen. Hvis du kan administrere kanalen, skal du vælge <strong>Tilføj personer</strong> og vælge en holdkammerat. Hvis du vil fjerne nogen, skal du bruge <strong>Fjern fra kanal</strong> ved siden af deres navn.",
-      "Hvis du vil ændre, hvilke agenter der kan svare, skal en organisationsejer eller administrator åbne <strong>Detaljer</strong> → <strong>Agenter</strong>. Personerne i en direkte besked forbliver de samme. Opret en kanal, hvis du vil have flere personer med i diskussionen.",
-      "Hvis du er medlem af kanalen, kan du tilføje din personlige assistent via <strong>Detaljer</strong> → <strong>Agenter</strong> → <strong>Tilføj min assistent</strong>. Andre medlemmer kan spørge den om den fælles samtale. Dine private dokumenter forbliver private. Vælg <strong>Fjern fra kanal</strong> ved siden af assistenten for at fjerne den fra kanalen. Hvis den har brug for en ny tilladelse, skal du fjerne den og tilføje den igen.",
+      "I en kanal skal du åbne <strong>Detaljer</strong> → <strong>Medlemmer</strong> for at se, hvem der er med i samtalen. Hvis du kan administrere kanalen, skal du vælge <strong>Tilføj personer</strong> og vælge en holdkammerat. Hvis du vil fjerne nogen, skal du bruge <strong>Fjern fra kanal</strong> ved siden af deres navn. Søg efter personer, agenter og assistenter på én gang. Vælg <strong>Åbn aktivitet</strong> for at se agentens arbejde, hvis du har adgang.",
+      "Hvis du vil ændre, hvilke agenter der kan svare, skal en organisationsejer eller administrator åbne <strong>Detaljer</strong> → <strong>Medlemmer</strong>. Personerne i en direkte besked forbliver de samme. Opret en kanal, hvis du vil have flere personer med i diskussionen.",
+      "Hvis du er medlem af kanalen, kan du tilføje din personlige assistent via <strong>Detaljer</strong> → <strong>Medlemmer</strong> → <strong>Tilføj min assistent</strong>. Andre medlemmer kan spørge den om den fælles samtale. Dine private dokumenter forbliver private. Vælg <strong>Fjern fra kanal</strong> ved siden af assistenten for at fjerne den fra kanalen. Hvis den har brug for en ny tilladelse, skal du fjerne den og tilføje den igen.",
       "Hvis du vil dæmpe en travl samtale, skal du åbne <strong>Detaljer</strong> → <strong>Notifikationer</strong> og slå <strong>Slå denne samtale på lydløs</strong> til. Omtaler af dig vises stadig i dine underretninger.",
       "Hvis du vil give en samtale et navn, som du kan finde senere, skal du vælge <strong>Omdøb</strong> i dens sidehoved. Det er tilgængeligt for den person, der startede den, og for personer, der kan administrere dens kanal. Hvis du vil omdøbe selve kanalen, skal du åbne <strong>Detaljer</strong> → <strong>Generelt</strong>. På nettet gemmer du titlen ved at trykke på Enter eller aktivere et andet kontrolelement. Hvis det mislykkes, kan du gå tilbage til titlen og prøve igen. Esc annullerer ændringer, du endnu ikke har gemt. På mobilen skal du skrive en anden titel på højst 80 tegn og trykke på <strong>Gem</strong>."
     ]
@@ -292,14 +292,14 @@
     "title": "Find en fil fra en samtale",
     "intro": "Hver fil, der sendes i en samtale, af dig, af andre eller af en agent, findes på fanen <strong>Filer</strong>. Du behøver ikke rulle tilbage til den besked, den fulgte med.",
     "steps": [
-      "Åbn samtalen, og vælg <strong>Filer</strong> i rækken af faner over beskederne.",
-      "Filerne vises som fliser, nyeste først. Et billede vises selv; enhver anden fil viser et ikon for sin type. Filens navn står under hver flise, og det fulde navn vises, når du peger på den.",
-      "Tryk på en flise for at åbne filen. Derfra kan du <strong>Download</strong> den eller <strong>Gem i Docs</strong>.",
-      "Når en samtale har flere filer, end der er plads til på én side, flytter <strong>Næste</strong> og <strong>Forrige</strong> under fliserne mellem siderne. Hvis en side ikke indlæses, kan du prøve igen eller gå tilbage til den forrige side."
+      "Åbn samtalen, og vælg <strong>Filer</strong> i rækken af faner over beskederne. I en navngivet samtale kan du skifte mellem <strong>Alle chats</strong> og <strong>Denne chat</strong>.",
+      "Brug samtalen, afsenderen og datoen til at skelne mellem filer med samme navn. Åbn en fil, og vælg <strong>Gå til besked</strong> for at se, hvor den blev delt.",
+      "Tryk på en flise for at åbne filen. Derfra kan du <strong>Download</strong> den eller <strong>Gem i Docs</strong>. Alle med læseadgang til destinationsmappen kan åbne kopien. Vælg <strong>Åbn gemt kopi</strong> efter lagring for at kontrollere den.",
+      "På nettet skifter du side med <strong>Næste</strong> og <strong>Forrige</strong>. Vælg <strong>Indlæs flere</strong> i appen. Hvis et link åbner ældre filer, kan du vælge <strong>Vis de nyeste filer</strong> for at vende tilbage til toppen."
     ],
     "notes": [
       "Ved en agent dækker fanen alle de samtaler, du har haft med den, og deres svartråde, ikke kun den, der er åben.",
-      "I en samtale med én agent sidder et link med agentens navn, fx <strong>Scouts dokumenter</strong>, øverst på fanen. Det åbner de dokumenter, agenten gemmer på sin egen side. Det findes for agenter, som folk har oprettet, når du må åbne deres dokumenter. Din personlige assistent og de øvrige indbyggede agenter har ingen egne dokumenter, så deres samtaler viser intet link.",
+      "Hvis du har adgang, åbner et link som <strong>Scouts dokumenter</strong> agentens mappe i Docs. Den kan indeholde dokumenter, som aldrig er sendt i chatten.",
       "Du ser kun de filer, du må åbne. En fil på en slettet besked vises ikke længere på listen.",
       "En fil, der sendes, mens fanen er åben, vises næste gang du åbner fanen."
     ]

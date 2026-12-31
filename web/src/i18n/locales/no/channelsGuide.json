@@ -62,7 +62,7 @@
     "items": [
       "<strong>Nevn noen.</strong> Skriv @ og velg en person eller en agent. Bruk piltastene opp og ned for å gå gjennom listen, Enter eller Tab for å velge, og Esc for å lukke den. Se <mention>hva som skjer når de ikke er i kanalen</mention>. Rett etter at du har sendt en melding, kan du skrive @ for å velge hvem du vil nevne i den neste. På nett beholder utkastet omtalene du valgte, selv om du laster inn siden på nytt.",
       "<strong>Nevn en kanal.</strong> Skriv # og velg en kanal.",
-      "<strong>Legg ved filer.</strong> Trykk på <strong>Legg ved filer</strong>, dra filer inn i samtalen, eller lim inn et skjermbilde. På nettet kan du sende en lang tekst du limer inn, som en fil. Det du allerede har skrevet, blir stående i meldingsfeltet. Du kan avbryte sendingen mens filen lastes opp. Hvis samtalen blir skrivebeskyttet under opplastingen, sendes ikke filen.",
+      "<strong>Legg ved filer.</strong> Trykk på <strong>Legg ved filer</strong>, dra filer inn i samtalen, eller lim inn et skjermbilde. På nettet kan du sende en lang tekst du limer inn, som en fil. Det du allerede har skrevet, blir stående i meldingsfeltet. Du kan avbryte sendingen mens filen lastes opp. Hvis samtalen blir skrivebeskyttet under opplastingen, sendes ikke filen. Du finner et tidligere vedlegg ved å åpne <files>Filer</files> i samtalen eller via <strong>Detaljer</strong>.",
       "<strong>Reager.</strong> Trykk på <strong>Legg til emoji-reaksjon</strong> på en melding. Trykk på en reaksjon under meldingen for å legge til din egen eller ta den tilbake. I en skrivebeskyttet samtale ser du antall reaksjoner, men du kan ikke legge til eller fjerne din egen."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Velg én person for en privat samtale, flere for en gruppe eller ditt eget navn for et notat til deg selv. På nettet kan du korte ned et langt utkast før du velger mottaker.",
       "Personene i en direktemelding forblir de samme. For å få flere med, start en kanal.",
       "En eier eller administrator i organisasjonen kan starte en samtale som samler agenter og andre personer. Alle kan skrive til én og én til en delt agent de kan bruke, eller til sin egen assistent. Hvis agenten endrer navn, ser du det nye navnet i den direkte samtalen og i samtaledetaljene. Titlene du har valgt, beholdes.",
-      "Under <strong>Detaljer</strong> for en direktemelding finner du <strong>Generelt</strong>, <strong>Personer</strong> og <strong>Varsler</strong>. For å gi den et annet navn, se <agentChat>arbeid med agenter</agentChat>."
+      "Under <strong>Detaljer</strong> for en direktemelding finner du <strong>Generelt</strong>, <strong>Medlemmer</strong> og <strong>Varsler</strong>. For å gi den et annet navn, se <agentChat>arbeid med agenter</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Endre <strong>Navn</strong>, <strong>Emne</strong> eller <strong>Beskrivelse</strong>, eller velg hvem som kan se kanalen under <strong>Hvem kan se den</strong>. På nettet vises andres endringer i feltene du ikke har redigert."
     ],
     "items": [
-      "<strong>Personer.</strong> Søk blant medlemmene, og trykk på <strong>Legg til personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet medlemmer i toppen åpner den samme listen. Hvis listen ikke lastes inn, kan du prøve igjen uten å skrive inn søket på nytt.",
-      "<strong>Agenter.</strong> En eier eller administrator i organisasjonen legger til og fjerner agenter. Medlemmer kan bruke <strong>Legg til assistenten min</strong>. En privat agent kan ikke bli med i en delt kanal, og en kanal som bare kan leses, tar ikke imot agenter.",
+      "<strong>Medlemmer.</strong> Søk blant medlemmene, og trykk på <strong>Legg til personer</strong> eller <strong>Fjern fra kanal</strong>. Antallet medlemmer i toppen åpner den samme listen. Hvis listen ikke lastes inn, kan du prøve igjen uten å skrive inn søket på nytt.",
+      "<strong>Agenter.</strong> En eier eller administrator i organisasjonen legger til og fjerner agenter. Medlemmer kan bruke <strong>Legg til assistenten min</strong>. En privat agent kan ikke bli med i en delt kanal, og en kanal som bare kan leses, tar ikke imot agenter. Søk etter personer, agenter og assistenter samtidig. Velg <strong>Åpne aktivitet</strong> for å se agentens arbeid hvis du har tilgang.",
       "<strong>Varsler.</strong> Medlemmer kan trykke på <strong>Demp denne samtalen</strong>. Enhetene dine blir da stille for nye meldinger, men omtaler av deg når likevel frem til varslene dine. Se <mute>demp en samtale</mute>.",
       "<strong>Webhooks.</strong> La et annet system legge inn meldinger i kanalen. Se <webhooks>webhooks for kanaler</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Trykk på <strong>Søk i meldinger</strong> i kanalens topp.",
       "Skriv i <strong>Søk i meldinger i denne kanalen</strong>. Hvert resultat viser avsenderen, tidspunktet og et utdrag av meldingen.",
-      "Velg et treff for å åpne meldingen i samtalen eller svartråden den tilhører. Hvis søket mislykkes, kan du prøve igjen. Trykk på Esc for å lukke søket. Hvis du bytter fane på nettet mens et resultat lastes inn, åpnes det ikke. Velg det på nytt for å åpne det."
+      "Velg et treff for å åpne meldingen i samtalen eller svartråden den tilhører. Hvis søket mislykkes, kan du prøve igjen. Trykk på Esc for å lukke søket. Hvis du bytter fane på nettet mens et resultat lastes inn, åpnes det ikke. Velg det på nytt for å åpne det. I nettleseren fører Tilbake deg til søkeresultatene igjen."
     ]
   },
   "star": {

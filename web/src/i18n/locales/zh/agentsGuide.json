@@ -375,7 +375,7 @@
     "title": "谁可以使用它，谁可以更改它",
     "items": [
       "<strong>私有</strong>——只有你能看到智能体并与其交谈，它只在你与它的私人对话中工作。",
-      "<strong>共享</strong>——智能体可以在共享频道中工作。能看到这些频道的人可以找到它；能在其中发帖的人可以直接向它发消息。在频道的<strong>详情</strong> → <strong>智能体</strong>中即可将其添加到频道。",
+      "<strong>共享</strong>——智能体可以在共享频道中工作。能看到这些频道的人可以找到它；能在其中发帖的人可以直接向它发消息。在频道的<strong>详情</strong> → <strong>成员</strong>中即可将其添加到频道。",
       "智能体是私有还是共享，在创建时选定，之后无法更改。"
     ],
     "ownershipIntro": "打开 <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong>，查看谁管理该 agent：",

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "android",
+  "title": "Keep the channel filter when you open Unread",
+  "changes": [
+    "When you follow an Unread link for a channel or section, the list shows that selection. The next link opens with its own filter."
+  ]
+}

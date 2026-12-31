@@ -2,7 +2,7 @@ package works.nessie.chat
 
 import org.json.JSONObject
 
-internal data class ConversationTodo(val title: String, val detail: String, val path: String)
+internal data class ConversationTodo(val title: String, val detail: String, val path: String, val thread: String = "")
 
 internal fun conversationTodo(t: PageCopy, agent: String, item: JSONObject): ConversationTodo? {
     val kind = item.text("kind")
@@ -32,7 +32,7 @@ internal fun conversationTodo(t: PageCopy, agent: String, item: JSONObject): Con
     if (row.text("visibility") == "private") parts += t("Only you")
     val collection = if (todo) "todos" else "todo-templates"
     return ConversationTodo(row.text(if (todo) "title" else "name"), parts.joinToString(" · "),
-        "/admin/agents/${segment(agent)}/$collection/$id")
+        "/admin/agents/${segment(agent)}/$collection/$id", if (todo) row.text("threadId") else "")
 }
 
 internal fun agentAvailabilityState(value: JSONObject, now: Long = System.currentTimeMillis()): String =

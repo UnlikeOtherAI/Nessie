@@ -51,7 +51,7 @@
       "Kjøringen er <strong>Fullført</strong>, og agentens tre linjer om siden vises i kanalen din. Hvis kjøringen feilet:"
     ],
     "items": [
-      "Hvis agentsteget sier <strong>Agentoppgavens mål er ikke tilgjengelig for denne arbeidsflytkjøringen.</strong>, er ikke agenten i den kanalen. Legg den til fra kanalens <strong>Detaljer</strong> → <strong>Agenter</strong>, og kjør på nytt.",
+      "Hvis agentsteget sier <strong>Agentoppgavens mål er ikke tilgjengelig for denne arbeidsflytkjøringen.</strong>, er ikke agenten i den kanalen. Legg den til fra kanalens <strong>Detaljer</strong> → <strong>Medlemmer</strong>, og kjør på nytt.",
       "Hvis Web Fetch-steget feilet, kontroller at adressen i <strong>URL</strong> åpnes uten innlogging. Feilen står på steget; se <failed>Rett en mislykket eller blokkert kjøring</failed>."
     ]
   },

@@ -32,6 +32,7 @@ struct ChatSaveToDocsSheet: View {
         empty: docsText("attach.noFolders")
       ) { attempt += 1 }
       if space != nil {
+        Text(L("files.copyAccess")).font(.footnote).foregroundStyle(.secondary)
         MailBridgeChoice(
           label: mailText("attachments.selectDestination"), selection: $folder,
           options: [NessieOption("", mailText("documentPicker.spaceRoot"))] + folders, failure: foldersFailure,

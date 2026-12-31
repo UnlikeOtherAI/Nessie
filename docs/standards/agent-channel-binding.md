@@ -1,8 +1,19 @@
 # Placing an agent in a channel
 
-Channel Details → Agents owns manual placement and removal. Its in-context
-doorway is the channel's Details control. The shared `DetailsAgents` section
-renders the same binding controls wherever channel details appear.
+Open **Details → Members** to see the people, agents and assistants in a
+conversation. The channel's **Agents** shortcut uses the same agent list
+and placement controls. Old `?section=agents` links open Members with agents first.
+
+**Add to this channel** lists agents eligible for the room. The reader must
+be allowed to manage agents. Exclude existing members, private agents,
+the Personal Assistant and built-in agents restricted to direct messages.
+Keep **Add my assistant** separate. Confirm a removal by name before sending it.
+
+**Open activity** goes directly to the agent’s Activity tab. Documents in
+Activity lists review conversations. Open the agent’s folder from Files to
+read the documents themselves. Back from a review returns to its group.
+On web, the selected row waits for the page and navigation to settle before
+taking focus. Changing teams or signing out clears return selections.
 
 ## Authority and destination
 
@@ -20,7 +31,7 @@ through the existing canonical predicate; no identity or entitlement fallback
 is added for a hidden container.
 
 Genuine cross-team, private-agent and read-only-channel refusals retain typed
-403 responses. Details → Agents shows the corresponding localized next step.
+403 responses. Members shows the corresponding localized next step after a failed request.
 The shared section constrains its grid to the available width so placed agents,
 removal controls and refusal messages remain reachable on phones.
 

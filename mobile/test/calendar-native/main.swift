@@ -324,6 +324,11 @@ expectEqual(ChatAlertRoute.destination(json("{'kind':'calendar_shift','calendarS
             "/calendar/events/e1")
 expectEqual(ChatAlertRoute.destination(json("{'kind':'calendar_shift','calendarShift':{'eventId':null}}")), "/calendar")
 
+// A shared item opens in the recipient's Docs. Older alerts still open the list.
+expectEqual(ChatAlertRoute.destination(json("{'kind':'knowledge_shared','knowledgePageId':'p1'}")),
+            "/knowledge-base/shared-with-me?pageId=p1")
+expectEqual(ChatAlertRoute.destination(json("{'kind':'knowledge_shared'}")), "/knowledge-base/shared-with-me")
+
 // A returned email opens the mailbox it left from, or the customer's conversation it answered.
 expectEqual(ChatAlertRoute.destination(json("{'kind':'mail_delivery','commsConversationId':null,"
   + "'mailDelivery':{'source':'mailbox','accountId':'a1'}}")), "/channels/inbox/mail/mailbox/a1")

@@ -51,7 +51,7 @@
       "A execução está <strong>Concluída</strong>, e as três linhas do agente sobre a página aparecem no seu canal. Se a execução falhou:"
     ],
     "items": [
-      "Se o passo do agente disser <strong>A tarefa do agente não está disponível para esta execução do fluxo de trabalho.</strong>, o agente não está nesse canal. Acrescente-o em <strong>Detalhes</strong> → <strong>Agentes</strong> do canal e execute de novo.",
+      "Se o passo do agente disser <strong>A tarefa do agente não está disponível para esta execução do fluxo de trabalho.</strong>, o agente não está nesse canal. Acrescente-o em <strong>Detalhes</strong> → <strong>Membros</strong> do canal e execute de novo.",
       "Se o passo Obter da web falhou, verifique se o endereço em <strong>URL</strong> abre sem início de sessão. O erro está no passo; veja <failed>Corrigir uma execução falhada ou bloqueada</failed>."
     ]
   },

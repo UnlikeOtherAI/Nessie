@@ -4,8 +4,13 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import works.nessie.ui.*
+
+/** A cursor copied from the web belongs only to the selected list. */
+internal fun sharedFilesCursor(channel: String, thread: String, scope: String?, cursor: String?): String =
+    if (scope == thread.ifEmpty { channel }) cursor.orEmpty() else ""
 
 @Composable
 internal fun ConversationMedia(
@@ -18,25 +23,54 @@ internal fun ConversationMedia(
     val copy = session.copy
     var input by remember(route, search) { mutableStateOf("") }
     val query = input.trim()
-    // Changing the term cancels a pending message lookup as well as its error.
-    val actions = key(route, search, query) { rememberActions() }
-    var extra by remember(route, query) { mutableStateOf(emptyList<JSONObject>()) }
-    var next by remember(route, query) { mutableStateOf<String?>(null) }
-    val base = route.channelApi + if (search) "/messages/search" else "/files"
-    val result = readPage(base to query, actions.version) {
+    var onlyThisChat by remember(session.route.address) {
+        mutableStateOf(session.uri.getQueryParameter("files-view") == "thread")
+    }
+    val thread = if (!search && route.namedThread && onlyThisChat) route.thread else ""
+    var start by remember(session.route.address, search) {
+        val uri = session.uri
+        mutableStateOf(if (search || uri.getQueryParameter("tab") != "files") "" else sharedFilesCursor(
+            route.channel, thread, uri.getQueryParameter("files-scope"), uri.getQueryParameter("files-cursor")))
+    }
+    val endpoint = route.channelApi + if (search) "/messages/search" else "/files"
+    val base = conversationQuery(endpoint, "query" to query, "threadId" to thread)
+    val path = conversationQuery(base, "cursor" to start)
+    // Changing the term, file scope or grant also cancels pending lookups and paging.
+    val actions = key(route, path, LocalGrantRevision.current) { rememberActions() }
+    val result = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) {
         if (search && query.isEmpty()) JSONObject()
         else {
             if (search) delay(250)
-            session.page(conversationQuery(base, "query" to query))
+            session.page(path)
         }
     }
+    var tail by remember(route, path, LocalGrantRevision.current, result.accessLost) {
+        mutableStateOf(ConversationTail())
+    }
     if (search) NessieSearchField(input, { input = it }, placeholder = copy("Search messages"))
-    else if (agent != null) ConversationAgentDocumentsLink(session, agent)
+    else {
+        if (route.namedThread) {
+            NessieSegmentedControl(copy("Files"), onlyThisChat, {
+                if (it != onlyThisChat) start = ""
+                onlyThisChat = it
+            },
+                listOf(NessieOption(false, copy("files.allChats")), NessieOption(true, copy("files.thisChat"))))
+        } else NessieText(copy("files.scope"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+        if (start.isNotEmpty()) NessieLink(copy("files.newest"), onClick = { start = "" })
+        if (agent != null) ConversationAgentDocumentsLink(session, agent)
+    }
     if (search && query.isEmpty()) return
-    ConversationReadStatus(session, result, actions)
-    if (search && result.failed) return
-    actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-    val rows = (result.value?.rows("data").orEmpty() + extra).distinctBy { it.id }
+    // A previous grant's cached first page cannot reappear after a refused Load more.
+    ConversationReadStatus(session, if (result.loading) result.copy(value = null) else result, actions)
+    if (result.failed || result.loading) return
+    val first = result.value ?: return
+    if (tail.denies(first)) {
+        NessieErrorState(copy("This conversation is no longer available."),
+            layout = NessieStateLayout.Inline, onRetry = actions::refresh)
+        return
+    }
+    if (actions.tried != "more") actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+    val rows = (first.rows("data") + tail.extra).distinctBy { it.id }
     rows.forEach { row ->
         if (search) NessieListRow(row.text("authorName"), subtitle = row.text("snippet"),
             meta = session.copy.date(row.text("createdAt")), accessory = NessieRowAccessory.Chevron, onClick = {
@@ -47,18 +81,43 @@ internal fun ConversationMedia(
                     session.open(target.messagePath(row.id, message.text("rootMessageId")))
                 }
             })
-        else ConversationFile(session, row)
+        else key(row.id) {
+            val origin = row.obj("source")
+            val time = origin.text("sentAt").ifEmpty { row.text("createdAt") }
+            ConversationFile(session, row)
+            NessieText(listOf(origin.text("threadTitle"), origin.text("authorName"), copy.date(time))
+                .filter { it.isNotBlank() }.joinToString(" · "), role = NessieTextRole.Caption, color = NessieColorRole.InkMuted)
+            NessieLink(copy("Go to message"), onClick = {
+                val target = route.copy(thread = row.text("threadId"))
+                val message = row.text("messageId")
+                actions.submit(row.id, copy("Could not load this message.")) {
+                    val source = session.get("${target.threadApi}/messages/${segment(message)}").obj("message")
+                    currentCoroutineContext().ensureActive()
+                    session.open(target.messagePath(message, source.text("rootMessageId")))
+                }
+            })
+        }
     }
-    val cursor = next ?: conversationNext(result.value)
-    if (result.value != null && !result.loading && rows.isEmpty() && cursor.isEmpty()) {
+    val cursor = tail.next ?: conversationNext(first)
+    if (rows.isEmpty() && cursor.isEmpty()) {
         NessieEmptyState(copy(if (search) "No matching messages" else "No files yet"))
     }
     if (cursor.isNotEmpty()) {
-        NessieLoadMore(if (actions.busy == "more") NessiePagingState.Loading else NessiePagingState.More, {
-            actions.submit("more", copy("Try again")) {
-                val page = session.page(conversationQuery(base, "query" to query, "cursor" to cursor))
-                extra = extra + page.rows("data")
-                next = conversationNext(page)
+        if (!search && rows.isEmpty()) NessieText(copy("files.emptyPage"))
+        val status = when {
+            actions.busy == "more" -> NessiePagingState.Loading
+            tail.failedCursor == cursor -> NessiePagingState.Failed(copy("files.loadFailure"))
+            else -> NessiePagingState.More
+        }
+        NessieLoadMore(status, {
+            actions.submitRecovering("more", { error ->
+                tail = tail.afterFailure(error, first, cursor)
+                copy("files.loadFailure")
+            }) {
+                val page = withContext(PageReadMode(forceNetwork = true)) {
+                    session.page(conversationQuery(base, "cursor" to cursor))
+                }
+                tail = tail.append(page)
             }
         })
     }
@@ -242,12 +301,16 @@ private fun ConversationIdeas(
 
 /** The way to the agent's documents, drawn only for a reader who may open them. */
 @Composable
-private fun ConversationAgentDocumentsLink(session: PageSession, agent: JSONObject) {
+internal fun ConversationAgentDocumentsLink(
+    session: PageSession, agent: JSONObject, beforeOpen: () -> Unit = {},
+) {
     if (agent.id.isEmpty() || agent.optBoolean("systemManaged")) return
     val path = "/api/v1/agents/${segment(agent.id)}/docs"
-    val documents = readPage(path, 0) { session.get(path) }.value ?: return
-    if (!documents.obj("space").optBoolean("canRead")) return
+    val docs = readPageWithPolicy(session.route.owner to path, 0, clearOnAccessLoss = true) { session.get(path) }
+    val space = docs.value?.obj("space") ?: return
+    if (docs.failed || !space.optBoolean("canRead") || space.id.isEmpty()) return
     NessieLink(session.copy("files.agentDocuments", agent.conversationLabel()), onClick = {
-        session.open("/admin/agents/${segment(agent.id)}?tab=documents")
+        beforeOpen()
+        session.open(DocsOwner.Space(space.id).address(space.id, emptyList()))
     })
 }

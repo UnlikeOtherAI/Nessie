@@ -41,7 +41,7 @@
   "channel": {
     "title": "Ihren Assistenten einem Kanal hinzufügen",
     "steps": [
-      "Öffnen Sie einen Kanal, dessen Mitglied Sie sind, und wählen Sie <strong>Details</strong> → <strong>Agenten</strong>.",
+      "Öffnen Sie einen Kanal, dessen Mitglied Sie sind, und wählen Sie <strong>Details</strong> → <strong>Mitglieder</strong>.",
       "Drücken Sie <strong>Meinen Assistenten hinzufügen</strong>. Personen im Kanal können ihm jetzt eine Aufgabe geben.",
       "Um ihn wieder zu entfernen, drücken Sie daneben <strong>Aus Kanal entfernen</strong>."
     ],

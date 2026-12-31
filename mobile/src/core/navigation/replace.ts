@@ -1,8 +1,39 @@
 import {
   devSectionForLayout, familySectionOf, isNativeFamilyAddress, nativeAdminPage, nativeClientsSectionOf,
   nativeDevQueryAllowed, nativeProjectsQueryAllowed, projectsSectionForLayout,
+  NATIVE_INFO_RE, NATIVE_ROOM_RE, NATIVE_BROWSER_TOOL_RE, NATIVE_CONVERSATIONS_TOOL_RE,
 } from '@nessie/screen-bar'
-import { pathnameOf, queryOf, type CoreLayout } from './address'
+import { messageIn, pathnameOf, queryOf, type CoreLayout } from './address'
+
+/** Follow an item without replacing its list or the agent that led to it on tablets. */
+export const keepsDetailOrigin = (current: string, target: string): boolean => {
+  const from = pathnameOf(current)
+  const to = pathnameOf(target)
+  const page = nativeAdminPage(current)
+  if (page === 'agent' && nativeAdminPage(target) === 'agent') {
+    return from !== to && new URLSearchParams(queryOf(target)).get('tab') === 'sub-agents'
+  }
+  if (NATIVE_INFO_RE.test(from)) {
+    return NATIVE_BROWSER_TOOL_RE.test(to) || NATIVE_CONVERSATIONS_TOOL_RE.test(to)
+      || (NATIVE_ROOM_RE.test(to) && new URLSearchParams(queryOf(target)).get('tab') === 'files')
+  }
+  if (!NATIVE_ROOM_RE.test(to)) return false
+  // Activity can reopen the chat directly underneath the agent. Leave the
+  // page (including its expanded review groups) on the stack for Back.
+  if (page === 'agentTodo' || page === 'agent') return true
+  if (NATIVE_ROOM_RE.test(from)) {
+    const tab = new URLSearchParams(queryOf(current)).get('tab')
+    // A linked thread may be the very conversation holding an in-place To-dos tab.
+    if (tab === 'to-dos' || (from === to && tab === 'messages')
+      || new URLSearchParams(queryOf(target)).get('tab') === 'messages') return true
+  }
+  if (from === '/unread-messages' || from === '/threads' || from === '/channels/inbox/unread'
+    || from === '/channels/inbox/threads' || from === '/alerts') return true
+  // A native tab can be selected in place. A jump to a specific message
+  // should still return to that tab, even if the address has no tab field.
+  return !!messageIn(target) && (NATIVE_ROOM_RE.test(from)
+    || (from.startsWith('/channels/') && (from.endsWith('/files') || from.endsWith('/search'))))
+}
 
 const RESERVED = 'directory(?:/|$)|security(?:/|$)|shared-boards(?:/|$)'
 const TABS = 'board|backlog|insights|docs|dashboards|architecture|settings'

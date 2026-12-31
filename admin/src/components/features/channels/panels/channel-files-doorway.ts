@@ -13,7 +13,7 @@ export const hasDocumentsHome = (agent: DoorwayAgent): boolean =>
   agentAdvancedSurfaces(agent).includes('documents')
 
 /**
- * The agent page's Documents surface, for a reader who may open it. Null until
+ * Open the readable space directly in Docs. Its owner may be the parent of a delegated agent. Null until
  * the documents read has said so, and null when it refuses: the Files tab
  * never draws a link that would arrive at a refusal.
  */
@@ -22,5 +22,5 @@ export const agentDocumentsPath = (
   documents: AgentDocumentsResponse | undefined,
 ): string | null =>
   hasDocumentsHome(agent) && documents?.space?.canRead === true
-    ? `/admin/agents/${agent.id}?tab=documents`
+    ? `/knowledge-base/spaces/${encodeURIComponent(documents.space.id)}`
     : null

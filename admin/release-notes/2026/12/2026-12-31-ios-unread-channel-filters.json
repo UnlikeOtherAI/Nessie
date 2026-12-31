@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "ios",
+  "title": "Mark only the selected unread conversations as read",
+  "changes": [
+    "Opening a filtered Unread link keeps its channel or section selected. Mark all as read now applies to the conversations in that list. If any update fails, you can retry it."
+  ]
+}

@@ -62,7 +62,7 @@
     "items": [
       "<strong>Maini kedagi.</strong> Kirjuta @ ja vali inimene või agent. Loendis liikumiseks kasuta nooli üles ja alla, valimiseks Enter või Tab ning sulgemiseks Escape. Vaata <mention>mis juhtub, kui nad pole kanalis</mention>. Kohe pärast sõnumi saatmist saad sisestada @ ja valida, keda järgmises sõnumis mainida. Veebis säilivad valitud mainimised mustandis ka pärast lehe uuesti laadimist.",
       "<strong>Maini kanalit.</strong> Kirjuta # ja vali kanal.",
-      "<strong>Lisa faile.</strong> Vajuta <strong>Lisa failid</strong>, lohista failid vestlusesse või kleebi ekraanipilt. Veebis saad pika kleebitud teksti saata failina. Varem kirjutatu jääb sõnumiväljale. Faili üleslaadimise ajal saad selle saatmise tühistada. Kui vestlus muutub üleslaadimise ajal kirjutuskaitstuks, jääb fail saatmata.",
+      "<strong>Lisa faile.</strong> Vajuta <strong>Lisa failid</strong>, lohista failid vestlusesse või kleebi ekraanipilt. Veebis saad pika kleebitud teksti saata failina. Varem kirjutatu jääb sõnumiväljale. Faili üleslaadimise ajal saad selle saatmise tühistada. Kui vestlus muutub üleslaadimise ajal kirjutuskaitstuks, jääb fail saatmata. Manuse leidmiseks avage vestluses või jaotises <strong>Üksikasjad</strong> valik <files>Failid</files>.",
       "<strong>Reageeri.</strong> Vajuta sõnumil <strong>Lisa emotikoni reaktsioon</strong>. Sõnumi all oleval reaktsioonil vajuta, et lisada oma või see tagasi võtta. Kui vestlust saab ainult lugeda, näed reaktsioonide arvu, kuid ei saa oma reaktsiooni lisada ega eemaldada."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Vali eravestluseks üks inimene, rühmavestluseks mitu või endale märkme tegemiseks oma nimi. Veebis saad pikka mustandit lühendada enne saaja valimist.",
       "Otsesõnumi inimesed jäävad samaks. Et lisada rohkem inimesi, alusta kanalit.",
       "Organisatsiooni omanik või administraator võib alustada vestlust, kus on koos agendid ja teised inimesed. Igaüks võib kirjutada üks-ühele jagatud agendile, keda ta saab kasutada, või oma assistendile. Kui agendi nimi muutub, näed uut nime nii omavahelises vestluses kui ka selle üksikasjades. Sinu valitud pealkirjad jäävad samaks.",
-      "Otsesõnumi <strong>Üksikasjad</strong> sisaldavad <strong>Üldine</strong>, <strong>Inimesed</strong> ja <strong>Teavitused</strong>. Selle teistsuguse nime andmiseks vaata <agentChat>agentidega töötamist</agentChat>."
+      "Otsesõnumi <strong>Üksikasjad</strong> sisaldavad <strong>Üldine</strong>, <strong>Liikmed</strong> ja <strong>Teavitused</strong>. Selle teistsuguse nime andmiseks vaata <agentChat>agentidega töötamist</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Muuda <strong>Nime</strong>, <strong>Teemat</strong> või <strong>Kirjeldust</strong> või vali jaotises <strong>Kes seda näeb</strong>, kes kanalit näeb. Veebis kuvatakse teiste muudatused väljadel, mida sa pole muutnud."
     ],
     "items": [
-      "<strong>Inimesed.</strong> Otsi liikmeid, vajuta <strong>Lisa inimesi</strong> või <strong>Eemalda kanalist</strong>. Päises olev liikmete arv avab sama loendi. Kui loendit ei laadita, proovige uuesti. Otsingusõna jääb alles.",
-      "<strong>Agendid.</strong> Organisatsiooni omanik või administraator lisab ja eemaldab agente. Liikmed saavad kasutada <strong>Lisa minu assistent</strong>. Privaatne agent ei saa liituda jagatud kanaliga ja ainult lugemisrežiimis kanal agente ei võta.",
+      "<strong>Liikmed.</strong> Otsi liikmeid, vajuta <strong>Lisa inimesi</strong> või <strong>Eemalda kanalist</strong>. Päises olev liikmete arv avab sama loendi. Kui loendit ei laadita, proovige uuesti. Otsingusõna jääb alles.",
+      "<strong>Agendid.</strong> Organisatsiooni omanik või administraator lisab ja eemaldab agente. Liikmed saavad kasutada <strong>Lisa minu assistent</strong>. Privaatne agent ei saa liituda jagatud kanaliga ja ainult lugemisrežiimis kanal agente ei võta. Otsige inimesi, agente ja abilisi korraga. Kui teil on juurdepääs, valige agendi töö nägemiseks <strong>Ava tegevus</strong>.",
       "<strong>Teavitused.</strong> Liikmed saavad vajutada <strong>Vaigista see vestlus</strong>. Sinu seadmed jäävad siis uute sõnumite kohta vaikseks, aga sinu mainimised jõuavad ikka sinu teavitustesse. Vaata <mute>vestluse vaigistamist</mute>.",
       "<strong>Webhookid.</strong> Lase teisel süsteemil kanalisse postitada. Vaata <webhooks>kanali webhookide</webhooks> kohta."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Vajuta kanali päises <strong>Otsi sõnumeid</strong>.",
       "Kirjuta väljale <strong>Otsi sõnumeid sellest kanalist</strong>. Iga tulemus näitab autorit, aega ja tükikest sõnumist.",
-      "Vali tulemus, et avada sõnum vastavas vestluses või vastuste lõimes. Kui otsing ebaõnnestub, proovi uuesti. Otsingu sulgemiseks vajuta klahvi Esc. Kui vahetad veebis tulemuse laadimise ajal vahekaarti, siis tulemus ei avane. Avamiseks vali see uuesti."
+      "Vali tulemus, et avada sõnum vastavas vestluses või vastuste lõimes. Kui otsing ebaõnnestub, proovi uuesti. Otsingu sulgemiseks vajuta klahvi Esc. Kui vahetad veebis tulemuse laadimise ajal vahekaarti, siis tulemus ei avane. Avamiseks vali see uuesti. Veebis viib nupp Tagasi teid uuesti tulemuste juurde."
     ]
   },
   "star": {

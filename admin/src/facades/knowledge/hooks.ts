@@ -191,6 +191,8 @@ export const useKnowledgePageLookup = () => {
   return useApiMutation({
     mutationFn: (api, pageId: string) =>
       queryClient.fetchQuery({
+        // A link can outlive a personal share. Recheck access even after a recent visit.
+        staleTime: 0,
         queryKey: knowledgeKeys.page(pageId),
         queryFn: () => api.get<KnowledgePageRecord>(`/api/v1/knowledge/pages/${pageId}`),
       }),

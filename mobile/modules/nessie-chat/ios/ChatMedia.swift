@@ -253,6 +253,12 @@ struct ChannelDetails: View {
   let navigate: (String) -> Void
   /// The one agent this conversation is with, when there is one.
   var agent: ChatValue?
+  var fileThread: String?
+  var startInThread = false
+  var startCursor: String?
+  @State private var atNewest = false
+  @State private var onlyThisChat: Bool?
+  @State private var requestID = UUID()
   @State private var rows: [ChatValue] = []
   @State private var query = ""
   @State private var cursor: String?
@@ -264,18 +270,21 @@ struct ChannelDetails: View {
   @State private var failedSelection: ChatValue?
 
   private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+  private var selectedThread: String? { (onlyThisChat ?? startInThread) ? fileThread : nil }
+  private var firstCursor: String? { atNewest || onlyThisChat != nil ? nil : startCursor }
 
   @MainActor private func load(append: Bool = false) async {
     let search = section == "search"
     guard section == "files" || search else { return }
-    if search {
+    if !append {
+      paging = .more
       rows = []
       cursor = nil
       loaded = false
       problem = nil
       selection = nil
       failedSelection = nil
-      guard !term.isEmpty else { return }
+      if search && term.isEmpty { return }
     }
     var url = URLComponents()
     url.path = "/api/v1/messaging/channels/" + channel.id + (search ? "/messages/search" : "/files")
@@ -285,21 +294,38 @@ struct ChannelDetails: View {
       guard let cursor, paging != .loading else { return }
       paging = .loading
       url.queryItems = [.init(name: "cursor", value: cursor)]
+    } else if let firstCursor {
+      url.queryItems = [.init(name: "cursor", value: firstCursor)]
     }
-    defer { if paging == .loading { paging = .more } }
+    if !search, let selectedThread {
+      url.queryItems = (url.queryItems ?? []) + [.init(name: "threadId", value: selectedThread)]
+    }
+    // Load more can still be in flight when the reader changes the filter.
+    let request = UUID()
+    requestID = request
+    defer { if request == requestID && paging == .loading { paging = .more } }
     do {
       if search { try await Task.sleep(nanoseconds: 250_000_000) }
       guard let path = url.string else { return }
       let page = try await api.page(path)
       try Task.checkCancellation()
+      guard request == requestID else { return }
       rows = (append ? rows : []) + page["data"].items
       let next = page["meta"]["nextCursor"].text
       cursor = !search && page["meta"]["hasMore"].yes && !next.isEmpty ? next : nil
       paging = .more
       loaded = true
       problem = nil
-    } catch where !Task.isCancelled {
-      if append { paging = .failed(error.localizedDescription) } else { problem = error.localizedDescription }
+    } catch where !Task.isCancelled && request == requestID {
+      if chatAccessLost(error) {
+        rows = []
+        cursor = nil
+        problem = error.localizedDescription
+      } else if append {
+        paging = .failed(error.localizedDescription)
+      } else {
+        problem = error.localizedDescription
+      }
     } catch {}
   }
 
@@ -308,13 +334,14 @@ struct ChannelDetails: View {
     failedSelection = nil
     problem = nil
     let thread = row["threadId"].text
+    let messageID = section == "files" ? row["messageId"].text : row.id
     do {
-      let message = try await api.get("/api/v1/messaging/threads/" + thread + "/messages/" + row.id)["message"]
+      let message = try await api.get("/api/v1/messaging/threads/" + thread + "/messages/" + messageID)["message"]
       guard !Task.isCancelled, selection?.id == row.id else { return }
       let root = message["rootMessageId"].text
       let room = "/channels/" + channel.id + "/threads/" + thread
       selection = nil
-      navigate((root.isEmpty ? room : room + "/replies/" + root) + "?message=" + row.id)
+      navigate((root.isEmpty ? room : room + "/replies/" + root) + "?message=" + messageID)
     } catch {
       guard !Task.isCancelled, selection?.id == row.id else { return }
       selection = nil
@@ -339,12 +366,30 @@ struct ChannelDetails: View {
             NessieSpinner(L("Searching…")).listRowBackground(palette.surface)
           }
         }
-        if section == "files", let agent {
-          ChatAgentDocumentsLink(api: api, agent: agent, navigate: navigate).listRowBackground(palette.surface)
+        if section == "files" {
+          VStack(alignment: .leading, spacing: 8) {
+            if fileThread != nil {
+              NessieSegmentedControl(
+                L("Files"), selection: Binding(
+                  get: { onlyThisChat ?? startInThread },
+                  set: { if $0 != (onlyThisChat ?? startInThread) { onlyThisChat = $0 } }
+                ), options: [
+                  NessieOption(false, L("files.allChats")), NessieOption(true, L("files.thisChat"))
+                ])
+            } else {
+              Text(L("files.scope")).font(.subheadline).foregroundStyle(palette.textMuted)
+            }
+            if firstCursor != nil {
+              NessieLink(L("files.newest")) { atNewest = true }
+            }
+            if let agent { ChatAgentDocumentsLink(api: api, agent: agent, navigate: navigate) }
+          }.listRowBackground(palette.surface)
         }
         ForEach(rows, id: \.id) { row in
           if section == "files" {
-            ChatFile(api: api, file: row, navigate: navigate).listRowBackground(palette.surface)
+            ChannelFileRow(api: api, file: row, navigate: navigate, opening: selection != nil) {
+              selection = row
+            }.listRowBackground(palette.surface)
           } else {
             Button { selection = row } label: {
               VStack(alignment: .leading) {
@@ -363,6 +408,9 @@ struct ChannelDetails: View {
             palette.textMuted).listRowBackground(palette.surface)
         }
         if cursor != nil {
+          if section == "files" && rows.isEmpty {
+            Text(L("files.emptyPage")).foregroundStyle(palette.textMuted).listRowBackground(palette.surface)
+          }
           NessieLoadMore(paging, title: L("Load more")) { Task { await load(append: true) } }
             .listRowBackground(palette.surface)
         }
@@ -375,7 +423,9 @@ struct ChannelDetails: View {
     }
     .foregroundStyle(palette.text).tint(palette.link)
     .scrollContentBackground(.hidden).background(palette.surface)
-    .task(id: [channel.id, section, term, String(retry)]) { await load() }
+    .task(id: [api.generation, channel.id, section, term, selectedThread ?? "", firstCursor ?? "", String(retry)]) {
+      await load()
+    }
     .task(id: selection?.id) { await openSelection() }
   }
 }

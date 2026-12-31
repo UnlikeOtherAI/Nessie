@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import type { AgentSpecialistEdge, AgentSpecialistGraph, AgentSpecialistNode } from '@nessie/schemas'
 import { agentStatusSentence } from '../../../../lib/status-sentences'
 import { SectionLabel } from '../../../primitives/SectionLabel'
@@ -18,13 +18,14 @@ export const SubAgentRelationshipList = ({ agentId, graph, onEdit, onRemove }: {
   onRemove: (relation: AgentSpecialistEdge) => void
 }) => {
   const { t } = useTranslation('specialistTeams')
+  const { key } = useLocation()
   const { t: tiersT } = useTranslation('modelTiers')
   const saved = graph.edges.filter((relation) => !relation.temporary)
   const own = saved.filter((relation) => relation.coordinatorAgentId === agentId)
   const others = saved.filter((relation) => relation.coordinatorAgentId !== agentId)
   const nodeOf = (id: string) => graph.nodes.find((node) => node.agentId === id)
   const link = (node: AgentSpecialistNode) => (
-    <Link className="text-[color:var(--lnk)] hover:underline"
+    <Link state={{ interfaceChatOriginKey: key }} className="text-[color:var(--lnk)] hover:underline"
       to={`/admin/agents/${node.agentId}?tab=sub-agents`}>{node.name}</Link>
   )
   const runsOn = (node: AgentSpecialistNode) => node.modelTier

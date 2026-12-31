@@ -13,6 +13,7 @@ import { decodeChannelFileCursor, listChannelFiles } from '../services/channel-f
 import type { RouteDeps } from './types.js'
 
 const ChannelFileParamsSchema = z.object({ channelId: z.string().uuid() })
+const ChannelFileQuerySchema = PaginationParamsSchema.extend({ threadId: z.string().uuid().optional() })
 
 /**
  * A conversation's files, a page at a time, for the Files tab a person opens
@@ -29,7 +30,7 @@ export const registerChannelFileRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     const params = parseInput(ChannelFileParamsSchema, request.params, reply, 'params')
     if (!params) return reply
-    const query = parseInput(PaginationParamsSchema, request.query ?? {}, reply, 'query')
+    const query = parseInput(ChannelFileQuerySchema, request.query ?? {}, reply, 'query')
     if (!query) return reply
     const cursor = query.cursor ? decodeChannelFileCursor(query.cursor) : null
     if (query.cursor && !cursor) {
@@ -39,8 +40,10 @@ export const registerChannelFileRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     const page = await listChannelFiles(prisma, {
       channelId: params.channelId,
+      threadId: query.threadId,
       cursor,
       limit: query.limit ?? DEFAULT_PAGE_LIMIT,
+      personDisplays: deps.personDisplays,
       reader: {
         isOrganizationAdmin: isAdminActor(actorContext),
         organizationId: actorContext.tenant.organizationId,

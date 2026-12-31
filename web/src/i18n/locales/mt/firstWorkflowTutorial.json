@@ -51,7 +51,7 @@
       "Ir-run jkun <strong>Lestut</strong>, u t-tliet linji tal-aġent dwar il-paġna jidhru fil-kanal tiegħek. Jekk ir-run falla:"
     ],
     "items": [
-      "Jekk il-pass tal-aġent jgħid <strong>Il-mira tal-kompitu tal-aġent mhijiex disponibbli għal dan it-tmexxija tal-workflow.</strong>, l-aġent mhuwiex f’dak il-kanal. Żidu mill-<strong>Dettalji</strong> → <strong>Aġenti</strong> tal-kanal, imbagħad erġa’ mmexxi.",
+      "Jekk il-pass tal-aġent jgħid <strong>Il-mira tal-kompitu tal-aġent mhijiex disponibbli għal dan it-tmexxija tal-workflow.</strong>, l-aġent mhuwiex f’dak il-kanal. Żidu mill-<strong>Dettalji</strong> → <strong>Membri</strong> tal-kanal, imbagħad erġa’ mmexxi.",
       "Jekk il-pass Web Fetch falla, iċċekkja li l-indirizz fi <strong>URL</strong> jinfetaħ mingħajr login. L-iżball jidher fuq il-pass; ara <failed>Ikkoreġi run li falla jew ġie mblukkat</failed>."
     ]
   },

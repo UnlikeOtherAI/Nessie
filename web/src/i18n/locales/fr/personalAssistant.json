@@ -41,7 +41,7 @@
   "channel": {
     "title": "Ajouter votre assistant à un canal",
     "steps": [
-      "Ouvrez un canal dont vous êtes membre et choisissez <strong>Détails</strong> → <strong>Agents</strong>.",
+      "Ouvrez un canal dont vous êtes membre et choisissez <strong>Détails</strong> → <strong>Membres</strong>.",
       "Cliquez sur <strong>Ajouter mon assistant</strong>. Les personnes du canal peuvent désormais lui confier une tâche.",
       "Pour le retirer, cliquez sur <strong>Retirer du canal</strong> à côté de lui."
     ],

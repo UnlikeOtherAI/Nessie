@@ -41,7 +41,7 @@
   "channel": {
     "title": "Add your assistant to a channel",
     "steps": [
-      "Open a channel you belong to and choose <strong>Details</strong> → <strong>Agents</strong>.",
+      "Open a channel you belong to and choose <strong>Details</strong> → <strong>Members</strong>.",
       "Press <strong>Add my assistant</strong>. People in the channel can now hand it a task.",
       "To take it out, press <strong>Remove from channel</strong> beside it."
     ],

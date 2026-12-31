@@ -16,7 +16,7 @@ import {
 import { useThreadPosting } from './useThreadPosting'
 import { usePersonalAssistantCall, useVoiceCapability } from '../../../../facades/voice/hooks'
 import { useUsers } from '../../../../facades/users/hooks'
-import { useShellState } from '../../../../providers/ShellStateContext'
+import { useTeamSectionAccess } from '../../../../providers/useTeamSectionAccess'
 import { useAuthSession } from '../../../../providers/AuthSessionProvider'
 import { useIsOrganizationAdmin, useNavigationStyle } from '../../../../facades/auth/hooks'
 import { type ChannelAgentParticipant, type MessageUserIdentity } from '../channel-participants'
@@ -76,7 +76,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
 }) => {
   const { t } = useTranslation('channels')
   const { me, token } = useAuthSession()
-  const onSelectAgent = useShellState()?.onSelectAgent
+  const canOpenAgent = useTeamSectionAccess('admin')
   const {
     activeChannel, channelId, dashboardId, isComposeRoute, location, navigate,
     phoneLayout, redirect, searchParams, threadId, toolId,
@@ -208,10 +208,11 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
     navigate,
     phoneLayout,
     selfConversation: isSelfConversation(activeChannel, me?.user.id ?? null),
+    threadId: scope ? undefined : threadId,
     toolId,
   })
   const titleFavorite = useChannelTitleFavorite({ activeChannel, conversationAgent, personalAssistantAgent })
-  const openRoute = (path: string) => { void navigate(path) }
+  const openRoute = (path: string) => { void navigate(path, { state: { interfaceChatOriginKey: location.key } }) }
   const callEligible =
     !isPersonalAssistantConversation && channelUsers.length >= 2
 
@@ -333,7 +334,7 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
               agents: chatToolAgents, hideConversations: true, onOpenTool: openToolScreen, single: true, t,
             }), ...agentPageHeaderActions({
               // A wireframe's editing conversation shows only its messages.
-              agent: scope?.wireframeContext ? null : conversationAgent, onOpen: openRoute, t,
+              agent: scope?.wireframeContext || !canOpenAgent ? null : conversationAgent, onOpen: openRoute, t,
             })])}
             emptyState={scope?.emptyState}
             sessionHome={sessionHome}
@@ -473,9 +474,9 @@ const ChannelWorkspaceContent = ({ onRouteBack, scope, channels, channelsPending
           onCloseCallerDialog={onCloseCallerDialog}
           onCloseStartCallFailure={onCloseStartCallFailure}
           onFinishCall={onFinishCall}
-          onOpenAgentActivity={onSelectAgent ? (agentId) => {
+          onOpenAgentActivity={canOpenAgent ? (agentId) => {
             setSelectedMessageAgent(null)
-            onSelectAgent(agentId)
+            void navigate(`/admin/agents/${agentId}?tab=activity`, { state: { fromChannelActivity: true, interfaceChatOriginKey: location.key } })
           } : undefined}
           onSendAsFile={scope?.wireframeContext ? undefined : messageSurface.composer.sendAsFile}
         />

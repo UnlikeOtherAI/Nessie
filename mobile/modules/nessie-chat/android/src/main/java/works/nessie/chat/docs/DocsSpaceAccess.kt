@@ -22,13 +22,21 @@ internal fun DocsAccessReadout(
         NessiePageMargin { NessieText(body, role = NessieTextRole.Label, color = NessieColorRole.InkMuted) }
     }
     val mode = access.text("mode")
+    val permission = if (mode == "agent" || mode == "project") {
+        val read = readPageWithPolicy(session.route.owner, 0, clearOnAccessLoss = true) {
+            session.get("/api/auth/me").obj("context")
+        }
+        read.value?.takeUnless { read.failed || read.loading }
+    } else null
     when (mode) {
-        "project" -> NessiePageMargin {
+        "project" -> if (permission?.permitsTeamSection(session.route.team, "projects") == true &&
+            access.text("projectId").isNotEmpty()) NessiePageMargin {
             NessieButton(session.docs("access.openProjectMembers"), {
                 follow("/projects/${segment(access.text("projectId"))}/settings?section=people")
             }, fullWidth = true)
         }
-        "agent" -> NessiePageMargin {
+        "agent" -> if (permission?.permitsTeamSection(session.route.team, "admin") == true &&
+            access.text("agentId").isNotEmpty()) NessiePageMargin {
             NessieButton(session.docs("access.openAgent"), {
                 follow("/admin/agents/${segment(access.text("agentId"))}")
             }, fullWidth = true)

@@ -41,7 +41,7 @@
   "channel": {
     "title": "Lisää avustajasi kanavalle",
     "steps": [
-      "Avaa kanava, johon kuulut, ja valitse <strong>Tiedot</strong> → <strong>Agentit</strong>.",
+      "Avaa kanava, johon kuulut, ja valitse <strong>Tiedot</strong> → <strong>Jäsenet</strong>.",
       "Paina <strong>Lisää avustajani</strong>. Kanavan ihmiset voivat nyt antaa sille tehtävän.",
       "Poistaaksesi sen paina sen vieressä <strong>Poista kanavasta</strong>."
     ],

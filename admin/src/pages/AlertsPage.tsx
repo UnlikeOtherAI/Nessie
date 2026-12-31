@@ -91,7 +91,7 @@ export const AlertsPage = () => {
 
   const openAlert = (alert: UserAlertRecord) => {
     markRead(alert)
-    navigateToAlert(navigate, alert)
+    navigateToAlert(navigate, alert, location.key)
   }
 
   return (

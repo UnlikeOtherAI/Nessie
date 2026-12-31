@@ -2,6 +2,7 @@
 /knowledge-base	home
 /knowledge-base/latest	latest
 /knowledge-base/shared-with-me	shared
+/knowledge-base/shared-with-me?pageId=shared1	page shared1
 /knowledge-base/agents	agents
 /knowledge-base/agents/a1	browse agent a1
 /knowledge-base/agents/a1/items/f1/p1	page p1 agent a1

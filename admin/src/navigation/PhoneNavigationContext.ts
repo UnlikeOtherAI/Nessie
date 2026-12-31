@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { BackAction } from './back'
+import type { PreviousLocation } from './phone-navigation-ledger'
 import type { NavSectionId } from './nav-items'
 import type { RedirectOptions, RedirectTarget } from './redirect'
 import type { RouteDispatcher } from './route-action'
@@ -35,6 +36,8 @@ export type PhoneNavigationApi = {
   // conversation's Details sheet on `split`): its close must be the route's
   // Back, and asking the one resolver would answer with the overlay itself.
   performRouteBack: () => void
+  // A pane can share a route with its parent. Only pop a real adjacent match.
+  popIfPrevious: (target: PreviousLocation) => boolean
   performBackAction: (action: BackAction) => void
   // The one Back decision, for the current location (ledger-aware) or for a
   // named pathname (metadata only).

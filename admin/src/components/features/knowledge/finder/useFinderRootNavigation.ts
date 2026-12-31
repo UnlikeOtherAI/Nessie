@@ -5,6 +5,7 @@ import type { KnowledgeRootSpace } from '@nessie/schemas'
 import type { KnowledgeSelectedRoot, KnowledgeVirtualKind } from '../useKnowledgeNavigation'
 import type { FinderRootRow } from './FinderRootColumn'
 import type { FinderSelectionEvent } from './finder-selection'
+import { useKnowledgeBack } from '../useKnowledgeBack'
 import { TABLES_PATH } from '../../tables/paths'
 
 type FinderRootKnowledge = {
@@ -93,11 +94,13 @@ export const useFinderRootNavigation = (input: {
     void navigate(withFinderQuery(`/knowledge-base/agents/${encodeURIComponent(agentId)}`, search))
   }, [dispatch, knowledge, navigate, search])
 
+  const returnToSender = useKnowledgeBack()
   const backToRoot = useCallback(() => {
+    if (returnToSender()) return
     knowledge.selectVirtual(null)
     dispatch({ columnKey: 'root', type: 'enterColumn' })
     void navigate(withFinderQuery('/knowledge-base', search))
-  }, [dispatch, knowledge, navigate, search])
+  }, [dispatch, knowledge, navigate, returnToSender, search])
   const backToAgents = useCallback(() => {
     knowledge.selectVirtual('agents')
     dispatch({ columnKey: 'virtual:agents', type: 'enterColumn' })

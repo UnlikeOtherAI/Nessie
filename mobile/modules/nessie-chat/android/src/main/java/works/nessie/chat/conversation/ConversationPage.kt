@@ -10,18 +10,24 @@ import androidx.compose.ui.Modifier
 import org.json.JSONObject
 import works.nessie.ui.*
 
+/** Shared by author sheets, Members and the work tabs. A cold or changing team starts closed. */
+internal val LocalAgentPagesAllowed = staticCompositionLocalOf { false }
+
 internal data class ConversationRoute(
     val channel: String,
     val thread: String,
     val root: String,
     val section: String,
     val addPeople: Boolean,
+    val namedThread: Boolean = false,
 ) {
     val roomPath get() = "/channels/${segment(channel)}"
     val channelApi get() = "/api/v1/messaging$roomPath"
     val threadPath get() = "$roomPath/threads/${segment(thread)}"
     val threadApi get() = "/api/v1/messaging/threads/${segment(thread)}"
-    val infoPath get() = (if (thread.isEmpty()) roomPath else threadPath) + "/info"
+    val conversationPath get() = if (thread.isEmpty()) roomPath else threadPath
+    val filesPath get() = "$conversationPath?tab=files"
+    val infoPath get() = "$conversationPath/info"
 
     fun messagePath(message: String, replyRoot: String = "") =
         conversationQuery(threadPath + if (replyRoot.isEmpty()) "" else "/replies/${segment(replyRoot)}",
@@ -40,7 +46,8 @@ internal data class ConversationRoute(
             val root = if (section == "replies") parts.getOrNull(5).orEmpty() else ""
             if (inThread && (thread.isEmpty() || segment(thread).isEmpty())) return null
             if (section == "replies" && (root.isEmpty() || segment(root).isEmpty())) return null
-            return ConversationRoute(channel, thread, root, section, parts.takeLast(2) == listOf("members", "add"))
+            return ConversationRoute(channel, thread, root, section,
+                addPeople = parts.takeLast(2) == listOf("members", "add"), namedThread = inThread)
         }
     }
 }
@@ -158,8 +165,8 @@ internal fun ConversationPage(session: PageSession) {
         ticketWork?.optBoolean("viewerCanPost") != false &&
         channel?.optBoolean("viewerCanPost", true) == true && channel.optBoolean("viewerIsMember", true)
     // Exchanges between agents are read in the agents' administration, so they follow that section's access.
-    val readsExchanges = context != null && !family &&
-        (context.isNull("allowedSections") || "admin" in context.cardStrings("allowedSections"))
+    val readsExchanges = !viewer.failed && !viewer.loading &&
+        context?.permitsTeamSection(session.route.team, "admin") == true
     val workTools = context?.text("teamId") == session.route.team && context.text("standing") != "guest"
     val voice = readPage(agent?.id.orEmpty(), actions.version) {
         if (agent == null || channel == null) false
@@ -226,7 +233,7 @@ internal fun ConversationPage(session: PageSession) {
     val controller = rememberConversationTranscript(session, route, fullTranscript && !agentHome, actions)
     val call = rememberConversationCall(
         session, route, channel, agent != null, actions, organisationRevision + controller.calls, admin)
-    val header = conversationHeaderActions(session, route, channel, agent, current, viewer.value, actions) + call.items
+    val header = conversationHeaderActions(session, route, channel, agent, current, viewer.value, actions, readsExchanges) + call.items
     val recipient = dmAgent?.text("name")?.takeIf {
         it.isNotBlank() && channel?.text("systemChannelType").isNullOrEmpty()
     }
@@ -278,14 +285,14 @@ internal fun ConversationPage(session: PageSession) {
                     },
                 ),
                 overflow = if (channel == null || info || search || files || tools) emptyList() else listOf(header, listOf(
-                    NessieMenuItem(copy("Details"), onClick = { session.open(route.infoPath) }),
-                    NessieMenuItem(copy("Files"), onClick = { session.open("${route.roomPath}/files") }),
+                    NessieMenuItem(copy("Details"), onClick = { session.open(address.infoPath) }),
+                    NessieMenuItem(copy("Files"), onClick = { session.open(address.filesPath) }),
                     NessieMenuItem(copy("Conversations"), onClick = {
-                        session.open("${route.roomPath}/tools/conversations")
+                        session.open("${address.conversationPath}/tools/conversations")
                     }),
                     *listOfNotNull(
                         browserDoorway?.let {
-                            NessieMenuItem(copy("Browser"), onClick = { session.open("${route.roomPath}/tools/browser") })
+                            NessieMenuItem(copy("Browser"), onClick = { session.open("${address.conversationPath}/tools/browser") })
                         },
                         move?.takeIf { it.offered }?.let { NessieMenuItem(copy("conversation.moveUpdates"), enabled = !it.busy, onClick = it.send) },
                         voiceAction,
@@ -327,56 +334,59 @@ internal fun ConversationPage(session: PageSession) {
             }
             call.running?.let { ConversationCallBanner(session, it) }
         }
-        when {
-            detail.failed && channel == null -> NessieErrorState(copy("Conversation unavailable"), onRetry = actions::refresh)
-            restricted -> ConversationLocked(session, route, detail.value ?: JSONObject(), actions)
-            channel == null || waitingForAgent -> NessieSpinner(label = copy("Loading…"))
-            info -> ConversationInfo(session, route, channel, agents, actions, recipient)
-            search || files -> ConversationMedia(session, route, search,
-                agent?.takeIf { channel.text("type") == "dm" && !channel.optBoolean("isGroupDm") })
-            browserTool -> ConversationBrowserTool(session, route.thread, browserDoorway)
-            tools -> ConversationThreads(session, route, channel, agents, false, organisationRevision,
-                readsExchanges = readsExchanges)
-            else -> {
-                ConversationMoveStatus(session, route, move)
-                if (ticket.failed) NessieErrorState(copy("Conversation unavailable"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
-                if (ticketWork != null) ConversationTicketNotice(session, ticketWork)
-                when {
-                    tab == "tickets" && project.isNotEmpty() && agent != null ->
-                        ConversationTicketThreads(session, route, agent.id, project, organisationRevision)
-                    tab != "messages" && route.root.isEmpty() ->
-                        ConversationPanel(session, route, channel, agent, agents, tab, move, access, actions)
-                    agentHome -> ConversationThreads(session, route, channel, listOfNotNull(agent), true,
-                        organisationRevision, canWrite, readsExchanges = readsExchanges)
-                    route.thread.isNotEmpty() -> {
-                        val portraits = rememberPictures(session)
-                        // The conversation's live browser lies over the messages and never over the composer.
-                        Box(Modifier.fillMaxSize()) {
-                            Column(Modifier.fillMaxSize()) {
-                                CompositionLocalProvider(
-                                    LocalTranscriptPictures provides portraits,
-                                    LocalAgentAvailability provides availability,
-                                ) {
-                                    ConversationTranscript(
-                                        session, route, if (canCompose) channel else
-                                            JSONObject(channel.toString()).put("viewerCanPost", false),
-                                        agents, controller, list, draft,
-                                        empty = if (channel.text("systemChannelType") == "external_agent" && canWrite) ({
-                                            ConversationExternalIntro(session, channel) { prompt ->
-                                                if (draft.attempt == null) {
-                                                    draft.text = prompt
-                                                    draft.requested = true
+        CompositionLocalProvider(LocalAgentPagesAllowed provides readsExchanges) {
+            when {
+                detail.failed && channel == null -> NessieErrorState(copy("Conversation unavailable"), onRetry = actions::refresh)
+                restricted -> ConversationLocked(session, route, detail.value ?: JSONObject(), actions)
+                channel == null || waitingForAgent -> NessieSpinner(label = copy("Loading…"))
+                info -> ConversationInfo(session, route, channel, agents, actions, recipient,
+                    address.conversationPath, browserDoorway != null)
+                search || files -> ConversationMedia(session, route, search,
+                    agent?.takeIf { channel.text("type") == "dm" })
+                browserTool -> ConversationBrowserTool(session, route.thread, browserDoorway)
+                tools -> ConversationThreads(session, route, channel, agents, false, organisationRevision,
+                    readsExchanges = readsExchanges)
+                else -> {
+                    ConversationMoveStatus(session, route, move)
+                    if (ticket.failed) NessieErrorState(copy("Conversation unavailable"), layout = NessieStateLayout.Inline, onRetry = actions::refresh)
+                    if (ticketWork != null) ConversationTicketNotice(session, ticketWork)
+                    when {
+                        tab == "tickets" && project.isNotEmpty() && agent != null ->
+                            ConversationTicketThreads(session, route, agent.id, project, organisationRevision)
+                        tab != "messages" && route.root.isEmpty() ->
+                            ConversationPanel(session, route, channel, agent, agents, tab, move, access, actions)
+                        agentHome -> ConversationThreads(session, route, channel, listOfNotNull(agent), true,
+                            organisationRevision, canWrite, readsExchanges = readsExchanges)
+                        route.thread.isNotEmpty() -> {
+                            val portraits = rememberPictures(session)
+                            // The conversation's live browser lies over the messages and never over the composer.
+                            Box(Modifier.fillMaxSize()) {
+                                Column(Modifier.fillMaxSize()) {
+                                    CompositionLocalProvider(
+                                        LocalTranscriptPictures provides portraits,
+                                        LocalAgentAvailability provides availability,
+                                    ) {
+                                        ConversationTranscript(
+                                            session, route, if (canCompose) channel else
+                                                JSONObject(channel.toString()).put("viewerCanPost", false),
+                                            agents, controller, list, draft,
+                                            empty = if (channel.text("systemChannelType") == "external_agent" && canWrite) ({
+                                                ConversationExternalIntro(session, channel) { prompt ->
+                                                    if (draft.attempt == null) {
+                                                        draft.text = prompt
+                                                        draft.requested = true
+                                                    }
                                                 }
-                                            }
-                                        }) else null,
-                                        family = family,
-                                    )
+                                            }) else null,
+                                            family = family,
+                                        )
+                                    }
                                 }
+                                browserDoorway?.let { ConversationBrowserMiniature(session, route, it) }
                             }
-                            browserDoorway?.let { ConversationBrowserMiniature(session, route, channel, it) }
                         }
+                        else -> NessieEmptyState(copy("Conversation unavailable"))
                     }
-                    else -> NessieEmptyState(copy("Conversation unavailable"))
                 }
             }
         }

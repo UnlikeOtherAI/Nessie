@@ -1,3 +1,4 @@
+import NessieUI
 import SwiftUI
 
 extension ChatPalette {
@@ -25,6 +26,7 @@ struct PanelNotice: View {
 /// The to-dos of the agent this conversation is with: its checklists and templates, as the
 /// agent's page lists them. A row opens that item on the agent's page.
 struct AgentTodosPanel: View {
+  @Environment(\.chatAgentPagesAllowed) private var canOpenPage
   @EnvironmentObject private var palette: ChatPalette
   let api: ChatAPI
   let agent: ChatValue
@@ -108,17 +110,16 @@ struct AgentTodosPanel: View {
       Button(L("New to-do")) { creating = true }.listRowBackground(palette.surface)
         .accessibilityIdentifier("nessie.native.chat.todo.new")
       ForEach(rows, id: \.self) { item in
-        Button { navigate(path(item)) } label: {
-          HStack {
-            VStack(alignment: .leading, spacing: 2) {
-              Text(title(item)).foregroundStyle(palette.text)
-              Text(detail(item)).font(.caption).foregroundStyle(palette.textMuted)
-            }
-            Spacer()
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(palette.textMuted)
-              .accessibilityHidden(true)
-          }.contentShape(Rectangle())
-        }.listRowBackground(palette.surface)
+        if canOpenPage {
+          NessieListRow(title(item), subtitle: detail(item), accessory: .chevron) {
+            navigate(path(item))
+          }.listRowBackground(palette.surface)
+        } else {
+          ChatTodoSummary(
+            api: api, title: title(item), detail: detail(item),
+            thread: item["todo"]["threadId"].text, navigate: navigate
+          ).listRowBackground(palette.surface)
+        }
       }
       if let problem {
         PanelNotice(text: problem + " · " + L("Try again"), failed: true)

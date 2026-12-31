@@ -375,7 +375,7 @@
     "title": "Ki használhatja, és ki módosíthatja",
     "items": [
       "<strong>Privát</strong> — csak Ön láthatja és üzenhet az ügynöknek, és az csak az Ön privát beszélgetésében dolgozik.",
-      "<strong>Megosztott</strong> — az ügynök megosztott csatornákban dolgozhat. Akik látják ezeket a csatornákat, megtalálhatják; akik ide írhatnak, megszólíthatják. A csatornához a csatorna <strong>Részletek</strong> → <strong>Ügynökök</strong> menüpontjából adhatja hozzá.",
+      "<strong>Megosztott</strong> — az ügynök megosztott csatornákban dolgozhat. Akik látják ezeket a csatornákat, megtalálhatják; akik ide írhatnak, megszólíthatják. A csatornához a csatorna <strong>Részletek</strong> → <strong>Tagok</strong> menüpontjából adhatja hozzá.",
       "Hogy egy ügynök privát vagy megosztott, azt létrehozáskor választja ki, és utólag nem lehet megváltoztatni."
     ],
     "ownershipIntro": "Nyisd meg a <strong>Speciális</strong> → <strong>Hozzáférés</strong> → <strong>Ki módosíthatja</strong> menüt annak megtekintéséhez, ki kezeli az ügynököt:",

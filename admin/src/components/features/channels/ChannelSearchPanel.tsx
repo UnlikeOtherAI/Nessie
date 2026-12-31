@@ -1,3 +1,7 @@
+import { Icon } from '../../primitives/icons'
+import { ChannelActionButton } from '../../shared/interface/ChannelActionButton'
+import { focusOnReturn } from '../../../navigation/visit-memory'
+import { usePageContentVisible } from '../../shared/PageArrival'
 import { useTranslation } from 'react-i18next'
 import type { useMessageSearch } from '../../../facades/messages/hooks'
 import { QueryState } from '../../shared/QueryState'
@@ -5,6 +9,7 @@ import { formatClock } from './channel-feed'
 
 interface ChannelSearchPanelProps {
   searchQuery: string
+  returnId?: string
   results: ReturnType<typeof useMessageSearch>
   locating: boolean
   onChangeQuery: (value: string) => void
@@ -15,33 +20,45 @@ interface ChannelSearchPanelProps {
 // A hit may belong to the current feed, another conversation or a reply pane.
 export const ChannelSearchPanel = ({
   searchQuery,
+  returnId,
   results,
   locating,
   onChangeQuery,
   onClose,
   onSelectResult,
 }: ChannelSearchPanelProps) => {
-  const { t } = useTranslation(['channels', 'search'])
+  const { t } = useTranslation(['channels', 'search', 'common'])
+  const visible = usePageContentVisible()
   return (
-    <div className="border-b border-[color:var(--sep)] px-5 py-2">
-      <input
-        autoFocus
-        aria-label={t('search.placeholder')}
-        className="admin-input"
-        onChange={(event) => onChangeQuery(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape' && !event.nativeEvent.isComposing && event.keyCode !== 229) {
-            event.preventDefault()
-            event.stopPropagation()
-            onClose()
-          }
-        }}
-        placeholder={t('search.placeholder')}
-        type="text"
-        value={searchQuery}
-      />
+    <div className="border-b border-[color:var(--sep)] px-4 py-2">
+      <div className="flex min-w-0 items-center gap-2">
+        <input
+          autoFocus={!returnId}
+          aria-label={t('search.placeholder')}
+          className="admin-input min-w-0 flex-1"
+          onChange={(event) => onChangeQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && !event.nativeEvent.isComposing && event.keyCode !== 229) {
+              event.preventDefault()
+              event.stopPropagation()
+              onClose()
+            }
+          }}
+          placeholder={t('search.placeholder')}
+          type="text"
+          value={searchQuery}
+        />
+        <ChannelActionButton
+          type="button"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-[color:var(--tx2)] hover:bg-[color:var(--overlay-weak)]"
+          onClick={onClose}
+          aria-label={t('common:close')}
+        >
+          <Icon name="x" size="sm" />
+        </ChannelActionButton>
+      </div>
       {searchQuery.trim().length > 0 ? (
-        <div aria-busy={locating || results.isLoading} className="mt-2 max-h-64 overflow-y-auto">
+        <div aria-busy={locating || results.isLoading} className="mt-2 max-h-[min(42dvh,26rem)] overflow-y-auto">
           <QueryState
             className="px-1 py-2"
             emptyLabel={t('search.noMatches')}
@@ -54,7 +71,8 @@ export const ChannelSearchPanel = ({
               <button
                 disabled={locating}
                 key={result.id}
-                className="flex w-full flex-col gap-0.5 rounded-lg px-2 py-2 text-left hover:bg-[color:var(--overlay-weak)]"
+                ref={visible && result.id === returnId ? focusOnReturn : undefined}
+                className="flex w-full flex-col gap-0.5 rounded-lg px-2 py-2 text-left hover:bg-[color:var(--overlay-weak)] focus:bg-[color:var(--overlay-weak)]"
                 onClick={() => void onSelectResult(result.id)}
                 type="button"
               >

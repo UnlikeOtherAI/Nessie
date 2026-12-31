@@ -190,7 +190,7 @@ final class InboxScreenController: StackPageController {
       )
     case .unread(let scope):
       contentView = AnyView(
-        NativeUnreadTriageView(api: api, scope: scope, navigate: navigate, bar: nil)
+        NativeUnreadTriageView(api: api, scope: scope, path: path, navigate: navigate, bar: nil)
           .safeAreaInset(edge: .bottom, spacing: 0) { StackBottomClearance() }
       )
     }

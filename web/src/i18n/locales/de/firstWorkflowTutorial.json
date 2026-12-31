@@ -51,7 +51,7 @@
       "Der Lauf ist <strong>Abgeschlossen</strong>, und die drei Zeilen des Agenten über die Seite erscheinen in Ihrem Kanal. Ist der Lauf fehlgeschlagen:"
     ],
     "items": [
-      "Wenn der Agentenschritt <strong>Das Ziel der Agentenaufgabe ist für diesen Workflowlauf nicht verfügbar.</strong> meldet, ist der Agent nicht in diesem Kanal. Fügen Sie ihn über <strong>Details</strong> → <strong>Agenten</strong> des Kanals hinzu und starten Sie den Lauf erneut.",
+      "Wenn der Agentenschritt <strong>Das Ziel der Agentenaufgabe ist für diesen Workflowlauf nicht verfügbar.</strong> meldet, ist der Agent nicht in diesem Kanal. Fügen Sie ihn über <strong>Details</strong> → <strong>Mitglieder</strong> des Kanals hinzu und starten Sie den Lauf erneut.",
       "Wenn der Schritt Web-Abruf fehlgeschlagen ist, prüfen Sie, ob sich die Adresse unter <strong>URL</strong> ohne Anmeldung öffnet. Der Fehler steht am Schritt; siehe <failed>Einen fehlgeschlagenen oder blockierten Lauf beheben</failed>."
     ]
   },

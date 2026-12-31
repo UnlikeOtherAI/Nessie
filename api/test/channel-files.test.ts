@@ -6,7 +6,7 @@ import test from 'node:test'
 import Fastify from 'fastify'
 import { PrismaClient } from '@prisma/client'
 import { createFileService, getStorage, type FileService } from '@nessie/runtime'
-import type { AuthorizedActionContext } from '@nessie/schemas'
+import type { AuthorizedActionContext, ChannelFileRecord } from '@nessie/schemas'
 
 import { registerChannelFileRoutes } from '../src/routes/channel-files.js'
 import { decodeChannelFileCursor, encodeChannelFileCursor } from '../src/services/channel-files.js'
@@ -17,7 +17,7 @@ import { actorContextFor, cleanup, seedTeam, storeFile, type Seed } from './mess
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
 
 type FilePage = {
-  data: Array<{ filename: string; id: string; messageId: string; threadId: string }>
+  data: ChannelFileRecord[]
   meta: { hasMore: boolean; nextCursor: string | null; prevCursor: string | null }
 }
 
@@ -67,10 +67,12 @@ const withFiles = async (run: (harness: Harness) => Promise<void>) => {
 const sendFiles = async (
   { fileService, prisma, seed }: Harness,
   input: {
+    agentId?: string
     basisUserId?: string
     deleted?: boolean
     filenames: string[]
     minute: number
+    rootMessageId?: string
     role?: 'assistant' | 'system' | 'user'
     threadId?: string
   },
@@ -81,8 +83,10 @@ const sendFiles = async (
       createdAt: new Date(Date.UTC(2026, 0, 1, 9, input.minute)),
       deletedAt: input.deleted ? new Date() : null,
       role: input.role ?? 'user',
+      rootMessageId: input.rootMessageId,
       threadId: input.threadId ?? seed.threadId,
-      userId: seed.senderId,
+      agentId: input.agentId,
+      userId: input.agentId ? null : seed.senderId,
       ...(input.basisUserId ? {
         basisScopes: {
           create: { organizationId: seed.organizationId, scopeId: input.basisUserId, scopeType: 'user' },
@@ -115,9 +119,12 @@ runDatabaseTest('a conversation lists every thread\'s files newest first, a page
     const { app, fileService, prisma, seed } = harness
     const second = await prisma.thread.create({ data: { channelId: seed.channelId, title: 'Second' } })
     await sendFiles(harness, { filenames: ['one.txt'], minute: 1 })
-    await sendFiles(harness, { filenames: ['two.txt'], minute: 2, threadId: second.id })
-    await sendFiles(harness, { filenames: ['three.txt'], minute: 3, role: 'assistant' })
-    await sendFiles(harness, { filenames: ['four.txt'], minute: 4, threadId: second.id })
+    const root = await sendFiles(harness, { filenames: ['two.txt'], minute: 2, threadId: second.id })
+    const agent = await prisma.agent.create({ data: {
+      name: 'Scout', organizationId: seed.organizationId, projectId: seed.projectId, teamId: seed.teamId,
+    } })
+    await sendFiles(harness, { agentId: agent.id, filenames: ['three.txt'], minute: 3, role: 'assistant' })
+    await sendFiles(harness, { filenames: ['four.txt'], minute: 4, threadId: second.id, rootMessageId: root })
     await sendFiles(harness, { filenames: ['five.txt'], minute: 5 })
     // None of these is a file of the conversation: a deleted message's, a
     // kickoff row the feed never shows, and an upload that was never sent.
@@ -145,7 +152,35 @@ runDatabaseTest('a conversation lists every thread\'s files newest first, a page
     const whole = await readPage(app, seed.channelId)
     assert.deepEqual(whole.data.map((file) => file.threadId),
       [seed.threadId, second.id, seed.threadId, second.id, seed.threadId])
+    assert.deepEqual(whole.data[1]?.source, {
+      threadTitle: 'Second', rootMessageId: root, sentAt: '2026-01-01T09:04:00.000Z', authorName: 'Sender',
+    })
+    assert.equal(whole.data[2]?.source?.authorName, 'Scout')
+    assert.equal(whole.data[3]?.source?.rootMessageId, null)
     assert.equal(whole.meta.hasMore, false)
+  })
+})
+
+runDatabaseTest('This chat narrows the entitled list before paging, including on later pages', async () => {
+  await withFiles(async (harness) => {
+    const { app, prisma, seed } = harness
+    const chat = await prisma.thread.create({ data: { channelId: seed.channelId, title: 'Review' } })
+    await sendFiles(harness, { filenames: ['older.txt'], minute: 1, threadId: chat.id })
+    await sendFiles(harness, { filenames: ['other.txt'], minute: 2 })
+    await sendFiles(harness, { filenames: ['newer.txt'], minute: 3, threadId: chat.id })
+    await sendFiles(harness, { filenames: ['latest.txt'], minute: 4 })
+    const filter = '?limit=1&threadId=' + chat.id
+    const first = await readPage(app, seed.channelId, filter)
+    assert.deepEqual(first.data.map(file => file.filename), ['newer.txt'])
+    assert.ok(first.meta.nextCursor)
+    const next = await readPage(app, seed.channelId, filter + '&cursor=' + encodeURIComponent(first.meta.nextCursor))
+    assert.deepEqual(next.data.map(file => file.filename), ['older.txt'])
+    assert.equal(next.meta.hasMore, false)
+    const missing = await readPage(app, seed.channelId, '?threadId=' + randomUUID())
+    assert.deepEqual(missing.data, [])
+    assert.equal(missing.meta.hasMore, false)
+    const invalid = await app.inject({ method: 'GET', url: `/api/v1/messaging/channels/${seed.channelId}/files?threadId=bad` })
+    assert.equal(invalid.statusCode, 400)
   })
 })
 
@@ -229,7 +264,7 @@ runDatabaseTest('a file the download route refuses is not listed, and the page i
     const withheld = own.data.filter((file) => file.filename.startsWith('private-'))
 
     actAs(actorContextFor(seed, seed.otherUserId))
-    const first = await readPage(app, seed.channelId, '?limit=2')
+    const first = await readPage(app, seed.channelId, '?limit=2&threadId=' + seed.threadId)
     assert.deepEqual(first.data.map((file) => file.filename), ['new.txt', 'old-two.txt'])
     assert.ok(first.meta.nextCursor)
     const rest = await readPage(app, seed.channelId, `?limit=2&cursor=${encodeURIComponent(first.meta.nextCursor)}`)

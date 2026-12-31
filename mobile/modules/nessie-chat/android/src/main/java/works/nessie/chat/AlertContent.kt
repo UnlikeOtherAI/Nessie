@@ -73,7 +73,7 @@ internal fun alertDestination(alert: JSONObject): String? {
         "task_assigned", "board_ticket_changed" -> if (project.isEmpty()) null else "/projects/$project/board" + task.suffix("?task=")
         "knowledge_published" -> id("knowledgePageId").takeIf { it.isNotEmpty() && project.isNotEmpty() }
             ?.let { "/projects/$project/docs?pageId=$it" }
-        "knowledge_shared" -> "/knowledge-base/shared-with-me"
+        "knowledge_shared" -> "/knowledge-base/shared-with-me" + id("knowledgePageId").suffix("?pageId=")
         "approval_requested" -> if (channel.isEmpty()) null else "/channels/$channel"
         "call_missed" -> if (channel.isEmpty()) null else "/channels/$channel" + message.suffix("?message=")
         else -> {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getAlertLink, type UserAlertRecord } from '../src/facades/alerts/hooks.js'
+import { getAlertLink, navigateToAlert, type UserAlertRecord } from '../src/facades/alerts/hooks.js'
 
 const alert = {
   kind: 'mention', channelId: 'room', threadId: 'conversation', messageId: 'reply', rootMessageId: 'root',
@@ -18,4 +18,14 @@ test('top-level and announcement alerts highlight their own message on cold arri
       to: '/channels/room/threads/conversation/replies/root?messageId=root',
     })
   }
+})
+
+test('an alert identifies the shared item in the recipient list and keeps the alert visit for Back', () => {
+  const grant: UserAlertRecord = { ...alert, kind: 'knowledge_shared', knowledgePageId: 'p1' }
+  const to = '/knowledge-base/shared-with-me?pageId=p1'
+  assert.deepEqual(getAlertLink(grant), { to })
+  assert.deepEqual(getAlertLink({ ...grant, knowledgePageId: null }), { to: '/knowledge-base/shared-with-me' })
+  const visits: unknown[] = []
+  navigateToAlert((path, options) => { visits.push([path, options?.state]) }, grant, 'alerts')
+  assert.deepEqual(visits, [[to, { interfaceChatOriginKey: 'alerts' }]])
 })

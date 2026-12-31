@@ -24,6 +24,7 @@ import '../../src/styles.css'
  *
  *   ?scenario=files      a direct conversation with an agent: images, a PDF, other files
  *   ?scenario=paged      230 files, so the grid has three pages
+ *   ?scenario=named      two conversations, 115 files in each, newest first
  *   ?scenario=page-error the first two reads of page two fail
  *   ?scenario=filtered   no visible files on the first page, more on the next
  *   ?scenario=empty      the same agent, nothing sent yet
@@ -87,7 +88,12 @@ const file = (index: number, filename: string, mime: string): ChannelFileRecord 
   createdAt: new Date(Date.UTC(2026, 10, 9, 14, 0) - index * 3_600_000).toISOString(),
   filename, hasThumbnail: mime.startsWith('image/'), id: uuid(1000 + index),
   kind: mime.startsWith('image/') ? 'image' : 'file', messageId: uuid(5000 + index), mime,
-  organizationId: uuid(9), sizeBytes: String(48_000 + index * 913), threadId: THREAD_ID,
+  source: {
+    authorName: 'Scout', threadTitle: scenario === 'named' && index % 2 ? 'Research' : 'Launch review', rootMessageId: uuid(8),
+    sentAt: new Date(Date.UTC(2026, 10, 9, 14, 0) - index * 3_600_000).toISOString(),
+  },
+  organizationId: uuid(9), sizeBytes: String(48_000 + index * 913),
+  threadId: scenario === 'named' && index % 2 ? uuid(5) : THREAD_ID,
 })
 const FEW = NAMES.map(([filename, mime], index) => file(index, filename, mime))
 const MANY = Array.from({ length: 230 }, (_, index) => {
@@ -95,7 +101,7 @@ const MANY = Array.from({ length: 230 }, (_, index) => {
   const dot = filename.lastIndexOf('.')
   return file(index, dot > 0 ? `${filename.slice(0, dot)}-${index + 1}${filename.slice(dot)}` : `${filename}-${index + 1}`, mime)
 })
-const files = scenario === 'empty' ? [] : ['paged', 'page-error', 'filtered'].includes(scenario) ? MANY : FEW
+const files = scenario === 'empty' ? [] : ['paged', 'named', 'page-error', 'filtered'].includes(scenario) ? MANY : FEW
 
 // The viewer saves a copy to the reader's own Docs, independent of the agent's documents link.
 const docs = KnowledgeRootSchema.parse({
@@ -200,9 +206,11 @@ const client = {
       fixture.failures += 1
       throw new Error('Page two could not load')
     }
-    const hasMore = start + limit < files.length
+    const threadId = url.searchParams.get('threadId')
+    const matching = threadId ? files.filter(item => item.threadId === threadId) : files
+    const hasMore = start + limit < matching.length
     return {
-      data: scenario === 'filtered' && start === 0 ? [] : files.slice(start, start + limit),
+      data: scenario === 'filtered' && start === 0 ? [] : matching.slice(start, start + limit),
       meta: { hasMore, nextCursor: hasMore ? `fixture:${start + limit}` : null, prevCursor: null },
     }
   },
@@ -245,9 +253,12 @@ const shell = (body: ReactNode) => (
 )
 
 const router = createMemoryRouter([
-  { element: shell(<Arrived />), path: '/admin/agents/:agentId' },
+  { element: shell(<Arrived />), path: '/knowledge-base/spaces/:spaceId' },
+  { element: shell(<Arrived />), path: '/channels/:channelId/threads/:threadId/replies/:rootId' },
+  { element: shell(<ChannelFilesPanel agent={agent} channel={channel} />), path: '/channels/:channelId/threads/:threadId' },
   { element: shell(<ChannelFilesPanel agent={agent} channel={channel} />), path: '*' },
-], { initialEntries: [`/channels/${CHANNEL_ID}?tab=files`] })
+], { initialEntries: [scenario === 'named'
+  ? `/channels/${CHANNEL_ID}/threads/${THREAD_ID}?tab=files` : `/channels/${CHANNEL_ID}?tab=files`] })
 
 await initializeLocalization()
 createRoot(document.getElementById('root')!).render(

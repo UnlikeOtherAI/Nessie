@@ -2,6 +2,17 @@ import NessieUI
 import SwiftUI
 import UIKit
 
+private struct AgentPagesAllowed: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  var chatAgentPagesAllowed: Bool {
+    get { self[AgentPagesAllowed.self] }
+    set { self[AgentPagesAllowed.self] = newValue }
+  }
+}
+
 struct ConversationTab: Identifiable, Equatable {
   let id: String
   let label: String
@@ -13,12 +24,7 @@ extension ConversationContext {
   }
 
   /// Exchanges between agents are read in the agents' administration, so they follow that section's access.
-  var readsExchanges: Bool {
-    let context = me["context"]
-    let allowed = context["allowedSections"]
-    return context["teamInterface"].text != "family"
-      && (allowed == .null || allowed.items.contains { $0.text == "admin" })
-  }
+  var readsExchanges: Bool { me["context"].permitsTeamSection("admin") }
 }
 
 /// The transcript stays mounted under native panels. Which sections there are is decided here, from the
@@ -134,10 +140,15 @@ struct ConversationChrome<Content: View>: View {
     case "files":
       ChannelDetails(
         api: api, channel: context.channel, section: "files", navigate: navigate,
-        agent: context.channel["isGroupDm"].yes ? nil : context.directAgent)
+        agent: context.agent, fileThread: isThread ? context.thread : nil,
+        startInThread: ChatPath.query(path, "files-view") == "thread", startCursor: ChatPath.fileCursor(path))
+        .id(path)
     case "to-dos":
       if let agent = context.agent {
-        AgentTodosPanel(api: api, agent: agent, privateHome: context.isPrivateHome, navigate: navigate)
+        AgentTodosPanel(api: api, agent: agent, privateHome: context.isPrivateHome) { target in
+          // The tab changes in place. Give even this thread a separate visit for Back.
+          navigate(target == path ? String(target.prefix { $0 != "?" }) : target)
+        }
       }
     case "triggers":
       if dashboard, let agent = context.agent {
@@ -227,6 +238,7 @@ struct ConversationChrome<Content: View>: View {
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+      .environment(\.chatAgentPagesAllowed, context.readsExchanges)
       .environment(\.chatAgentStatus, reading.flatMap {
         ChatAgentStatus($0, value: availabilityExpired ? .null : value)
       })

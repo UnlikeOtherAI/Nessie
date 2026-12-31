@@ -41,7 +41,7 @@
   "channel": {
     "title": "将你的助理添加到频道",
     "steps": [
-      "打开你所属的频道,然后选择 <strong>Details</strong> → <strong>智能体</strong>。",
+      "打开你所属的频道,然后选择 <strong>Details</strong> → <strong>成员</strong>。",
       "按 <strong>添加我的助理</strong>。频道中的人现在可以把任务交给它。",
       "要将它移出,请按它旁边的 <strong>Remove from channel</strong>。"
     ],

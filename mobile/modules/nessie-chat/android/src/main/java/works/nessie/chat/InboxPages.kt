@@ -196,7 +196,7 @@ internal fun UnreadPage(session: PageSession) {
         ChannelUnreadPage(session, channelId)
         return
     }
-    var filter by remember {
+    var filter by remember(session.route) {
         mutableStateOf(when (val section = session.uri.lastPathSegment.orEmpty()) {
             "direct", "shared" -> section
             else -> if (projectId != null) "projects" else session.uri.getQueryParameter("section") ?: "all"

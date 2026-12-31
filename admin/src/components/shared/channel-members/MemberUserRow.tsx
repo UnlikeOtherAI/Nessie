@@ -1,3 +1,4 @@
+import { RemoveChannelMember } from './RemoveChannelMember'
 import { ChannelActionButton } from '../interface/ChannelActionButton'
 import { userDisplayLabel } from '../../../lib/user-display-label'
 import { useTranslation } from 'react-i18next'
@@ -19,6 +20,7 @@ export type MemberUser = Pick<
 
 type CurrentUserRowProps = {
   canRemove?: boolean
+  channelRoster?: boolean
   removeLabel: string
   user: MemberUser
   currentUserId: string
@@ -29,6 +31,7 @@ type CurrentUserRowProps = {
 /** A user who is already a member of the active channel or project. */
 export const CurrentUserRow = ({
   canRemove = true,
+  channelRoster = false,
   user,
   currentUserId,
   removeLabel,
@@ -60,8 +63,16 @@ export const CurrentUserRow = ({
         {user.email}
       </div>
     </div>
-    <Pill radius="chip" size="sm">{user.guest ? t('members.guest') : t('members.user')}</Pill>
-    {canRemove && user.id !== currentUserId && (
+    {user.guest || !channelRoster ? (
+      <Pill radius="chip" size="sm">{user.guest ? t('members.guest') : t('members.user')}</Pill>
+    ) : null}
+    {canRemove && user.id !== currentUserId && (channelRoster ? (
+      <RemoveChannelMember
+        name={userDisplayLabel(user.displayName)}
+        onRemove={() => onRemove(user.id)}
+        pending={removePending}
+      />
+    ) : (
       <ChannelActionButton nativeLabel={removeLabel} nativeIcon="remove"
         className={`${actionBtnClass} text-[color:var(--tx3)] hover:bg-[color:var(--danger-soft)] hover:text-[color:var(--danger-text)]`}
         disabled={removePending}
@@ -71,7 +82,7 @@ export const CurrentUserRow = ({
       >
         <Icon className="h-3.5 w-3.5" name="x" size="sm" />
       </ChannelActionButton>
-    )}
+    ))}
   </div>
   )
 }

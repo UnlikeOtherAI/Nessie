@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Alles als gelesen markieren",
-    "text": "Öffnen Sie im Menü Kanäle den Posteingang, dann Threads oder eine Zeile mit Ungelesenem, und wählen Sie oben Alle als gelesen markieren. Dieselbe Aktion bietet auch ein Rechtsklick auf einen Eintrag im Menü Kanäle."
+    "text": "Öffnen Sie im Menü Kanäle den Posteingang, dann Threads oder eine Zeile mit Ungelesenem, und wählen Sie oben Alle als gelesen markieren. Dieselbe Aktion bietet auch ein Rechtsklick auf einen Eintrag im Menü Kanäle. Alle als gelesen markieren gilt für den ausgewählten Bereich oder Kanal."
   },
   "intro": "Sie arbeiten mit einem Agenten so, wie Sie mit einer Kollegin oder einem Kollegen arbeiten: Sie fragen in einer Unterhaltung oder einem Kanal, er erledigt die Arbeit und antwortet dort. Während er arbeitet, können Sie zusehen, etwas ergänzen, das er wissen sollte, oder ihn anhalten. Braucht er eine Entscheidung, fragt er Sie auf einer Karte nach.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agenten in einem Kanal",
     "items": [
       "Wenn ein Kanal leer aussieht, öffne dort <strong>Ungelesene Nachrichten</strong>, um die Unterhaltungen mit ungelesenen Nachrichten zu finden.",
-      "Fügen Sie einen gemeinsam genutzten Agenten über <strong>Details</strong> → <strong>Agents</strong> des Kanals hinzu. Private Agenten arbeiten nur in der privaten Unterhaltung ihres Besitzers.",
+      "Fügen Sie einen gemeinsam genutzten Agenten über <strong>Details</strong> → <strong>Mitglieder</strong> des Kanals hinzu. Private Agenten arbeiten nur in der privaten Unterhaltung ihres Besitzers.",
       "Erwähnen Sie den Agenten mit <strong>@</strong>, um ihm eine Frage zu stellen. In einem Kanal mit anderen Personen antwortet er im Antwortfaden unter Ihrer Nachricht, damit der Hauptverlauf lesbar bleibt; in einer Unterhaltung nur mit Ihnen antwortet er im Hauptverlauf.",
       "Solange er an einer Nachricht arbeitet, trägt diese Nachricht eine 👀-Reaktion. Öffne die Reaktionen einer Nachricht, um Emojis zu durchsuchen. Um ein Emoji in den Entwurf einzufügen, tippen Sie auf + und dann auf Emoji. In beiden Fällen können Sie Kategorie und Hautton wählen.",
       "Ohne Erwähnung prüft Jev, das Entscheidungsmodell von Nessie, ob eine Nachricht überhaupt einen Agenten braucht. Unter <strong>Details</strong> → <strong>Antworten der Agents</strong> legen Sie das für den Kanal fest: welche Reaktionen Agenten verwenden dürfen und welche Entscheidungen Folgearbeit auslösen.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Teilnehmende und Benachrichtigungen einer Unterhaltung verwalten",
     "items": [
-      "Öffnen Sie in einem Kanal <strong>Details</strong> → <strong>Personen</strong>, um zu sehen, wer an der Unterhaltung teilnimmt. Wenn Sie den Kanal verwalten dürfen, wählen Sie <strong>Personen hinzufügen</strong> und dann eine Person aus dem Team. Um jemanden zu entfernen, wählen Sie neben dem Namen <strong>Aus Kanal entfernen</strong>.",
-      "Um zu ändern, welche Agents antworten dürfen, öffnet ein Organisationsinhaber oder Administrator <strong>Details</strong> → <strong>Agents</strong>. Die Teilnehmenden einer Direktnachricht bleiben unverändert. Starten Sie einen Kanal, wenn Sie weitere Personen in die Unterhaltung aufnehmen möchten.",
-      "Als Kanalmitglied können Sie Ihren persönlichen Assistenten über <strong>Details</strong> → <strong>Agents</strong> → <strong>Meinen Assistenten hinzufügen</strong> hinzufügen. Andere Mitglieder können ihm Fragen zur gemeinsamen Unterhaltung stellen. Ihre privaten Dokumente bleiben privat. Wählen Sie neben dem Assistenten <strong>Aus Kanal entfernen</strong>, um ihn aus dem Kanal zu entfernen. Wenn er eine neue Autorisierung braucht, entfernen Sie ihn und fügen Sie ihn erneut hinzu.",
+      "Öffnen Sie in einem Kanal <strong>Details</strong> → <strong>Mitglieder</strong>, um zu sehen, wer an der Unterhaltung teilnimmt. Wenn Sie den Kanal verwalten dürfen, wählen Sie <strong>Personen hinzufügen</strong> und dann eine Person aus dem Team. Um jemanden zu entfernen, wählen Sie neben dem Namen <strong>Aus Kanal entfernen</strong>. Suchen Sie gleichzeitig nach Personen, Agenten und Assistenten. Über <strong>Aktivität öffnen</strong> sehen Sie die Arbeit des Agenten, sofern Sie Zugriff haben.",
+      "Um zu ändern, welche Agents antworten dürfen, öffnet ein Organisationsinhaber oder Administrator <strong>Details</strong> → <strong>Mitglieder</strong>. Die Teilnehmenden einer Direktnachricht bleiben unverändert. Starten Sie einen Kanal, wenn Sie weitere Personen in die Unterhaltung aufnehmen möchten.",
+      "Als Kanalmitglied können Sie Ihren persönlichen Assistenten über <strong>Details</strong> → <strong>Mitglieder</strong> → <strong>Meinen Assistenten hinzufügen</strong> hinzufügen. Andere Mitglieder können ihm Fragen zur gemeinsamen Unterhaltung stellen. Ihre privaten Dokumente bleiben privat. Wählen Sie neben dem Assistenten <strong>Aus Kanal entfernen</strong>, um ihn aus dem Kanal zu entfernen. Wenn er eine neue Autorisierung braucht, entfernen Sie ihn und fügen Sie ihn erneut hinzu.",
       "Um eine lebhafte Unterhaltung stummzuschalten, öffnen Sie <strong>Details</strong> → <strong>Benachrichtigungen</strong> und aktivieren Sie <strong>Diese Unterhaltung stummschalten</strong>. Erwähnungen Ihres Namens werden weiterhin in Ihren Benachrichtigungen angezeigt.",
       "Damit Sie eine Unterhaltung später wiederfinden, wählen Sie in der Kopfzeile <strong>Umbenennen</strong>. Das ist für die Person verfügbar, die die Unterhaltung gestartet hat, sowie für Personen, die den Kanal verwalten dürfen. Um den Kanal selbst umzubenennen, öffnen Sie <strong>Details</strong> → <strong>Allgemein</strong>. Im Web speichern Sie den Titel mit der Eingabetaste oder indem Sie ein anderes Bedienelement aktivieren. Schlägt das Speichern fehl, kehren Sie zum Titel zurück und versuchen Sie es erneut. Esc verwirft ungespeicherte Änderungen. Geben Sie auf dem Smartphone einen anderen Titel mit höchstens 80 Zeichen ein und tippen Sie auf <strong>Speichern</strong>."
     ]
@@ -292,14 +292,14 @@
     "title": "Eine Datei aus einer Unterhaltung finden",
     "intro": "Jede Datei, die in einer Unterhaltung gesendet wurde – von Ihnen, von jemand anderem oder von einem Agenten –, liegt auf dem Tab <strong>Dateien</strong>. Sie müssen nicht zu der Nachricht zurückscrollen, mit der sie kam.",
     "steps": [
-      "Öffnen Sie die Unterhaltung und wählen Sie <strong>Dateien</strong> in der Tab-Leiste über den Nachrichten.",
-      "Die Dateien werden als Kacheln angezeigt, die neueste zuerst. Ein Bild zeigt sich selbst; jede andere Datei zeigt ein Symbol für ihren Typ. Der Name der Datei steht unter jeder Kachel, der vollständige Name erscheint, wenn Sie darauf zeigen.",
-      "Drücken Sie auf eine Kachel, um die Datei zu öffnen. Dort wählen Sie <strong>Herunterladen</strong> oder <strong>In Dokumente speichern</strong>.",
-      "Wenn eine Unterhaltung mehr Dateien enthält, als auf eine Seite passen, wechseln Sie mit <strong>Weiter</strong> und <strong>Zurück</strong> unter den Kacheln zwischen den Seiten. Wenn eine Seite nicht lädt, versuchen Sie es erneut oder gehen Sie zur vorherigen Seite zurück."
+      "Öffnen Sie die Unterhaltung und wählen Sie <strong>Dateien</strong> in der Tab-Leiste über den Nachrichten. In einer benannten Unterhaltung können Sie zwischen <strong>Alle Chats</strong> und <strong>Dieser Chat</strong> wechseln.",
+      "Gespräch, Absender und Datum helfen Ihnen, gleichnamige Dateien zu unterscheiden. Öffnen Sie eine Datei und wählen Sie <strong>Zur Nachricht</strong>, um zu sehen, wo sie geteilt wurde.",
+      "Drücken Sie auf eine Kachel, um die Datei zu öffnen. Dort wählen Sie <strong>Herunterladen</strong> oder <strong>In Dokumente speichern</strong>. Alle mit Lesezugriff auf den Zielordner können die Kopie öffnen. Wählen Sie nach dem Speichern <strong>Gespeicherte Kopie öffnen</strong>, um sie zu prüfen.",
+      "Im Web blättern Sie mit <strong>Weiter</strong> und <strong>Zurück</strong>. In der App wählen Sie <strong>Mehr laden</strong>. Öffnet ein Link ältere Dateien, gelangen Sie mit <strong>Neueste Dateien anzeigen</strong> wieder an den Anfang."
     ],
     "notes": [
       "Bei einem Agenten umfasst der Tab alle Unterhaltungen, die Sie mit ihm hatten, und deren Antwortthreads, nicht nur die gerade geöffnete.",
-      "In einer Unterhaltung mit einem Agenten steht oben auf dem Tab ein Link mit dem Namen des Agenten, etwa <strong>Scouts Dokumente</strong>. Er öffnet die Dokumente, die der Agent auf seiner eigenen Seite führt. Das gibt es für Agenten, die Personen angelegt haben, wenn Sie deren Dokumente öffnen dürfen. Der Persönliche Assistent und die anderen eingebauten Agenten führen keine eigenen Dokumente, daher zeigen ihre Unterhaltungen keinen Link.",
+      "Mit den passenden Rechten gelangen Sie über einen Link wie <strong>Dokumente von Scout</strong> zum Ordner des Agenten in Dokumente. Dort können auch Dokumente liegen, die nie im Chat verschickt wurden.",
       "Sie sehen nur die Dateien, die Sie öffnen dürfen. Eine Datei aus einer gelöschten Nachricht wird nicht mehr aufgeführt.",
       "Eine Datei, die gesendet wird, während der Tab geöffnet ist, erscheint beim nächsten Öffnen des Tabs."
     ]

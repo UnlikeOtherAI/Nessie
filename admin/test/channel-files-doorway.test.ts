@@ -16,8 +16,8 @@ test('an ordinary agent keeps documents; a built-in one has none to link to', ()
   assert.equal(hasDocumentsHome(builtIn), false)
 })
 
-test('the documents link opens the agent page on Documents, for a reader who may open them', () => {
-  assert.equal(agentDocumentsPath(ordinary, readable), `/admin/agents/${AGENT_ID}?tab=documents`)
+test('the documents link opens the resolved space in Docs, for a reader who may open them', () => {
+  assert.equal(agentDocumentsPath(ordinary, readable), `/knowledge-base/spaces/${readable.space.id}`)
 })
 
 test('no link is drawn before the documents read answers, or when it refuses', () => {

@@ -55,8 +55,9 @@ export const KnowledgeWorkspace = ({
   scope = { kind: 'org' },
 }: KnowledgeWorkspaceProps = {}) => {
   const { t } = useTranslation('knowledgeContent')
+  const { t: common } = useTranslation('common')
   const { t: tFinder } = useTranslation('knowledgeFinder')
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   // Where the Finder opens is decided once, here, and handed to the Finder and
   // to the document beside it. Both read the view from the address with this
   // fallback, so they cannot disagree about it while the navigation style is
@@ -100,9 +101,10 @@ export const KnowledgeWorkspace = ({
   const closeDocument = parentPage?.kind === 'folder'
     ? () => browseTo(pagePath.slice(0, -1))
     : () => popTo(depth)
-  const documentBackLabel = parentPage?.kind === 'folder'
-    ? t('backToFolder')
-    : depth > 0 ? t('backToParentPage') : t('backToSpace')
+  const documentBackLabel = typeof state?.interfaceChatOriginKey === 'string' ? common('back')
+    : parentPage?.kind === 'folder'
+      ? t('backToFolder')
+      : depth > 0 ? t('backToParentPage') : t('backToSpace')
 
   const canWrite = selectedSpace?.canWrite ?? false
   const canEditItem = canWrite || sharedItemAccess === 'edit'

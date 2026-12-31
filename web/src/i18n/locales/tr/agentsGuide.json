@@ -375,7 +375,7 @@
     "title": "Kim kullanabilir ve kim değiştirebilir",
     "items": [
       "<strong>Özel</strong> — ajanı yalnızca siz görebilir ve ona mesaj gönderebilirsiniz; ajan yalnızca sizinle olan özel sohbetinizde çalışır.",
-      "<strong>Paylaşılan</strong> — ajan paylaşılan kanallarda çalışabilir. Bu kanalları görebilen kişiler onu bulabilir; oraya yazabilen kişiler ona hitap edebilir. Kanala, kanalın <strong>Ayrıntılar</strong> → <strong>Ajanlar</strong> bölümünden ekleyin.",
+      "<strong>Paylaşılan</strong> — ajan paylaşılan kanallarda çalışabilir. Bu kanalları görebilen kişiler onu bulabilir; oraya yazabilen kişiler ona hitap edebilir. Kanala, kanalın <strong>Ayrıntılar</strong> → <strong>Üyeler</strong> bölümünden ekleyin.",
       "Bir ajanın özel mi yoksa paylaşılan mı olacağı oluşturulduğunda seçilir ve sonradan değiştirilemez."
     ],
     "ownershipIntro": "Açın <strong>Advanced</strong> → <strong>erişim</strong> → <strong>Kim ebilir change it</strong> içiçinde gör who manages ajan:",

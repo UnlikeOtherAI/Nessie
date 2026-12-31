@@ -62,7 +62,7 @@
     "items": [
       "<strong>Wspomnij o kimś.</strong> Wpisz @ i wybierz osobę albo agenta. Strzałkami w górę i w dół przechodzisz po liście, Enter albo Tab wybierają, a Escape ją zamyka. Zobacz <mention>co się dzieje, gdy nie są w kanale</mention>. Zaraz po wysłaniu wiadomości możesz wpisać @ i wybrać, o kim wspomnieć w kolejnej. W wersji internetowej wybrane wzmianki pozostają w wersji roboczej nawet po odświeżeniu strony.",
       "<strong>Wspomnij o kanale.</strong> Wpisz # i wybierz kanał.",
-      "<strong>Dodaj pliki.</strong> Naciśnij <strong>Dołącz pliki</strong>, przeciągnij pliki na rozmowę albo wklej zrzut ekranu. W aplikacji internetowej możesz wysłać zbyt długi wklejony tekst jako plik. Wcześniej wpisany tekst pozostanie w polu wiadomości. Możesz anulować wysyłkę pliku, gdy trwa jego przesyłanie na serwer. Jeśli podczas przesyłania rozmowa przejdzie w tryb tylko do odczytu, plik nie zostanie wysłany.",
+      "<strong>Dodaj pliki.</strong> Naciśnij <strong>Dołącz pliki</strong>, przeciągnij pliki na rozmowę albo wklej zrzut ekranu. W aplikacji internetowej możesz wysłać zbyt długi wklejony tekst jako plik. Wcześniej wpisany tekst pozostanie w polu wiadomości. Możesz anulować wysyłkę pliku, gdy trwa jego przesyłanie na serwer. Jeśli podczas przesyłania rozmowa przejdzie w tryb tylko do odczytu, plik nie zostanie wysłany. Aby ponownie znaleźć załącznik, otwórz <files>Pliki</files> w rozmowie lub w sekcji <strong>Szczegóły</strong>.",
       "<strong>Reaguj.</strong> Naciśnij <strong>Dodaj reakcję emoji</strong> przy wiadomości. Naciśnij reakcję pod wiadomością, aby dodać swoją albo ją cofnąć. W rozmowie tylko do odczytu widzisz liczbę reakcji, ale nie możesz dodać ani usunąć własnej reakcji."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Wybierz jedną osobę do rozmowy prywatnej, kilka do grupy lub własne imię, aby napisać notatkę do siebie. W wersji internetowej możesz skrócić długi szkic przed wyborem odbiorcy.",
       "Osoby w wiadomości bezpośredniej pozostają te same. Aby dołączyć więcej osób, rozpocznij kanał.",
       "Właściciel albo administrator organizacji może rozpocząć rozmowę, w której agenci są razem z innymi osobami. Każdy może pisać jeden na jeden do wspólnego agenta, z którego może korzystać, albo do swojego asystenta. Gdy zmieni się nazwa agenta, w rozmowie z nim i w jej szczegółach zobaczysz nową nazwę. Nadane przez Ciebie tytuły pozostaną bez zmian.",
-      "W <strong>Szczegóły</strong> wiadomości bezpośredniej są <strong>Ogólne</strong>, <strong>People</strong> i <strong>Powiadomienia</strong>. Aby nadać jej inną nazwę, zobacz <agentChat>praca z agentami</agentChat>."
+      "W <strong>Szczegóły</strong> wiadomości bezpośredniej są <strong>Ogólne</strong>, <strong>Członkowie</strong> i <strong>Powiadomienia</strong>. Aby nadać jej inną nazwę, zobacz <agentChat>praca z agentami</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Zmień <strong>Nazwę</strong>, <strong>Topic</strong> albo <strong>Opis</strong> albo wybierz, kto widzi kanał, w sekcji <strong>Who can see it</strong>. W wersji internetowej zmiany innych osób pojawiają się w polach, których nie edytujesz."
     ],
     "items": [
-      "<strong>Osoby.</strong> Szukaj wśród członków, naciśnij <strong>Dodaj osoby</strong> albo <strong>Usuń z kanału</strong>. Liczba członków w nagłówku otwiera tę samą listę. Jeśli lista się nie wczyta, spróbuj ponownie. Wyszukiwana fraza pozostanie w polu.",
-      "<strong>Agenci.</strong> Właściciel albo administrator organizacji dodaje i usuwa agentów. Członkowie mogą użyć <strong>Dodaj mojego asystenta</strong>. Prywatny agent nie może dołączyć do wspólnego kanału, a kanał tylko do odczytu nie przyjmuje agentów.",
+      "<strong>Członkowie.</strong> Szukaj wśród członków, naciśnij <strong>Dodaj osoby</strong> albo <strong>Usuń z kanału</strong>. Liczba członków w nagłówku otwiera tę samą listę. Jeśli lista się nie wczyta, spróbuj ponownie. Wyszukiwana fraza pozostanie w polu.",
+      "<strong>Agenci.</strong> Właściciel albo administrator organizacji dodaje i usuwa agentów. Członkowie mogą użyć <strong>Dodaj mojego asystenta</strong>. Prywatny agent nie może dołączyć do wspólnego kanału, a kanał tylko do odczytu nie przyjmuje agentów. Wyszukuj jednocześnie osoby, agentów i asystentów. Jeśli masz dostęp, wybierz <strong>Otwórz aktywność</strong>, aby sprawdzić pracę agenta.",
       "<strong>Powiadomienia.</strong> Członkowie mogą nacisnąć <strong>Wycisz tę rozmowę</strong>. Twoje urządzenia wtedy milczą przy nowych wiadomościach, a wzmianki o tobie nadal trafiają do alertów. Zobacz <mute>wyciszanie rozmowy</mute>.",
       "<strong>Webhooki.</strong> Pozwól innemu systemowi publikować w kanale. Zobacz <webhooks>webhooki kanału</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Naciśnij <strong>Szukaj wiadomości</strong> w nagłówku kanału.",
       "Wpisz w polu <strong>Szukaj wiadomości w tym kanale</strong>. Każdy wynik pokazuje autora, czas i fragment wiadomości.",
-      "Wybierz wynik, aby otworzyć wiadomość w odpowiedniej rozmowie lub wątku odpowiedzi. Jeśli wyszukiwanie się nie powiedzie, spróbuj ponownie. Naciśnij Esc, aby zamknąć wyszukiwanie. Jeśli w wersji internetowej zmienisz kartę podczas ładowania wyniku, wynik się nie otworzy. Wybierz go ponownie, aby go otworzyć."
+      "Wybierz wynik, aby otworzyć wiadomość w odpowiedniej rozmowie lub wątku odpowiedzi. Jeśli wyszukiwanie się nie powiedzie, spróbuj ponownie. Naciśnij Esc, aby zamknąć wyszukiwanie. Jeśli w wersji internetowej zmienisz kartę podczas ładowania wyniku, wynik się nie otworzy. Wybierz go ponownie, aby go otworzyć. W przeglądarce przycisk Wstecz przywraca wyniki wyszukiwania."
     ]
   },
   "star": {

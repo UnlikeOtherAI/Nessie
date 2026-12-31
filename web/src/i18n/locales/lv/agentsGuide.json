@@ -375,7 +375,7 @@
     "title": "Kas to var izmantot un kas to var mainīt",
     "items": [
       "<strong>Privāts</strong> — tikai jūs varat redzēt aģentu un rakstīt tam, un tas strādā tikai jūsu privātajā sarunā ar to.",
-      "<strong>Koplietots</strong> — aģents var strādāt koplietotos kanālos. Cilvēki, kas redz šos kanālus, var to atrast; cilvēki, kas tajos var rakstīt, var to uzrunāt. Pievienojiet to kanālam no kanāla <strong>Informācija</strong> → <strong>Aģenti</strong>.",
+      "<strong>Koplietots</strong> — aģents var strādāt koplietotos kanālos. Cilvēki, kas redz šos kanālus, var to atrast; cilvēki, kas tajos var rakstīt, var to uzrunāt. Pievienojiet to kanālam no kanāla <strong>Informācija</strong> → <strong>Dalībnieki</strong>.",
       "To, vai aģents ir privāts vai koplietots, izvēlas tā izveidošanas brīdī, un vēlāk to nevar mainīt."
     ],
     "ownershipIntro": "Atveriet <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong>, lai redzētu, kas pārvalda aģentu:",

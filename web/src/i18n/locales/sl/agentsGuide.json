@@ -375,7 +375,7 @@
     "title": "Kdo ga lahko uporablja in kdo ga lahko spreminja",
     "items": [
       "<strong>Zasebno</strong> — samo vi lahko vidite agenta in mu pišete, dela pa samo v vašem zasebnem pogovoru z njim.",
-      "<strong>Deljeno</strong> — agent lahko dela v skupnih kanalih. Ljudje, ki vidijo te kanale, ga lahko najdejo; ljudje, ki lahko tam objavljajo, mu lahko pišejo. Dodate ga v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>.",
+      "<strong>Deljeno</strong> — agent lahko dela v skupnih kanalih. Ljudje, ki vidijo te kanale, ga lahko najdejo; ljudje, ki lahko tam objavljajo, mu lahko pišejo. Dodate ga v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Člani</strong>.",
       "Ali je agent zasebni ali deljeni, izberete ob ustvarjanju; kasneje tega ne morete spremeniti."
     ],
     "ownershipIntro": "Odprite <strong>Napredno</strong> → <strong>Dostop</strong> → <strong>Kdo ga lahko spreminja</strong>, da vidite, kdo upravlja agenta:",

@@ -401,8 +401,11 @@
     "loadFailed": "Tiket se nepodařilo načíst."
   },
   "files": {
-    "caption": "Soubory poslané v této konverzaci, od nejnovějších.",
-    "captionWithAgent": "Všechny soubory, které jste si s agentem {{name}} poslali, od nejnovějších.",
+    "allChats": "Všechny chaty",
+    "thisChat": "Tento chat",
+    "emptyPage": "Na této stránce nejsou žádné soubory k zobrazení.",
+    "caption": "Soubory ze všech konverzací, ke kterým tu máte přístup. Nejnovější jsou nahoře.",
+    "captionWithAgent": "Soubory ze všech vašich konverzací s agentem {{name}}. Nejnovější jsou nahoře.",
     "empty": "V této konverzaci zatím nikdo neposlal žádný soubor.",
     "emptyWithAgent": "S agentem {{name}} jste si zatím žádné soubory neposlali.",
     "loadError": "Soubory se nepodařilo načíst.",
@@ -1352,6 +1355,7 @@
     "agentBindingDifferentTeam": "Tento agent patří jinému týmu. Vyberte agenta z týmu tohoto kanálu.",
     "agentBindingPrivate": "Soukromí agenti nemohou pracovat ve sdílených kanálech. Před přidáním změňte viditelnost agenta na Tým.",
     "agentBindingReadOnly": "Agenti nemohou pracovat v kanálu pouze pro čtení. Před přidáním agenta povolte členům přispívat.",
+    "removeMemberQuestion": "Odebrat {{name}} z tohoto kanálu?",
     "removeAgentFromChannel": "Odebrat agenta {{name}} z kanálu",
     "decisionsSaveFailed": "Rozhodnutí se nepodařilo uložit.",
     "channelChangeFailed": "Kanál se nepodařilo změnit.",

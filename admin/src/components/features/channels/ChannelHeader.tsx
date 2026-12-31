@@ -7,6 +7,7 @@ import type { AgentRecord, CallRecord, ChannelRecord, UserRecord } from '../../.
 import { usePhoneLayout } from '../../../navigation/mobile-shell'
 import type { PageHeaderAction } from '../../shared/ResponsivePageHeader'
 import { ScreenHeader } from '../../shared/ScreenHeader'
+import { useTeamSectionAccess } from '../../../providers/useTeamSectionAccess'
 import { agentPageHeaderActions } from './agent-page-doorway'
 import {
   channelCallHeaderAction,
@@ -133,6 +134,7 @@ export const ChannelHeader = ({
 }: ChannelHeaderProps) => {
   const { t } = useTranslation('channels')
   const single = usePhoneLayout()
+  const canOpenAgent = useTeamSectionAccess('admin')
   const roomTitle = resolveChannelRoomTitle({
     activeChannel,
     channelUsers,
@@ -222,7 +224,7 @@ export const ChannelHeader = ({
     }),
     // The agent's own page, where a conversation is with one agent: who it is,
     // what it may use and how it is set up are read and changed there.
-    ...agentPageHeaderActions({ agent: conversationAgent, onOpen: onOpenRoute, t }),
+    ...agentPageHeaderActions({ agent: canOpenAgent ? conversationAgent : null, onOpen: onOpenRoute, t }),
     // Details, for everyone who can open the conversation: somebody who may
     // not change it reads it there, with who can (plan R9).
     ...(canOpenDetails ? [{

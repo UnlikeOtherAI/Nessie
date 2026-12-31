@@ -375,7 +375,7 @@
     "title": "Kes saab teda kasutada ja kes seda muuta",
     "items": [
       "<strong>Privaatne</strong> — ainult sina näed agenti ja saad talle kirjutada ning ta töötab ainult sinuga privaatses vestluses.",
-      "<strong>Jagatud</strong> — agent võib töötada jagatud kanalites. Inimesed, kes neid kanaleid näevad, saavad teda leida; inimesed, kes sinna kirjutada saavad, saavad teda kutsuda. Lisa ta kanalisse kanali <strong>Üksikasjad</strong> → <strong>Agendid</strong> kaudu.",
+      "<strong>Jagatud</strong> — agent võib töötada jagatud kanalites. Inimesed, kes neid kanaleid näevad, saavad teda leida; inimesed, kes sinna kirjutada saavad, saavad teda kutsuda. Lisa ta kanalisse kanali <strong>Üksikasjad</strong> → <strong>Liikmed</strong> kaudu.",
       "Kas agent on privaatne või jagatud, valitakse loomisel ja seda ei saa hiljem muuta."
     ],
     "ownershipIntro": "Ava <strong>Advanced</strong> → <strong>Access</strong> → <strong>Who may change it</strong>, et näha, kes agenti haldab:",

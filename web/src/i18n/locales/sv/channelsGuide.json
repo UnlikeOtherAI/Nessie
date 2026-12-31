@@ -62,7 +62,7 @@
     "items": [
       "<strong>Nämn någon.</strong> Skriv @ och välj en person eller en agent. Använd pilarna upp och ned för att gå igenom listan, Enter eller Tab för att välja och Escape för att stänga den. Se <mention>vad som händer när de inte är i kanalen</mention>. Direkt efter att du skickat ett meddelande kan du skriva @ för att välja vem du vill nämna i nästa meddelande. På webben finns de omnämnanden du valt kvar i utkastet även när du laddar om sidan.",
       "<strong>Nämn en kanal.</strong> Skriv # och välj en kanal.",
-      "<strong>Lägg till filer.</strong> Tryck på <strong>Bifoga filer</strong>, dra filer till konversationen eller klistra in en skärmbild. På webben kan du skicka en lång text som du klistrar in som en fil. Det du redan har skrivit finns kvar i meddelandefältet. Du kan avbryta sändningen medan filen laddas upp. Om konversationen blir skrivskyddad under uppladdningen skickas inte filen.",
+      "<strong>Lägg till filer.</strong> Tryck på <strong>Bifoga filer</strong>, dra filer till konversationen eller klistra in en skärmbild. På webben kan du skicka en lång text som du klistrar in som en fil. Det du redan har skrivit finns kvar i meddelandefältet. Du kan avbryta sändningen medan filen laddas upp. Om konversationen blir skrivskyddad under uppladdningen skickas inte filen. Öppna <files>Filer</files> i konversationen eller via <strong>Detaljer</strong> för att hitta en tidigare bilaga.",
       "<strong>Reagera.</strong> Tryck på <strong>Lägg till emoji-reaktion</strong> på ett meddelande. Tryck på en reaktion under meddelandet för att lägga till din egen eller ta bort den. I en skrivskyddad konversation ser du antalet reaktioner, men du kan inte lägga till eller ta bort din egen."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Välj en person för ett enskilt samtal, flera för en grupp eller ditt eget namn för en anteckning till dig själv. På webben kan du korta ned ett långt utkast innan du väljer mottagare.",
       "Personerna i ett direktmeddelande är desamma hela tiden. För att få med fler, starta en kanal.",
       "En organisationsägare eller administratör kan starta en konversation som samlar agenter tillsammans med andra personer. Vem som helst kan skriva enskilt till en delad agent som de får använda, eller till sin egen assistent. Om agenten byter namn visas det nya namnet i direktchatten och i chattinformationen. Titlar som du själv har valt finns kvar.",
-      "Under ett direktmeddelandes <strong>Detaljer</strong> finns <strong>Allmänt</strong>, <strong>Personer</strong> och <strong>Aviseringar</strong>. För att ge det ett annat namn, se <agentChat>arbeta med agenter</agentChat>."
+      "Under ett direktmeddelandes <strong>Detaljer</strong> finns <strong>Allmänt</strong>, <strong>Medlemmar</strong> och <strong>Aviseringar</strong>. För att ge det ett annat namn, se <agentChat>arbeta med agenter</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Ändra <strong>Namn</strong>, <strong>Ämne</strong> eller <strong>Beskrivning</strong>, eller välj vem som kan se kanalen under <strong>Vem kan se den</strong>. På webben visas andras ändringar i de fält du inte har redigerat."
     ],
     "items": [
-      "<strong>Personer.</strong> Sök bland medlemmarna, tryck på <strong>Lägg till personer</strong> eller <strong>Ta bort från kanal</strong>. Antalet medlemmar i sidhuvudet öppnar samma lista. Om listan inte läses in kan du försöka igen utan att skriva in sökningen på nytt.",
-      "<strong>Agenter.</strong> En organisationsägare eller administratör lägger till och tar bort agenter. Medlemmar kan använda <strong>Lägg till min assistent</strong>. En privat agent kan inte gå med i en delad kanal, och en kanal med endast läsning tar inte emot agenter.",
+      "<strong>Medlemmar.</strong> Sök bland medlemmarna, tryck på <strong>Lägg till personer</strong> eller <strong>Ta bort från kanal</strong>. Antalet medlemmar i sidhuvudet öppnar samma lista. Om listan inte läses in kan du försöka igen utan att skriva in sökningen på nytt.",
+      "<strong>Agenter.</strong> En organisationsägare eller administratör lägger till och tar bort agenter. Medlemmar kan använda <strong>Lägg till min assistent</strong>. En privat agent kan inte gå med i en delad kanal, och en kanal med endast läsning tar inte emot agenter. Sök efter personer, agenter och assistenter samtidigt. Välj <strong>Öppna aktivitet</strong> för att se agentens arbete om du har åtkomst.",
       "<strong>Aviseringar.</strong> Medlemmar kan trycka på <strong>Tysta den här konversationen</strong>. Dina enheter håller sig då tysta för nya meddelanden, men omnämnanden av dig når fortfarande dina aviseringar. Se <mute>tysta en konversation</mute>.",
       "<strong>Webhooks.</strong> Låt ett annat system skriva i kanalen. Se <webhooks>webhooks för kanaler</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Tryck på <strong>Sök meddelanden</strong> i kanalens sidhuvud.",
       "Skriv i <strong>Sök meddelanden i den här kanalen</strong>. Varje träff visar författaren, tiden och en del av meddelandet.",
-      "Välj en träff för att öppna meddelandet i den konversation eller svarstråd som det hör till. Försök igen om sökningen misslyckas. Tryck på Esc för att stänga sökningen. Om du byter flik på webben medan ett resultat laddas öppnas det inte. Välj det igen för att öppna det."
+      "Välj en träff för att öppna meddelandet i den konversation eller svarstråd som det hör till. Försök igen om sökningen misslyckas. Tryck på Esc för att stänga sökningen. Om du byter flik på webben medan ett resultat laddas öppnas det inte. Välj det igen för att öppna det. På webben tar knappen Tillbaka dig till sökresultaten igen."
     ]
   },
   "star": {

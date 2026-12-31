@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Merkja allt sem lesið",
-    "text": "Opnaðu Innhólf í Rásavalmyndinni, síðan Þræði eða línu með ólesnum skilaboðum, og veldu Merkja allt sem lesið efst. Þú getur líka hægrismellt á atriði í Rásavalmyndinni og valið sömu aðgerð."
+    "text": "Opnaðu Innhólf í Rásavalmyndinni, síðan Þræði eða línu með ólesnum skilaboðum, og veldu Merkja allt sem lesið efst. Þú getur líka hægrismellt á atriði í Rásavalmyndinni og valið sömu aðgerð. Merkja allt sem lesið á við um valinn hluta eða rás."
   },
   "intro": "Þú vinnur með umboðsmanni eins og með samstarfsfélaga: þú spyrð í samtali eða rás, hann vinnur verkið og svarar þar. Á meðan hann vinnur geturðu fylgst með, bætt við einhverju sem hann þarf að vita eða stöðvað hann. Þegar hann þarf ákvörðun spyr hann þig á spjaldi.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Umboðsmenn í rás",
     "items": [
       "Ef rás virðist tóm skaltu opna <strong>Ólesin skilaboð</strong> í rásinni til að finna samtöl með ólesnum skilaboðum.",
-      "Bættu sameiginlegum umboðsmanni í rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Umboðsmenn</strong>. Einkaumboðsmenn vinna aðeins í einkasamtali eiganda síns.",
+      "Bættu sameiginlegum umboðsmanni í rás úr <strong>Upplýsingum</strong> rásarinnar → <strong>Meðlimir</strong>. Einkaumboðsmenn vinna aðeins í einkasamtali eiganda síns.",
       "Nefndu umboðsmanninn með <strong>@</strong> til að spyrja hann um eitthvað. Í rás með öðru fólki svarar hann í svarþræðinum undir skilaboðunum þínum, svo að aðalspjallið haldist læsilegt; í samtali þar sem þú ert einn svarar hann í aðalspjallinu.",
       "Á meðan hann vinnur út frá skilaboðum fylgir þeim skilaboðum viðbragðið 👀. Opnaðu viðbrögð við skilaboðum til að skoða eða leita að emoji. Ýttu á + og veldu Emoji til að bæta tjákni við uppkastið. Á báðum stöðum geturðu valið flokk og húðlit.",
       "Án þess að vera nefndur metur Jev, ákvarðanalíkan Nessie, hvort skilaboð þurfi umboðsmann yfirhöfuð. <strong>Upplýsingar</strong> → <strong>Hvernig umboðsmenn svara</strong> stillir þá valkosti fyrir rásina: hvaða viðbrögð umboðsmenn mega nota og hvaða ákvarðanir leiða til eftirfylgni.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Stjórnaðu hverjir eru í samtali og hvaða tilkynningar þú færð",
     "items": [
-      "Í rás skaltu opna <strong>Details</strong> → <strong>People</strong> til að sjá hverjir eru í samtalinu. Ef þú mátt stjórna rásinni skaltu velja <strong>Add people</strong> og velja liðsfélaga. Til að fjarlægja einhvern skaltu nota <strong>Remove from channel</strong> við hlið nafns hans.",
-      "Til að breyta því hvaða umboðsmenn mega svara opnar eigandi eða stjórnandi fyrirtækisins <strong>Details</strong> → <strong>Agents</strong>. Fólkið í beinum skilaboðum helst óbreytt. Byrjaðu rás ef þú þarft að bæta fleirum við umræðuna.",
-      "Ef þú ert meðlimur rásarinnar skaltu opna <strong>Details</strong> → <strong>Agents</strong> → <strong>Bæta aðstoðarmanninum mínum við</strong> til að bæta persónulega aðstoðarmanninum þínum við. Aðrir meðlimir geta spurt hann um sameiginlega samtalið. Einkaskjölin þín eru áfram í einkaeigu. Veldu <strong>Remove from channel</strong> við hlið aðstoðarmannsins til að fjarlægja hann af rásinni. Ef hann þarf nýja heimild skaltu fjarlægja hann og bæta honum aftur við.",
+      "Í rás skaltu opna <strong>Details</strong> → <strong>Meðlimir</strong> til að sjá hverjir eru í samtalinu. Ef þú mátt stjórna rásinni skaltu velja <strong>Add people</strong> og velja liðsfélaga. Til að fjarlægja einhvern skaltu nota <strong>Remove from channel</strong> við hlið nafns hans. Leitaðu samtímis að fólki, umboðsmönnum og aðstoðarmönnum. Ef þú hefur aðgang skaltu velja <strong>Opna virkni</strong> til að sjá vinnu umboðsmannsins.",
+      "Til að breyta því hvaða umboðsmenn mega svara opnar eigandi eða stjórnandi fyrirtækisins <strong>Details</strong> → <strong>Meðlimir</strong>. Fólkið í beinum skilaboðum helst óbreytt. Byrjaðu rás ef þú þarft að bæta fleirum við umræðuna.",
+      "Ef þú ert meðlimur rásarinnar skaltu opna <strong>Details</strong> → <strong>Meðlimir</strong> → <strong>Bæta aðstoðarmanninum mínum við</strong> til að bæta persónulega aðstoðarmanninum þínum við. Aðrir meðlimir geta spurt hann um sameiginlega samtalið. Einkaskjölin þín eru áfram í einkaeigu. Veldu <strong>Remove from channel</strong> við hlið aðstoðarmannsins til að fjarlægja hann af rásinni. Ef hann þarf nýja heimild skaltu fjarlægja hann og bæta honum aftur við.",
       "Til að stilla niður annasamt samtal skaltu opna <strong>Details</strong> → <strong>Notifications</strong> og kveikja á <strong>Mute this conversation</strong>. Tilkynningar um að þú sért nefnd(ur) birtast samt áfram.",
       "Til að gefa samtali heiti sem þú finnur síðar skaltu velja <strong>Rename</strong> í haus þess. Þetta er í boði fyrir þann sem byrjaði samtalið og fólk sem má stjórna rásinni. Til að endurnefna rásina sjálfa skaltu opna <strong>Details</strong> → <strong>General</strong>. Á vefnum vistarðu titilinn með því að ýta á Enter eða virkja annað stjórntæki. Ef vistun mistekst skaltu fara aftur í titilinn og reyna aftur. Esc hættir við óvistaðar breytingar. Í símanum skaltu slá inn annan titil sem er allt að 80 stafir og ýta á <strong>Vista</strong>."
     ]
@@ -292,14 +292,14 @@
     "title": "Finndu skrá úr samtali",
     "intro": "Sérhver skrá sem send er í samtali, af þér, af öðrum eða af umboðsmanni, er á <strong>Skrár</strong>-flipanum. Þú þarft ekki að fletta aftur að skilaboðunum sem hún fylgdi.",
     "steps": [
-      "Opnaðu samtalið og veldu <strong>Skrár</strong> í flipaaröðinni fyrir ofan skilaboðin.",
-      "Skrárnar birtast sem flísar, nýjustu fyrst. Mynd sýnir sig sjálf; hver önnur skrá sýnir tákn fyrir gerð sína. Heiti skráarinnar er undir hverri flís og fullt heiti birtist þegar þú bendir á hana.",
-      "Ýttu á flís til að opna skrána. Þaðan geturðu <strong>Hlaðið niður</strong> henni eða <strong>Vistað í Docs</strong>.",
-      "Þegar samtal geymir fleiri skrár en komast á eina síðu færa <strong>Næsta</strong> og <strong>Fyrri</strong> undir flísunum milli síðna. Ef síða hleðst ekki skaltu reyna aftur eða fara aftur á fyrri síðu."
+      "Opnaðu samtalið og veldu <strong>Skrár</strong> í flipaaröðinni fyrir ofan skilaboðin. Í samtali með heiti geturðu valið <strong>Öll samtöl</strong> eða <strong>Þetta samtal</strong>.",
+      "Notaðu samtalið, sendandann og dagsetninguna til að greina á milli samnefndra skráa. Opnaðu skrá og veldu <strong>Fara í skilaboð</strong> til að sjá hvar henni var deilt.",
+      "Ýttu á flís til að opna skrána. Þaðan geturðu <strong>Hlaðið niður</strong> henni eða <strong>Vistað í Docs</strong>. Allir með lesaðgang að áfangamöppunni geta opnað afritið. Veldu <strong>Opna vistað afrit</strong> eftir vistun til að skoða það.",
+      "Á vefnum skiptirðu um síðu með <strong>Næsta</strong> og <strong>Fyrri</strong>. Í appinu velurðu <strong>Hlaða fleiri</strong>. Ef tengill opnar eldri skrár skaltu velja <strong>Sýna nýjustu skrárnar</strong> til að fara aftur efst á listann."
     ],
     "notes": [
       "Með umboðsmanni nær flipinn yfir öll samtöl sem þú hefur átt við hann og svarþræði þeirra, ekki bara það sem er opið.",
-      "Í samtali við einn umboðsmann birtist efst á flipanum tengill með nafni umboðsmannsins, til dæmis <strong>Skjöl Scout</strong>. Hann opnar skjölin sem umboðsmaðurinn heldur á síðu sinni. Hann er til staðar fyrir umboðsmenn sem fólk hefur búið til, þegar þú mátt opna skjöl þeirra. Persónulegi aðstoðarmaðurinn og aðrir innbyggðir umboðsmenn halda engin skjöl sjálfir, þannig að samtöl við þá sýna engan tengil.",
+      "Ef þú hefur aðgang opnar tengill eins og <strong>Skjöl Scout</strong> möppu umboðsmannsins í Docs. Þar geta verið skjöl sem aldrei voru send í spjallinu.",
       "Þú sérð aðeins þær skrár sem þú mátt opna. Skrá á eytt skilaboðum birtist ekki lengur á listanum.",
       "Skrá sem send er á meðan flipinn er opinn birtist næst þegar þú opnar flipann."
     ]

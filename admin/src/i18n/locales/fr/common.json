@@ -210,6 +210,8 @@
     "downloadUnsupported": "Mettez Nessie à jour pour télécharger des fichiers dans l’application, ou ouvrez Nessie dans votre navigateur.",
     "downloadTooLarge": "Ce fichier est trop volumineux pour être téléchargé dans l’application (64 Mio maximum). Ouvrez Nessie dans votre navigateur pour le télécharger.",
     "saveToDocs": "Enregistrer dans Documents",
+    "copyAccess": "Toute personne ayant accès à ce dossier en lecture peut ouvrir la copie.",
+    "openSavedCopy": "Ouvrir la copie enregistrée",
     "savedToDocs": "Enregistré dans Documents",
     "chooseDocsFolder": "Choisir un dossier dans Documents",
     "noWritableDocsFolders": "Aucun dossier ne permet l’enregistrement.",

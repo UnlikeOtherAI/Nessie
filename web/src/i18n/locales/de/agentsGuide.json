@@ -375,7 +375,7 @@
     "title": "Wer ihn nutzen und wer ihn ändern kann",
     "items": [
       "<strong>Privat</strong> – nur Sie können den Agenten sehen und ihm schreiben, und er arbeitet nur in Ihrer privaten Unterhaltung mit ihm.",
-      "<strong>Geteilt</strong> – der Agent kann in gemeinsamen Kanälen arbeiten. Personen, die diese Kanäle sehen können, finden ihn; Personen, die dort posten können, können ihn ansprechen. Fügen Sie ihn über <strong>Details</strong> → <strong>Agenten</strong> des Kanals zu einem Kanal hinzu.",
+      "<strong>Geteilt</strong> – der Agent kann in gemeinsamen Kanälen arbeiten. Personen, die diese Kanäle sehen können, finden ihn; Personen, die dort posten können, können ihn ansprechen. Fügen Sie ihn über <strong>Details</strong> → <strong>Mitglieder</strong> des Kanals zu einem Kanal hinzu.",
       "Ob ein Agent privat oder geteilt ist, wird bei seiner Erstellung festgelegt und lässt sich danach nicht mehr ändern."
     ],
     "ownershipIntro": "Öffnen Sie <strong>Erweitert</strong> → <strong>Zugriff</strong> → <strong>Wer darf es ändern?</strong>, um zu sehen, wer den Agent verwaltet:",

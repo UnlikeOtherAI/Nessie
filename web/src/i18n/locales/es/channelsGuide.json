@@ -62,7 +62,7 @@
     "items": [
       "<strong>Mencionar a alguien.</strong> Escribe @ y elige una persona o un agente. Usa las flechas arriba y abajo para moverte por la lista, Intro o Tab para elegir, y Escape para cerrarla. Consulta <mention>qué pasa cuando no están en el canal</mention>. Justo después de enviar un mensaje, puedes escribir @ para elegir a quién mencionar en el siguiente. En la web, el borrador conserva las menciones que elegiste aunque vuelvas a cargar la página.",
       "<strong>Mencionar un canal.</strong> Escribe # y elige un canal.",
-      "<strong>Añadir archivos.</strong> Pulsa <strong>Adjuntar archivos</strong>, arrastra archivos a la conversación o pega una captura de pantalla. En la web, si el texto que pegas es demasiado largo, elige Enviar como archivo. Lo que ya habías escrito se queda en el cuadro del mensaje. Puedes cancelar el envío mientras se sube el archivo. Si la conversación pasa a ser de solo lectura durante la subida, el archivo no se enviará.",
+      "<strong>Añadir archivos.</strong> Pulsa <strong>Adjuntar archivos</strong>, arrastra archivos a la conversación o pega una captura de pantalla. En la web, si el texto que pegas es demasiado largo, elige Enviar como archivo. Lo que ya habías escrito se queda en el cuadro del mensaje. Puedes cancelar el envío mientras se sube el archivo. Si la conversación pasa a ser de solo lectura durante la subida, el archivo no se enviará. Para encontrar un adjunto, abre <files>Archivos</files> en la conversación o desde <strong>Detalles</strong>.",
       "<strong>Reaccionar.</strong> Pulsa <strong>Añadir reacción con emoji</strong> en un mensaje. Pulsa una reacción debajo del mensaje para añadir la tuya o quitarla. En una conversación de solo lectura puedes ver el número de reacciones, pero no puedes añadir ni quitar la tuya."
     ],
     "after": [
@@ -116,7 +116,7 @@
       "Elige a una persona para una conversación privada, a varias para un grupo o tu propio nombre para escribirte una nota. En la web puedes acortar un borrador largo antes de elegir destinatario.",
       "Las personas de un mensaje directo no cambian. Para incorporar a más personas, crea un canal.",
       "Un propietario o administrador de la organización puede iniciar una conversación que reúne a agentes con otras personas. Cualquiera puede escribir uno a uno a un agente compartido que pueda usar, o a su propio asistente. Si cambia el nombre de un agente, verás el nuevo nombre en el chat directo y en sus detalles. Se conservan los títulos que elegiste.",
-      "En <strong>Detalles</strong> de un mensaje directo hay <strong>General</strong>, <strong>Personas</strong> y <strong>Notificaciones</strong>. Para darle otro nombre, consulta <agentChat>trabajar con agentes</agentChat>."
+      "En <strong>Detalles</strong> de un mensaje directo hay <strong>General</strong>, <strong>Miembros</strong> y <strong>Notificaciones</strong>. Para darle otro nombre, consulta <agentChat>trabajar con agentes</agentChat>."
     ]
   },
   "settings": {
@@ -129,8 +129,8 @@
       "Cambia el <strong>Nombre</strong>, el <strong>Tema</strong> o la <strong>Descripción</strong>, o elige quién puede ver el canal en <strong>Quién puede verlo</strong>. En la web, los cambios de otras personas aparecen en los campos que no has editado."
     ],
     "items": [
-      "<strong>Personas.</strong> Busca entre los miembros, pulsa <strong>Añadir personas</strong> o <strong>Quitar del canal</strong>. El número de miembros de la cabecera abre la misma lista. Si la lista no se carga, vuelve a intentarlo sin volver a escribir la búsqueda.",
-      "<strong>Agentes.</strong> Un propietario o administrador de la organización añade y quita agentes. Los miembros pueden usar <strong>Añadir mi asistente</strong>. Un agente privado no puede unirse a un canal compartido, y un canal de solo lectura no admite agentes.",
+      "<strong>Miembros.</strong> Busca entre los miembros, pulsa <strong>Añadir personas</strong> o <strong>Quitar del canal</strong>. El número de miembros de la cabecera abre la misma lista. Si la lista no se carga, vuelve a intentarlo sin volver a escribir la búsqueda.",
+      "<strong>Agentes.</strong> Un propietario o administrador de la organización añade y quita agentes. Los miembros pueden usar <strong>Añadir mi asistente</strong>. Un agente privado no puede unirse a un canal compartido, y un canal de solo lectura no admite agentes. Busca personas, agentes y asistentes a la vez. Si tienes acceso, elige <strong>Abrir actividad</strong> para ver el trabajo del agente.",
       "<strong>Notificaciones.</strong> Los miembros pueden pulsar <strong>Silenciar esta conversación</strong>. Tus dispositivos dejan entonces de sonar con los mensajes nuevos, y las menciones a ti siguen llegando a tus alertas. Consulta <mute>silenciar una conversación</mute>.",
       "<strong>Webhooks.</strong> Permite que otro sistema publique en el canal. Consulta <webhooks>webhooks de canal</webhooks>."
     ],
@@ -197,7 +197,7 @@
     "steps": [
       "Pulsa <strong>Buscar mensajes</strong> en la cabecera del canal.",
       "Escribe en <strong>Buscar mensajes en este canal</strong>. Cada resultado muestra el autor, la hora y un fragmento del mensaje.",
-      "Selecciona un resultado para abrir el mensaje en la conversación o el hilo de respuestas correspondiente. Si la búsqueda falla, vuelve a intentarlo. Pulsa Esc para cerrar la búsqueda. En la web, si cambias de pestaña mientras se carga un resultado, no se abrirá. Vuelve a seleccionarlo para abrirlo."
+      "Selecciona un resultado para abrir el mensaje en la conversación o el hilo de respuestas correspondiente. Si la búsqueda falla, vuelve a intentarlo. Pulsa Esc para cerrar la búsqueda. En la web, si cambias de pestaña mientras se carga un resultado, no se abrirá. Vuelve a seleccionarlo para abrirlo. En la web, Atrás te devuelve a los resultados."
     ]
   },
   "star": {

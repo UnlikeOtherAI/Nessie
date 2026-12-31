@@ -31,7 +31,9 @@ const kindLine = (
     const kind = channel.isGroupDm || people > 2
       ? t('child.info.groupConversation')
       : t('child.info.directMessage')
-    return `${kind} · ${t('overhaul.peopleCount', { count: people })}`
+    const counts = [kind, t('overhaul.peopleCount', { count: people })]
+    if (agents > 0) counts.push(t('overhaul.agentCount', { count: agents }))
+    return counts.join(' · ')
   }
   // A shared channel lives in the organisation's hidden container project,
   // whose name is nobody's business; only a real project is named.
@@ -51,6 +53,7 @@ type DetailsGeneralProps = {
   currentUserId: string
   label: string
   onOpenFiles: () => void
+  onOpenMembers: () => void
   onOpenTool: (tool: ChatToolId) => void
   peopleCount: number
   threadId: string | null
@@ -73,6 +76,7 @@ export const DetailsGeneral = ({
   currentUserId,
   label,
   onOpenFiles,
+  onOpenMembers,
   onOpenTool,
   peopleCount,
   threadId,
@@ -99,11 +103,12 @@ export const DetailsGeneral = ({
           <p className="truncate text-base font-semibold text-[color:var(--tx)]">
             {room ? `#${label}` : label}
           </p>
-          <p className="text-xs text-[color:var(--tx3)]">{kindLine(channel, peopleCount, agentCount, t)}</p>
         </div>
       </div>
 
-      <DetailsDoorways onOpenFiles={onOpenFiles} onOpenTool={onOpenTool} threadId={threadId} tools={agentTools} />
+      <DetailsDoorways onOpenFiles={onOpenFiles} onOpenMembers={onOpenMembers}
+        onOpenTool={onOpenTool} threadId={threadId} tools={agentTools}
+        memberSummary={kindLine(channel, peopleCount, agentCount, t)} />
       {threadId && shouldPollConversationReminders({ activeChannel: channel, activeThreadId: threadId })
         ? <ConversationReminders threadId={threadId} />
         : null}

@@ -399,8 +399,11 @@
     "loadFailed": "Impossible de charger ce ticket."
   },
   "files": {
-    "caption": "Fichiers envoyés dans cette conversation, du plus récent au plus ancien.",
-    "captionWithAgent": "Tous les fichiers que {{name}} et vous vous êtes envoyés, du plus récent au plus ancien.",
+    "allChats": "Toutes les discussions",
+    "thisChat": "Cette discussion",
+    "emptyPage": "Aucun fichier à afficher sur cette page.",
+    "caption": "Fichiers de toutes les conversations auxquelles vous avez accès ici, du plus récent au plus ancien.",
+    "captionWithAgent": "Fichiers de toutes vos conversations avec {{name}}, du plus récent au plus ancien.",
     "empty": "Aucun fichier n’a encore été envoyé dans cette conversation.",
     "emptyWithAgent": "{{name}} et vous ne vous êtes encore envoyé aucun fichier.",
     "loadError": "Impossible de charger les fichiers.",
@@ -1350,6 +1353,7 @@
     "agentBindingDifferentTeam": "Cet agent appartient à une autre équipe. Choisissez un agent de l’équipe de ce canal.",
     "agentBindingPrivate": "Les agents privés ne peuvent pas travailler dans des canaux partagés. Réglez la visibilité de l’agent sur Équipe avant de l’ajouter.",
     "agentBindingReadOnly": "Les agents ne peuvent pas travailler dans un canal en lecture seule. Autorisez les membres à publier avant d’ajouter un agent.",
+    "removeMemberQuestion": "Retirer {{name}} de ce canal ?",
     "removeAgentFromChannel": "Retirer {{name}} du canal",
     "decisionsSaveFailed": "Impossible d’enregistrer les décisions.",
     "channelChangeFailed": "Impossible de modifier le canal.",

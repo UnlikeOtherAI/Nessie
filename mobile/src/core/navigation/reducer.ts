@@ -2,7 +2,7 @@ import type { OpenIntent } from '../contract'
 import { type CoreLayout, besideIn, layoutFor, pathnameOf } from './address'
 import { listColumnOf } from './list-columns'
 import { resolveAddress, type NavEntry, type Resolved } from './presenter'
-import { replacesEntry } from './replace'
+import { keepsDetailOrigin, replacesEntry } from './replace'
 import {
   CHANNELS_ROOT, matchSurface, normalizeNavigationPathname, surfaceRootPath, surfaceScreen, surfaceSeedChain,
 } from './surfaces'
@@ -228,13 +228,16 @@ const push = (state: NavState, target: Resolved): NavState => {
   const stack = stackOf(state)
   const top = stack.at(-1)
   if (!top || top.address === target.address) return state
-  // Going to the screen directly beneath is going back to it.
-  if (stack.at(-2)?.address === target.address) return withStack(state, state.selected, stack.slice(0, -1))
+  const keepOrigin = keepsDetailOrigin(top.address, target.address)
+  // Opening an item from a list must retain the list even when the item was open before it.
+  if (!keepOrigin && stack.at(-2)?.address === target.address) {
+    return withStack(state, state.selected, stack.slice(0, -1))
+  }
   if (replacesEntry(top.address, target.address, state.layout)) return replaceTop(state, target)
   let beneath = stack
   // Your settings bring their list along, whichever tab they are open in.
   const settings = besideIn(state.layout, state.selected) && under(target.address, '/settings')
-  if (settings || besideList(state.layout, state.selected)) {
+  if (!keepOrigin && (settings || besideList(state.layout, state.selected))) {
     // Beside the list, a screen of the same section takes the place of the one at its own depth.
     const next = belongsToOrigin(target.address) ? null : sectionDepth(target.address, state.layout)
     while (next && beneath.length) {

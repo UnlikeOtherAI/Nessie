@@ -2,13 +2,10 @@ import type { ReactNode } from 'react'
 import { FormError } from '../../../shared/FormActions'
 import { Input } from '../../../shared/FormControls'
 
-/**
- * Shared searchable roster frame used by Details › People, Add People, and
- * Details › Agents so search input, intro note, and error banner live in one place.
- */
+/** The shared search and error state for Members and the two add pickers. */
 export const DetailsRosterFrame = ({
   children,
-  className = 'grid gap-3',
+  className = 'grid min-w-0 grid-cols-1 gap-3',
   error,
   intro,
   onSearchChange,

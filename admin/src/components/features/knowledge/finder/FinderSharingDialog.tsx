@@ -1,3 +1,4 @@
+import { useTeamSectionAccess } from '../../../../providers/useTeamSectionAccess'
 import { useTranslation } from 'react-i18next'
 import { usePageInfo } from '../../../../facades/knowledge/finder-hooks'
 import { projectSettingsPath } from '../../../../navigation/project-sections'
@@ -19,6 +20,8 @@ export const FinderSharingDialog = ({ target, onClose, onLeave }: {
 }) => {
   const { t } = useTranslation('knowledgeFinder')
   const navigate = useOpenRoute()
+  const canOpenAgent = useTeamSectionAccess('admin')
+  const canOpenProject = useTeamSectionAccess('projects')
   const knowledge = useKnowledge()
   const space = knowledge.selectedSpace
   const query = usePageInfo(target.kind === 'lookup-sharing' ? target.pageId : undefined)
@@ -40,16 +43,16 @@ export const FinderSharingDialog = ({ target, onClose, onLeave }: {
   const { access, pageId } = dialog
   return (
     <AccessReadoutDialog access={access} onClose={onClose}
-      onOpenAgent={() => {
+      onOpenAgent={canOpenAgent ? () => {
         if (access.mode !== 'agent') return
         onClose()
         void navigate(`/admin/agents/${access.agentId}`)
-      }}
-      onOpenProjectMembers={() => {
+      } : undefined}
+      onOpenProjectMembers={canOpenProject ? () => {
         if (access.mode !== 'project') return
         onClose()
         void navigate(projectSettingsPath(access.projectId, 'people'))
-      }}
+      } : undefined}
       onRemoveShare={pageId && onLeave ? () => { onLeave(pageId); onClose() } : undefined}
       onSpaceSettings={space && space.id === dialog.spaceId && (space.canWrite || space.canManageAccess)
         ? () => { onClose(); knowledge.openSpaceSettings({ spaceId: space.id }) } : undefined}

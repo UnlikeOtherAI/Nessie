@@ -37,6 +37,7 @@ struct AdminAgentTodoPage: View {
             VStack(alignment: .leading, spacing: NessieSpace.s16) {
               if kind == .todo {
                 AdminAgentTodoView(session: session, todo: item["data"], rules: rules, actions: actions)
+                  .id(item["data"].id)
               } else {
                 AdminAgentTemplateView(
                   session: session, template: item["data"], rules: rules, actions: actions)
@@ -61,6 +62,7 @@ private struct AdminAgentTodoView: View {
   let rules: AdminAgentTodoRules
   @ObservedObject var actions: AdminAgentActions
   @State private var room = ""
+  @State private var linkedRoom: String?
   @State private var making = false
 
   private var path: String {
@@ -119,7 +121,7 @@ private struct AdminAgentTodoView: View {
         quiet: true
       ) { answer in
         let channel = answer["data"]["channel"].id
-        if !channel.isEmpty {
+        if answer["data"].id == thread, !channel.isEmpty {
           NessieSection {
             NessieListRow(
               adminText("agents.todos.instances.openThread"), leading: .icon(.message), accessory: .chevron
@@ -128,6 +130,8 @@ private struct AdminAgentTodoView: View {
                 "/channels/" + AdminAgentPath.part(channel) + "/threads/" + AdminAgentPath.part(thread))
             }
           }
+          .onChange(of: channel, initial: true) { linkedRoom = channel }
+          .onDisappear { linkedRoom = nil }
         }
       }
     }
@@ -135,18 +139,24 @@ private struct AdminAgentTodoView: View {
 
   @ViewBuilder private var running: some View {
     let rooms = rules.rooms(todo["visibility"].text).filter { $0["viewerIsMember"].yes }
-    if let target = rooms.first(where: { $0.id == room }) ?? rooms.first {
+    if !rooms.isEmpty {
+      let suggested = rooms.first(where: { $0.id == linkedRoom }) ?? (rooms.count == 1 ? rooms.first : nil)
+      let target = room.isEmpty ? suggested : rooms.first(where: { $0.id == room })
       AdminAgentField(adminText("agents.todos.instances.channelForRun")) {
         NessieSelect(
           adminText("agents.todos.instances.channelForRun"),
-          selection: Binding(get: { target.id }, set: { room = $0 }),
-          options: rooms.map { NessieOption($0.id, "#" + $0["label"].text) })
+          selection: Binding(get: { target?.id ?? "" }, set: { room = $0 }),
+          options: rooms.map {
+            NessieOption($0.id, ($0["type"].text == "dm" ? "" : "#") + $0["label"].text)
+          })
           .disabled(actions.busy != nil)
       }
       AdminAgentButton(
         adminText("agents.todos.instances.runNow"), icon: .play, variant: .primary,
-        busy: actions.busy == "run", enabled: actions.busy == nil
-      ) { act("run", "/run", adminText("agents.todos.startFailed"), ["channelId": target.id]) }
+        busy: actions.busy == "run", enabled: actions.busy == nil && target != nil
+      ) {
+        if let target { act("run", "/run", adminText("agents.todos.startFailed"), ["channelId": target.id]) }
+      }
     } else {
       AdminAgentNote(adminText("agents.todos.instances.noChannel"))
     }

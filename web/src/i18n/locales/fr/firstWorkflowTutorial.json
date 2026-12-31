@@ -51,7 +51,7 @@
       "L’exécution est <strong>Terminé</strong>, et les trois lignes de l’agent sur la page apparaissent dans votre canal. Si l’exécution a échoué :"
     ],
     "items": [
-      "Si l’étape de l’agent indique <strong>La cible de tâche de l’agent est indisponible pour cette exécution du flux de travail.</strong>, l’agent n’est pas dans ce canal. Ajoutez-le depuis <strong>Détails</strong> → <strong>Agents</strong> du canal, puis relancez.",
+      "Si l’étape de l’agent indique <strong>La cible de tâche de l’agent est indisponible pour cette exécution du flux de travail.</strong>, l’agent n’est pas dans ce canal. Ajoutez-le depuis <strong>Détails</strong> → <strong>Membres</strong> du canal, puis relancez.",
       "Si l’étape Récupération web a échoué, vérifiez que l’adresse dans <strong>URL</strong> s’ouvre sans connexion. L’erreur figure sur l’étape ; voir <failed>Corriger une exécution échouée ou bloquée</failed>."
     ]
   },

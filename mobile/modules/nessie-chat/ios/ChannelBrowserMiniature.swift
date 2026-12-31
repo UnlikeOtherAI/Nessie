@@ -42,7 +42,8 @@ private struct ChannelBrowserMiniatureWatch: View {
         Color.clear.frame(width: 1, height: 1).allowsHitTesting(false)
       } else {
         ChannelBrowserMiniatureFace(
-          api: api, session: live, channel: channel, agentName: agent?["name"].text, width: width,
+          api: api, session: live, route: "/channels/" + channel + "/threads/" + thread + "/tools/browser",
+          agentName: agent?["name"].text, width: width,
           navigate: navigate)
           .id(live)
       }
@@ -93,20 +94,20 @@ private struct ChannelBrowserMiniatureFace: View {
   @StateObject private var canvas = ChannelBrowserCanvas()
   @State private var choice: String
   private let api: ChatAPI
-  private let channel: String
+  private let route: String
   /// Nil for the person's own browser.
   private let agentName: String?
   private let width: CGFloat
   private let navigate: (String) -> Void
 
   init(
-    api: ChatAPI, session: String, channel: String, agentName: String?, width: CGFloat,
+    api: ChatAPI, session: String, route: String, agentName: String?, width: CGFloat,
     navigate: @escaping (String) -> Void
   ) {
     _model = StateObject(wrappedValue: ChannelBrowserSessionModel(api: api, session: session))
     _choice = State(initialValue: ChannelBrowserMiniatureChoice.read(session, user: api.userID))
     self.api = api
-    self.channel = channel
+    self.route = route
     self.agentName = agentName
     self.width = width
     self.navigate = navigate
@@ -121,7 +122,6 @@ private struct ChannelBrowserMiniatureFace: View {
   private var restoreLabel: String {
     agentName.map { String(format: L("Show %@’s browser"), $0) } ?? L("Show your browser")
   }
-  private var route: String { "/channels/" + channel + "/tools/browser" }
 
   private var yours: Bool { model.controlling && model.detail["controlLeaseActive"].yes }
   private var someone: Bool {

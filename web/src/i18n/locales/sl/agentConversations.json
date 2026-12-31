@@ -1,7 +1,7 @@
 {
   "unread": {
     "title": "Označi vse kot prebrano",
-    "text": "V meniju Kanali odprite Prejeto, nato Niti ali vrstico z neprebranimi sporočili in zgoraj izberite Označi vse kot prebrano. Isto dejanje ponuja tudi desni klik na element v meniju Kanali."
+    "text": "V meniju Kanali odprite Prejeto, nato Niti ali vrstico z neprebranimi sporočili in zgoraj izberite Označi vse kot prebrano. Isto dejanje ponuja tudi desni klik na element v meniju Kanali. Možnost Označi vse kot prebrano velja za izbrani razdelek ali kanal."
   },
   "intro": "Z agentom sodelujete tako kot s sodelavcem: vprašate v pogovoru ali kanalu, on opravi delo in odgovori tam. Medtem ko dela, lahko spremljate, dodate kaj, kar bi moral vedeti, ali ga ustavite. Kadar potrebuje odločitev, vas vpraša na kartici.",
   "where": {
@@ -43,7 +43,7 @@
     "title": "Agenti v kanalu",
     "items": [
       "Če je kanal videti prazen, v njem odpri <strong>Neprebrana sporočila</strong> in poišči pogovore z neprebranimi sporočili.",
-      "Skupnega agenta dodate v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Agenti</strong>. Zasebni agenti delajo samo v zasebnem pogovoru svojega lastnika.",
+      "Skupnega agenta dodate v kanal prek <strong>Podrobnosti</strong> kanala → <strong>Člani</strong>. Zasebni agenti delajo samo v zasebnem pogovoru svojega lastnika.",
       "Agenta omenite z <strong>@</strong>, da ga kaj vprašate. V kanalu z drugimi ljudmi odgovori v niti pod vašim sporočilom, da glavni klepet ostane pregleden; v pogovoru samo z vami odgovori v glavnem klepetu.",
       "Medtem ko dela na sporočilu, ima to sporočilo reakcijo 👀. Odprite odzive na sporočilo in brskajte po emodžijih ali jih poiščite. Če želite v osnutek dodati čustveni simbol, tapnite + in izberite Emoji. Na obeh mestih lahko izberete kategorijo in odtenek kože.",
       "Brez omembe Jev, Nessiejev model odločanja, presodi, ali sporočilo sploh potrebuje agenta. <strong>Podrobnosti</strong> → <strong>Kako agenti odgovarjajo</strong> nastavijo te možnosti za kanal: katere reakcije smejo agenti uporabljati in katere odločitve vodijo do nadaljnjega dela.",
@@ -79,9 +79,9 @@
   "participants": {
     "title": "Upravljajte udeležence pogovora in opozorila, ki jih prejemate",
     "items": [
-      "V kanalu odprite <strong>Podrobnosti</strong> → <strong>Ljudje</strong>, da vidite, kdo je v pogovoru. Če lahko upravljate kanal, izberite <strong>Dodaj osebe</strong> in izberite člana ekipe. Če želite koga odstraniti, ob njegovem imenu uporabite <strong>Odstrani iz kanala</strong>.",
-      "Če želite spremeniti, kateri agenti lahko odgovarjajo, lastnik ali skrbnik organizacije odpre <strong>Podrobnosti</strong> → <strong>Agenti</strong>. Udeleženci neposrednega sporočila ostanejo isti. Če morate vključiti več ljudi v razpravo, začnite kanal.",
-      "Če ste član kanala, odprite <strong>Podrobnosti</strong> → <strong>Agenti</strong> → <strong>Dodaj mojega pomočnika</strong>, da dodate svojega osebnega pomočnika. Drugi člani ga lahko sprašujejo o skupnem pogovoru. Vaši zasebni dokumenti ostanejo zasebni. Z možnostjo <strong>Odstrani iz kanala</strong> ob pomočniku ga odstranite iz kanala. Če potrebuje novo dovoljenje, ga odstranite in znova dodajte.",
+      "V kanalu odprite <strong>Podrobnosti</strong> → <strong>Člani</strong>, da vidite, kdo je v pogovoru. Če lahko upravljate kanal, izberite <strong>Dodaj osebe</strong> in izberite člana ekipe. Če želite koga odstraniti, ob njegovem imenu uporabite <strong>Odstrani iz kanala</strong>. Hkrati poiščite osebe, agente in pomočnike. Če imate dostop, izberite <strong>Odpri dejavnost</strong>, da si ogledate delo agenta.",
+      "Če želite spremeniti, kateri agenti lahko odgovarjajo, lastnik ali skrbnik organizacije odpre <strong>Podrobnosti</strong> → <strong>Člani</strong>. Udeleženci neposrednega sporočila ostanejo isti. Če morate vključiti več ljudi v razpravo, začnite kanal.",
+      "Če ste član kanala, odprite <strong>Podrobnosti</strong> → <strong>Člani</strong> → <strong>Dodaj mojega pomočnika</strong>, da dodate svojega osebnega pomočnika. Drugi člani ga lahko sprašujejo o skupnem pogovoru. Vaši zasebni dokumenti ostanejo zasebni. Z možnostjo <strong>Odstrani iz kanala</strong> ob pomočniku ga odstranite iz kanala. Če potrebuje novo dovoljenje, ga odstranite in znova dodajte.",
       "Če želite utišati živahen pogovor, odprite <strong>Podrobnosti</strong> → <strong>Obvestila</strong> in vklopite <strong>Utišaj ta pogovor</strong>. Omembe vas so še vedno prikazane med opozorili.",
       "Če želite pogovoru dati ime, ki ga boste pozneje našli, v glavi izberite <strong>Preimenuj</strong>. To je na voljo osebi, ki ga je začela, in ljudem, ki lahko upravljajo njen kanal. Če želite preimenovati sam kanal, odprite <strong>Podrobnosti</strong> → <strong>Splošno</strong>. V spletni različici pritisnite Enter ali aktivirajte drug kontrolnik, da shranite naslov. Če shranjevanje ne uspe, se vrnite na naslov in poskusite znova. Esc zavrže neshranjene spremembe. Na telefonu vnesite drug naslov z največ 80 znaki in tapnite <strong>Shrani</strong>."
     ]
@@ -292,14 +292,14 @@
     "title": "Poiščite datoteko iz pogovora",
     "intro": "Vsaka datoteka, poslana v pogovoru – vami, nekom drugim ali agentom –, je na njegovem zavihku <strong>Datoteke</strong>. Ni treba pomikati nazaj do sporočila, s katerim je prišla.",
     "steps": [
-      "Odprite pogovor in izberite <strong>Datoteke</strong> v vrsti zavihkov nad sporočili.",
-      "Datoteke so prikazane kot ploščice, najnovejše prve. Slika se prikaže sama; vsaka druga datoteka prikaže ikono svoje vrste. Ime datoteke je pod vsako ploščico, celotno ime pa se pokaže, ko nanjo postavite kazalec.",
-      "Pritisnite ploščico, da datoteko odprete. Od tam jo lahko <strong>Prenesete</strong> ali <strong>Shranite v Docs</strong>.",
-      "Če pogovor vsebuje več datotek, kot jih gre na eno stran, <strong>Naprej</strong> in <strong>Nazaj</strong> pod ploščicami premikata med stranmi. Če se stran ne naloži, poskusite znova ali se vrnite na prejšnjo stran."
+      "Odprite pogovor in izberite <strong>Datoteke</strong> v vrsti zavihkov nad sporočili. V pogovoru z imenom izberite <strong>Vsi pogovori</strong> ali <strong>Ta pogovor</strong>.",
+      "Datoteke z enakim imenom ločite po pogovoru, pošiljatelju in datumu. Odprite datoteko in izberite <strong>Pojdi na sporočilo</strong>, da vidite, kje je bila deljena.",
+      "Pritisnite ploščico, da datoteko odprete. Od tam jo lahko <strong>Prenesete</strong> ali <strong>Shranite v Docs</strong>. Kopijo lahko odpre vsak, ki ima pravico brati ciljno mapo. Po shranjevanju jo preverite z možnostjo <strong>Odpri shranjeno kopijo</strong>.",
+      "Na spletu menjajte strani z gumboma <strong>Naprej</strong> in <strong>Nazaj</strong>. V aplikaciji izberite <strong>Naloži več</strong>. Če povezava odpre starejše datoteke, izberite <strong>Prikaži najnovejše datoteke</strong>, da se vrnete na začetek seznama."
     ],
     "notes": [
       "Pri agentu zavihek zajema vse pogovore, ki ste jih imeli z njim, in njihove niti odgovorov, ne samo odprtega.",
-      "V pogovoru z enim agentom je na vrhu zavihka povezava z imenom agenta, na primer <strong>Dokumenti agenta Scout</strong>. Odpre dokumente, ki jih agent hrani na svoji strani. Namenjena je agentom, ki so jih ustvarili ljudje, kadar smete odpreti njihove dokumente. Osebni pomočnik in drugi vgrajeni agenti nimajo lastnih dokumentov, zato njihovi pogovori povezave ne prikazujejo.",
+      "Če imate dostop, povezava, kot je <strong>Dokumenti agenta Scout</strong>, odpre agentovo mapo v Docs. V njej so lahko tudi dokumenti, ki niso bili nikoli poslani v klepetu.",
       "Vidite samo datoteke, ki jih smete odpreti. Datoteka na izbrisanem sporočilu ni več navedena.",
       "Datoteka, poslana, medtem ko je zavihek odprt, se prikaže šele, ko ga naslednjič odprete."
     ]

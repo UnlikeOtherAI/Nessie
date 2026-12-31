@@ -14,7 +14,7 @@ import {
  *
  * A tab is never a history entry (docs/navigation/page-types-and-motion.md §1),
  * so every choice replaces. Four of the sections are `?section=` and go through
- * the one hook, `useTabParam`; People is its own kept route,
+ * the one hook, `useTabParam`. Members is its own route,
  * `/channels/:id/info/members`, so choosing it — or leaving it — is a
  * replacing navigation between two addresses the surface registry treats as
  * one screen. A section this conversation does not offer reads as General.
@@ -28,7 +28,7 @@ export const useDetailsSection = (
   const [paramSection, selectParamSection] = useTabParam('section', DETAILS_PARAM_SECTIONS, 'general')
   const threadId = getConversationRoute(location.pathname)?.threadId
   const onPeople = /\/info\/members\/?$/.test(location.pathname)
-  const named: DetailsSectionId = onPeople ? 'people' : paramSection
+  const named: DetailsSectionId = onPeople || paramSection === 'agents' ? 'people' : paramSection
   const section: DetailsSectionId = offered.includes(named) ? named : 'general'
 
   const select = useCallback(

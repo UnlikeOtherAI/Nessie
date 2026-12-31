@@ -51,7 +51,7 @@
       "Vykdymas <strong>Baigta</strong>, o agento trys eilutės apie puslapį pasirodo jūsų kanale. Jei vykdymas nepavyko:"
     ],
     "items": [
-      "Jei agento žingsnyje rašoma <strong>Agento užduoties paskirtis šiai darbo eigos vykdymui nepasiekiama.</strong>, agento tame kanale nėra. Pridėkite jį iš kanalo <strong>Išsami informacija</strong> → <strong>Agentai</strong>, tada paleiskite dar kartą.",
+      "Jei agento žingsnyje rašoma <strong>Agento užduoties paskirtis šiai darbo eigos vykdymui nepasiekiama.</strong>, agento tame kanale nėra. Pridėkite jį iš kanalo <strong>Išsami informacija</strong> → <strong>Nariai</strong>, tada paleiskite dar kartą.",
       "Jei Web Fetch žingsnis nepavyko, patikrinkite, ar adresas lauke <strong>URL</strong> atsidaro be prisijungimo. Klaida rodoma žingsnyje; žr. <failed>Ištaisykite nepavykusį arba užblokuotą vykdymą</failed>."
     ]
   },

@@ -6,7 +6,7 @@ import * as React from 'react'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
-import { PageArrival } from '../src/components/shared/PageArrival.js'
+import { PageArrival, usePageContentVisible } from '../src/components/shared/PageArrival.js'
 
 // docs/standards/design-system.md → "Loading: a screen arrives once". The
 // decisions behind the hold are unit-tested in page-arrival.test.ts.
@@ -27,5 +27,18 @@ test('the body is laid out but held, and announced busy, until layout decides', 
   assert.match(markup, /data-arrival="deciding"/)
   assert.match(markup, /aria-busy="true"/)
   assert.match(markup, /<div class="page-arrival-content"><p>Members<\/p><\/div>/)
+  client.clear()
+})
+
+test('a row waits for its enclosing page before it tries to take focus', () => {
+  const Row = () => createElement('button', null, usePageContentVisible() ? 'shown' : 'waiting')
+  assert.match(renderToStaticMarkup(createElement(Row)), />shown</)
+  const client = new QueryClient()
+  const markup = renderToStaticMarkup(createElement(
+    QueryClientProvider,
+    { client },
+    createElement(PageArrival, null, createElement(Row)),
+  ))
+  assert.match(markup, />waiting</)
   client.clear()
 })

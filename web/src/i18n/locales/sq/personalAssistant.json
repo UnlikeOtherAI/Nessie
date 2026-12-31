@@ -41,7 +41,7 @@
   "channel": {
     "title": "Shto asistentin tënd në një kanal",
     "steps": [
-      "Hap një kanal ku je anëtar dhe zgjidh <strong>Detajet</strong> → <strong>Agjentët</strong>.",
+      "Hap një kanal ku je anëtar dhe zgjidh <strong>Detajet</strong> → <strong>Anëtarët</strong>.",
       "Shtyp <strong>Shto asistentin tim</strong>. Njerëzit në kanal mund t'i japin tani një detyrë.",
       "Për ta hequr, shtyp <strong>Hiq nga kanali</strong> pranë tij."
     ],
