@@ -52,6 +52,11 @@ Server clocks may differ by 30 seconds. Neither proof may live longer because of
 `actionContext.agentCredentialId` is `product:<name>` (`caller.ts`). Every check that keeps a program out of what
 only the person may do therefore keeps a product out as well.
 
+**Known limit.** `nessie_task_search` and `nessie_task_get` leave out the tickets of security projects for every
+program (`projectTaskVisibilityWhere`), also for a member whose identity is confirmed. DeepTest looks there for a
+ticket it wrote itself when the answer to that call was lost, does not find it, and may write a second one. A
+finding that Nessie imports from its own review is not affected: it never gets a second ticket.
+
 ## What is recorded
 
 Every write tool leaves one `product.tool_called` audit entry with the product, the tool, the project, the
