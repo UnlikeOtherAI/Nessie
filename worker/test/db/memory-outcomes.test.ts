@@ -7,8 +7,10 @@ import {
   logRecalls,
   markRecallApplied,
   markRecallsInjected,
+  markRecallsReferenced,
   recallLedgerDbOf,
   recordRecallOutcome,
+  searchAndLogThoughtsInScopes,
 } from '@nessie/memory'
 import { EMBEDDING_DIMENSIONS } from '@nessie/schemas'
 import { Pool } from 'pg'
@@ -405,11 +407,11 @@ runDatabaseTest('concurrent markRecallApplied calls resolve once without false w
       assert.equal((await counters(pool, thoughtId)).applied_count, 1)
     }
 
-    // Parallel transactions applying overlapping sets in opposite order serialize cleanly.
-    const a = await insertThought(pool, s, 'Parallel search hit A.')
-    const b = await insertThought(pool, s, 'Parallel search hit B.')
-    await recall(pool, s, runId, [a, b])
-    await recall(pool, s, runId, [b, a])
+    // Overlapping search access bumps, reference flags, and apply batches stay deadlock-free.
+    const a = await insertThought(pool, s, 'Parallel search hit alpha zebra.')
+    const b = await insertThought(pool, s, 'Parallel search hit beta zebra.')
+    const loggedFirst = await recall(pool, s, runId, [a, b])
+    const loggedSecond = await recall(pool, s, runId, [b, a])
     const applyBatch = async (ids: string[]) => {
       const sorted = [...new Set(ids)].sort()
       const client = await pool.connect()
@@ -431,7 +433,25 @@ runDatabaseTest('concurrent markRecallApplied calls resolve once without false w
         client.release()
       }
     }
-    const [firstBatch, secondBatch] = await Promise.all([applyBatch([a, b]), applyBatch([b, a])])
+    const scopes = {
+      organizationId: s.organizationId,
+      teamId: s.teamId,
+      scopes: [{ audienceId: s.roomId, audienceType: 'channel' as const }],
+      runId,
+      requesterUserId: s.personId,
+      channelId: s.roomId,
+      query: 'zebra',
+      limit: 10,
+    }
+    const searchConfig = { modelClient: {} as never, pool, lexicalOnly: true }
+    const [firstBatch, secondBatch] = await Promise.all([
+      applyBatch([a, b]),
+      applyBatch([b, a]),
+      searchAndLogThoughtsInScopes(scopes, searchConfig),
+      searchAndLogThoughtsInScopes(scopes, searchConfig),
+      markRecallsReferenced(loggedFirst.map((row) => row.id), runId, pool),
+      markRecallsReferenced(loggedSecond.map((row) => row.id), runId, pool),
+    ])
     assert.equal(firstBatch.length, 2)
     assert.equal(secondBatch.length, 2)
     assert.equal((await counters(pool, a)).applied_count, 1)

@@ -50,6 +50,7 @@ test('injected and referenced marks touch only the named run’s rows', async ()
   await markRecallsInjected(['r1'], RUN, db as never)
   await markRecallsReferenced(['r1'], null, db as never)
   assert.match(calls[0]!.text, /run_id IS NOT DISTINCT FROM \$2::uuid/)
+  assert.match(calls[0]!.text, /ORDER BY thought_id, id\s+FOR NO KEY UPDATE/)
   assert.deepEqual(calls.map((call) => call.values), [[['r1'], RUN], [['r1'], null]])
 })
 
@@ -99,6 +100,14 @@ test('markRecallApplied resolves concurrent races via fresh read and keeps withd
     [{ id: 'r-concurrent' }],
     Object.assign(new Error('duplicate key'), { code: '23505', constraint: 'thought_recalls_run_applied_once_idx' }),
     [{ id: 'r-unique' }],
+    Object.assign(new Error('raw query failed'), {
+      code: 'P2010',
+      meta: {
+        code: '23505',
+        message: 'duplicate key value violates unique constraint "thought_recalls_run_applied_once_idx"',
+      },
+    }),
+    [{ id: 'r-prisma' }],
     [],
     [],
   ]
@@ -112,8 +121,13 @@ test('markRecallApplied resolves concurrent races via fresh read and keeps withd
   const input = { organizationId: ORG, runId: RUN, thoughtId: THOUGHT }
   assert.deepEqual(await markRecallApplied(input, db), { fresh: false, recallId: 'r-concurrent' })
   assert.deepEqual(await markRecallApplied(input, db), { fresh: false, recallId: 'r-unique' })
+  assert.deepEqual(await markRecallApplied(input, db), { fresh: false, recallId: 'r-prisma' })
   assert.equal(await markRecallApplied(input, db), null)
 
   const otherErr = Object.assign(new Error('other unique'), { code: '23505', constraint: 'some_other_idx' })
   await assert.rejects(markRecallApplied(input, { query: async () => { throw otherErr } }), /other unique/)
+  const otherPrisma = Object.assign(new Error('other prisma'), {
+    code: 'P2010', meta: { code: '23505', message: 'duplicate key value violates unique constraint "other_idx"' },
+  })
+  await assert.rejects(markRecallApplied(input, { query: async () => { throw otherPrisma } }), /other prisma/)
 })

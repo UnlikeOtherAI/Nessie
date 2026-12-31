@@ -251,8 +251,10 @@ const APPLIED_ONCE_INDEX = 'thought_recalls_run_applied_once_idx'
 
 const isAppliedOnceConflict = (error: unknown): boolean => {
   if (!error || typeof error !== 'object') return false
-  const pg = error as { code?: unknown; constraint?: unknown }
-  return pg.code === '23505' && pg.constraint === APPLIED_ONCE_INDEX
+  const pg = error as { code?: unknown; constraint?: unknown; meta?: { code?: unknown; message?: unknown } }
+  if (pg.code === '23505' && pg.constraint === APPLIED_ONCE_INDEX) return true
+  return pg.code === 'P2010' && pg.meta?.code === '23505'
+    && typeof pg.meta.message === 'string' && pg.meta.message.includes(APPLIED_ONCE_INDEX)
 }
 
 const readAppliedRecall = async (
