@@ -248,13 +248,14 @@ export type MarkRecallAppliedInput = {
 }
 
 const APPLIED_ONCE_INDEX = 'thought_recalls_run_applied_once_idx'
+const APPLIED_ONCE_DETAIL = 'Key (run_id, thought_id)='
 
 const isAppliedOnceConflict = (error: unknown): boolean => {
   if (!error || typeof error !== 'object') return false
   const pg = error as { code?: unknown; constraint?: unknown; meta?: { code?: unknown; message?: unknown } }
   if (pg.code === '23505' && pg.constraint === APPLIED_ONCE_INDEX) return true
-  return pg.code === 'P2010' && pg.meta?.code === '23505'
-    && typeof pg.meta.message === 'string' && pg.meta.message.includes(APPLIED_ONCE_INDEX)
+  return pg.code === 'P2010' && pg.meta?.code === '23505' && typeof pg.meta.message === 'string'
+    && (pg.meta.message.includes(APPLIED_ONCE_INDEX) || pg.meta.message.includes(APPLIED_ONCE_DETAIL))
 }
 
 const readAppliedRecall = async (

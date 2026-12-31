@@ -104,7 +104,7 @@ test('markRecallApplied resolves concurrent races via fresh read and keeps withd
       code: 'P2010',
       meta: {
         code: '23505',
-        message: 'duplicate key value violates unique constraint "thought_recalls_run_applied_once_idx"',
+        message: `Key (run_id, thought_id)=(${RUN}, ${THOUGHT}) already exists.`,
       },
     }),
     [{ id: 'r-prisma' }],

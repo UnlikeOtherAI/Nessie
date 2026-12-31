@@ -435,25 +435,32 @@ runDatabaseTest('concurrent markRecallApplied calls resolve once without false w
     }
     const scopes = {
       organizationId: s.organizationId,
+      selectedTeamId: s.teamId,
       teamId: s.teamId,
-      scopes: [{ audienceId: s.roomId, audienceType: 'channel' as const }],
+      audienceTypes: ['channel' as const],
+      audienceIds: [s.roomId],
+      userId: s.personId,
+      runningAgentId: s.agentId,
       runId,
-      requesterUserId: s.personId,
       channelId: s.roomId,
       query: 'zebra',
       limit: 10,
     }
     const searchConfig = { modelClient: {} as never, pool, lexicalOnly: true }
-    const [firstBatch, secondBatch] = await Promise.all([
+    const [firstBatch, secondBatch, firstSearch, secondSearch] = await Promise.all([
       applyBatch([a, b]),
       applyBatch([b, a]),
       searchAndLogThoughtsInScopes(scopes, searchConfig),
       searchAndLogThoughtsInScopes(scopes, searchConfig),
       markRecallsReferenced(loggedFirst.map((row) => row.id), runId, pool),
       markRecallsReferenced(loggedSecond.map((row) => row.id), runId, pool),
+      markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: a }, recallLedgerDbOf(prisma)),
+      markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: b }, recallLedgerDbOf(prisma)),
     ])
     assert.equal(firstBatch.length, 2)
     assert.equal(secondBatch.length, 2)
+    assert.deepEqual(firstSearch.map((row) => row.id).sort(), [a, b].sort())
+    assert.deepEqual(secondSearch.map((row) => row.id).sort(), [a, b].sort())
     assert.equal((await counters(pool, a)).applied_count, 1)
     assert.equal((await counters(pool, b)).applied_count, 1)
     assert.equal(await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: withdrawn }, pool), null)
