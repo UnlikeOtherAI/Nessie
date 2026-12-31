@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Raise Builderella worker-build CPU reservation from 2 to 3",
+  "changes": [
+    "Raised Builderella `worker-build` CPU reservation from 2 to 3 so `--concurrency=2` Turbo builds no longer hit the 2-CPU cgroup ceiling (`95-117%` utilization and `high_cpu` alerts on `server1`) while keeping warm runs above 45% utilization."
+  ]
+}
