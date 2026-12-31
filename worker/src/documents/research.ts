@@ -4,6 +4,7 @@ import type { DocumentExtraction } from '@prisma/client'
 import type { ProviderMessage } from '@nessie/runtime'
 import type { DocumentReadControls } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from '../run/tool-types.js'
+import { ToolArgumentsError } from '../run/tool-util.js'
 import { coverProviderInputComponent } from '../run/execute/provenanced-provider-input.js'
 import { resolveEffectiveUserId } from '../run/pa-tools/access.js'
 
@@ -44,14 +45,20 @@ export const researchDocumentStep = async (
     : null
   if (input.researchId && !research) throw new Error('Document research not found in this conversation and file version.')
   if (!research) {
-    if (!input.question?.trim()) throw new Error('A question or extraction task is required to start document research.')
-    if (!context.lowCostHelper) throw new Error('A low-cost document helper is not configured for this run. Reading and search remain available.')
+    if (!input.question?.trim()) {
+      throw new ToolArgumentsError('A question or extraction task is required to start document research.')
+    }
+    if (!context.lowCostHelper) {
+      throw new Error('A low-cost document helper is not configured for this run. Reading and search remain available.')
+    }
     research = await prisma.documentResearch.create({ data: { extractionId: extraction.id,
       organizationId, threadId: context.run.threadId, ownerAgentId: context.agentId, principalUserId,
       question: input.question } })
   }
   if (input.question !== undefined && input.question !== research.question) {
-    throw new Error('This research has a different task. Start a new research without researchId for the new task.')
+    throw new ToolArgumentsError(
+      'This research has a different task. Start a new research without researchId for the new task.',
+    )
   }
   const status = (summary?: string): string => [
     `researchId=${research!.id}`, `complete=${research!.status === 'complete'}`,
