@@ -159,6 +159,8 @@ export class AppCore {
       open: this.navigation.link,
       request: this.request,
       team: () => activeTeam(this.signedIn().me, interfaceOfApp(links.app))?.choice ?? null,
+      ownTeam: teamId => reachableTeams(this.signedIn().me, interfaceOfApp(links.app))
+        .find(({ id }) => id === teamId)?.choice ?? null,
       switchTeam: async (choice, address) => (await this.switchTeam(choice, address)).kind === 'signed-in',
       refused: () => this.say(this.navigation.copy().missing.title),
       failed: this.failed,

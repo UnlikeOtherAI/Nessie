@@ -4,7 +4,10 @@ import WidgetKit
 
 @main
 struct NessieLiveProgressWidgets: WidgetBundle {
-  var body: some Widget { LiveProgressWidget() }
+  var body: some Widget {
+    LiveProgressWidget()
+    HomeWidget()
+  }
 }
 
 /// A piece of an agent's work on the Lock Screen and in the Dynamic Island (docs/standards/live-progress.md). iOS

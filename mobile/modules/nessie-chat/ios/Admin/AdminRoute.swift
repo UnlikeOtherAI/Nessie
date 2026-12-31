@@ -7,7 +7,7 @@ enum AdminDomain: Equatable {
 
 enum AdminSection: Equatable {
   // A1: Personal settings
-  case profile, notifications, appearance, statuses, status(id: String)
+  case profile, notifications, appearance, homeWidgets, statuses, status(id: String)
   case google, googleAccount(id: String), personalAccounts, personalAccount(id: String)
   // A2: Agents & agent sub-pages
   case agents, newAgent, agent(id: String), agentPublish(id: String), agentMailbox(id: String)
@@ -53,7 +53,7 @@ struct AdminRoute: Equatable {
 
   var domain: AdminDomain {
     switch section {
-    case .profile, .notifications, .appearance, .statuses, .status,
+    case .profile, .notifications, .appearance, .homeWidgets, .statuses, .status,
          .google, .googleAccount, .personalAccounts, .personalAccount:
       return .personal
     case .agents, .newAgent, .agent, .agentPublish, .agentMailbox,
@@ -179,6 +179,7 @@ struct AdminRoute: Equatable {
     case "profile": return parts.count == 2 ? .profile : nil
     case "notifications": return parts.count == 2 ? .notifications : nil
     case "appearance": return parts.count == 2 ? .appearance : nil
+    case "home-widgets": return parts.count == 2 ? .homeWidgets : nil
     case "status": return parts.count == 2 ? .statuses : parts.count == 3 ? .status(id: decoded(parts[2])) : nil
     case "google": return parts.count == 2 ? .google : parts.count == 3 ? .googleAccount(id: decoded(parts[2])) : nil
     case "accounts": return parts.count == 2 ? .personalAccounts

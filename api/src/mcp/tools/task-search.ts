@@ -11,7 +11,7 @@ import {
 
 import { searchTasksForUser } from '../../services/tasks.js'
 import { requireScope } from '../scopes.js'
-import type { McpToolContext, McpToolDefinition } from '../tool-context.js'
+import { contextHolderId, type McpToolContext, type McpToolDefinition } from '../tool-context.js'
 import { describeOrigin, describeWriteFailure } from './boards.js'
 
 /**
@@ -157,7 +157,7 @@ export const taskSearchTools = (): McpToolDefinition[] => [{
     requireScope(context.scopes, 'boards_read')
     const input = z.object(taskSearchInputSchema).parse(rawInput)
     const actor = context.actorContext
-    const credentialId = actor.actionContext.agentCredentialId
+    const credentialId = contextHolderId(context)
     if (!context.cursorSecret || !credentialId) return { error: 'Ticket search is unavailable on this connection.' }
     const organizationId = actor.tenant.organizationId
     const teamId = selectedTeamIdOf(actor.tenant)

@@ -1,7 +1,7 @@
 import { openOpaqueCursor, sealOpaqueCursor } from '@nessie/runtime'
 import { z } from 'zod'
 
-import type { McpToolContext } from '../tool-context.js'
+import { contextHolderId, type McpToolContext } from '../tool-context.js'
 import { describeWriteFailure } from './boards.js'
 
 export const DOCUMENT_CURSOR_INVALID = describeWriteFailure({ error: 'CURSOR_INVALID' })
@@ -38,10 +38,10 @@ const codec = (secret: string, prefix: string) => ({
 })
 
 export const hasDocumentCursorAuthority = (context: McpToolContext): boolean =>
-  Boolean(context.cursorSecret && context.actorContext.actionContext.agentCredentialId)
+  Boolean(context.cursorSecret && contextHolderId(context))
 
 const bindingOf = (context: McpToolContext) => {
-  const credentialId = context.actorContext.actionContext.agentCredentialId
+  const credentialId = contextHolderId(context)
   if (!context.cursorSecret || !credentialId) return null
   return {
     credentialId,

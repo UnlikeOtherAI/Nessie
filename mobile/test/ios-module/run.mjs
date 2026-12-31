@@ -110,7 +110,8 @@ try {
   emit('NessieLiveProgress', swiftIn(join(live, 'ios')))
   compileOnly(
     'NessieLiveProgressWidget',
-    ['-parse-as-library', '-application-extension', '-module-name', 'NessieLiveProgressWidget'],
+    ['-parse-as-library', '-application-extension', '-module-name', 'NessieLiveProgressWidget',
+      '-D', 'NESSIE_WIDGET_EXTENSION'],
     widget.map(file => join(live, file)),
   )
 

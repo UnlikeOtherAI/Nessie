@@ -195,10 +195,16 @@ const ledgerPromptWriter = (
   }
 }
 
-const requestImage = async (input: {
+/**
+ * One picture from Ledger's OpenAI service, billed to the attribution given.
+ * Agent portraits and Home Screen widget backgrounds draw through this.
+ */
+export const generateLedgerImage = async (input: {
   config: Pick<ModelConfig, 'apiKey' | 'baseUrl' | 'imagePurposeApiId'>
-  imageRequest: ImageRequest
+  imageRequest?: ImageRequest
   ledgerIdentity: LedgerIdentityService | null
+  /** What the model draws in: a compressed JPEG keeps a background small enough to send. */
+  output?: { format: 'png' | 'jpeg'; compression?: number; size: '1024x1024' | '1536x1024' }
   prompt: string
   timeoutMs: number
   usage: ReturnType<typeof completeLedgerAttribution>
@@ -214,13 +220,14 @@ const requestImage = async (input: {
 
   let response: Response
   try {
-    response = await input.imageRequest(endpoint.url, {
+    response = await (input.imageRequest ?? defaultImageRequest)(endpoint.url, {
       body: JSON.stringify({
         model: IMAGE_MODEL,
         n: 1,
-        output_format: 'png',
+        output_format: input.output?.format ?? 'png',
+        ...(input.output?.compression ? { output_compression: input.output.compression } : {}),
         prompt: input.prompt,
-        size: '1024x1024',
+        size: input.output?.size ?? '1024x1024',
       }),
       headers,
       method: 'POST',
@@ -367,9 +374,9 @@ export const generateAgentAvatar = async (input: {
     )
   }
 
-  const image = await requestImage({
+  const image = await generateLedgerImage({
     config: input.config,
-    imageRequest: input.imageRequest ?? defaultImageRequest,
+    ...(input.imageRequest ? { imageRequest: input.imageRequest } : {}),
     ledgerIdentity: input.ledgerIdentity,
     // Preserve the product's art direction even if the prompt writer omits it.
     prompt: `${IMAGE_PROMPT_PREFIX} ${prompt}`,

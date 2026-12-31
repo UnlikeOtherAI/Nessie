@@ -10,6 +10,8 @@ export type LinkHost = {
   request: Parameters<typeof readData>[0]
   /** The team that is open now, as the server names it. */
   team(): TeamIds | null
+  /** One of the person's teams by its id, or null when they are not in it. */
+  ownTeam(teamId: string): TeamChoice | null
   /**
    * Resolves true once the team is the open one. It tells the person when it is not. `address` is where
    * the link leads: a proof in the system browser finishes there when the system closes the app meanwhile.
@@ -61,6 +63,7 @@ export class LinkRouter {
       case 'outside': return host.openOutside(link.url)
       case 'consent': return this.returnConsent(link.callbackUrl)
       case 'team': return this.whenSignedIn(() => this.openTeam(link))
+      case 'own-team': return this.whenSignedIn(() => this.openOwnTeam(link.teamId, link.address))
       case 'refused': host.report(new Error('The system opened the app with an address that is no link.'))
     }
   }
@@ -139,19 +142,25 @@ export class LinkRouter {
     const teamId = textOf(team.externalTeamId)
     if (!organizationId || !teamId) return host.refused()
     // The address may be a sign-in request that names a team itself.
-    if (await this.enter({ organizationId, teamId }, turn, address)) this.arrive(address)
+    if (await this.enter({ kind: 'uoa', organizationId, teamId }, turn, address)) this.arrive(address)
   }
 
-  private async openIn(team: TeamIds, address: string): Promise<void> {
+  private async openOwnTeam(teamId: string, address: string): Promise<void> {
+    const team = this.host.ownTeam(teamId)
+    if (!team) return this.host.refused()
     if (await this.enter(team, this.latest += 1, address)) this.open(address)
   }
 
+  private async openIn(team: TeamIds, address: string): Promise<void> {
+    if (await this.enter({ kind: 'uoa', ...team }, this.latest += 1, address)) this.open(address)
+  }
+
   /** True once this team is the open one and no newer link has taken over. */
-  private async enter(team: TeamIds, turn: number, address: string): Promise<boolean> {
+  private async enter(team: TeamChoice, turn: number, address: string): Promise<boolean> {
     const { host } = this
     const open = host.team()
     const here = open?.organizationId === team.organizationId && open.teamId === team.teamId
-    if (!here && !await host.switchTeam({ kind: 'uoa', ...team }, address)) return false
+    if (!here && !await host.switchTeam(team, address)) return false
     // The switch itself ends the earlier session, so only a newer link stops this one.
     return turn === this.latest
   }

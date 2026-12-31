@@ -109,6 +109,28 @@ const credentialReaches = (
   teamId: string,
 ): boolean => credential.teamId === teamId || credential.teams.some((team) => team.teamId === teamId)
 
+/** Every mailbox the person reads, each with an id that changes when the mailbox is reconnected. */
+const everyReadableMailbox = async (
+  prisma: PrismaClient, actor: NonNullable<ReturnType<typeof mailActorOf>>, holderId: string, reach: MailboxReach,
+): Promise<GrantedMailbox[]> => (await readableMailboxBindings(prisma, actor, undefined, reach)).map(binding => {
+  const grantId = createHash('sha256').update(JSON.stringify([
+    holderId, actor.organizationId, actor.teamId, binding.source, binding.accountId,
+    binding.sourceRevision, binding.ownerUserId, binding.providerAccountId,
+  ])).digest('base64url')
+  const { accountId, address, canCompose, canSend, label, scope, source, status } = binding
+  return {
+    accountId,
+    address,
+    ...(canCompose !== undefined ? { canCompose } : {}),
+    ...(canSend !== undefined ? { canSend } : {}),
+    grantId,
+    label,
+    scope,
+    source,
+    ...(status !== undefined ? { status } : {}),
+  }
+})
+
 /**
  * The live mailboxes the calling program may read in the actor's selected
  * team. The actor is the admitted context of an MCP call, so it carries the
@@ -138,26 +160,18 @@ export const listGrantedMailboxes = async (
   if (!inheritMailboxAccess || !hasAnyMailAccessScope(credential.scopes)
     || actor.actor.actorType !== 'user' || !await isLiveCommsTeamMember(prisma, mailActor)) return explicit
   const selected = new Set(explicit.map(({ source, accountId }) => `${source}:${accountId}`))
-  const inherited = (await readableMailboxBindings(prisma, mailActor, undefined, reach)).flatMap(binding => {
-    if (selected.has(`${binding.source}:${binding.accountId}`)) return []
-    const grantId = createHash('sha256').update(JSON.stringify([
-      credentialId, mailActor.organizationId, mailActor.teamId, binding.source, binding.accountId,
-      binding.sourceRevision, binding.ownerUserId, binding.providerAccountId,
-    ])).digest('base64url')
-    const { accountId, address, canCompose, canSend, label, scope, source, status } = binding
-    return [{
-      accountId,
-      address,
-      ...(canCompose !== undefined ? { canCompose } : {}),
-      ...(canSend !== undefined ? { canSend } : {}),
-      grantId,
-      label,
-      scope,
-      source,
-      ...(status !== undefined ? { status } : {}),
-    }]
-  })
+  const inherited = (await everyReadableMailbox(prisma, mailActor, credentialId, reach))
+    .filter(({ source, accountId }) => !selected.has(`${source}:${accountId}`))
   return [...explicit, ...inherited]
+}
+
+/** The mailboxes the person themselves can open in Mail, for their own Home Screen widgets. */
+export const listPersonMailboxes = async (
+  prisma: PrismaClient, actor: AuthorizedActionContext, holderId: string, reach: MailboxReach = 'usable',
+): Promise<GrantedMailbox[]> => {
+  const mailActor = mailActorOf(actor)
+  if (!mailActor || actor.actor.actorType !== 'user' || !await isLiveCommsTeamMember(prisma, mailActor)) return []
+  return everyReadableMailbox(prisma, mailActor, holderId, reach)
 }
 
 /**

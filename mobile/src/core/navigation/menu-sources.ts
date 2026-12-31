@@ -11,10 +11,10 @@ import { sessionsMenu } from './menus/dev-sessions'
  * comes to the front and while the list stays open, keeps what the person
  * folded, and sends the rows to `MenuColumnView.swift` and `ShellColumn.kt`.
  */
-export const MENU_SOURCES: Readonly<Record<MenuSlot, MenuSource>> = {
+export const menuSources = (device: { homeWidgets: boolean }): Readonly<Record<MenuSlot, MenuSource>> => ({
   '/comms': clientsMenu,
   '/dev': devMenu,
   '/dev/sessions': sessionsMenu,
   '/admin': adminMenu,
-  '/settings': settingsMenu,
-}
+  '/settings': settingsMenu(device),
+})

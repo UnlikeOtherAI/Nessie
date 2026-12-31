@@ -323,6 +323,12 @@ test('an answer is its data, a count is its total, and a refusal keeps its statu
 })
 
 test('Google has its own mark in your settings, where the other rows have an icon', () => {
-  const rows = settingsMenu.draw(null, INPUT).entries
+  const rows = settingsMenu({ homeWidgets: true }).draw(null, INPUT).entries
   assert.deepEqual(rows.filter(({ icon }) => !icon).map(({ id, mark }) => [id, mark]), [['/settings/google', 'google']])
+})
+
+test('your settings lead to Home Screen widgets only where the app can put one there', () => {
+  const has = (homeWidgets: boolean) => settingsMenu({ homeWidgets }).draw(null, INPUT).entries
+    .some(({ id }) => id === '/settings/home-widgets')
+  assert.deepEqual([has(true), has(false)], [true, false])
 })

@@ -27,12 +27,15 @@ test('a link to this app opens in the app, and only a link to somewhere else lea
     ['nessie://consent/callback?state=s', { kind: 'consent', callbackUrl: 'nessie://consent/callback?state=s' }],
     // A tapped live progress, as iOS and as Android write its address.
     ['nessie://live-progress?path=/channels/c1/threads/t1', { kind: 'open', address: '/channels/c1/threads/t1' }],
+    ['nessie://home-widget?path=%2Fcalendar', { kind: 'open', address: '/calendar' }],
+    ['nessie://home-widget?path=%2Fcalendar&team=team-2', { kind: 'own-team', teamId: 'team-2', address: '/calendar' }],
     ['nessie://live-progress?path=%2Fchannels%2Fc1%3Fmessage%3Dm',
       { kind: 'open', address: '/channels/c1?message=m' }],
     ['https://example.com/page', { kind: 'outside', url: 'https://example.com/page' }],
   ]
   for (const [url, link] of kinds) assert.deepEqual(classifyLink(url, CONFIG), link, url)
-  for (const url of ['nessie://other', 'nessie://live-progress?path=https://example.com/', 'other://live-progress?path=/channels',
+  for (const url of ['nessie://other', 'nessie://live-progress?path=https://example.com/',
+    'nessie://home-widget?team=team-2&path=https://example.com/', 'other://live-progress?path=/channels',
     'javascript:alert(1)', 'https://ada:pw@example.com/', 'https://a.example\\b',
     'https://example.com/\u0000', 'file:///etc/hosts', '', `https://example.com/${'a'.repeat(4096)}`]) {
     assert.deepEqual(classifyLink(url, CONFIG), { kind: 'refused' }, url)
@@ -98,6 +101,7 @@ const setUp = (over: Partial<LinkHost> = {}) => {
       return Promise.resolve(answer({ team: { externalOrgId: THERE.organizationId, externalTeamId: THERE.teamId } }))
     },
     team: () => now.team,
+    ownTeam: teamId => teamId === THERE.teamId ? { kind: 'uoa', ...THERE } : null,
     switchTeam: choice => {
       did.push(`switch ${choice.organizationId}/${choice.teamId}`)
       now.team = { organizationId: choice.organizationId, teamId: choice.teamId }
@@ -131,6 +135,15 @@ test('a link of another team looks the team up, moves there and then opens', asy
   await settled()
   assert.deepEqual(did, ['ask /api/hosts/team?host=acme.nessie.works&team=sales', 'switch org-2/team-2',
     'open /projects/p1'])
+})
+
+test('a widget opens its page in its own team, and nothing in a team the person has left', async () => {
+  const { router, did } = setUp()
+  router.receiveUrl('nessie://home-widget?path=%2Fprojects&team=team-2')
+  await settled()
+  router.receiveUrl('nessie://home-widget?path=%2Fprojects&team=team-9')
+  await settled()
+  assert.deepEqual(did, ['switch org-2/team-2', 'open /projects', 'refused'])
 })
 
 test('a link that names its team waits for a sign-in, and the next person never opens it', async () => {

@@ -23,7 +23,7 @@ import { AppCore, type ScreenModule } from './app-core'
 import { ShellChrome } from './chrome'
 import { forgetEarlierBuilds } from './earlier-builds'
 import type { MailboxOrders } from './menu-controller'
-import { MENU_SOURCES } from './menu-sources'
+import { menuSources } from './menu-sources'
 import { KEPT_TABS } from './scene'
 import { StackPublisher } from './stack-publisher'
 import { FoldStorage, NavigationStorage } from './storage'
@@ -119,7 +119,7 @@ const create = (layout: CoreLayout, locale: NativeLocale): RunningCore => {
     apiOrigin: chatApiOrigin,
     session: requireSessionModule({ apiOrigin: chatApiOrigin, adminOrigin: new URL(ADMIN_URL).origin }),
     screens, presenter, chrome, layout, locale,
-    menus: MENU_SOURCES,
+    menus: menuSources({ homeWidgets: Platform.OS === 'ios' }),
     storage: new NavigationStorage(report, AsyncStorage),
     folds: new FoldStorage(report, AsyncStorage),
     orders: mailboxOrders(chatApiOrigin),

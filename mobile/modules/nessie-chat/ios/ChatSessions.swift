@@ -31,7 +31,10 @@ final class ChatSessions: ObservableObject {
       }
       sessions[owner] = api
       // Calls ring from the session's own event stream, whoever is on screen.
-      Task { @MainActor in CallRingCenter.shared.admit(api) }
+      Task { @MainActor in
+        CallRingCenter.shared.admit(api)
+        HomeWidgetLibrary.shared.admit(api)
+      }
     }
   }
 

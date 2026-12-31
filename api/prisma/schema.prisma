@@ -2075,6 +2075,7 @@ model Organization {
   voiceInstallations     VoiceInstallation[]
   voiceSessions          VoiceSession[]
   voiceDeviceCredentials VoiceDeviceCredential[]
+  homeWidgetFeeds        HomeWidgetFeed[]
   agentAccessCredentials AgentAccessCredential[]
 
   taskLabels         TaskLabel[]
@@ -13819,6 +13820,35 @@ model VoiceDeviceCredential {
   @@index([installationId])
   @@index([userId, sessionId])
   @@map("voice_device_credentials")
+}
+
+/// What one iPhone or iPad's Home Screen widgets may read while the app is closed
+/// (docs/standards/home-widgets.md). The key reads these stored bindings and
+/// nothing else; only its digest is kept, and `sessionId` ends it with the
+/// sign-in it came from. The designs themselves live in the person's iCloud.
+model HomeWidgetFeed {
+  id             String    @id @default(uuid()) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  userId         String    @map("user_id") @db.Uuid
+  teamId         String    @map("team_id") @db.Uuid
+  projectId      String    @map("project_id") @db.Uuid
+  installationId String    @map("installation_id") @db.Uuid
+  tokenHash      String    @unique @map("token_hash")
+  sessionId      String    @map("session_id")
+  tokenVersion   Int       @map("token_version")
+  uoaIdentity    Json?     @map("uoa_identity")
+  /// `[{ id, data: HomeWidgetSource[] }]`, parsed by its schema on every read.
+  widgets        Json
+  expiresAt      DateTime  @map("expires_at")
+  lastUsedAt     DateTime? @map("last_used_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, teamId, installationId])
+  @@index([expiresAt])
+  @@map("home_widget_feeds")
 }
 
 /// One call.

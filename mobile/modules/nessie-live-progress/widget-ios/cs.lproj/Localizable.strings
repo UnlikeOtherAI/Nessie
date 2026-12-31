@@ -11,3 +11,12 @@
 "column.in_progress" = "Probíhá";
 "column.review" = "Kontrola";
 "column.done" = "Hotovo";
+"widget.name" = "Widget Nessie";
+"widget.description" = "Widget, který jste popsali v Nessie, s daty vašeho týmu.";
+"widget.choose" = "Vybrat widget";
+"widget.choose.description" = "Který z vašich widgetů se tu má zobrazit.";
+"widget.parameter" = "Widget";
+"widget.open" = "Aktualizujete otevřením Nessie";
+"widget.waiting" = "Čeká se na připojení";
+"widget.empty.title" = "Vytvořte si první widget";
+"widget.empty.detail" = "Popište ho v Nessie a objeví se tady.";

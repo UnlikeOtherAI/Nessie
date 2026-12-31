@@ -1,7 +1,4 @@
-import { beginMailUpload } from '../mcp/mail-upload.js'
 import { registerMailUpload } from './mcp-mail-upload.js'
-import { canUseTeamSection, isSelectedTeam } from '@nessie/db'
-import { readMemberSupervision } from '@nessie/team-admin'
 import { SPREADSHEET_IMPORT_LIMITS } from '@nessie/knowledge'
 import { captureApiFault } from '../lib/api-faults.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js'
@@ -10,43 +7,28 @@ import { agentGrantDeps, type AgentGrantDeps } from '../services/mcp-agent/agent
 import { verifyAgentAccessCredential } from '../services/mcp-agent/agent-credential.js'
 import { replaceAgentTeamAvatar } from '../services/mcp-agent/team-avatar.js'
 import { standingTeams, standingPathTeam, admitStandingTeam, TeamDirectoryError } from '../services/mcp-agent/standing-teams.js'
-import { createMailRuntime } from '../mcp/mail-runtime.js'
-import { teamUrlFor } from '../mcp/team-url.js'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FastifyInstance } from 'fastify'
 
 import { sendApiError } from '../lib/api.js'
 import { BILLING_ACCESS_PAUSED_MESSAGE } from '../lib/billing-access-hook.js'
-import { taskEventOriginFor } from '../lib/task-event-origin.js'
-import { createMcpAgentsRuntime, type McpAgentsRuntime } from '../mcp/agents-runtime.js'
 import type { McpClientsRuntime } from '../mcp/clients-runtime.js'
 import type { AgentMemoriesDeps } from '../services/agent-memories.js'
-import { createAgentTelephoneVoice } from '../services/voice/telephony/agent-telephone-voice.js'
-import { readMcpTaskAssignees } from '../mcp/task-assignees.js'
 import { SKILL_EVAL_ARM_HEADER, skillEvalArmOf, skillEvalEnabled } from '../mcp/skill-eval.js'
 import { buildNessieMcpServer } from '../mcp/server.js'
 import type { McpConnection } from '../mcp/connection-teams.js'
 import { CHATGPT_MCP_PATH } from '../services/mcp-agent/resource.js'
 import { hasAnyMailAccessScope, McpScopeError } from '../mcp/scopes.js'
-import { createFinanceApprovalRuntime } from '../mcp/finance-approval-runtime.js'
 import { approvalToolScopes } from '../mcp/tools/approvals.js'
 import { pairedApprovalHuman } from '../services/mcp-agent/approval-authority.js'
-import { reconcileAgentCoreForPerson } from '../services/agent-core-reconcile.js'
-import { announceApprovalResolution, approvalEffects } from '../services/approval-resolution-runtime.js'
 import { createT3CodingSessionToolGateway } from '@nessie/executor-manage'
 import { credentialMatchesMcpRoute, resolveMcpResourceOrigin, resolvePublicOrigin } from '../lib/public-origin.js'
-import { createMcpCalendarRuntime } from '../mcp/calendar-runtime.js'
 import { createMcpFinanceRuntime, type McpFinanceRuntime } from '../mcp/finance-runtime.js'
-import { commsAdminBaseUrl } from '../services/comms/oauth-config.js'
-import { createSitePagesRuntime } from '../mcp/site-pages-runtime.js'
 import { MCP_ATTACHMENT_MAX_BYTES } from '../mcp/tools/task-activity.js'
 import { admitAgentTeam, agentConnectionTeams, type AgentConnectionTeam } from '../services/mcp-agent/agent-teams.js'
-import { checkPolicy } from '../services/policy.js'
-import { resolveAdminOrigin } from '../lib/public-admin-origin.js'
-import { deepTestServiceDeps } from '../services/deeptest-deps.js'
-import { getTask } from '../services/tasks.js'
-import { createKnowledgeReader, type KnowledgeAccess } from '../services/knowledge-reader.js'
+import { teamToolRefusal } from '../mcp/team-refusal.js'
 import type { McpToolContext } from '../mcp/tool-context.js'
+import { createMcpToolContexts, type McpToolContexts } from '../mcp/tool-contexts.js'
 import type { SpreadsheetRouteContext } from './knowledge-spreadsheets-context.js'
 import type { RouteDeps } from './types.js'
 
@@ -117,41 +99,15 @@ export const registerMcpEndpointRoutes = (
   /** The Memories routes' own memory service connection, shared with the agent tools. */
   memories: AgentMemoriesDeps | null = null,
   authority: AgentGrantDeps = agentGrantDeps(deps),
-): void => {
-  const { prisma, isProjectAccessibleToActor } = deps
+): McpToolContexts => {
+  const { prisma } = deps
   // Read once, at boot. The skill evaluation arms exist for a local evaluation
   // stack; anywhere else the setting stops the API from starting, so no
   // deployment lists the placebo or answers with it.
   const skillEval = skillEvalEnabled(deps.config.mode)
-  const sitePages = createSitePagesRuntime(deps)
-  const mailFor = createMailRuntime(deps, metric => app.log.info(metric, 'Mailbox MCP read'))
-  // The Calendar page's own functions; a provider failure is logged by its cause's name only.
-  const calendar = createMcpCalendarRuntime(deps, {
-    warn: (details, message) => app.log.warn(details, message),
-  })
-  const telephoneVoice = createAgentTelephoneVoice(deps)
+  const toolContexts = createMcpToolContexts(deps, app.log, { spreadsheetContext, clients, finance, memories })
 
-  // Built once: it constructs the knowledge provider, which registers the
-  // indexing and publication hooks. One per request would rebuild those.
-  let knowledge: KnowledgeAccess | null = null
-  // The agent tools write instruction documents through the same provider.
-  let agents: McpAgentsRuntime | null = null
-  try {
-    const access = createKnowledgeReader(deps)
-    agents = createMcpAgentsRuntime(deps, access, { log: app.log, memories })
-    knowledge = {
-      buildDisclosureViewer: access.buildDisclosureViewer,
-      buildViewer: access.buildViewer,
-      canReadVersion: access.canReadVersion,
-      filterReadablePages: access.filterReadablePages,
-      provider: access.provider,
-    }
-  } catch (error) {
-    captureApiFault(error, 'mcp', 'knowledge_access_setup_failed')
-    console.error('[mcp] knowledge access unavailable; document tools will refuse', error)
-  }
-
-  registerMailUpload(app, deps, authority, knowledge)
+  registerMailUpload(app, deps, authority, toolContexts.knowledge)
 
   // The stateless transport keeps no server-to-client stream and no session to
   // end, so the Streamable HTTP spec's answer to both is 405. Declared, and
@@ -224,106 +180,43 @@ export const registerMcpEndpointRoutes = (
       // time, each closed over that team's actor rather than the approving one.
       const inheritMailboxAccess = canInheritMcpResources(credential, request.mcpAccessInheritanceEnabled === true)
         && hasAnyMailAccessScope(credential.scopes)
-      const contextFor = (teamActor: AuthorizedActionContext): McpToolContext => ({
-        beginUpload: (details, target) => {
-          const origin = new URL(publicOrigin)
-          if (deps.config.mode === 'local' && !deps.config.api.publicUrl && request.port) origin.port = String(request.port)
-          return beginMailUpload(deps.authSecret, origin.href, teamActor, details, target)
-        },
-        mail: mailFor(teamActor, inheritMailboxAccess, async clientsSend => {
-          const token = request.headers.authorization?.slice('Bearer '.length).trim()
-          if (!token) return null
-          const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
-          if (!current.ok || current.credential.id !== credential.id || !hasAnyMailAccessScope(current.scopes)) {
-            return null
-          }
-          if (clientsSend && (!current.scopes.includes('clients_send') || !current.scopes.includes('mail_send'))) return null
-          if (!credentialMatchesMcpRoute(request, deps.config, current.credential)) return null
-          const inheritanceEnabled = canInheritMcpResources(current.credential, current.inheritanceEnabled)
-            && hasAnyMailAccessScope(current.scopes)
-          if (current.credential.allTeams) {
-            const id = teamActor.actionContext.uoaIdentity?.teamId ?? teamActor.tenant.teamId
-            if (!id) return null
-            for (const team of await standingPathTeam(prisma, current.credential, authority, id)) {
-              const admitted = await admitStandingTeam(deps, authority, current.actorContext, team)
-              if (admitted && (!checkBillingAccess || await checkBillingAccess(admitted, request.log))) {
-                return { actorContext: admitted, inheritanceEnabled }
-              }
+      const contextFor = (teamActor: AuthorizedActionContext): McpToolContext =>
+        toolContexts.contextFor({ request, publicOrigin, codingSessions }, teamActor, {
+          mail: toolContexts.mailFor(teamActor, inheritMailboxAccess, async clientsSend => {
+            const token = request.headers.authorization?.slice('Bearer '.length).trim()
+            if (!token) return null
+            const current = await verifyAgentAccessCredential(prisma, token, deps.authorizeUoa, authority)
+            if (!current.ok || current.credential.id !== credential.id || !hasAnyMailAccessScope(current.scopes)) {
+              return null
             }
-            return null
-          }
-          const teams = await agentConnectionTeams(prisma, current.credential)
-          const team = teams.find(row => row.teamId === teamActor.tenant.teamId)
-          if (!team) return null
-          const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team },
-            deps.authorizeUoa, authority)
-          if (!admitted.ok) return null
-          if (checkBillingAccess && !await checkBillingAccess(admitted.actorContext, request.log)) return null
-          return { actorContext: admitted.actorContext, inheritanceEnabled }
-        }, disconnected.signal),
-        adminOrigin: resolveAdminOrigin(deps.config),
-        teamUrl: teamUrlFor(deps, teamActor),
-        personDisplays: deps.personDisplays, humanAuthority: deps.humanAuthority,
-        uoaAssuranceResolver: deps.uoaAssuranceResolver,
-        uoaIdentityDirectory: deps.uoaIdentityDirectory,
-        buildChannelRealtimeScopes: deps.buildChannelRealtimeScopes,
-        memoryPool: deps.realtimeHub?.pool ?? deps.messageMemoryCaptureConfig?.pool ?? null,
-        messageMemoryCaptureConfig: deps.messageMemoryCaptureConfig,
-        sharedModelClient: deps.sharedModelClient,
-        auditRequest: { ipAddress: request.ip, userAgent: request.headers['user-agent'] },
-        taskAssignees: actor => readMcpTaskAssignees(prisma, actor, deps.uoaIdentityDirectory),
-        actorContext: teamActor,
-        approvalRuntime: {
-          effects: approvalEffects(deps, app.log),
-          finance: createFinanceApprovalRuntime(deps),
-          announce: async (actor, approval, resolution) => {
-            await announceApprovalResolution(deps.realtimeHub, actor, approval, resolution)
-          },
-          reconcile: (actor, agentId, body, paired) => reconcileAgentCoreForPerson(deps, actor, agentId, body, paired),
-        },
-        mcpAccessInheritanceEnabled: request.mcpAccessInheritanceEnabled === true,
-        replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),
-        requestMetadata: { ip: request.ip, userAgent: request.headers['user-agent'] },
-        codingSessions,
-        encryptionKeyRing: deps.encryptionKeyRing,
-        cursorSecret: deps.authSecret,
-        fileService: deps.fileService,
-        clients,
-        publicFormOrigins: { admin: commsAdminBaseUrl(deps.config), api: codingSessionServices.publicOrigin },
-        agents,
-        telephoneVoice,
-        sitePages,
-        calendar,
-        finance,
-        checkPolicy: (client, actor, resourceType, action) =>
-          checkPolicy(client, actor, resourceType, action),
-        // The same narrowing the task routes apply. Owners see the whole
-        // organisation; everyone else is limited to their project memberships,
-        // and passing `undefined` here — as an earlier draft did — would have
-        // handed every agent an owner's reach over tasks.
-        getTask: async (taskId) => {
-          return getTask(
-            prisma,
-            taskId,
-            teamActor.tenant.organizationId,
-            await deps.taskVisibilityFor(teamActor),
-            teamActor.actor.actorId,
-            teamActor.actionContext.uoaIdentity,
-            deps.personDisplays,
-          ) as never
-        },
-        codeReviews: deepTestServiceDeps({ ...deps, realtime: deps.realtimeHub }, teamActor),
-        isProjectAccessibleToActor,
-        taskVisibilityFor: deps.taskVisibilityFor,
-        knowledge,
-        prisma,
-        publicOrigin: codingSessionServices.publicOrigin,
-        realtime: deps.realtimeHub,
-        scopes: credential.scopes,
-        spreadsheet: spreadsheetContext?.service ?? null,
-        teamData: deps.teamData,
-        taskEventOrigin: taskEventOriginFor(request),
-      })
+            if (clientsSend && (!current.scopes.includes('clients_send') || !current.scopes.includes('mail_send'))) return null
+            if (!credentialMatchesMcpRoute(request, deps.config, current.credential)) return null
+            const inheritanceEnabled = canInheritMcpResources(current.credential, current.inheritanceEnabled)
+              && hasAnyMailAccessScope(current.scopes)
+            if (current.credential.allTeams) {
+              const id = teamActor.actionContext.uoaIdentity?.teamId ?? teamActor.tenant.teamId
+              if (!id) return null
+              for (const team of await standingPathTeam(prisma, current.credential, authority, id)) {
+                const admitted = await admitStandingTeam(deps, authority, current.actorContext, team)
+                if (admitted && (!checkBillingAccess || await checkBillingAccess(admitted, request.log))) {
+                  return { actorContext: admitted, inheritanceEnabled }
+                }
+              }
+              return null
+            }
+            const teams = await agentConnectionTeams(prisma, current.credential)
+            const team = teams.find(row => row.teamId === teamActor.tenant.teamId)
+            if (!team) return null
+            const admitted = await admitAgentTeam(prisma, { base: current.actorContext, team },
+              deps.authorizeUoa, authority)
+            if (!admitted.ok) return null
+            if (checkBillingAccess && !await checkBillingAccess(admitted.actorContext, request.log)) return null
+            return { actorContext: admitted.actorContext, inheritanceEnabled }
+          }, disconnected.signal),
+          mcpAccessInheritanceEnabled: request.mcpAccessInheritanceEnabled === true,
+          replaceTeamAvatar: image => replaceAgentTeamAvatar(prisma, authority, credential, teamActor, image),
+          scopes: credential.scopes,
+        })
       const targetId = request.params.teamId
       let pathContext: AuthorizedActionContext | null = null
       let runnerTarget: string | undefined
@@ -395,20 +288,8 @@ export const registerMcpEndpointRoutes = (
             if (checkBillingAccess && !await checkBillingAccess(actor, request.log)) {
               return { code: 'BILLING_ACCESS_REQUIRED', error: BILLING_ACCESS_PAUSED_MESSAGE }
             }
-            const admittedTeamId = actor.tenant.teamId ?? actor.actionContext.teamId
-            const personId = actor.actor.actorType === 'user'
-              ? actor.actor.actorId
-              : actor.actionContext.effectiveUserId
-            if (personId && isSelectedTeam(admittedTeamId) && await readMemberSupervision(prisma, {
-              organizationId: actor.tenant.organizationId,
-              teamId: admittedTeamId,
-              userId: personId,
-            })) {
-              return { code: 'SUPERVISED_MEMBER', error: "This is for the team's admins. Ask one of them to do it." }
-            }
-            if (section && !await canUseTeamSection(prisma, actor, section)) {
-              return { code: 'TEAM_SECTION_DENIED', error: 'You do not have access to this section in the selected team.' }
-            }
+            const refusal = await teamToolRefusal(prisma, actor, section)
+            if (refusal) return refusal
             return { context: contextFor(actor) }
           }
           if (team && pathContext && team === connected[0]) return admittedContext(pathContext)
@@ -492,4 +373,5 @@ export const registerMcpEndpointRoutes = (
       return reply
     },
   )
+  return toolContexts
 }

@@ -11,3 +11,12 @@
 "column.in_progress" = "In Arbeit";
 "column.review" = "Prüfung";
 "column.done" = "Erledigt";
+"widget.name" = "Nessie-Widget";
+"widget.description" = "Ein Widget, das du in Nessie beschrieben hast, mit den Daten deines Teams.";
+"widget.choose" = "Widget auswählen";
+"widget.choose.description" = "Welches deiner Widgets hier erscheint.";
+"widget.parameter" = "Widget";
+"widget.open" = "Zum Aktualisieren Nessie öffnen";
+"widget.waiting" = "Wartet auf eine Verbindung";
+"widget.empty.title" = "Erstelle dein erstes Widget";
+"widget.empty.detail" = "Beschreibe es in Nessie, dann erscheint es hier.";

@@ -11,3 +11,12 @@
 "column.in_progress" = "En curso";
 "column.review" = "Revisión";
 "column.done" = "Hecho";
+"widget.name" = "Widget de Nessie";
+"widget.description" = "Un widget que describiste en Nessie, con los datos de tu equipo.";
+"widget.choose" = "Elegir un widget";
+"widget.choose.description" = "Cuál de tus widgets mostrar aquí.";
+"widget.parameter" = "Widget";
+"widget.open" = "Abre Nessie para actualizar";
+"widget.waiting" = "Esperando conexión";
+"widget.empty.title" = "Crea tu primer widget";
+"widget.empty.detail" = "Descríbelo en Nessie y aparecerá aquí.";
