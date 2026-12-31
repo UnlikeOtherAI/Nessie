@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  lockRecallApply,
   logRecalls,
   markRecallApplied,
   markRecallsInjected,
@@ -83,4 +84,36 @@ test('a Prisma client is a ledger through its raw query', async () => {
   })
   assert.deepEqual(await db.query('SELECT $1', ['a']), { rows: [{ id: 'x' }] })
   assert.deepEqual(seen, [['SELECT $1', 'a']])
+})
+
+test('lockRecallApply scopes its transaction advisory lock to organization, run, and thought', async () => {
+  const { calls, db } = recorder()
+  await lockRecallApply({ organizationId: ORG, runId: RUN, thoughtId: THOUGHT }, db)
+  assert.match(calls[0]!.text, /pg_advisory_xact_lock\(hashtextextended\(\$1::text, 0\)\)/)
+  assert.deepEqual(calls[0]!.values, [`thought-recall-apply:${ORG}:${RUN}:${THOUGHT}`])
+})
+
+test('markRecallApplied resolves concurrent races via fresh read and keeps withdrawn null', async () => {
+  const responses: Array<unknown[] | Error> = [
+    [],
+    [{ id: 'r-concurrent' }],
+    Object.assign(new Error('duplicate key'), { code: '23505', constraint: 'thought_recalls_run_applied_once_idx' }),
+    [{ id: 'r-unique' }],
+    [],
+    [],
+  ]
+  const db = {
+    query: async () => {
+      const next = responses.shift()
+      if (next instanceof Error) throw next
+      return { rows: next ?? [] }
+    },
+  }
+  const input = { organizationId: ORG, runId: RUN, thoughtId: THOUGHT }
+  assert.deepEqual(await markRecallApplied(input, db), { fresh: false, recallId: 'r-concurrent' })
+  assert.deepEqual(await markRecallApplied(input, db), { fresh: false, recallId: 'r-unique' })
+  assert.equal(await markRecallApplied(input, db), null)
+
+  const otherErr = Object.assign(new Error('other unique'), { code: '23505', constraint: 'some_other_idx' })
+  await assert.rejects(markRecallApplied(input, { query: async () => { throw otherErr } }), /other unique/)
 })

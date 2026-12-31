@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import {
+  lockRecallApply,
   logRecalls,
   markRecallApplied,
   markRecallsInjected,
@@ -380,5 +381,61 @@ runDatabaseTest('a failed run fails only what it applied, reports it as the pers
     assert.deepEqual((episodes[0]!.metadata.episode as Record<string, unknown>).toolNames, ['kb_search', 'deploy_start'])
     assert.equal((episodes[0]!.metadata.episode as Record<string, unknown>).outcome, 'failed')
     assert.equal(episodes[0]!.metadata.team_shared, undefined)
+  })
+})
+
+runDatabaseTest('concurrent markRecallApplied calls resolve once without false withdrawn errors', async (t) => {
+  await withSeed(t, async (prisma, pool, s) => {
+    const shared = await insertThought(pool, s, 'Shared unapplied recall row.')
+    const distinct = await insertThought(pool, s, 'Multiple unapplied recall rows.')
+    const direct = await insertThought(pool, s, 'No prior recall row.')
+    const withdrawn = await insertThought(pool, s, 'Retired memory.')
+    const runId = await makeRun(prisma, s)
+    await recall(pool, s, runId, [shared])
+    await recall(pool, s, runId, [distinct])
+    await recall(pool, s, runId, [distinct])
+    await pool.query('UPDATE thoughts SET deleted_at = now() WHERE id = $1', [withdrawn])
+
+    for (const thoughtId of [shared, distinct, direct]) {
+      const results = await Promise.all(Array.from({ length: 6 }, () =>
+        markRecallApplied({ organizationId: s.organizationId, runId, thoughtId }, pool)))
+      assert.ok(results.every((row) => row !== null), 'no concurrent caller may fail as withdrawn')
+      assert.equal(results.filter((row) => row?.fresh).length, 1)
+      assert.equal(new Set(results.map((row) => row?.recallId)).size, 1)
+      assert.equal((await counters(pool, thoughtId)).applied_count, 1)
+    }
+
+    // Parallel transactions applying overlapping sets in opposite order serialize cleanly.
+    const a = await insertThought(pool, s, 'Parallel search hit A.')
+    const b = await insertThought(pool, s, 'Parallel search hit B.')
+    await recall(pool, s, runId, [a, b])
+    await recall(pool, s, runId, [b, a])
+    const applyBatch = async (ids: string[]) => {
+      const sorted = [...new Set(ids)].sort()
+      const client = await pool.connect()
+      try {
+        await client.query('BEGIN')
+        const out = []
+        for (const thoughtId of sorted) {
+          await lockRecallApply({ organizationId: s.organizationId, runId, thoughtId }, client)
+          const applied = await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId }, client)
+          assert.ok(applied)
+          out.push(applied)
+        }
+        await client.query('COMMIT')
+        return out
+      } catch (error) {
+        await client.query('ROLLBACK')
+        throw error
+      } finally {
+        client.release()
+      }
+    }
+    const [firstBatch, secondBatch] = await Promise.all([applyBatch([a, b]), applyBatch([b, a])])
+    assert.equal(firstBatch.length, 2)
+    assert.equal(secondBatch.length, 2)
+    assert.equal((await counters(pool, a)).applied_count, 1)
+    assert.equal((await counters(pool, b)).applied_count, 1)
+    assert.equal(await markRecallApplied({ organizationId: s.organizationId, runId, thoughtId: withdrawn }, pool), null)
   })
 })

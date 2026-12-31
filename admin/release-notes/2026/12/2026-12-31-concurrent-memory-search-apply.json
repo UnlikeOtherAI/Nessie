@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Fix concurrent memory_search and memory_read false withdrawn errors",
+  "changes": [
+    "Serialise concurrent memory apply transactions per (organization, run, thought) with lockRecallApply in sorted thoughtId order across memory_search and memory_read, eliminating READ COMMITTED false misses, unique-index collisions, and cross-thought deadlocks when parallel tool calls return overlapping memories.",
+    "Resolve concurrent markRecallApplied calls to { fresh: false, recallId } via a fresh applied-row check while continuing to return null fail-closed for genuinely withdrawn or cross-organisation memories."
+  ]
+}
