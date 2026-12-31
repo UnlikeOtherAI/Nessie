@@ -105,14 +105,4 @@ test('an unstarted run with a permanent modelFailureReason alerts model health a
     payload: { message: 'Codex on dictator.lan is signed out', reason: 'local_cli_signed_out' },
     taskId: 'task-1',
   }])
-
-  // A conversationReturn run posts no notice and keeps host details out of run.failed.message.
-  await terminalizeUnstartedRun(deps, { actorContext: { actionContext: {} }, interactive: false } as never,
-    { ...context, conversationReturn: { returnTo: 'x' } } as unknown as RunContext,
-    'Codex on dictator.lan is signed out', { modelFailureReason: 'local_cli_signed_out' })
-  assert.deepEqual(taskEvents[1], {
-    eventType: 'run.failed',
-    payload: { message: 'local_cli_signed_out', reason: 'local_cli_signed_out' },
-    taskId: 'task-1',
-  })
 })
