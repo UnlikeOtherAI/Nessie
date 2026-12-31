@@ -52,13 +52,14 @@ refuses an option it does not offer; Nessie refuses it first with `DEEPTEST_INFE
 ## For programs
 
 Everything a page does is an operation of `packages/schemas/src/code-review-tools.ts`, and
-`runCodeReviewOperation` (`api/src/services/deeptest-operations.ts`) runs it for both callers below. Add an
-operation there and both have it.
+`runCodeReviewOperation` (`api/src/services/deeptest-operations.ts`) runs it for every caller below. Add an
+operation there and all have it.
 
 | Caller | How it is reached |
 | --- | --- |
 | A paired assistant | The MCP section `code-reviews`: one tool for each operation, `nessie_code_review_<operation>`, with `boards_read` or `boards_write` |
 | Nessie's own agents | `code_reviews_read` and `code_reviews_change`, in the **Code reviews** category of the tools catalogue. An assistant holds them in its owner's own chat; any other agent needs them granted. Both need the person to be there |
+| DeepTest itself, for the person using it | Three of the same MCP tools, with the person's UnlikeOtherAI pass instead of a pairing: [product delegation](product-delegation.md) |
 | A program on the open page | WebMCP on the review page: read and open findings, ignore them, open the tickets dialog filled in |
 
 - `project_list` names the ordinary projects with a repository set for review as well as the security ones. Only a

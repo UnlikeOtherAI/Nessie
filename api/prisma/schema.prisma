@@ -9115,6 +9115,17 @@ model ExecutorT3Credential {
   @@map("executor_t3_credentials")
 }
 
+/// A signed call of another UnlikeOtherAI product runs once, whichever replica receives it.
+model ProductDelegationReceipt {
+  product       String
+  requestIdHash String   @map("request_id_hash") @db.Char(64)
+  expiresAt     DateTime @map("expires_at")
+
+  @@id([product, requestIdHash])
+  @@index([expiresAt])
+  @@map("product_delegation_receipts")
+}
+
 /// Global key/JTI uniqueness prevents cross-replica and cross-family proof replay.
 model ExecutorT3ProofReplay {
   thumbprint String
