@@ -185,6 +185,7 @@ const gmailPreviewDirectSend = async ({ adminUrl, assert, browser, expectNoError
     await sendButton.click()
     await preview.getByText('acme.exmaple can’t receive email. Check the address.').waitFor()
     await shot(page, 'gmail-chat-draft-refused-domain')
+    assert(await page.locator('.notification-toast').count() === 0, 'a pop-up repeated the refusal in vaguer words')
     const sent = page.waitForResponse((response) => new URL(response.url()).pathname === `/api/v1/comms/gmail/drafts/${fixture.ids.gmailDraft}/send`)
     await sendButton.click()
     await sent

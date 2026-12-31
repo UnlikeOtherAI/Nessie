@@ -9,6 +9,7 @@ import { GmailDraftCardView } from './GmailDraftCard'
 import { EmailChatCard } from './EmailChatCard'
 import { useGmailDraft, useSendGmailDraft } from '../../../facades/gmail/hooks'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
+import { claimError } from '../../../lib/claimed-errors'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { Dialog } from '../../shared/Dialog'
 import { QueryState } from '../../shared/QueryState'
@@ -77,6 +78,8 @@ const GmailDraftChatPreview = ({
                   expectedFingerprint: draft.data?.contentFingerprint,
                   id: draftId,
                 }).catch((cause: unknown) => {
+                  // Said under the card, so no pop-up repeats it in vaguer words.
+                  claimError(cause)
                   const domains = undeliverableDomains(cause).join(', ')
                   setError(domains ? mailT('compose.domainUnreachable', { domains })
                     : formErrorMessage(cause, t('child.mailDoorway.sendError')))
