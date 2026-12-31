@@ -1,5 +1,6 @@
-import { sanitizeComposedEmailHtml } from '@nessie/agent-mail'
+import { encodedHeaderText, foldedHeader, sanitizeComposedEmailHtml } from '@nessie/agent-mail'
 import { fileContentDisposition } from '@nessie/runtime'
+import { isMessageId } from '@nessie/schemas'
 /**
  * Outbound RFC 5322 message construction.
  *
@@ -71,7 +72,7 @@ const assertHeaderSafe = (label: string, value: string): void => {
 const formatMessageId = (label: string, value: string): string => {
   assertHeaderSafe(label, value)
   const bare = canonicalMessageId(value)
-  if (!bare || /[<>\s]/.test(bare)) {
+  if (!isMessageId(bare)) {
     throw new MimeBuildError(`${label} contains an invalid Message-ID`)
   }
   return `<${bare}>`
@@ -98,15 +99,6 @@ const normalizeAddresses = (label: string, values: readonly string[]): string[] 
   }
   return [...seen]
 }
-
-/**
- * Encode a header value that may contain non-ASCII, per RFC 2047. A subject in
- * Czech or Japanese is ordinary, not an edge case.
- */
-const encodeHeaderValue = (value: string): string =>
-  /^[\x20-\x7E]*$/.test(value)
-    ? value
-    : `=?UTF-8?B?${Buffer.from(value, 'utf8').toString('base64')}?=`
 
 const foldBase64 = (base64: string): string =>
   (base64.match(/.{1,76}/g) ?? []).join('\r\n')
@@ -191,10 +183,10 @@ export const buildRawMessage = (message: OutboundMessage): string => {
   assertHeaderSafe('Subject', message.subject)
 
   const headers: string[] = [
-    `To: ${to.join(', ')}`,
-    ...(cc.length > 0 ? [`Cc: ${cc.join(', ')}`] : []),
-    ...(bcc.length > 0 ? [`Bcc: ${bcc.join(', ')}`] : []),
-    `Subject: ${encodeHeaderValue(message.subject)}`,
+    foldedHeader('To', to, ','),
+    ...(cc.length > 0 ? [foldedHeader('Cc', cc, ',')] : []),
+    ...(bcc.length > 0 ? [foldedHeader('Bcc', bcc, ',')] : []),
+    `Subject: ${encodedHeaderText(message.subject)}`,
     'MIME-Version: 1.0',
   ]
   if (message.autoSubmitted) headers.push('Auto-Submitted: auto-replied')
@@ -202,7 +194,8 @@ export const buildRawMessage = (message: OutboundMessage): string => {
     headers.push(`In-Reply-To: ${formatMessageId('In-Reply-To', message.inReplyTo)}`)
   }
   if (message.references && message.references.length > 0) {
-    headers.push(`References: ${message.references.map((reference) => formatMessageId('References', reference)).join(' ')}`)
+    headers.push(foldedHeader('References',
+      message.references.map((reference) => formatMessageId('References', reference))))
   }
 
   const attachments = message.attachments ?? []

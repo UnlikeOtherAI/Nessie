@@ -1,107 +1,22 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import test from 'node:test'
 
-import { PrismaClient } from '@prisma/client'
-import { MailDialError, SmtpError, type ImapPart } from '@nessie/agent-mail'
-import { AT_REST_SECRET_PURPOSE, sealSecret } from '@nessie/comms-connect'
+import { MailDialError, SmtpError } from '@nessie/agent-mail'
 import { visibleUserAlertWhere } from '@nessie/db'
 
 import { ConnectedMailError } from '../src/connected-mail-core.js'
 import { readMailboxDelivery } from '../src/mailbox-delivery.js'
 import { sweepDueMailboxSends } from '../src/mailbox-held-sends.js'
 import { sendConnectedMailboxMail } from '../src/mailbox-send-actions.js'
-import { expectReturnedMail, sweepMailboxFollowUps, type MailboxFollowUpDeps } from '../src/mailbox-send-follow-up.js'
+import { expectReturnedMail, sweepMailboxFollowUps } from '../src/mailbox-send-follow-up.js'
 import { UndeliverableRecipientError } from '../src/recipient-domains.js'
+import { dbTest, later, mailServer, SECRET, withMailbox, type Email } from './mailbox-fixture.js'
 
 /**
  * One email from the moment it is accepted until nothing about it can change
  * (docs/standards/connected-mailboxes/delivery.md): its Undo window, the copy in
  * the Sent folder, its return, and the bell of whoever sent it.
  */
-
-const SECRET = 'mailbox-delivery-secret'
-const dbTest = process.env.DATABASE_URL ? test : test.skip
-
-type Email = { messageId: string; text: string; to: string[] }
-
-/** What the mailbox's own server holds: its Sent folder and the notices in its inbox. */
-const mailServer = () => {
-  const sentFolder: string[] = []
-  const notices: { messageId: string; address: string; status: string }[] = []
-  let signIns = 0
-  const structure = ['text/plain', 'message/delivery-status', 'text/rfc822-headers'].map((contentType, index) => ({
-    bytes: 10, charset: null, contentType, encoding: '7bit', filename: null, section: String(index + 1), textKind: null,
-  }))
-  let folder = ''
-  const session = {
-    capabilities: async () => new Set(['IMAP4REV1', 'SPECIAL-USE']),
-    run: async (parts: ImapPart[]) => {
-      const command = parts.map((part) => typeof part === 'string' ? part : part.literal.toString()).join('')
-      if (command.startsWith('APPEND ')) sentFolder.push(command)
-      return { text: 'OK', untagged: command.startsWith('LIST ')
-        ? ['* LIST () "/" "INBOX"', '* LIST (\\Sent) "/" "Sent"'].map((text) => ({ text, literals: [] })) : [] }
-    },
-    selectFolder: async (name: string) => {
-      folder = name
-      return { messagesVisible: notices.length, uidNext: notices.length + 1, uidValidity: 1 }
-    },
-    searchMessageIdUids: async (id: string) => sentFolder.flatMap((mail, index) => mail.includes(id) ? [index + 1] : []),
-    searchUids: async () => folder === 'INBOX' ? notices.map((_, index) => index + 1) : [],
-    fetchMessages: async (uids: number[]) => uids.map((uid) => ({
-      uid, raw: Buffer.from('Subject: Undelivered\r\n\r\n'), flags: [], bodyStructure: structure,
-      internalDate: '30-Dec-2026 10:00:30 +0000',
-    })),
-    fetchBodySection: async (uid: number, section: string) => {
-      const notice = notices[uid - 1]!
-      return Buffer.from(section === '3' ? `Message-ID: <${notice.messageId}>\r\n\r\n`
-        : `Reporting-MTA: dns; mx.example.test\r\n\r\nFinal-Recipient: rfc822; ${notice.address}\r\n`
-          + `Action: failed\r\nStatus: ${notice.status}\r\nDiagnostic-Code: smtp; 550 No such user\r\n\r\n`)
-    },
-  }
-  const openMailbox: MailboxFollowUpDeps['openMailbox'] = async (_endpoints, work) => {
-    signIns += 1
-    await work(session as never)
-  }
-  return { notices, openMailbox, sentFolder, signIns: () => signIns }
-}
-
-const withMailbox = async (
-  shared: boolean, work: (context: {
-    prisma: PrismaClient; actor: { organizationId: string; teamId: string; userId: string }
-    colleague: string; connectionId: string
-  }) => Promise<void>,
-): Promise<void> => {
-  const prisma = new PrismaClient()
-  const org = await prisma.organization.create({ data: { name: `mailbox-delivery-${randomUUID()}` } })
-  const [sender, colleague] = await Promise.all(['sender', 'colleague'].map((name) =>
-    prisma.user.create({ data: { displayName: name, email: `${name}-${randomUUID()}@test.local` } })))
-  assert.ok(sender && colleague)
-  try {
-    const project = await prisma.project.create({ data: { organizationId: org.id, name: 'Home' } })
-    const team = await prisma.team.create({ data: { projectId: project.id, name: 'Home' } })
-    for (const person of [sender, colleague]) {
-      await prisma.organizationMember.create({ data: { organizationId: org.id, userId: person.id, role: 'member' } })
-      await prisma.teamMember.create({ data: { teamId: team.id, userId: person.id } })
-    }
-    const connection = await prisma.mailboxConnection.create({ data: {
-      organizationId: org.id, ...(shared ? { teamId: team.id } : { ownerUserId: sender.id }), label: 'Office',
-      address: 'office@example.test', username: 'office@example.test', status: 'active',
-      imapHost: 'imap.example.test', imapPort: 993, imapSecurity: 'tls',
-      smtpHost: 'smtp.example.test', smtpPort: 465, smtpSecurity: 'tls',
-      credential: { create: { secretCiphertext:
-        sealSecret(SECRET, 'stored-password', AT_REST_SECRET_PURPOSE.mailboxCredential) } },
-    } })
-    await work({ prisma, actor: { organizationId: org.id, teamId: team.id, userId: sender.id },
-      colleague: colleague.id, connectionId: connection.id })
-  } finally {
-    await prisma.organization.delete({ where: { id: org.id } }).catch(() => undefined)
-    await prisma.user.deleteMany({ where: { id: { in: [sender.id, colleague.id] } } })
-    await prisma.$disconnect()
-  }
-}
-
-const later = (from: Date, seconds: number): Date => new Date(from.getTime() + seconds * 1_000)
 
 dbTest('an accepted email leaves once, is filed once, and tells its sender when it comes back', async () => {
   await withMailbox(false, async ({ prisma, actor, colleague, connectionId }) => {
@@ -121,7 +36,9 @@ dbTest('an accepted email leaves once, is filed once, and tells its sender when 
     // Two workers find it due at once: one of them sends it.
     const due = later(held.sendAfter!, 1)
     const deps = { encryptionSecret: SECRET, sendMailbox: sendMailbox as never, now: () => due }
-    const outcomes = (await Promise.all([sweepDueMailboxSends(prisma, deps), sweepDueMailboxSends(prisma, deps)])).flat()
+    const outcomes = (await Promise.all([
+      sweepDueMailboxSends(prisma, deps), sweepDueMailboxSends(prisma, deps),
+    ])).flat()
     assert.deepEqual(outcomes.map(({ status }) => status), ['sent'])
     assert.equal(left.length, 1)
     const sent = await read({ clientRequestId: key })
@@ -192,7 +109,8 @@ dbTest('an email its server refuses says why, in its status and in the sender’
         { eventKey: { startsWith: `mail-delivery:${held.actionId}` } },
         visibleUserAlertWhere({ organizationId: actor.organizationId, teamId: actor.teamId, userId: actor.userId }),
       ] } })
-      return { alerts: alerts.map(({ metadata }) => metadata as { outcome: string; recipient: string | null; reason: string | null }),
+      type Told = { outcome: string; recipient: string | null; reason: string | null }
+      return { alerts: alerts.map(({ metadata }) => metadata as Told),
         delivery, status: outcome?.status }
     }
     const refused = await attempt(new SmtpError('The mail server refused the message', 550, 'recipient', false,

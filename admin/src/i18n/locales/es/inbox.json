@@ -182,6 +182,7 @@
         "message_too_large": "el correo es demasiado grande",
         "blocked": "un servidor de correo lo bloqueó",
         "gave_up": "no se pudo contactar con el servidor de correo del destinatario",
+        "draft_changed": "el borrador se modificó o se eliminó antes de enviarse",
         "sign_in": "el buzón no pudo iniciar sesión",
         "server_unreachable": "el servidor de correo no respondió",
         "access_ended": "ya no puedes enviar desde este buzón",

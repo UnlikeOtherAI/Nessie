@@ -7,6 +7,7 @@ import { hasAnyMailAccessScope } from '../../mcp/scopes.js'
 import {
   mailActorOf,
   readableMailboxBindings,
+  type MailboxReach,
   type MailboxSourceBinding,
   type MailboxSourceKind,
 } from './mailbox-selection.js'
@@ -70,7 +71,8 @@ const bindsTo = (grant: GrantRow, binding: MailboxSourceBinding | undefined): bi
 
 const liveGrants = async (
   prisma: PrismaClient,
-  input: { credentialId: string; teamId: string; actor: NonNullable<ReturnType<typeof mailActorOf>> },
+  input: { credentialId: string; teamId: string; actor: NonNullable<ReturnType<typeof mailActorOf>>
+    reach?: MailboxReach },
 ): Promise<GrantedMailbox[]> => {
   const grants = await prisma.agentAccessCredentialMailbox.findMany({
     orderBy: { createdAt: 'asc' },
@@ -82,7 +84,7 @@ const liveGrants = async (
     const id = sourceIdOf(grant)
     return id ? [{ id, source: grant.source }] : []
   })
-  const live = new Map((await readableMailboxBindings(prisma, input.actor, selection))
+  const live = new Map((await readableMailboxBindings(prisma, input.actor, selection, input.reach))
     .map((binding) => [`${binding.source}:${binding.accountId}`, binding]))
   return grants.flatMap((grant) => {
     const binding = live.get(`${grant.source}:${sourceIdOf(grant)}`)
@@ -116,6 +118,7 @@ export const listGrantedMailboxes = async (
   prisma: PrismaClient,
   actor: AuthorizedActionContext,
   inheritMailboxAccess = false,
+  reach: MailboxReach = 'usable',
 ): Promise<GrantedMailbox[]> => {
   const credentialId = actor.actionContext.agentCredentialId
   const mailActor = mailActorOf(actor)
@@ -131,11 +134,11 @@ export const listGrantedMailboxes = async (
   })
   if (!credential || (!credential.allTeams && !credentialReaches(credential, mailActor.teamId))) return []
   const explicit = hasAnyMailAccessScope(credential.scopes)
-    ? await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId }) : []
+    ? await liveGrants(prisma, { actor: mailActor, credentialId, teamId: mailActor.teamId, reach }) : []
   if (!inheritMailboxAccess || !hasAnyMailAccessScope(credential.scopes)
     || actor.actor.actorType !== 'user' || !await isLiveCommsTeamMember(prisma, mailActor)) return explicit
   const selected = new Set(explicit.map(({ source, accountId }) => `${source}:${accountId}`))
-  const inherited = (await readableMailboxBindings(prisma, mailActor)).flatMap(binding => {
+  const inherited = (await readableMailboxBindings(prisma, mailActor, undefined, reach)).flatMap(binding => {
     if (selected.has(`${binding.source}:${binding.accountId}`)) return []
     const grantId = createHash('sha256').update(JSON.stringify([
       credentialId, mailActor.organizationId, mailActor.teamId, binding.source, binding.accountId,

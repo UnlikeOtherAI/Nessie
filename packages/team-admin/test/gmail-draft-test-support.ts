@@ -70,6 +70,9 @@ export const claimedRow = (overrides: Partial<DraftRow> = {}) => {
 export const makePrisma = (seed: DraftRow) => {
   const state = { row: seed }
   const prisma = {
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
+    // Nobody to tell: the bell has its own tests against a real database.
+    user: { count: async () => 0 },
     gmailDraftAction: {
       findFirst: async () => state.row,
       findUnique: async () => state.row,

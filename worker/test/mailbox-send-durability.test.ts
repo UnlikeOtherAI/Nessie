@@ -75,7 +75,8 @@ test('agent mailbox_send replays one stable Message-ID and never resends an ambi
   let action: Record<string, unknown> | undefined
   let credentialReads = 0
   const creates: Record<string, unknown>[] = []
-  const prisma = {
+  const prisma: PrismaClient = {
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
     ...mailboxDelegates(),
     commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: {
@@ -143,7 +144,7 @@ test('the mailbox-send execution identity is stable per run and tool call', () =
 })
 
 test('an agent reports a live SMTP action as checking, never as sent', async () => {
-  const prisma = {
+  const prisma: PrismaClient = {
     ...mailboxDelegates(),
     commsEndpoint: { findUnique: async () => null },
     // No signature settings stored: these sends carry none.
@@ -172,7 +173,8 @@ test('an approved mailbox send transmits the copy the approver read, not a secon
   const approved = { text: 'Hello\n\n-- \nAda Lovelace', html: '<div>Hello<br>-- <br>Ada Lovelace</div>' }
   const sent: { html?: string; text: string }[] = []
   let action: Record<string, unknown> | undefined
-  const prisma = {
+  const prisma: PrismaClient = {
+    $transaction: async (work: (tx: unknown) => Promise<unknown>) => work(prisma),
     ...mailboxDelegates(),
     commsEndpoint: { findUnique: async () => null },
     approvalRequest: { findFirst: async () => ({ resumeState: { signedMail: approved } }) },

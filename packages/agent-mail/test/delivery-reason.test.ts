@@ -30,6 +30,18 @@ test('the sending server’s own refusal carries its reason and its answer', () 
   assert.equal(mailReasonFromSendFailure(new MailDialError('nobody there', 'unreachable')).reason, 'server_unreachable')
 })
 
+test('what another server wrote is kept as text a record can hold', () => {
+  const refusal = new SmtpError('refused', 550, 'recipient', false,
+    { stage: 'rcpt', reply: `550 No\u0000 such\u0007 user ${'😀'.repeat(400)}` })
+  const { detail } = mailReasonFromSendFailure(refusal)
+  assert.match(detail!, /^550 No such user 😀/)
+  assert.ok(detail!.length <= 500 && detail!.isWellFormed(), 'cut between characters, never inside one')
+  const [failed] = failedRecipients(['Original-Recipient: rfc822; ' + 'a'.repeat(330) + '@example.test',
+    'Final-Recipient: rfc822; eva@example.test', 'Action: failed', 'Status: 5.1.1',
+    'Diagnostic-Code: smtp; 550 \u0000No such user'].join('\r\n'))
+  assert.deepEqual(failed, { address: 'eva@example.test', diagnostic: 'smtp; 550 No such user', status: '5.1.1' })
+})
+
 test('one notification names every recipient it gave up on, by the address the mail was sent to', () => {
   const status = [
     'Reporting-MTA: dns; mail.acme.example', '',

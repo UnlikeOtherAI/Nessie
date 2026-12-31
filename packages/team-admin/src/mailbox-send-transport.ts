@@ -1,5 +1,6 @@
 import type { Prisma, PrismaClient } from '@prisma/client'
 import {
+  answeredNo,
   buildOutboundMime,
   MailDialError,
   mailReasonFromSendFailure,
@@ -12,22 +13,22 @@ import {
 } from '@nessie/agent-mail'
 
 import { ConnectedMailError, type ConnectedMailDeps } from './connected-mail-core.js'
+import { withdrawUnknownDelivery } from './mail-delivery-alerts.js'
 import { markMailboxNeedsReauthorization } from './mailbox-connection-access.js'
-import {
-  MailboxCredentialMissingError,
-  mailboxDialOptions,
-  type MailboxConnectionRow,
-} from './mailbox-connection-endpoints.js'
+import { mailboxDialOptions, type MailboxConnectionRow } from './mailbox-connection-endpoints.js'
 import { mailboxConnectionTestFailure } from './mailbox-connections.js'
 import { nextMailboxFollowUp } from './mailbox-delivery.js'
 import type { MailboxSendActionInput } from './mailbox-send-claim.js'
 import { sealSentCopy } from './mailbox-send-follow-up.js'
+import {
+  ERASED_HELD_MESSAGE, settleForWaitingSender, settleMailboxSend,
+  type MailboxSendClaim, type MailboxSendFailure, type MailboxSendSettlement, type SettleMailboxFailure,
+} from './mailbox-send-settlement.js'
 
 /** The one SMTP boundary, shared by an immediate send and a held one. */
 
-export type ClaimedMailboxSend = {
-  action: { id: string; messageId: string }
-  claimedAt: Date
+export type ClaimedMailboxSend = MailboxSendClaim & {
+  action: { messageId: string }
   connection: MailboxConnectionRow
   endpoints: MailboxEndpoints
   mail: { to: string[]; cc?: string[]; bcc?: string[]; subject: string; body: string;
@@ -38,24 +39,25 @@ export type ClaimedMailboxSend = {
   listUnsubscribe?: { url: string }
   autoSubmitted: boolean
   retainAcceptance?: MailboxSendActionInput['retainAcceptance']
-  /** What a terminal outcome also erases; a held send drops its sealed message. */
-  erase?: Prisma.MailboxSendActionUpdateManyMutationInput
 }
 
-/** A new attempt starts with nothing said about the last one. */
-export const NO_FAILURE = { failureReason: null, failureDetail: null, failedAt: null } as const
+/**
+ * How long the server may take over a message it has been handed. Its silence
+ * can never be made good, so it gets far longer than any other answer, and still
+ * less than the claim's own two minutes (`MAILBOX_SEND_STALE_CLAIM_WINDOW_MS`).
+ */
+const BODY_ANSWER_TIMEOUT_MS = 75_000
 
 /**
  * A 4yz or 5yz is the server saying no, also to a body it has read (RFC 5321
  * 4.2.1): nothing was delivered. Only silence after the body is unknown.
  */
-const answeredNo = (error: SmtpError): boolean => error.code !== null && error.code >= 400 && error.code < 600
-
 const neverLeft = (error: unknown): boolean => error instanceof MailDialError
-  || (error instanceof SmtpError && (answeredNo(error) || !error.deliveryMayHaveStarted))
+  || (error instanceof SmtpError && (!error.deliveryMayHaveStarted || answeredNo(error)))
 
-const isFinalRefusal = (error: unknown): boolean => error instanceof SmtpError && neverLeft(error)
-  && (error.kind === 'recipient' || (error.code !== null && error.code >= 500))
+/** Trying again would be answered the same. A 4yz asks for exactly that: another try. */
+const isFinalRefusal = (error: unknown): boolean =>
+  error instanceof SmtpError && (error.kind === 'size' || (error.code !== null && error.code >= 500))
 
 /** The same bytes the recipients got, with the blind ones a sender's own copy shows. */
 const copyForSentFolder = (
@@ -71,28 +73,37 @@ const copyForSentFolder = (
   }
 }
 
+export type MailboxSendAttempt =
+  | { state: 'sent' }
+  /** `settled`: this attempt still held its claim, so the state is the one it wrote. */
+  | { state: MailboxSendSettlement['state']; settled: boolean; error: unknown }
+
 /**
- * Send a `dispatching` action once and settle it. A failure that provably never
- * left returns it to `ready` with its reason; anything ambiguous is `delivery_unknown`.
- * What the server took is followed up: a copy for the Sent folder, and a watch for its return.
+ * Send a `dispatching` action once and settle it: what certainly did not leave
+ * is told apart from what nobody can know, and `settleFailure` says what either
+ * leaves behind. What the server took is followed up: a copy for the Sent
+ * folder, and a watch for its return. The row is this function's alone to
+ * settle once the server may have been asked; if even that fails, the claim
+ * stays for the sweep that ends abandoned ones.
  */
-export const transmitClaimedMailboxSend = async (
+export const attemptMailboxSend = async (
   prisma: PrismaClient,
   send: ClaimedMailboxSend,
   deps: Pick<ConnectedMailDeps, 'encryptionSecret' | 'sendMailbox' | 'authorizeDispatch'>,
-): Promise<void> => {
+  settleFailure: SettleMailboxFailure = settleForWaitingSender,
+): Promise<MailboxSendAttempt> => {
   const { action, claimedAt, connection, mail } = send
-  const dispatching = { id: action.id, state: 'dispatching' as const }
-  const release = (failure?: unknown) => {
-    const { reason, detail } = mailReasonFromSendFailure(failure)
-    return prisma.mailboxSendAction.updateMany({
-      where: dispatching, data: { state: 'ready', claimedAt: null,
-        ...(failure === undefined ? {} : { failureReason: reason, failureDetail: detail, failedAt: new Date() }) },
+  const fail = async (
+    failure: MailboxSendFailure, error: (settled: boolean) => unknown,
+  ): Promise<MailboxSendAttempt> => {
+    const settlement = settleFailure(failure)
+    const settled = await settleMailboxSend(prisma, send, settlement).catch(() => {
+      console.error('[mailbox-send-transport] an attempt could not be settled')
+      return false
     })
+    return { state: settlement.state, settled, error: error(settled) }
   }
-  const unknown = () => prisma.mailboxSendAction.updateMany({
-    where: dispatching, data: { state: 'delivery_unknown', claimedAt: null, ...send.erase },
-  })
+  const unknown = () => fail({ left: 'unknown' }, (settled) => new ConnectedMailError('DELIVERY_UNKNOWN', action.id, settled))
   let providerStarted = false
   let acceptance: { reply: Buffer; observedAt: Date } | undefined
   const email: Omit<OutboundEmail, 'fromAddress'> = {
@@ -109,6 +120,7 @@ export const transmitClaimedMailboxSend = async (
       providerStarted = true
       await (deps.sendMailbox ?? sendFromMailbox)(send.endpoints, email, {
         ...mailboxDialOptions(),
+        bodyAnswerTimeoutMs: BODY_ANSWER_TIMEOUT_MS,
         ...(send.retainAcceptance ? {
           onAccepted: (reply, observedAt) => { acceptance = { reply, observedAt } },
         } : {}),
@@ -117,40 +129,38 @@ export const transmitClaimedMailboxSend = async (
     if (deps.authorizeDispatch) await deps.authorizeDispatch(transmit)
     else await transmit()
   } catch (error) {
-    if (!providerStarted) {
-      await release()
-      throw error
-    }
-    if (error instanceof MailboxCredentialMissingError || mailboxConnectionTestFailure(error) === 'credential_rejected') {
-      await release(error)
+    // Whoever refused the dispatch says why; the mail server was not asked.
+    if (!providerStarted) return fail({ left: 'no', retryable: false, reason: null, detail: null }, () => error)
+    if (!neverLeft(error)) return unknown()
+    const { reason, detail } = mailReasonFromSendFailure(error)
+    if (mailboxConnectionTestFailure(error) === 'credential_rejected') {
+      const attempt = await fail({ left: 'no', retryable: false, reason, detail },
+        () => new ConnectedMailError('NEEDS_REAUTHORIZATION'))
       await markMailboxNeedsReauthorization(prisma, connection.id, connection)
-      throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
+      return attempt
     }
-    if (error instanceof SmtpError && error.kind === 'size') {
-      await release(error)
-      throw new ConnectedMailError('RESPONSE_TOO_LARGE', action.id)
-    }
-    if (isFinalRefusal(error)) {
-      await release(error)
-      throw new ConnectedMailError('DELIVERY_REJECTED', action.id)
-    }
-    if (neverLeft(error)) {
-      await release(error)
-      throw new ConnectedMailError('PROVIDER_FAILED', action.id)
-    }
-    const settled = await unknown()
-    throw new ConnectedMailError('DELIVERY_UNKNOWN', action.id, settled.count === 1)
+    const final = isFinalRefusal(error)
+    const code = !final ? 'PROVIDER_FAILED'
+      : (error as SmtpError).kind === 'size' ? 'RESPONSE_TOO_LARGE' : 'DELIVERY_REJECTED'
+    return fail({ left: 'no', retryable: !final, reason, detail }, () => new ConnectedMailError(code, action.id))
   }
   const sentAt = acceptance?.observedAt ?? new Date()
   try {
     const markSent = async (db: Prisma.TransactionClient) => {
-      // A stale sweep may have made an in-flight provider call terminally unknown.
-      const settled = await db.mailboxSendAction.updateMany({
-        where: { id: action.id, state: 'dispatching', claimedAt },
-        data: { state: 'sent', sentAt, claimedAt: null, ...send.erase,
-          followUpAt: nextMailboxFollowUp(sentAt, sentAt), sentCopyCiphertext: copyForSentFolder(send, email, deps) },
+      const data = { state: 'sent', sentAt, claimedAt: null, ...ERASED_HELD_MESSAGE,
+        followUpAt: nextMailboxFollowUp(sentAt, sentAt), sentCopyCiphertext: copyForSentFolder(send, email, deps),
+      } as const
+      const own = await db.mailboxSendAction.updateMany({
+        where: { id: action.id, state: 'dispatching', claimedAt }, data,
       })
-      if (settled.count !== 1) throw new Error('mailbox send claim was terminalized')
+      if (own.count === 1) return
+      // A slow server may say yes after the sweep has called this attempt unknown. Nothing is sent again after
+      // that, so the unknown is this attempt's own, and the answer replaces it.
+      const late = await db.mailboxSendAction.updateMany({
+        where: { id: action.id, state: 'delivery_unknown' }, data,
+      })
+      if (late.count !== 1) throw new Error('mailbox send claim was terminalized')
+      await withdrawUnknownDelivery(db, action, claimedAt)
     }
     const retain = send.retainAcceptance
     if (retain) {
@@ -160,9 +170,9 @@ export const transmitClaimedMailboxSend = async (
         await markSent(tx)
         await retain(tx, { actionId: action.id, messageId: action.messageId, ...observation })
       })
-    } else await markSent(prisma)
+    } else await prisma.$transaction(markSent)
   } catch {
-    const settled = await unknown()
-    throw new ConnectedMailError('DELIVERY_UNKNOWN', action.id, settled.count === 1)
+    return unknown()
   }
+  return { state: 'sent' }
 }

@@ -133,12 +133,10 @@ const authenticate = async (
   credentials: { username: string; password: string },
 ): Promise<void> => {
   const mechanisms = authMechanisms(capabilities)
-  const failure = (code: number | null, detail: string): SmtpError =>
-    new SmtpError(
-      `The mail server rejected the username or password (${detail}).`,
-      code,
-      'auth',
-    )
+  // A 4yz is a server that cannot check the sign-in now; only a definite no is about the password.
+  const failure = (code: number | null, detail: string): SmtpError => code !== null && code >= 400 && code < 500
+    ? new SmtpError(`The mail server could not check the sign-in (${detail}).`, code, 'transient')
+    : new SmtpError(`The mail server rejected the username or password (${detail}).`, code, 'auth')
 
   if (mechanisms.has('PLAIN') || mechanisms.size === 0) {
     const token = Buffer.from(
@@ -343,13 +341,24 @@ export const failedBeforeDelivery = (error: unknown): SmtpError | MailDialError 
   error instanceof SmtpError || error instanceof MailDialError ? error
     : new SmtpError('The mail server stopped answering before it was given the message.', null, 'transient')
 
+/** A 4yz or 5yz is the server saying no. Any other failure says nothing about the message. */
+export const answeredNo = (error: unknown): error is SmtpError =>
+  error instanceof SmtpError && error.code !== null && error.code >= 400 && error.code < 600
+
+/**
+ * Once the body has left, only a "no" says it was not delivered: silence, a
+ * lost connection or an answer nobody can read all leave that open.
+ */
 export const sendOverSmtp = async (session: SmtpSession, message: SmtpMessage,
   options?: SmtpDeliveryOptions): Promise<void> => {
   const handover = { body: false }
   try {
     await transact(session, message, handover, options)
   } catch (error) {
-    throw handover.body ? error : failedBeforeDelivery(error)
+    if (!handover.body) throw failedBeforeDelivery(error)
+    throw answeredNo(error) ? error
+      : new SmtpError('The mail server took the message and gave no answer we could read.', null, 'transient', true,
+        { stage: 'body' })
   }
 }
 
@@ -397,7 +406,7 @@ export const deliverOverSmtp = async (
     // Only a 4yz or 5yz is a "no". Anything else where a reply belongs — a
     // stray 2yz, a line with no code — says nothing about the message, and
     // after the body it must not be read as "not delivered".
-    if (error instanceof SmtpError && error.code !== null && error.code >= 400 && error.code < 600) {
+    if (answeredNo(error)) {
       return { error, outcome: 'refused', sessionOpen: await sessionSurvives(session, error) }
     }
     if (handover.body) return { error, outcome: 'unknown' }

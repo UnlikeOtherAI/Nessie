@@ -165,12 +165,12 @@ export class ImapSession {
    * One logical response: a line, plus any literals it announced. A literal's
    * `{n}` is always the last thing on its line, so the read is unambiguous.
    */
-  private async readResponse(remainingBytes: number): Promise<ImapResponse> {
+  private async readResponse(remainingBytes: number, withinMs?: number): Promise<ImapResponse> {
     let text = ''
     let spent = 0
     const literals: Buffer[] = []
     for (;;) {
-      const line = await this.wire.readLine()
+      const line = await this.wire.readLine(withinMs)
       spent += line.length
       const match = LITERAL_HEADER.exec(line)
       if (!match) {
@@ -212,8 +212,13 @@ export class ImapSession {
     this.wire.write(`${pending}\r\n`)
   }
 
-  /** Run a command and collect its untagged responses up to the tagged result. */
-  async run(parts: ImapPart[]): Promise<{ text: string; untagged: ImapResponse[] }> {
+  /**
+   * Run a command and collect its untagged responses up to the tagged result.
+   * `answerWithinMs` is for one that hands over much more than it asks for.
+   */
+  async run(
+    parts: ImapPart[], options: { answerWithinMs?: number } = {},
+  ): Promise<{ text: string; untagged: ImapResponse[] }> {
     this.tagCounter += 1
     const tag = `n${this.tagCounter}`
     await this.write(tag, parts)
@@ -224,7 +229,7 @@ export class ImapSession {
       // The budget spans the whole command, so each response may only read what
       // its predecessors left. That makes the ceiling hold both across many
       // responses and within one response carrying many literals.
-      const response = await this.readResponse(MAX_COMMAND_RESPONSE_BYTES - responseBytes)
+      const response = await this.readResponse(MAX_COMMAND_RESPONSE_BYTES - responseBytes, options.answerWithinMs)
       if (response.text.startsWith(`${tag} `)) {
         const status = response.text.slice(tag.length + 1)
         if (!/^OK\b/i.test(status)) {

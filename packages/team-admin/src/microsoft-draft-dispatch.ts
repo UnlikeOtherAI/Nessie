@@ -1,7 +1,11 @@
 import type { PrismaClient } from '@prisma/client'
 import { sendMicrosoftDraft } from '@nessie/comms-microsoft'
 
+import {
+  resolveStaleDraftSends, settleSentDraft, settleUnknownDraft, settleUnsentDraft, type DraftSendClaim,
+} from './draft-send-settlement.js'
 import { STALE_CLAIM_WINDOW_MS } from './gmail-draft-dispatch.js'
+import { onlyRecipientOf } from './mail-delivery-alerts.js'
 import {
   draftClient,
   isLiveDraftUnchanged,
@@ -36,21 +40,16 @@ export const dispatchClaimedMicrosoftDraft = async (
   })
   if (claimed.count !== 1) throw new MicrosoftDraftError('DRAFT_NOT_SENDABLE')
   const row = await prisma.microsoftDraftAction.findUniqueOrThrow({ where: { id: draftActionId } })
-  const release = () => prisma.microsoftDraftAction.updateMany({
-    where: { id: row.id, state: 'dispatching' },
-    data: { state: 'draft', claimedAt: null, sendAfter: null, heldHumanSendFingerprint: null },
-  })
-  const unknown = () => prisma.microsoftDraftAction.updateMany({
-    where: { id: row.id, state: 'dispatching' },
-    data: { state: 'delivery_unknown', claimedAt: null, sendAfter: null },
-  })
+  const claim: DraftSendClaim = { source: 'microsoft', row, claimedAt: now, senderWaits: validationClaimedAt !== undefined }
+  let recipient: string | null = null
   if (!validationClaimedAt && row.heldHumanSendFingerprint !== row.contentFingerprint) {
-    await release()
-    throw new MicrosoftDraftError('DRAFT_NOT_SENDABLE', 'human Send approval is required')
+    const approvalMissing = new MicrosoftDraftError('DRAFT_NOT_SENDABLE', 'human Send approval is required')
+    await settleUnsentDraft(prisma, claim, approvalMissing)
+    throw approvalMissing
   }
   const providerDraftId = row.providerDraftId
   if (!providerDraftId) {
-    await unknown()
+    await settleUnknownDraft(prisma, claim)
     throw new MicrosoftDraftError('DELIVERY_UNKNOWN')
   }
   const client = draftClient(deps)
@@ -62,10 +61,11 @@ export const dispatchClaimedMicrosoftDraft = async (
     }, deps)
     accessToken = credential.credential.accessToken
     const live = await readLiveMicrosoftDraft(client, accessToken, providerDraftId)
+    recipient = onlyRecipientOf(live)
     if (!isLiveDraftUnchanged(row.contentFingerprint, live)) throw new MicrosoftDraftError('DRAFT_CHANGED')
   } catch (error) {
-    // Nothing was sent: back to an editable draft that must be validated again.
-    await release()
+    // Nothing was sent, and the next attempt validates the live draft again.
+    await settleUnsentDraft(prisma, claim, error, recipient)
     if (error instanceof MicrosoftDraftError) throw error
     throw new MicrosoftDraftError('PROVIDER_FAILED', (error as Error).message)
   }
@@ -79,41 +79,23 @@ export const dispatchClaimedMicrosoftDraft = async (
     else await send()
   } catch (error) {
     if (!providerStarted) {
-      await release()
+      await settleUnsentDraft(prisma, claim, new MicrosoftDraftError('CAPABILITY_BLOCKED'), recipient)
       throw error
     }
-    await unknown()
+    await settleUnknownDraft(prisma, claim, recipient)
     throw new MicrosoftDraftError('DELIVERY_UNKNOWN', (error as Error).message)
   }
-  const settled = await prisma.microsoftDraftAction.updateMany({
-    where: { id: row.id, state: 'dispatching', claimedAt: now },
-    data: { state: 'sent', sentAt: now, sentMessageId: providerDraftId, sendAfter: null, claimedAt: null },
-  })
-  if (settled.count !== 1) throw new MicrosoftDraftError('DELIVERY_UNKNOWN')
+  if (!await settleSentDraft(prisma, claim, providerDraftId)) throw new MicrosoftDraftError('DELIVERY_UNKNOWN')
   const updated = await prisma.microsoftDraftAction.findUniqueOrThrow({ where: { id: row.id } })
   return { status: 'sent' as const, sentMessageId: providerDraftId, action: toMicrosoftRecord(updated) }
 }
 
-/** An abandoned create or send is ambiguous and is never tried again. */
-export const resolveStaleMicrosoftDispatches = async (
+/** See `resolveStaleDraftSends`. */
+export const resolveStaleMicrosoftDispatches = (
   prisma: PrismaClient,
   deps: Pick<MicrosoftDraftDeps, 'now'> = {},
-): Promise<Array<{ id: string; organizationId: string }>> => {
-  const staleAt = new Date((deps.now?.() ?? new Date()).getTime() - STALE_CLAIM_WINDOW_MS)
-  const where = { state: { in: ['creating' as const, 'dispatching' as const] }, claimedAt: { lt: staleAt } }
-  const candidates = await prisma.microsoftDraftAction.findMany({
-    where, orderBy: { claimedAt: 'asc' }, select: { id: true, organizationId: true }, take: 50,
-  })
-  const resolved: Array<{ id: string; organizationId: string }> = []
-  for (const candidate of candidates) {
-    const result = await prisma.microsoftDraftAction.updateMany({
-      where: { id: candidate.id, ...where },
-      data: { state: 'delivery_unknown', claimedAt: null, sendAfter: null },
-    })
-    if (result.count === 1) resolved.push(candidate)
-  }
-  return resolved
-}
+): Promise<Array<{ id: string; organizationId: string }>> => resolveStaleDraftSends(prisma, 'microsoft',
+  new Date((deps.now?.() ?? new Date()).getTime() - STALE_CLAIM_WINDOW_MS))
 
 /** A validation that stalled never reached Outlook's send, so it is safe to release. */
 export const resolveStaleMicrosoftDraftClaims = async (

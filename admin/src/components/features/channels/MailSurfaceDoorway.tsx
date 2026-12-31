@@ -9,12 +9,14 @@ import { GmailDraftCardView } from './GmailDraftCard'
 import { EmailChatCard } from './EmailChatCard'
 import { useGmailDraft, useSendGmailDraft } from '../../../facades/gmail/hooks'
 import { lazyDoorway } from '../../../hooks/lazy-doorway'
+import { claimError } from '../../../lib/claimed-errors'
 import { useNavigationLayout } from '../../../navigation/mobile-shell'
 import { Dialog } from '../../shared/Dialog'
 import { QueryState } from '../../shared/QueryState'
 import { ConnectedMailConversationView } from '../connected-mail/ConnectedMailConversation'
 import { MailboxThreadList, MailboxWorkspace, type MailboxThreadSummary } from '../mailbox/MailboxWorkspace'
 import { mailPath, mailReplyPath, useConnectedMailAccounts, useConnectedMailConversation, useConnectedMailThreads } from '../../../facades/mail/hooks'
+import { undeliverableDomains } from '../../../facades/mail/undeliverable-domains'
 import { useMarkConnectedMailRead } from '../../../facades/mail/read-state'
 import { useOpenMailSettings } from '../../shared/useOpenMailSettings'
 import { mailDoorwayShowsEmails, readMailSurfaceDoorway, type MailSurfaceDoorway } from './mail-surface-doorway'
@@ -55,6 +57,7 @@ const GmailDraftChatPreview = ({
   onEdit: () => void
 }) => {
   const { t } = useTranslation('channels')
+  const { t: mailT } = useTranslation('mailConnections')
   const draft = useGmailDraft(draftId)
   const send = useSendGmailDraft()
   const [error, setError] = useState<string | null>(null)
@@ -75,7 +78,11 @@ const GmailDraftChatPreview = ({
                   expectedFingerprint: draft.data?.contentFingerprint,
                   id: draftId,
                 }).catch((cause: unknown) => {
-                  setError(formErrorMessage(cause, t('child.mailDoorway.sendError')))
+                  // Said under the card, so no pop-up repeats it in vaguer words.
+                  claimError(cause)
+                  const domains = undeliverableDomains(cause).join(', ')
+                  setError(domains ? mailT('compose.domainUnreachable', { domains })
+                    : formErrorMessage(cause, t('child.mailDoorway.sendError')))
                 })
               }}
               type="button"

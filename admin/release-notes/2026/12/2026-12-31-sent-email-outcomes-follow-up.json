@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "More reliable news about the email you send",
+  "changes": [
+    "Alerts now also tells you when an email you sent from Gmail or Microsoft 365 did not leave after its 15 seconds of Undo, and why.",
+    "A reply goes to every address an email asks for, on the web, iPhone, iPad, Android and in connected AI apps.",
+    "When a mail server is busy, Nessie tries again for two minutes before it tells you the email was not sent.",
+    "An email that a slow mail server accepts late now shows as sent, with its copy in Sent, and no longer as unknown.",
+    "Nessie keeps looking for returned email after a mailbox has a sign-in or connection problem.",
+    "Sending a Gmail draft from a conversation names an address whose domain cannot receive email.",
+    "A connected AI app that repeats a send gets the state of the first email instead of an error. It can still ask about past emails when the account has to sign in again."
+  ]
+}

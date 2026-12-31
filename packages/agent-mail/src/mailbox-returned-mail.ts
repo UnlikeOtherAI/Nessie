@@ -19,7 +19,10 @@ export type ReturnedMail = {
   reportedAt: Date
 }
 
-const MAX_NOTIFICATIONS = 50
+/** Reports arrive between two looks; more than this many leave the oldest to the next one. */
+const MAX_NOTIFICATIONS = 200
+/** One command's worth of messages. */
+const NOTIFICATIONS_PER_READ = 50
 /** How far back the newest mail is looked through on a server that cannot search by content type. */
 const NEWEST_MESSAGES = 100
 
@@ -45,6 +48,22 @@ const notificationUids = async (
 }
 
 /**
+ * Whether the message itself is a report (RFC 6522). A person's letter may carry
+ * somebody else's report as an attachment, and is no news about what it answers.
+ */
+const isReport = (raw: Buffer): boolean =>
+  /^content-type:[ \t]*multipart\/report\b/im.test(raw.toString('latin1').replace(/\r?\n[ \t]+/g, ' '))
+
+/**
+ * The email a report is about: the one it returns, and no other. One that
+ * returns no headers names it in its own, where the last reference is the
+ * message it answers and those before it are the conversation around it.
+ */
+const reportedMessage = (parts: Parameters<typeof parseDeliveryReport>[0],
+  headers: { inReplyTo: string | null; references: readonly string[] }): string | null =>
+  parseDeliveryReport(parts).originalMessageId ?? headers.inReplyTo ?? headers.references.at(-1) ?? null
+
+/**
  * Every recipient the watched messages came back from, read from the inbox and
  * the junk folder: a notification has no sender to trust, and filters say so.
  */
@@ -66,23 +85,24 @@ export const readReturnedMail = async (
       if (error instanceof ImapError && error.kind === 'not_found') continue
       throw error
     }
-    const messages = await session.fetchMessages(await notificationUids(session, uidNext, since))
-    for (const message of messages) {
-      const parts = await readDeliveryReportParts(session, message.uid, message.bodyStructure)
-      if (!parts) continue
-      const headers = await parseInboundEmail(message.raw)
-      // A report that returns no headers still answers the message it is about.
-      const about = [parseDeliveryReport(parts).originalMessageId, headers.inReplyTo, ...headers.references]
-        .find((id) => id !== null && input.messageIds.has(id))
-      if (!about) continue
-      for (const recipient of failedRecipients(parts.status)) {
-        returned.push({
-          address: recipient.address,
-          detail: answerOf(recipient.diagnostic),
-          messageId: about,
-          reason: mailReasonFromStatus(recipient.status),
-          reportedAt: new Date(message.internalDate ?? headers.date ?? Date.now()),
-        })
+    const uids = await notificationUids(session, uidNext, since)
+    for (let start = 0; start < uids.length; start += NOTIFICATIONS_PER_READ) {
+      for (const message of await session.fetchMessages(uids.slice(start, start + NOTIFICATIONS_PER_READ))) {
+        const parts = isReport(message.raw)
+          ? await readDeliveryReportParts(session, message.uid, message.bodyStructure) : null
+        if (!parts) continue
+        const headers = await parseInboundEmail(message.raw)
+        const about = reportedMessage(parts, headers)
+        if (about === null || !input.messageIds.has(about)) continue
+        for (const recipient of failedRecipients(parts.status)) {
+          returned.push({
+            address: recipient.address,
+            detail: answerOf(recipient.diagnostic),
+            messageId: about,
+            reason: mailReasonFromStatus(recipient.status),
+            reportedAt: new Date(message.internalDate ?? headers.date ?? Date.now()),
+          })
+        }
       }
     }
   }

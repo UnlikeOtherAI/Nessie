@@ -182,6 +182,7 @@
         "message_too_large": "die E-Mail ist zu groß",
         "blocked": "ein Mailserver hat sie blockiert",
         "gave_up": "der Mailserver des Empfängers war nicht erreichbar",
+        "draft_changed": "der Entwurf wurde vor dem Senden geändert oder gelöscht",
         "sign_in": "das Postfach konnte sich nicht anmelden",
         "server_unreachable": "der Mailserver hat nicht geantwortet",
         "access_ended": "Senden von diesem Postfach ist für Sie nicht mehr möglich",

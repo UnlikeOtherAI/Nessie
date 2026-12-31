@@ -182,6 +182,7 @@
         "message_too_large": "l’email è troppo grande",
         "blocked": "un server di posta l’ha bloccata",
         "gave_up": "non è stato possibile raggiungere il server di posta del destinatario",
+        "draft_changed": "la bozza è stata modificata o eliminata prima dell’invio",
         "sign_in": "la casella non è riuscita ad accedere",
         "server_unreachable": "il server di posta non ha risposto",
         "access_ended": "non puoi più inviare da questa casella",

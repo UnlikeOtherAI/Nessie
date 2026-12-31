@@ -128,6 +128,7 @@ const expectNoErrors = (errors, fixture) => {
     (error.includes('status of 504') && error.includes('/api/v1/comms/mail/accounts/gmail/gmail-1/send'))
     || (error.includes('status of 404') && error.includes('/api/v1/comms/mail/accounts/gmail/gmail-1/threads/'))
     || (error.includes('status of 502') && error.includes('/api/v1/comms/mail/accounts/gmail/gmail-1/threads'))
+    || (error.includes('status of 422') && /\/api\/v1\/comms\/gmail\/drafts\/[^/]+\/send/.test(error))
     || (error.includes('status of 500') && /\/api\/v1\/comms\/mail\/accounts\/(gmail|mailbox)\/[^/]+\/threads\/thread-1\/read/.test(error))
   ))
   assert(unexpectedErrors.length === 0, `browser errors:\n${unexpectedErrors.join('\n')}`)

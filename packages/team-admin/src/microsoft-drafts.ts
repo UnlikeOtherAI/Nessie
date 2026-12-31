@@ -7,6 +7,8 @@ import {
 } from '@nessie/comms-microsoft'
 
 import { selectUserMicrosoftConnection } from './comms-account-selection.js'
+import { answersReplay } from './draft-delivery.js'
+import { NEW_DRAFT_SEND } from './draft-send-settlement.js'
 import { dispatchClaimedMicrosoftDraft } from './microsoft-draft-dispatch.js'
 import {
   draftClient,
@@ -51,6 +53,8 @@ export type ComposeMicrosoftDraftInput = {
   message: MicrosoftMailComposeInput
   providerThreadId?: string
   idempotencyKey?: string
+  /** The draft exists only to be sent: see `answersReplay`. */
+  replaySend?: boolean
   includeSignature?: boolean
 }
 
@@ -109,7 +113,7 @@ export const composeMicrosoftDraftForUser = async (
   // An idempotency key names one exact provider draft, never new visible words.
   const replay = (known: Parameters<typeof toMicrosoftRecord>[0]) => {
     if (requestPartOf(known.contentFingerprint) !== request) throw new MicrosoftDraftError('DRAFT_CHANGED')
-    if (known.state === 'draft' && known.providerDraftId) return toMicrosoftRecord(known)
+    if (answersReplay(known, input.replaySend)) return toMicrosoftRecord(known)
     throw new MicrosoftDraftError('DELIVERY_UNKNOWN')
   }
   const known = await prisma.microsoftDraftAction.findUnique({ where: key })
@@ -287,7 +291,7 @@ export const sendMicrosoftDraftForUser = async (
   if (expected !== existing.contentFingerprint) throw new MicrosoftDraftError('DRAFT_CHANGED')
   const claimed = await prisma.microsoftDraftAction.updateMany({
     where: { id: existing.id, state: 'draft' },
-    data: { state: 'sending', sendAfter: null, heldHumanSendFingerprint: null, claimedAt: now },
+    data: { state: 'sending', sendAfter: null, heldHumanSendFingerprint: null, claimedAt: now, ...NEW_DRAFT_SEND },
   })
   if (claimed.count !== 1) throw new MicrosoftDraftError('DRAFT_NOT_SENDABLE')
   try {
@@ -334,7 +338,8 @@ export const undoHeldMicrosoftSend = async (
       state: 'sending',
       sendAfter: { gt: now },
     },
-    data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null },
+    data: { state: 'draft', sendAfter: null, claimedAt: null, heldHumanSendFingerprint: null,
+      ...NEW_DRAFT_SEND, undoneAt: now },
   })
   if (claimed.count !== 1) {
     const existing = await findOwned(prisma, input)

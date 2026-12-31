@@ -239,6 +239,7 @@ internal fun mailDeliveryReason(code: String, t: PageCopy): String = t(when (cod
     "message_too_large" -> "the email is too large"
     "blocked" -> "a mail server blocked it"
     "gave_up" -> "the recipient’s mail server couldn’t be reached"
+    "draft_changed" -> "its draft was changed or deleted before it left"
     "sign_in" -> "the mailbox couldn’t sign in"
     "server_unreachable" -> "the mail server didn’t respond"
     "access_ended" -> "you can no longer send from this mailbox"

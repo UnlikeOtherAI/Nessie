@@ -1,5 +1,6 @@
 import type { MailDeliveryReason } from '@nessie/schemas'
 
+import { serverWords } from './server-words.js'
 import { SmtpError } from './smtp.js'
 
 /**
@@ -21,14 +22,12 @@ export const mailReasonFromStatus = (status: string | null | undefined): MailDel
   return kind === '4' || about === '4.7' ? 'gave_up' : 'refused'
 }
 
-const MAX_REPLY_CHARS = 500
-
 /** Why the sending mailbox's own server did not take a message, and its answer as it wrote it. */
 export const mailReasonFromSendFailure = (
   error: unknown,
 ): { reason: MailDeliveryReason; detail: string | null } => {
   if (error instanceof SmtpError) {
-    const detail = error.reply?.slice(0, MAX_REPLY_CHARS) ?? null
+    const detail = serverWords(error.reply)
     if (error.kind === 'auth') return { detail, reason: 'sign_in' }
     if (error.kind === 'size') return { detail, reason: 'message_too_large' }
     // A temporary refusal is the server not taking mail now, whatever it says about why.

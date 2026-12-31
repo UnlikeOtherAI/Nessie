@@ -9,6 +9,7 @@ const REASONS = {
   message_too_large: 'the email is too large',
   blocked: 'the mail server blocked it',
   gave_up: 'the recipient’s mail server could not be reached',
+  draft_changed: 'its draft was changed or deleted before it left',
   sign_in: 'the mailbox could not sign in; reconnect it in Channels › Inbox',
   server_unreachable: 'the mailbox’s own mail server did not respond',
   access_ended: 'this person may no longer send from the mailbox',
@@ -36,7 +37,7 @@ export const describeMailDelivery = (delivery: MailDelivery): string => {
         `${address ?? 'a recipient'} (${REASONS[reason]})`).join('; ')}.`
     case 'not_sent':
       return delivery.reason ? `Not sent: ${REASONS[delivery.reason]}.`
-        : 'Not sent. It was undone or its provider did not take it.'
+        : 'Not sent, and no reason was recorded.'
     case 'unknown':
       return 'The connection was lost while it was handed over, so it may or may not have been sent. '
         + 'Check the Sent folder before sending it again.'

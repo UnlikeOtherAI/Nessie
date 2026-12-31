@@ -13,7 +13,7 @@ const written = (parts: ImapPart[]): string =>
   parts.map((part) => typeof part === 'string' ? part : part.literal.toString()).join('')
 
 const SENT_AT = new Date('2026-12-30T08:05:09Z')
-const copy = { imapHost: 'imap.example.test', messageId: 'nessie-1@example.test', sentAt: SENT_AT,
+const copy = { imapHost: 'imap.example.test', smtpHost: 'smtp.example.test', messageId: 'nessie-1@example.test', sentAt: SENT_AT,
   mime: 'Subject: Hi\nMessage-ID: <nessie-1@example.test>\n\nHello\n' }
 
 const server = (input: { folders: string[]; capabilities?: string[]; stored?: string[] }) => {
@@ -51,11 +51,20 @@ test('the copy is filed once in the folder the mailbox calls Sent, read, and dat
 
 test('a provider that files sent mail itself is given no second copy', async () => {
   const folders = ['* LIST (\\Sent) "/" "Sent"']
-  const gmail = server({ folders, capabilities: ['IMAP4REV1', 'X-GM-EXT-1'] })
-  assert.equal(await fileSentCopy(gmail.session, copy), 'provider_files_it')
+  const capabilities = ['IMAP4REV1', 'X-GM-EXT-1']
+  const gmail = server({ folders, capabilities })
+  assert.equal(await fileSentCopy(gmail.session, { ...copy, smtpHost: 'smtp.gmail.com' }), 'provider_files_it')
   const microsoft = server({ folders })
-  assert.equal(await fileSentCopy(microsoft.session, { ...copy, imapHost: 'outlook.office365.com' }), 'provider_files_it')
+  const office = { ...copy, imapHost: 'outlook.office365.com', smtpHost: 'smtp.office365.com' }
+  assert.equal(await fileSentCopy(microsoft.session, office), 'provider_files_it')
   assert.deepEqual([...gmail.commands, ...microsoft.commands], [])
+
+  // It files what its own server took. An email that left through another one is nowhere yet.
+  for (const [session, sent] of [
+    [server({ folders, capabilities }), { ...copy, smtpHost: 'smtp.relay.example' }],
+    [server({ folders, capabilities }), { ...copy, smtpHost: 'smtp-relay.gmail.com' }],
+    [server({ folders }), { ...office, smtpHost: 'example-test.mail.protection.outlook.com' }],
+  ] as const) assert.equal(await fileSentCopy(session.session, sent), 'filed', sent.smtpHost)
 })
 
 test('a mailbox without a Sent folder gets one, named the way its other folders are', async () => {
@@ -83,7 +92,8 @@ const STRUCTURE = parseImapBodyStructure('* 4 FETCH (UID 7 BODYSTRUCTURE ('
   + '"report" ("report-type" "delivery-status" "boundary" "b1")))')
 
 const notification = (messageId: string, recipients: string[]) => ({
-  headers: 'From: MAILER-DAEMON@mail.example.test\r\nSubject: Undelivered\r\nAuto-Submitted: auto-replied\r\n\r\n',
+  headers: 'From: MAILER-DAEMON@mail.example.test\r\nSubject: Undelivered\r\nAuto-Submitted: auto-replied\r\n'
+    + 'Content-Type: multipart/report; report-type=delivery-status; boundary=b1\r\n\r\n',
   status: ['Reporting-MTA: dns; mail.example.test', '', ...recipients, ''].join('\r\n'),
   returned: `Subject: Hi\r\nMessage-ID: <${messageId}>\r\n\r\n`,
 })
@@ -102,7 +112,7 @@ const inbox = (folders: Record<string, Notification[]>, indexesContentType = tru
     searchUids: async (criteria: ImapPart[]) => {
       const search = written(criteria)
       searches.push(search)
-      return search.includes('CONTENT-TYPE') && !indexesContentType ? [] : open.map((_, index) => index + 1)
+      return search.includes('CONTENT-TYPE') && !indexesContentType ? [] : open.map((_, index) => index + 1).reverse()
     },
     fetchMessages: async (uids: number[]) => uids.map((uid) => ({
       uid, raw: Buffer.from(open[uid - 1]!.headers), flags: [], bodyStructure: STRUCTURE,
@@ -134,6 +144,33 @@ test('a server that cannot search by content type has its newest mail read inste
   const mailbox = inbox({ INBOX: [notification('nessie-1@example.test', GONE)] }, false)
   const [returned] = await readReturnedMail(mailbox.session, watched)
   assert.equal(returned?.address, 'gone@example.org')
+})
+
+test('a report about another email in the conversation says nothing about this one', async () => {
+  const later = notification('later@example.test', GONE)
+  const mailbox = inbox({ INBOX: [
+    { ...later, headers: `In-Reply-To: <later@example.test>\r\nReferences: <nessie-1@example.test> <later@example.test>\r\n${later.headers}` },
+  ] })
+  assert.deepEqual(await readReturnedMail(mailbox.session, watched), [])
+  // One that returns no headers names its email in its own: the last it refers to.
+  const bare = { ...later, returned: '' }
+  const about = async (references: string) => (await readReturnedMail(inbox({ INBOX: [
+    { ...bare, headers: `References: ${references}\r\n${later.headers}` }] }).session, watched)).length
+  assert.equal(await about('<first@example.test> <nessie-1@example.test>'), 1)
+  assert.equal(await about('<nessie-1@example.test> <later@example.test>'), 0)
+})
+
+test('an answer with somebody’s report attached is a letter, not a report', async () => {
+  const letter = notification('nessie-1@example.test', GONE)
+  const mailbox = inbox({ INBOX: [{ ...letter, headers: 'From: ada@example.org\r\nIn-Reply-To: <nessie-1@example.test>\r\n'
+    + 'Content-Type: multipart/mixed; boundary=b1\r\n\r\n' }] })
+  assert.deepEqual(await readReturnedMail(mailbox.session, watched), [])
+})
+
+test('a report behind many newer ones is still read', async () => {
+  const mailbox = inbox({ INBOX: [notification('nessie-1@example.test', GONE),
+    ...Array.from({ length: 120 }, (_, index) => notification(`other-${index}@example.test`, GONE))] })
+  assert.equal((await readReturnedMail(mailbox.session, watched)).length, 1)
 })
 
 test('a delay, and a notice about nobody’s watched email, change nothing', async () => {

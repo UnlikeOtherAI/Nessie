@@ -71,6 +71,8 @@ export {
 
 export { confirmAgentMailSubscription } from './subscription.js'
 
+export { encodedHeaderText, foldedHeader } from './header-lines.js'
+
 export {
   buildOutboundMime,
   parseInboundEmail,
@@ -115,6 +117,7 @@ export type { MailboxUidRange } from './mailbox-mail-window.js'
 
 export {
   SmtpError,
+  answeredNo,
   closeSmtpSession,
   deliverOverSmtp,
   openSmtpSession,

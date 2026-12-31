@@ -16,11 +16,18 @@ export type RecipientDomainDns = {
   resolve6(domain: string): Promise<string[]>
 }
 
-/** One try: a lookup nobody answered refuses nothing, and a person is waiting for it. */
-const LOOKUP_TIMEOUT_MS = 2_000
+/** A lookup nobody answered refuses nothing, and a person is waiting for all of them together. */
+const LOOKUPS_WITHIN_MS = 2_000
 
-/** Public DNS as this machine asks it. */
-export const systemRecipientDomainDns = (): RecipientDomainDns => new Resolver({ timeout: LOOKUP_TIMEOUT_MS, tries: 1 })
+/** Public DNS as this machine asks it now: each question reads the machine's own settings again. */
+export const systemRecipientDomainDns = (): RecipientDomainDns => {
+  const resolver = () => new Resolver({ timeout: LOOKUPS_WITHIN_MS, tries: 1 })
+  return {
+    resolveMx: (domain) => resolver().resolveMx(domain),
+    resolve4: (domain) => resolver().resolve4(domain),
+    resolve6: (domain) => resolver().resolve6(domain),
+  }
+}
 
 /** Names that exist only inside a network; its own mail server knows them, public DNS does not. */
 const PRIVATE_SUFFIXES = ['local', 'localdomain', 'internal', 'intranet', 'lan', 'corp', 'home', 'home.arpa', 'private']
@@ -56,11 +63,9 @@ const domainProblem = async (
   return [mx, v4, v6].every((answer) => answer.absent === 'domain') ? 'missing' : 'no_mail'
 }
 
-const MAX_DOMAINS = 50
-
 export const undeliverableRecipientDomains = async (
   recipients: readonly string[],
-  input: { ownAddress: string; dns: RecipientDomainDns },
+  input: { ownAddress: string; dns: RecipientDomainDns; withinMs?: number },
 ): Promise<MailUndeliverableDomain[]> => {
   const own = addressDomain(normalizeOutboundAddress(input.ownAddress) ?? '')
   const domains = [...new Set(recipients.flatMap((recipient) => {
@@ -69,8 +74,18 @@ export const undeliverableRecipientDomains = async (
     // The sender's own server may route its company's domains by a table of its own.
     if (own && (within(domain, own) || within(own, domain))) return []
     return [domain]
-  }))].slice(0, MAX_DOMAINS)
-  const problems = await Promise.all(domains.map(async (domain) =>
-    ({ domain, problem: await domainProblem(domain, input.dns) })))
-  return problems.flatMap(({ domain, problem }) => problem ? [{ domain, problem }] : [])
+  }))]
+  if (domains.length === 0) return []
+  let timer: NodeJS.Timeout | undefined
+  // One deadline for every name server and record of every domain; whatever is still open then refuses nothing.
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => resolve(null), input.withinMs ?? LOOKUPS_WITHIN_MS)
+  })
+  try {
+    const problems = await Promise.all(domains.map(async (domain) =>
+      ({ domain, problem: await Promise.race([domainProblem(domain, input.dns), late]) })))
+    return problems.flatMap(({ domain, problem }) => problem ? [{ domain, problem }] : [])
+  } finally {
+    clearTimeout(timer)
+  }
 }

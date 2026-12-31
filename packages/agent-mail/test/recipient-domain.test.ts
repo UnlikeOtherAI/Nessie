@@ -60,6 +60,21 @@ test('a lookup nobody answered refuses nothing', async () => {
   assert.deepEqual(await check(['a@slow.example', 'b@broken.example', 'c@half.example'], dns), [])
 })
 
+test('every domain of a long list is asked about, and none keeps the sender waiting', async () => {
+  const known = Array.from({ length: 80 }, (_, index) => `d${index}.example`)
+  const dns = dnsOf(Object.fromEntries(known.map((domain) => [domain, { mx: ['mx.example'] }])))
+  assert.deepEqual(await check([...known.map((domain) => `a@${domain}`), 'b@mispelt.example'], dns),
+    [{ domain: 'mispelt.example', problem: 'missing' }])
+
+  // A server that never answers one of them holds back neither the send nor what the others said.
+  const silent = { ...dns, resolveMx: (domain: string) => domain === 'silent.example'
+    ? new Promise<never>(() => {}) : dns.resolveMx(domain) }
+  const started = Date.now()
+  assert.deepEqual(await undeliverableRecipientDomains(['a@silent.example', 'b@mispelt.example'],
+    { dns: silent, ownAddress: 'me@sender.example', withinMs: 50 }), [{ domain: 'mispelt.example', problem: 'missing' }])
+  assert.ok(Date.now() - started < 1_000)
+})
+
 test('the sender’s own domain and names only a private network knows are left to their mail server', async () => {
   const dns = dnsOf({})
   assert.deepEqual(await check(['a@sender.example', 'b@staff.sender.example', 'c@office.local', 'd@mail.corp'], dns), [])

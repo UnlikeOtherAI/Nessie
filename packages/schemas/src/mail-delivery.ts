@@ -31,6 +31,8 @@ export const MAIL_DELIVERY_REASONS = [
   'blocked',
   /** The servers kept trying and stopped. */
   'gave_up',
+  /** The draft was changed or deleted in the mail app itself before it left. */
+  'draft_changed',
   /** The sending mailbox's own server refused the sign-in. */
   'sign_in',
   /** The sending mailbox's own server could not be reached. */

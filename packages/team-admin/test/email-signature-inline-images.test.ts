@@ -94,7 +94,7 @@ test('a person\'s SMTP send carries the signature picture as an inline MIME part
     address: 'ada@acme.test', imapHost: '127.0.0.1', imapPort: 1, imapSecurity: 'tls',
     smtpHost: '127.0.0.1', smtpPort: 1, smtpSecurity: 'tls', username: 'ada@acme.test',
   }
-  const prisma = {
+  const prisma: PrismaClient = {
     mailboxConnection: { findFirst: async () => connection },
     mailboxSignatureSetting: { findUnique: async () => ({ enabled: true, agentIdentity: 'agent',
       agentSubtitle: null, contactUserId: null }) },
@@ -109,6 +109,7 @@ test('a person\'s SMTP send carries the signature picture as an inline MIME part
     $transaction: async (work: (tx: unknown) => Promise<unknown>) => work({
       $queryRaw: async () => [{ id: connection.id }],
       mailboxConnection: { findFirst: async () => ({ id: connection.id }) },
+      mailboxSendAction: prisma.mailboxSendAction,
     }),
     commsEndpoint: { findUnique: async () => null },
     mailboxConnectionCredential: {

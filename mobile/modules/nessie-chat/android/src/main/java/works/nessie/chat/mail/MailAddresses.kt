@@ -58,21 +58,28 @@ internal data class MailReplyPeople(val to: List<String>, val cc: List<String>) 
     val count get() = to.size + cc.size
 }
 
-/** Who a reply goes to. A person answering their own message writes to its recipients again. */
+/**
+ * Who a reply goes to: everyone `Reply-To` names, else the sender. A `Reply-To` that names only this mailbox asks for
+ * nothing. A person answering their own message writes to its recipients again.
+ */
 internal fun mailReplyPeople(
-    sender: String, to: List<String>, cc: List<String>, own: String, all: Boolean,
+    sender: String, replyTo: String, to: List<String>, cc: List<String>, own: String, all: Boolean,
 ): MailReplyPeople {
-    val seen = mutableSetOf(own.trim().lowercase())
+    val self = own.trim().lowercase()
+    val seen = mutableSetOf(self)
     fun unique(values: List<String>) =
         values.map { mailAddress(it).lowercase() }.filter { validMailAddress(it) && seen.add(it) }
-    val answered = unique(listOf(sender))
-    if (!all) return MailReplyPeople(answered.ifEmpty { unique(to).take(1) }, emptyList())
+    fun namesOthers(values: List<String>) = values.any { mailAddress(it).lowercase() != self }
+    val asked = mailRecipientParts(replyTo).filter(String::isNotBlank)
+    val answered = if (namesOthers(asked)) asked else listOf(sender)
+    val people = unique(answered)
+    if (!all) return MailReplyPeople(if (namesOthers(answered)) people else unique(to).take(1), emptyList())
     val others = unique(to)
-    return MailReplyPeople(answered + others, unique(cc))
+    return MailReplyPeople(people + others, unique(cc))
 }
 
 internal fun JSONObject.replyPeople(own: String, all: Boolean): MailReplyPeople =
-    mailReplyPeople(text("replyTo").ifEmpty { text("from") }, optJSONArray("to").mailAddresses(),
+    mailReplyPeople(text("from"), text("replyTo"), optJSONArray("to").mailAddresses(),
         optJSONArray("cc").mailAddresses(), own, all)
 
 internal fun mailSubject(subject: String, prefix: String): String =

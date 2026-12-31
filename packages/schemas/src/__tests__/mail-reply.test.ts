@@ -24,6 +24,18 @@ test('RFC Reply-To is the reply target; quoted display-name commas are not recip
   }, 'Owner <owner@example.test>', 'all'), { to: ['petra@example.test'], cc: ['copy@example.test'] })
 })
 
+test('a Reply-To that names several addresses is answered at each of them', () => {
+  const message = { from: 'noreply@example.test', to: ['owner@example.test'], cc: [] }
+  const replyTo = '"Desk, first floor" <desk@example.test>, Sales <SALES@example.test>, desk@example.test'
+  assert.deepEqual(mailReplyRecipients({ ...message, replyTo }, 'owner@example.test').to,
+    ['desk@example.test', 'sales@example.test'])
+  // A form that puts the mailbox itself there leaves only its sender to answer.
+  assert.deepEqual(mailReplyRecipients({ ...message, from: 'ada@example.test', replyTo: 'Owner <OWNER@example.test>' },
+    'owner@example.test').to, ['ada@example.test'])
+  // One that cannot be read is never replaced by a guess.
+  assert.deepEqual(mailReplyRecipients({ ...message, replyTo: 'undisclosed-recipients:;' }, 'owner@example.test').to, [])
+})
+
 test('an outgoing original excludes itself while Reply all retains its actual correspondents', () => {
   assert.deepEqual(mailReplyRecipients({
     from: 'owner@example.test', to: ['recipient@example.test'], cc: ['copy@example.test'],
@@ -59,6 +71,16 @@ test('a reply carries the whole chain of the message it answers, in its senders�
     references: Array.from({ length: 60 }, (_, index) => `<m${index}@x.test>`) })
   assert.equal(long.length, 30)
   assert.deepEqual([long[0], long.at(-2), long.at(-1)], ['m0@x.test', 'm59@x.test', 'own@x.test'])
+})
+
+test('only what a header can carry becomes part of the chain', () => {
+  assert.deepEqual(replyReferencesOf({ messageId: '<own@x.test> (added by a gateway)', inReplyTo: null,
+    references: ['<a@x.test><b@x.test>', '<spaced id@x.test>', '<háček@x.test>', '<bell\u0007@x.test>', '<c@x.test>'] }),
+  ['a@x.test', 'b@x.test', 'c@x.test', 'own@x.test'])
+  assert.deepEqual(replyReferencesOf({ messageId: `<${'l'.repeat(960)}@x.test>`, inReplyTo: null, references: [] }), [],
+    'an id that needs more than one line cannot be repeated')
+  assert.deepEqual(replyThreadHeaders({ inReplyTo: 'own@x.test> (added by a gateway)', references: [] }), {},
+    'a reply without a usable id still leaves')
 })
 
 test('a lower-cased parent takes its spelling from the chain, and stands alone without one', () => {

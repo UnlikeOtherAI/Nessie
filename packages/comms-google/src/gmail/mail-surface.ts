@@ -1,5 +1,5 @@
 import { sanitizeEmailHtml, buildSnippet, emailPlainText, normalizeMessageId } from '@nessie/agent-mail'
-import { replyReferencesOf, type ConnectedMailCalendarInvite } from '@nessie/schemas'
+import { mailAddressEntries, replyReferencesOf, type ConnectedMailCalendarInvite } from '@nessie/schemas'
 
 import { GMAIL_API_BASE, encodeForm, requestJson, type FetchLike } from '../http.js'
 import {
@@ -140,24 +140,8 @@ const header = (headers: Header[] | undefined, name: string): string => {
   return typeof match?.value === 'string' ? match.value : ''
 }
 
-/** Commas in an RFC quoted display name are not recipient delimiters. */
-const recipients = (value: string): string[] => {
-  const entries: string[] = []
-  let current = ''
-  let escaped = false
-  let quoted = false
-  for (const character of value) {
-    if (character === '"' && !escaped) quoted = !quoted
-    if (character === ',' && !quoted) {
-      entries.push(current)
-      current = ''
-    } else current += character
-    escaped = character === '\\' && !escaped
-    if (character !== '\\') escaped = false
-  }
-  entries.push(current)
-  return entries.map((entry) => bounded(entry.trim(), MAX_ADDRESS_CHARS)).filter(Boolean).slice(0, 100)
-}
+const recipients = (value: string): string[] =>
+  mailAddressEntries(value).map((entry) => bounded(entry, MAX_ADDRESS_CHARS)).slice(0, 100)
 
 const date = (value: unknown): string | null => {
   const milliseconds = typeof value === 'string' ? Number(value) : NaN
@@ -208,7 +192,7 @@ const toMessage = (
   const replyReferences = replyReferencesOf({
     inReplyTo: header(message.payload?.headers, 'In-Reply-To'),
     messageId: header(message.payload?.headers, 'Message-ID'),
-    references: header(message.payload?.headers, 'References').trim().split(/\s+/).filter(Boolean),
+    references: [header(message.payload?.headers, 'References')],
   })
   return {
     attachments: collected.attachments,

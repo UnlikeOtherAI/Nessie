@@ -10,7 +10,7 @@
     "test:team-section-access": "node --test --test-concurrency=1 --import tsx test/team-section-access.test.ts test/team-section-access-uoa.test.ts",
     "test:finance-mcp-protocol": "node --test --test-concurrency=1 --import tsx test/finance-mcp-protocol.test.ts \"test/finance-*-mcp-protocol.test.ts\"",
     "test:finance-cash-effects": "node --test --test-concurrency=1 --import tsx test/finance-cash-effects-mcp.test.ts",
-    "test:mcp-mail": "node --test --test-concurrency=1 --import tsx test/mcp-mail.test.ts test/mcp-mailbox-grants-postgres.test.ts test/mcp-mailbox-consent-routes-postgres.test.ts",
+    "test:mcp-mail": "node --test --test-concurrency=1 --import tsx test/mcp-mail.test.ts test/mcp-mail-reply.test.ts test/mcp-mail-direct-send-postgres.test.ts test/mcp-mailbox-grants-postgres.test.ts test/mcp-mailbox-consent-routes-postgres.test.ts",
     "test:email-media-agents": "node --test --test-concurrency=1 --import tsx test/agent-email-frozen-draft.test.ts test/document-attachment-download-db.test.ts test/attachment-thumbnails.test.ts",
     "test:email-signatures": "node --test --test-isolation=none --import tsx test/email-signature-routes.test.ts test/mcp-email-signatures-postgres.test.ts test/mcp-oauth-rules.test.ts test/mcp-tool-scopes.test.ts",
     "test:email-media": "node --test --test-concurrency=1 --import tsx test/email-media-routes.test.ts test/email-media-outbox-db.test.ts test/outbox-private-email-db.test.ts test/mcp-document-formats.test.ts",

@@ -135182,6 +135182,59 @@
         }
       }
     },
+    "its draft was changed or deleted before it left": {
+      "extractionState": "manual",
+      "localizations": {
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "jeho koncept byl před odesláním změněn nebo smazán"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "der Entwurf wurde vor dem Senden geändert oder gelöscht"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "its draft was changed or deleted before it left"
+          }
+        },
+        "en-GB": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "its draft was changed or deleted before it left"
+          }
+        },
+        "en-US": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "its draft was changed or deleted before it left"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "el borrador se modificó o se eliminó antes de enviarse"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "le brouillon a été modifié ou supprimé avant l’envoi"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "la bozza è stata modificata o eliminata prima dell’invio"
+          }
+        }
+      }
+    },
     "you can no longer send from this mailbox": {
       "extractionState": "manual",
       "localizations": {

@@ -153,6 +153,27 @@ test('the conversation names where a reply to each message goes', async () => {
   assert.deepEqual(thread.messages.map(({ replyTo }) => replyTo), ['desk@tickets.example.org', null])
 })
 
+test('an email that asks for replies at several addresses is answered at all of them', async () => {
+  const desks = 'Desk <desk@tickets.example.org>, second@tickets.example.org'
+  const sent: string[][] = []
+  const ctx = context({ messages: [message({ replyTo: desks })], send: async (_account, input) => {
+    sent.push((input as { to: string[] }).to)
+    return { status: 'held', actionId: ACTION_ID }
+  } })
+  const threadId = await threadRef(ctx, 'grant-mailbox')
+  const thread = await call(ctx, 'nessie_mail_thread_get', { mailboxId: 'grant-mailbox', threadId }) as {
+    messages: { replyTo: string | null }[] }
+  assert.equal(thread.messages[0]!.replyTo, 'desk@tickets.example.org, second@tickets.example.org')
+  const reply = { mailboxId: 'grant-mailbox', replyToThreadRef: threadId, body: 'Thanks' }
+  await call(ctx, 'nessie_mail_send', reply)
+  // One of the addresses is a choice the program may make; the sender instead of them is a mistake.
+  await call(ctx, 'nessie_mail_send', { ...reply, to: ['second@tickets.example.org'] })
+  const refused = await call(ctx, 'nessie_mail_send', { ...reply, to: ['ada@example.org'] })
+  assert.deepEqual([refused.code, refused.replyTo],
+    ['REPLY_ADDRESS_DIFFERS', 'desk@tickets.example.org, second@tickets.example.org'])
+  assert.deepEqual(sent, [['desk@tickets.example.org', 'second@tickets.example.org'], ['second@tickets.example.org']])
+})
+
 test('every refusal of a send says what happened and what to do', async () => {
   const refuse = (error: Error) => call(context({ send: async () => { throw error } }), 'nessie_mail_send',
     { mailboxId: 'grant-mailbox', to: ['ada@example.org'], subject: 'Quote', body: 'x', idempotencyKey: KEY })

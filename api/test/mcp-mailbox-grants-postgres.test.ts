@@ -255,6 +255,31 @@ dbTest('a source that moves between approval and mint is dropped, never re-bound
   assert.deepEqual(granted.map(({ accountId }) => accountId), [f.personal.id])
 })
 
+dbTest('an account that has to sign in again keeps answering for its past sends, and for nothing else', async (t) => {
+  const f = await fixture(t)
+  const minted = await pairDevice(f, { requested: ['mail_read', 'mail_send'], approved: ['mail_read', 'mail_send'],
+    tokens: await tokensFor(f, [f.personal.id, f.gmail.id]) })
+  const program = f.actorIn(f.owner.id, f.team.id, f.project.id, minted.credential.id)
+  const ids = async (reach?: 'usable' | 'known', inherit = false) =>
+    (await listGrantedMailboxes(f.prisma, program, inherit, reach)).map(({ accountId }) => accountId).sort()
+  const both = [f.gmail.id, f.personal.id].sort()
+  await f.prisma.mailboxConnection.update({ where: { id: f.personal.id }, data: { status: 'needs_reauthorization' } })
+  await f.prisma.commsConnection.update({ where: { id: f.gmail.id }, data: { status: 'needs_reauthorization' } })
+  assert.deepEqual([await ids(), await ids('usable')], [[], []])
+  assert.deepEqual(await ids('known'), both)
+  assert.deepEqual((await listGrantedMailboxes(f.prisma, program, false, 'known'))
+    .map(({ canCompose, canSend }) => [canCompose, canSend]), [[false, false], [false, false]])
+  assert.deepEqual(await ids('known', true), [...both, f.shared.id].sort(), 'an inherited account answers alike')
+
+  // The same generation rule as for every other use: a new sign-in needs a new approval.
+  await f.prisma.mailboxConnection.update({
+    where: { id: f.personal.id }, data: { ownershipRevision: { increment: 1 } },
+  })
+  assert.deepEqual(await ids('known'), [f.gmail.id])
+  await f.prisma.commsConnection.update({ where: { id: f.gmail.id }, data: { status: 'disconnected' } })
+  assert.deepEqual(await ids('known'), [])
+})
+
 dbTest('transfer, disconnect and reauthorization end grants for good', async (t) => {
   const f = await fixture(t)
   const tokens = await tokensFor(f, [f.personal.id, f.shared.id, f.gmail.id])

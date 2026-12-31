@@ -37,7 +37,7 @@ Channel lists, full channel reads and search results carry the viewer's own memb
 |`clients_attention`|Channel managers/monitor while grant + cause hold; switch `pushClientsAttention` ([capability-health-alerts.md](capability-health-alerts.md))|
 |`executor_session`|Pairing owner (wait/turn/fail/close → Dev page); switch `pushCodingSessions` ([live sessions](../executor-protocol/live-sessions.md#alerts), [Dev section](dev-section.md#the-bell-and-the-push-switch))|
 |`agent_model_health`|Agent's owner, once until a run ends well again; opens the agent's page ([capability-health-alerts.md](capability-health-alerts.md#an-agents-ai-model))|
-|`mail_delivery`|The sender alone, once per address an email came back from or per email that did not leave; opens the mailbox or the customer's conversation, no push ([delivery](connected-mailboxes/delivery.md#who-hears-about-it))|
+|`mail_delivery`|The sender alone, once per address an email came back from or per email that did not leave, Gmail and Microsoft 365 included; opens the mailbox or the customer's conversation, no push ([delivery](connected-mailboxes/delivery.md#who-hears-about-it))|
 |`billing_attention`|Reconciled from verified UOA credits projection; typed attention kind only. Omitted field leaves rows; `[]` clears team. Per-recipient/team generation token drops stale overlapping responses; failed newest read preserves state. Requires active team membership|
 |`billing_funding_request`|Written only after UOA authorizes & names recipients mapped to active org/team members. Uses `(user_id, event_key)` dedup + `billing_team_id`; no amount/card/UOA reason text in bell (Usage & billing owns remedy)|
 

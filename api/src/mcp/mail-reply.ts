@@ -33,9 +33,13 @@ export type MailReplyRefusal = { code: string; error: string; replyTo?: string }
 const isOwn = (message: Message, own: string): boolean =>
   message.from !== null && normalizeAddress(message.from) === normalizeAddress(own)
 
-/** The one address a reply to this message goes to; null for the mailbox's own message. */
+/** Where a reply to this message goes: usually one address. None for the mailbox's own message. */
+const replyAddresses = (message: Message, own: string): string[] =>
+  isOwn(message, own) ? [] : mailReplyRecipients(message, own).to
+
+/** The same as one `To` line, for a program to read. */
 export const mailReplyAddress = (message: Message, own: string): string | null =>
-  isOwn(message, own) ? null : mailReplyRecipients(message, own).to[0] ?? null
+  replyAddresses(message, own).join(', ') || null
 
 const answeredMessage = (messages: readonly Message[], own: string, wanted?: string): Message | undefined => {
   if (wanted) {
@@ -62,10 +66,12 @@ export const planMailReply = (
   const planned = isOwn(message, ownAddress)
     ? { ...mailReplyRecipients(message, ownAddress, 'all'), ...(request.replyAll ? {} : { cc: [] }) }
     : mailReplyRecipients(message, ownAddress, mode)
-  const replyTo = mailReplyAddress(message, ownAddress)
+  const asked = replyAddresses(message, ownAddress)
+  const replyTo = asked.join(', ')
   const sender = normalizeAddress(message.from)
-  if (request.to && replyTo && sender && replyTo !== sender
-    && request.to.includes(sender) && !request.to.includes(replyTo)) {
+  const { to: chosen } = request
+  if (chosen && asked.length && sender && !asked.includes(sender)
+    && chosen.includes(sender) && !asked.some(address => chosen.includes(address))) {
     return { refusal: { code: 'REPLY_ADDRESS_DIFFERS', replyTo,
       error: `${sender} asks for replies at ${replyTo}, so nothing was sent. Leave out \`to\` to answer there. `
         + `To write to ${sender} anyway, send a new email without replyToThreadRef.` } }

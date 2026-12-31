@@ -90,6 +90,15 @@ export const requireMailMutationRequest = (
   return true
 }
 
+/** The sender is still there to correct the address, so the refusal names each domain. */
+export const sendUndeliverableRecipient = (
+  reply: Parameters<typeof sendApiError>[0], error: UndeliverableRecipientError,
+): void => {
+  sendApiError(reply, connectedMailStatus(error), error.code,
+    `${error.domains.map(({ domain }) => domain).join(', ')} cannot receive email`, 'to',
+    { domains: error.domains })
+}
+
 export const createConnectedMailRouteContext = (deps: RouteDeps) => {
   const { requireActorContext, requireUserActor } = deps
   const serviceDeps = {
@@ -125,9 +134,7 @@ export const createConnectedMailRouteContext = (deps: RouteDeps) => {
       return reply
     }
     if (error instanceof UndeliverableRecipientError) {
-      sendApiError(reply, connectedMailStatus(error), error.code,
-        `${error.domains.map(({ domain }) => domain).join(', ')} cannot receive email`, 'to',
-        { domains: error.domains })
+      sendUndeliverableRecipient(reply, error)
       return reply
     }
     if (error instanceof ConnectedMailError) {

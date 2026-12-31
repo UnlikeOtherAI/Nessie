@@ -26,12 +26,24 @@ class MailAddressesTest {
     @Test fun aReplyGoesToTheSenderAndNeverToOneself() {
         val to = listOf("Me <me@example.com>", "c@example.com")
         assertEquals(MailReplyPeople(listOf("jana@example.com"), emptyList()),
-            mailReplyPeople("\"Nováková, Jana\" <Jana@example.com>", to, emptyList(), "ME@example.com", false))
+            mailReplyPeople("\"Nováková, Jana\" <Jana@example.com>", "", to, emptyList(), "ME@example.com", false))
         assertEquals(MailReplyPeople(listOf("jana@example.com", "c@example.com"), listOf("d@example.com")),
-            mailReplyPeople("jana@example.com", to, listOf("d@example.com", "C@example.com"), "me@example.com", true))
+            mailReplyPeople("jana@example.com", "", to, listOf("d@example.com", "C@example.com"), "me@example.com", true))
         // Answering one's own message writes to its first recipient again.
         assertEquals(MailReplyPeople(listOf("c@example.com"), emptyList()),
-            mailReplyPeople("me@example.com", to, emptyList(), "me@example.com", false))
+            mailReplyPeople("me@example.com", "", to, emptyList(), "me@example.com", false))
+    }
+
+    @Test fun aReplyGoesWhereTheEmailAsks() {
+        fun answered(replyTo: String, all: Boolean = false) =
+            mailReplyPeople("ada@example.com", replyTo, listOf("c@example.com"), emptyList(), "me@example.com", all).to
+        assertEquals(listOf("desk@example.com", "second@example.com"),
+            answered("\"Desk, Help\" <Desk@example.com>, second@example.com"))
+        assertEquals(listOf("desk@example.com", "c@example.com"), answered("desk@example.com, me@example.com", true))
+        // One that names only this mailbox asks for nothing.
+        assertEquals(listOf("ada@example.com"), answered("Me <ME@example.com>"))
+        // One that cannot be read is never guessed around.
+        assertEquals(emptyList<String>(), answered("undisclosed-recipients:;"))
     }
 
     @Test fun aSendThatBrokeOffIsUnconfirmedNeverFailed() {

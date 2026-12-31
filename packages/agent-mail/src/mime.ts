@@ -1,9 +1,12 @@
 import { fileContentDisposition } from '@nessie/runtime'
-import { replyReferencesOf, replyThreadHeaders, type ConnectedMailCalendarInvite } from '@nessie/schemas'
+import {
+  isMessageId, replyReferencesOf, replyThreadHeaders, type ConnectedMailCalendarInvite,
+} from '@nessie/schemas'
 import { simpleParser, type AddressObject, type ParsedMail } from 'mailparser'
 
 import { normalizeAddress, normalizeMessageId, normalizeOutboundAddress, parseReferences } from './address.js'
 import { classifyInboundEmail, type EmailClassification } from './classification.js'
+import { encodedHeaderText, foldedHeader } from './header-lines.js'
 import { isCalendarPart, MAX_CALENDAR_BYTES, parseCalendarInvite } from './ics.js'
 import { buildSnippet, emailPlainText, htmlToText, sanitizeEmailHtml } from './sanitize-html.js'
 
@@ -34,6 +37,8 @@ export type ParsedEmail = {
   fromAddressCount: number
   fromName: string | null
   replyToAddress: string | null
+  /** Every address in `Reply-To`: a reply goes to all of them. */
+  replyToAddresses: string[]
   toAddresses: string[]
   ccAddresses: string[]
   subject: string
@@ -135,10 +140,10 @@ export const parseInboundEmail = async (
     replyReferences: replyReferencesOf({
       inReplyTo: parsed.inReplyTo,
       messageId: parsed.messageId,
-      references: Array.isArray(parsed.references) ? parsed.references
-        : parsed.references?.trim().split(/\s+/) ?? [],
+      references: [parsed.references ?? []].flat(),
     }),
     replyToAddress: normalizeAddress(parsed.replyTo?.value?.[0]?.address ?? undefined),
+    replyToAddresses: addressList(parsed.replyTo),
     rfcMessageId: normalizeMessageId(parsed.messageId ?? undefined),
     snippet: buildSnippet(textBody),
     subject: (parsed.subject ?? '').trim() || '(no subject)',
@@ -202,13 +207,6 @@ export type OutboundEmail = {
   showBcc?: true
 }
 
-const encodeHeaderValue = (value: string): string => {
-  // RFC 2047 only when needed: a printable-ASCII subject stays readable in the
-  // raw MIME, which is what an operator reads when debugging a delivery.
-  if (/^[\x20-\x7E]*$/.test(value)) return value
-  return `=?UTF-8?B?${Buffer.from(value, 'utf8').toString('base64')}?=`
-}
-
 const assertHeaderSafe = (label: string, value: string): void => {
   if (/[\r\n]/.test(value)) throw new Error(`${label} cannot contain a line break`)
 }
@@ -234,7 +232,7 @@ const outboundMessageId = (label: string, value: string): string => {
 const quotedMessageId = (label: string, value: string): string => {
   assertHeaderSafe(label, value)
   const bare = value.trim().replace(/^<+/, '').replace(/>+$/, '').trim()
-  if (!bare || /[<>\s]/.test(bare)) throw new Error(`${label} is not a message id`)
+  if (!isMessageId(bare)) throw new Error(`${label} is not a message id`)
   return bare
 }
 
@@ -244,7 +242,7 @@ const formatFrom = (address: string, name?: string | null): string => {
   if (!name || name.trim().length === 0) return address
   assertHeaderSafe('From name', name)
   const trimmed = name.trim()
-  if (!/^[\x20-\x7E]*$/.test(trimmed)) return `${encodeHeaderValue(trimmed)} <${address}>`
+  if (!/^[\x20-\x7E]*$/.test(trimmed)) return `${encodedHeaderText(trimmed)} <${address}>`
   const display = RFC5322_SPECIALS.test(trimmed)
     ? `"${trimmed.replace(/([\\"])/g, '\\$1')}"`
     : trimmed
@@ -268,6 +266,7 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
   const bcc = (email.bcc ?? []).map((address) => outboundAddress('Bcc', address))
   if (to.length === 0) throw new Error('At least one recipient is required')
   const messageId = outboundMessageId('Message-ID', email.messageId)
+  if (email.inReplyTo) assertHeaderSafe('In-Reply-To', email.inReplyTo)
   const thread = replyThreadHeaders(email)
   const inReplyTo = thread.inReplyTo ? quotedMessageId('In-Reply-To', thread.inReplyTo) : null
   const references = (thread.references ?? []).map((value) => quotedMessageId('References', value))
@@ -275,21 +274,19 @@ export const buildOutboundMime = (email: OutboundEmail): string => {
   const boundary = `----nessie-${messageId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 24)}`
   const headers: string[] = [
     `From: ${formatFrom(fromAddress, email.fromName)}`,
-    `To: ${to.join(', ')}`,
+    foldedHeader('To', to, ','),
   ]
-  if (cc.length) headers.push(`Cc: ${cc.join(', ')}`)
-  if (email.showBcc && bcc.length) headers.push(`Bcc: ${bcc.join(', ')}`)
+  if (cc.length) headers.push(foldedHeader('Cc', cc, ','))
+  if (email.showBcc && bcc.length) headers.push(foldedHeader('Bcc', bcc, ','))
   // Bcc is otherwise deliberately NOT written into the MIME: SES takes blind recipients
   // from the API destination, and a Bcc header would disclose them to everyone.
-  headers.push(`Subject: ${encodeHeaderValue(email.subject)}`)
+  headers.push(`Subject: ${encodedHeaderText(email.subject)}`)
   headers.push(`Message-ID: <${messageId}>`)
   headers.push(`Date: ${(email.date ?? new Date()).toUTCString()}`)
   if (email.autoSubmitted === 'auto-replied') headers.push('Auto-Submitted: auto-replied')
   headers.push('MIME-Version: 1.0')
   if (inReplyTo) headers.push(`In-Reply-To: <${inReplyTo}>`)
-  if (references.length) {
-    headers.push(`References: ${references.map((id) => `<${id}>`).join(' ')}`)
-  }
+  if (references.length) headers.push(foldedHeader('References', references.map((id) => `<${id}>`)))
 
   if (email.replyTo) headers.push(`Reply-To: ${outboundAddress('Reply-To', email.replyTo)}`)
   if (email.listUnsubscribe) {
