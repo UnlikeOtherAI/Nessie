@@ -295,7 +295,7 @@
       "Åbn samtalen, og vælg <strong>Filer</strong> i rækken af faner over beskederne. I en navngivet samtale kan du skifte mellem <strong>Alle chats</strong> og <strong>Denne chat</strong>.",
       "Brug samtalen, afsenderen og datoen til at skelne mellem filer med samme navn. Åbn en fil, og vælg <strong>Gå til besked</strong> for at se, hvor den blev delt.",
       "Tryk på en flise for at åbne filen. Derfra kan du <strong>Download</strong> den eller <strong>Gem i Docs</strong>. Alle med læseadgang til destinationsmappen kan åbne kopien. Vælg <strong>Åbn gemt kopi</strong> efter lagring for at kontrollere den.",
-      "Når en samtale har flere filer, end der er plads til på én side, flytter <strong>Næste</strong> og <strong>Forrige</strong> under fliserne mellem siderne. Hvis en side ikke indlæses, kan du prøve igen eller gå tilbage til den forrige side."
+      "På nettet skifter du side med <strong>Næste</strong> og <strong>Forrige</strong>. Vælg <strong>Indlæs flere</strong> i appen. Hvis et link åbner ældre filer, kan du vælge <strong>Vis de nyeste filer</strong> for at vende tilbage til toppen."
     ],
     "notes": [
       "Ved en agent dækker fanen alle de samtaler, du har haft med den, og deres svartråde, ikke kun den, der er åben.",

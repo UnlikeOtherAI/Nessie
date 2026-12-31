@@ -295,7 +295,7 @@
       "Obre la conversa i tria <strong>Fitxers</strong> a la fila de pestanyes sobre els missatges. En una conversa amb nom pots triar entre <strong>Tots els xats</strong> i <strong>Aquest xat</strong>.",
       "La conversa, el remitent i la data permeten distingir fitxers amb el mateix nom. Obriu un fitxer i trieu <strong>Ves al missatge</strong> per veure on es va compartir.",
       "Prem un mosaic per obrir el fitxer. Des d’allà pots <strong>Descarregar</strong> o <strong>Desar a Docs</strong>. Tothom qui pugui llegir la carpeta de destinació podrà obrir la còpia. Després de desar-la, trieu <strong>Obre la còpia desada</strong> per comprovar-la.",
-      "Quan una conversa té més fitxers dels que caben en una pàgina, <strong>Següent</strong> i <strong>Anterior</strong> sota els mosaics canvien de pàgina. Si una pàgina no es carrega, torneu-ho a provar o torneu a la pàgina anterior."
+      "Al web, canvia de pàgina amb <strong>Següent</strong> i <strong>Anterior</strong>. A l’aplicació, tria <strong>Carrega’n més</strong>. Si un enllaç obre fitxers antics, tria <strong>Mostra els fitxers més recents</strong> per tornar al principi."
     ],
     "notes": [
       "Amb un agent, la pestanya inclou totes les converses que has tingut amb ell i els seus fils de resposta, no només la que està oberta.",

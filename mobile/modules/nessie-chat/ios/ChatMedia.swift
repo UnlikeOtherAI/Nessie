@@ -255,6 +255,8 @@ struct ChannelDetails: View {
   var agent: ChatValue?
   var fileThread: String?
   var startInThread = false
+  var startCursor: String?
+  @State private var atNewest = false
   @State private var onlyThisChat: Bool?
   @State private var requestID = UUID()
   @State private var rows: [ChatValue] = []
@@ -269,6 +271,7 @@ struct ChannelDetails: View {
 
   private var term: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
   private var selectedThread: String? { (onlyThisChat ?? startInThread) ? fileThread : nil }
+  private var firstCursor: String? { atNewest || onlyThisChat != nil ? nil : startCursor }
 
   @MainActor private func load(append: Bool = false) async {
     let search = section == "search"
@@ -291,6 +294,8 @@ struct ChannelDetails: View {
       guard let cursor, paging != .loading else { return }
       paging = .loading
       url.queryItems = [.init(name: "cursor", value: cursor)]
+    } else if let firstCursor {
+      url.queryItems = [.init(name: "cursor", value: firstCursor)]
     }
     if !search, let selectedThread {
       url.queryItems = (url.queryItems ?? []) + [.init(name: "threadId", value: selectedThread)]
@@ -366,12 +371,16 @@ struct ChannelDetails: View {
             if fileThread != nil {
               NessieSegmentedControl(
                 L("Files"), selection: Binding(
-                  get: { onlyThisChat ?? startInThread }, set: { onlyThisChat = $0 }
+                  get: { onlyThisChat ?? startInThread },
+                  set: { if $0 != (onlyThisChat ?? startInThread) { onlyThisChat = $0 } }
                 ), options: [
                   NessieOption(false, L("files.allChats")), NessieOption(true, L("files.thisChat"))
                 ])
             } else {
               Text(L("files.scope")).font(.subheadline).foregroundStyle(palette.textMuted)
+            }
+            if firstCursor != nil {
+              NessieLink(L("files.newest")) { atNewest = true }
             }
             if let agent { ChatAgentDocumentsLink(api: api, agent: agent, navigate: navigate) }
           }.listRowBackground(palette.surface)
@@ -414,7 +423,9 @@ struct ChannelDetails: View {
     }
     .foregroundStyle(palette.text).tint(palette.link)
     .scrollContentBackground(.hidden).background(palette.surface)
-    .task(id: [api.generation, channel.id, section, term, selectedThread ?? "", String(retry)]) { await load() }
+    .task(id: [api.generation, channel.id, section, term, selectedThread ?? "", firstCursor ?? "", String(retry)]) {
+      await load()
+    }
     .task(id: selection?.id) { await openSelection() }
   }
 }

@@ -295,7 +295,7 @@
       "Ouvrez la conversation et choisissez <strong>Fichiers</strong> dans la rangée d’onglets au-dessus des messages. Dans une discussion qui porte un nom, choisissez <strong>Toutes les discussions</strong> ou <strong>Cette discussion</strong>.",
       "La conversation, l’expéditeur et la date permettent de distinguer les fichiers de même nom. Ouvrez un fichier et choisissez <strong>Aller au message</strong> pour savoir où il a été partagé.",
       "Appuyez sur une vignette pour ouvrir le fichier. Vous pouvez alors choisir <strong>Télécharger</strong> ou <strong>Enregistrer dans Documents</strong>. Toute personne ayant accès en lecture au dossier de destination peut ouvrir la copie. Après l’enregistrement, choisissez <strong>Ouvrir la copie enregistrée</strong> pour la vérifier.",
-      "Lorsqu’une conversation contient plus de fichiers qu’il n’en tient sur une page, <strong>Suivant</strong> et <strong>Précédent</strong> sous les vignettes permettent de changer de page. Si une page ne se charge pas, réessayez ou revenez à la page précédente."
+      "Sur le Web, utilisez <strong>Suivant</strong> et <strong>Précédent</strong> pour changer de page. Dans l’application, choisissez <strong>Charger plus</strong>. Si un lien ouvre des fichiers plus anciens, choisissez <strong>Afficher les fichiers les plus récents</strong> pour revenir en haut de la liste."
     ],
     "notes": [
       "Avec un agent, l’onglet couvre toutes vos conversations avec lui et leurs fils de réponses, pas seulement la conversation ouverte.",

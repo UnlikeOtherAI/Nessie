@@ -295,7 +295,7 @@
       "Otwórz rozmowę i wybierz <strong>Pliki</strong> w rzędzie kart nad wiadomościami. W rozmowie z nazwą wybierz <strong>Wszystkie czaty</strong> lub <strong>Ten czat</strong>, aby zawęzić listę.",
       "Pliki o tej samej nazwie rozróżnisz po rozmowie, nadawcy i dacie. Otwórz plik i wybierz <strong>Przejdź do wiadomości</strong>, aby zobaczyć, gdzie go udostępniono.",
       "Naciśnij kafelek, aby otworzyć plik. Stamtąd możesz <strong>Pobrać</strong> go lub <strong>Zapisać w Docs</strong>. Kopię może otworzyć każdy, kto ma prawo odczytu folderu docelowego. Po zapisaniu wybierz <strong>Otwórz zapisaną kopię</strong>, aby ją sprawdzić.",
-      "Gdy rozmowa ma więcej plików, niż mieści się na jednej stronie, przyciski <strong>Dalej</strong> i <strong>Wstecz</strong> pod kafelkami przechodzą między stronami. Jeśli strona się nie załaduje, spróbuj ponownie lub wróć do poprzedniej strony."
+      "W przeglądarce zmieniaj strony przyciskami <strong>Dalej</strong> i <strong>Wstecz</strong>. W aplikacji wybierz <strong>Wczytaj więcej</strong>. Jeśli link otwiera starsze pliki, wybierz <strong>Pokaż najnowsze pliki</strong>, aby wrócić na początek listy."
     ],
     "notes": [
       "Przy agencie karta obejmuje wszystkie twoje rozmowy z nim i ich wątki odpowiedzi, nie tylko tę otwartą.",

@@ -295,7 +295,7 @@
       "Nyissa meg a beszélgetést, és válassza a <strong>Fájlok</strong> lapot az üzenetek fölötti lapsorban. Az elnevezett beszélgetésekben választhat az <strong>Összes csevegés</strong> és az <strong>Ez a csevegés</strong> lehetőség közül.",
       "Az azonos nevű fájlokat a beszélgetés, a küldő és a dátum alapján különböztetheti meg. Nyissa meg a fájlt, és válassza az <strong>Ugrás az üzenethez</strong> lehetőséget a megosztás helyének megtekintéséhez.",
       "Nyomjon egy csempét a fájl megnyitásához. Innen <strong>Letöltés</strong> vagy <strong>Mentés a Docs-ba</strong> lehetőség áll rendelkezésre. A másolatot bárki megnyithatja, aki olvashatja a célmappát. Mentés után a <strong>Mentett másolat megnyitása</strong> paranccsal ellenőrizheti.",
-      "Ha egy beszélgetésben több fájl van, mint amennyi egy oldalra fér, a csempék alatti <strong>Következő</strong> és <strong>Előző</strong> gombok lapozzák. Ha egy oldal nem töltődik be, próbálja újra, vagy térjen vissza az előző oldalra."
+      "A weben a lapozáshoz használja a <strong>Következő</strong> és az <strong>Előző</strong> gombot. Az alkalmazásban válassza a <strong>Továbbiak betöltése</strong> lehetőséget. Ha egy hivatkozás régebbi fájlokat nyit meg, a <strong>Legújabb fájlok megjelenítése</strong> lehetőséggel térhet vissza a lista elejére."
     ],
     "notes": [
       "Egy ügynöknél a lap az ügynökkel folytatott összes beszélgetését és azok válaszszálait lefedi, nem csak a megnyitott beszélgetést.",

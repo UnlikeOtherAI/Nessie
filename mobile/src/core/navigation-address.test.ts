@@ -134,6 +134,21 @@ test('a file filter carries only the conversation named in the address', () => {
   }
 })
 
+test('a web Files page keeps its starting point in a room and a named chat', () => {
+  const cursor = '&files-cursor=after_200-a&files-page=2&files-trail=after_100&files-scope='
+  const channel = room(1) + '?tab=files' + cursor + id(1)
+  const thread = room(1) + '/threads/' + id(2) + '?tab=files&files-view=thread' + cursor + id(2)
+  for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
+    for (const address of [channel, thread]) {
+      assert.deepEqual(resolveAddress(address, layout), { address, presenter: 'chat', missing: false })
+      assert.equal(resolveAddress(address + '&utm_source=mail', layout)?.address, address)
+    }
+    const messages = room(1) + '?tab=messages'
+    assert.equal(resolveAddress(messages + cursor + id(1), layout)?.address, messages)
+    assert.equal(resolveAddress(room(1) + '?tab=files&files-cursor=%2F', layout)?.address, room(1) + '?tab=files')
+  }
+})
+
 test('a tool opened from a named conversation retains the same conversation', () => {
   for (const layout of [IPHONE, IPAD, ANDROID_PHONE]) {
     for (const tool of ['browser?take=' + id(5), 'conversations']) {

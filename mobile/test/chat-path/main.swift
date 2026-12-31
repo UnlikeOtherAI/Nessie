@@ -32,6 +32,17 @@ for path in [room + "#review", conversation + "?compose=research",
 precondition(ChatPath.message(replies + "?message=" + message) == message)
 precondition(ChatPath.message(conversation + "?messageId=" + message) == message)
 precondition(ChatPath.tab(room + "?tab=files") == "files")
+let filesOffset = "&files-cursor=after_200-a&files-page=2&files-trail=after_100&files-scope="
+let roomFiles = room + "?tab=files" + filesOffset + channel
+let threadFiles = conversation + "?tab=files&files-view=thread" + filesOffset + thread
+precondition(ChatPath.fileCursor(roomFiles) == "after_200-a")
+precondition(ChatPath.fileCursor(threadFiles) == "after_200-a")
+precondition(ChatPath.fileCursor(conversation + "?tab=files" + filesOffset + channel) == "after_200-a")
+precondition(ChatPath.fileCursor(conversation + "?tab=files" + filesOffset + thread) == nil)
+precondition(ChatPath.fileCursor(room + "?tab=files&files-cursor=old") == nil)
+precondition(!ChatPath.canOpenFromChannels(roomFiles + "&files-cursor=twice"))
+precondition(!ChatPath.canOpenFromChannels(room + "?tab=messages" + filesOffset + channel))
+precondition(!ChatPath.canOpenFromChannels(room + "?tab=files&files-cursor=%2F"))
 // A conversation offers its tickets; its info pages and a reply thread do not.
 precondition(ChatPath.tab(room + "?tab=tickets") == "tickets")
 precondition(ChatPath.canOpenFromChannels(room + "?tab=tickets"))

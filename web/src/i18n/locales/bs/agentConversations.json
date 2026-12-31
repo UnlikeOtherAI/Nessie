@@ -295,7 +295,7 @@
       "Otvorite razgovor i izaberite <strong>Datoteke</strong> u redu kartica iznad poruka. U razgovoru s nazivom birajte između <strong>Svi razgovori</strong> i <strong>Ovaj razgovor</strong>.",
       "Datoteke istog naziva razlikujte po razgovoru, pošiljaocu i datumu. Otvorite datoteku i odaberite <strong>Idi na poruku</strong> da vidite gdje je podijeljena.",
       "Pritisnite pločicu da otvorite datoteku. Odatle možete <strong>Preuzeti</strong> ili <strong>Sačuvati u Docs</strong>. Kopiju može otvoriti svako ko ima pravo čitanja odredišne mape. Nakon spremanja odaberite <strong>Otvori spremljenu kopiju</strong> da je provjerite.",
-      "Kada razgovor sadrži više datoteka nego što stane na jednu stranicu, <strong>Sljedeća</strong> i <strong>Prethodna</strong> ispod pločica pomjeraju se između stranica. Ako se stranica ne učita, pokušajte ponovo ili se vratite na prethodnu stranicu."
+      "Na webu mijenjajte stranice pomoću dugmadi <strong>Sljedeća</strong> i <strong>Prethodna</strong>. U aplikaciji odaberite <strong>Učitaj još</strong>. Ako veza otvori starije datoteke, odaberite <strong>Prikaži najnovije datoteke</strong> za povratak na početak."
     ],
     "notes": [
       "Uz agenta, kartica obuhvata svaki razgovor koji ste imali s njim i njihove niti odgovora, a ne samo otvoreni.",

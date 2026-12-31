@@ -5,6 +5,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class ConversationTabsTest {
+    @Test fun aSharedFileCursorBelongsOnlyToItsList() {
+        assertEquals("next", sharedFilesCursor("room", "", "room", "next"))
+        assertEquals("next", sharedFilesCursor("room", "chat", "chat", "next"))
+        assertEquals("", sharedFilesCursor("room", "chat", "room", "next"))
+        assertEquals("", sharedFilesCursor("room", "", "chat", "next"))
+        assertEquals("", sharedFilesCursor("room", "", null, "next"))
+        assertEquals("", sharedFilesCursor("room", "", "room", null))
+    }
+
     @Test fun completedTriggersKeepTheirOwnOutcomesAcrossOverlappingPages() {
         fun row(id: String, outcome: String) =
             JSONObject().put("trigger", JSONObject().put("id", id)).put("lastOutcome", outcome)

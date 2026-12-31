@@ -4,8 +4,13 @@ import androidx.compose.runtime.*
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import works.nessie.ui.*
+
+/** A cursor copied from the web belongs only to the selected list. */
+internal fun sharedFilesCursor(channel: String, thread: String, scope: String?, cursor: String?): String =
+    if (scope == thread.ifEmpty { channel }) cursor.orEmpty() else ""
 
 @Composable
 internal fun ConversationMedia(
@@ -22,12 +27,16 @@ internal fun ConversationMedia(
         mutableStateOf(session.uri.getQueryParameter("files-view") == "thread")
     }
     val thread = if (!search && route.namedThread && onlyThisChat) route.thread else ""
-    val base = route.channelApi + if (search) "/messages/search" else "/files"
-    val path = conversationQuery(base, "query" to query, "threadId" to thread)
-    // Changing the term or file scope also cancels pending lookups and paging.
-    val actions = key(route, path) { rememberActions() }
-    var extra by remember(route, path, LocalGrantRevision.current) { mutableStateOf(emptyList<JSONObject>()) }
-    var next by remember(route, path, LocalGrantRevision.current) { mutableStateOf<String?>(null) }
+    var start by remember(session.route.address, search) {
+        val uri = session.uri
+        mutableStateOf(if (search || uri.getQueryParameter("tab") != "files") "" else sharedFilesCursor(
+            route.channel, thread, uri.getQueryParameter("files-scope"), uri.getQueryParameter("files-cursor")))
+    }
+    val endpoint = route.channelApi + if (search) "/messages/search" else "/files"
+    val base = conversationQuery(endpoint, "query" to query, "threadId" to thread)
+    val path = conversationQuery(base, "cursor" to start)
+    // Changing the term, file scope or grant also cancels pending lookups and paging.
+    val actions = key(route, path, LocalGrantRevision.current) { rememberActions() }
     val result = readPageWithPolicy(path, actions.version, clearOnAccessLoss = true) {
         if (search && query.isEmpty()) JSONObject()
         else {
@@ -35,19 +44,33 @@ internal fun ConversationMedia(
             session.page(path)
         }
     }
+    var tail by remember(route, path, LocalGrantRevision.current, result.accessLost) {
+        mutableStateOf(ConversationTail())
+    }
     if (search) NessieSearchField(input, { input = it }, placeholder = copy("Search messages"))
     else {
         if (route.namedThread) {
-            NessieSegmentedControl(copy("Files"), onlyThisChat, { onlyThisChat = it },
+            NessieSegmentedControl(copy("Files"), onlyThisChat, {
+                if (it != onlyThisChat) start = ""
+                onlyThisChat = it
+            },
                 listOf(NessieOption(false, copy("files.allChats")), NessieOption(true, copy("files.thisChat"))))
         } else NessieText(copy("files.scope"), role = NessieTextRole.Footnote, color = NessieColorRole.InkMuted)
+        if (start.isNotEmpty()) NessieLink(copy("files.newest"), onClick = { start = "" })
         if (agent != null) ConversationAgentDocumentsLink(session, agent)
     }
     if (search && query.isEmpty()) return
-    ConversationReadStatus(session, result, actions)
-    if (result.failed) return
-    actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
-    val rows = (result.value?.rows("data").orEmpty() + extra).distinctBy { it.id }
+    // A previous grant's cached first page cannot reappear after a refused Load more.
+    ConversationReadStatus(session, if (result.loading) result.copy(value = null) else result, actions)
+    if (result.failed || result.loading) return
+    val first = result.value ?: return
+    if (tail.denies(first)) {
+        NessieErrorState(copy("This conversation is no longer available."),
+            layout = NessieStateLayout.Inline, onRetry = actions::refresh)
+        return
+    }
+    if (actions.tried != "more") actions.error?.let { NessieErrorState(it, layout = NessieStateLayout.Inline) }
+    val rows = (first.rows("data") + tail.extra).distinctBy { it.id }
     rows.forEach { row ->
         if (search) NessieListRow(row.text("authorName"), subtitle = row.text("snippet"),
             meta = session.copy.date(row.text("createdAt")), accessory = NessieRowAccessory.Chevron, onClick = {
@@ -75,17 +98,26 @@ internal fun ConversationMedia(
             })
         }
     }
-    val cursor = next ?: conversationNext(result.value)
-    if (result.value != null && !result.loading && rows.isEmpty() && cursor.isEmpty()) {
+    val cursor = tail.next ?: conversationNext(first)
+    if (rows.isEmpty() && cursor.isEmpty()) {
         NessieEmptyState(copy(if (search) "No matching messages" else "No files yet"))
     }
     if (cursor.isNotEmpty()) {
         if (!search && rows.isEmpty()) NessieText(copy("files.emptyPage"))
-        NessieLoadMore(if (actions.busy == "more") NessiePagingState.Loading else NessiePagingState.More, {
-            actions.submit("more", copy("Try again")) {
-                val page = session.page(conversationQuery(path, "cursor" to cursor))
-                extra = extra + page.rows("data")
-                next = conversationNext(page)
+        val status = when {
+            actions.busy == "more" -> NessiePagingState.Loading
+            tail.failedCursor == cursor -> NessiePagingState.Failed(copy("files.loadFailure"))
+            else -> NessiePagingState.More
+        }
+        NessieLoadMore(status, {
+            actions.submitRecovering("more", { error ->
+                tail = tail.afterFailure(error, first, cursor)
+                copy("files.loadFailure")
+            }) {
+                val page = withContext(PageReadMode(forceNetwork = true)) {
+                    session.page(conversationQuery(base, "cursor" to cursor))
+                }
+                tail = tail.append(page)
             }
         })
     }

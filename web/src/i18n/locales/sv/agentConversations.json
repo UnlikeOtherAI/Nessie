@@ -295,7 +295,7 @@
       "Öppna konversationen och välj <strong>Filer</strong> i raden med flikar ovanför meddelandena. I en namngiven konversation kan du växla mellan <strong>Alla chattar</strong> och <strong>Den här chatten</strong>.",
       "Använd konversation, avsändare och datum för att skilja filer med samma namn åt. Öppna en fil och välj <strong>Gå till meddelande</strong> för att se var den delades.",
       "Tryck på en bricka för att öppna filen. Därifrån kan du <strong>Ladda ner</strong> den eller <strong>Spara i Dokument</strong>. Alla med läsåtkomst till målmappen kan öppna kopian. Välj <strong>Öppna sparad kopia</strong> när du har sparat för att kontrollera den.",
-      "När en konversation har fler filer än som ryms på en sida flyttar <strong>Nästa</strong> och <strong>Föregående</strong> under brickorna mellan sidorna. Om en sida inte läses in kan du försöka igen eller gå tillbaka till föregående sida."
+      "På webben byter du sida med <strong>Nästa</strong> och <strong>Föregående</strong>. Välj <strong>Läs in fler</strong> i appen. Om en länk öppnar äldre filer väljer du <strong>Visa de senaste filerna</strong> för att återgå till början av listan."
     ],
     "notes": [
       "Med en agent omfattar fliken alla konversationer du haft med den och deras svarstrådar, inte bara den som är öppen.",

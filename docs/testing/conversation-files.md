@@ -54,11 +54,17 @@ In the conversation-files fixture, `?scenario=named` mixes two chats with
 115 files each. On page two, choose This chat. The first page should have
 100 matches and the second 15. Switch to All chats to restart on page one.
 Follow the last file on page three to its message and return to its tile.
+Open the page-three web address on iOS and Android. The first read should
+use the same cursor, then Load more should advance from the server response.
+Choose **Show newest files** or switch scopes to start from the top. Repeat
+with a This chat link. A cursor for another chat must be ignored.
 
 In the conversation-files fixture, `?scenario=page-error` refuses page two
 twice. Choose Next, Previous, Next, then Retry. Page two should open, with
-page three still available. On iOS, fail the second Files read and retry
-Load more. It must reuse that cursor once and keep the first files.
+page three still available. On iOS and Android, fail the second Files read with
+a temporary network error, then retry Load more. It must reuse that cursor
+once and keep the first files. Revoke access before the next read. The list
+must clear both the first page and the rows added by Load more.
 With `?scenario=filtered` the first page contains no visible files but has a
 forward cursor. Check on web, iOS and Android that there is a way to continue
 and no empty-conversation notice.

@@ -295,7 +295,7 @@
       "Abre la conversación y elige <strong>Archivos</strong> en la fila de pestañas sobre los mensajes. En una conversación con nombre puedes alternar entre <strong>Todos los chats</strong> y <strong>Este chat</strong>.",
       "La conversación, el remitente y la fecha te permiten distinguir archivos con el mismo nombre. Abre un archivo y elige <strong>Ir al mensaje</strong> para ver dónde se compartió.",
       "Pulsa un mosaico para abrir el archivo. Desde ahí puedes elegir <strong>Descargar</strong> o <strong>Guardar en Documentos</strong>. Cualquiera que pueda leer la carpeta de destino podrá abrir la copia. Después de guardarla, elige <strong>Abrir la copia guardada</strong> para revisarla.",
-      "Cuando una conversación tiene más archivos de los que caben en una página, <strong>Siguiente</strong> y <strong>Anterior</strong>, bajo los mosaicos, permiten moverse entre páginas. Si una página no se carga, vuelve a intentarlo o regresa a la página anterior."
+      "En la web, usa <strong>Siguiente</strong> y <strong>Anterior</strong> para cambiar de página. En la aplicación, elige <strong>Cargar más</strong>. Si un enlace abre archivos antiguos, elige <strong>Mostrar los archivos más recientes</strong> para volver al principio."
     ],
     "notes": [
       "Con un agente, la pestaña abarca todas las conversaciones que has tenido con él y sus hilos de respuesta, no solo la que está abierta.",

@@ -44,6 +44,9 @@ export function hasAllowedNativeQuery(path: string, search: string, besideList: 
   const roomTabs = /^(?:conversations|messages|tickets|files|to-dos|triggers|automations|agents)$/
   const params = new URLSearchParams(search)
   if ((info || room) && params.getAll('tab').length > 1) return false
+  // Web retains a trail for Previous. The apps start at the same cursor and
+  // load older pages in place. Each reader checks the scope before using it.
+  const files = room && params.get('tab') === 'files'
   for (const [k, v] of params) {
     if (k === 'agentCard') return false
     if (alerts) {
@@ -71,6 +74,12 @@ export function hasAllowedNativeQuery(path: string, search: string, besideList: 
       } else if (k === 'files-view') {
         if (params.getAll(k).length !== 1 || v !== 'thread' || params.get('tab') !== 'files'
           || !/\/threads\//i.test(path) || /\/replies\//i.test(path)) return false
+      } else if (files && (k === 'files-cursor' || k === 'files-trail')) {
+        if (!/^[A-Za-z0-9_-]+$/.test(v) || (k === 'files-cursor' && params.getAll(k).length > 1)) return false
+      } else if (files && k === 'files-scope') {
+        if (params.getAll(k).length > 1 || !NATIVE_UUID_RE.test(v)) return false
+      } else if (files && k === 'files-page') {
+        if (params.getAll(k).length > 1 || !/^\d+$/.test(v)) return false
       } else if (k === 'repositorySetup') {
         // A trigger's link opens the run sheet over the channel, for one of its agents.
         if (/\/replies\//i.test(path) || !NATIVE_UUID_RE.test(v)) return false

@@ -295,7 +295,7 @@
       "Choose <strong>Files</strong> above the messages or open it from the conversation details. In a named conversation, switch between <strong>All chats</strong> and <strong>This chat</strong> to narrow the list.",
       "Use the conversation, sender and date to tell files with the same name apart. Open a file and choose <strong>Go to message</strong> to see where it was shared.",
       "In the preview, choose <strong>Download</strong> to keep a local copy or <strong>Save to Docs</strong> to choose a folder. Anyone who can read the destination folder can open the copy. After saving, choose <strong>Open saved copy</strong> to check it.",
-      "When a conversation holds more files than fit on one page, <strong>Next</strong> and <strong>Previous</strong> under the tiles move between pages. If a page fails to load, try again or go back to the previous page."
+      "On the web, use <strong>Next</strong> and <strong>Previous</strong> to change pages. In the app, choose <strong>Load more</strong>. If a link opens older files, choose <strong>Show newest files</strong> to return to the top."
     ],
     "notes": [
       "In a direct message with an agent, Files covers your conversations with that agent. The list shows what was sent. It cannot tell you whether the agent read it.",

@@ -295,7 +295,7 @@
       "Sohbeti açın ve mesajların üstündeki sekme satırında <strong>Dosyalar</strong>’ı seçin. Adı olan bir konuşmada <strong>Tüm sohbetler</strong> veya <strong>Bu sohbet</strong> seçeneğini kullanarak listeyi daraltabilirsiniz.",
       "Aynı adlı dosyaları konuşmaya, gönderene ve tarihe göre ayırt edin. Dosyayı açıp <strong>Mesaja git</strong> seçeneğini kullanarak nerede paylaşıldığını görün.",
       "Dosyayı açmak için kutucuğa basın. Buradan <strong>İndir</strong> ya da <strong>Belgelere kaydet</strong> seçeneklerini kullanabilirsiniz. Hedef klasörü okuma izni olan herkes kopyayı açabilir. Kaydettikten sonra kontrol etmek için <strong>Kaydedilen kopyayı aç</strong> seçeneğini kullanın.",
-      "Bir sohbet tek sayfaya sığmayacak kadar dosya içeriyorsa, kutucukların altındaki <strong>Sonraki</strong> ve <strong>Önceki</strong> sayfalar arasında geçiş yapar. Bir sayfa yüklenmezse tekrar deneyin veya önceki sayfaya dönün."
+      "Web’de sayfa değiştirmek için <strong>Sonraki</strong> ve <strong>Önceki</strong> düğmelerini kullanın. Uygulamada <strong>Daha fazla yükle</strong> seçeneğini seçin. Bağlantı eski dosyaları açarsa listenin başına dönmek için <strong>En yeni dosyaları göster</strong> seçeneğini seçin."
     ],
     "notes": [
       "Bir ajanla, sekme yalnızca açık olan değil, o ajanla yaptığınız her sohbeti ve yanıt dizilerini kapsar.",

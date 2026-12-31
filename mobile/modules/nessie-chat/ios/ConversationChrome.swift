@@ -141,7 +141,7 @@ struct ConversationChrome<Content: View>: View {
       ChannelDetails(
         api: api, channel: context.channel, section: "files", navigate: navigate,
         agent: context.agent, fileThread: isThread ? context.thread : nil,
-        startInThread: ChatPath.query(path, "files-view") == "thread")
+        startInThread: ChatPath.query(path, "files-view") == "thread", startCursor: ChatPath.fileCursor(path))
         .id(path)
     case "to-dos":
       if let agent = context.agent {

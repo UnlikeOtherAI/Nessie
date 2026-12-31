@@ -127,6 +127,17 @@ enum ChatPath {
     query(path, "repositorySetup").flatMap { UUID(uuidString: $0) == nil ? nil : $0 }
   }
 
+  /// A shared Files address starts at the same file as the web list, only in
+  /// the chat or channel that supplied the cursor. The API still checks access.
+  static func fileCursor(_ path: String) -> String? {
+    let route = parts(path)
+    guard let cursor = query(path, "files-cursor"), query(path, "tab") == "files", canOpenFromChannels(path),
+      route.count == 2 || route.count == 4 else { return nil }
+    let scope = query(path, "files-view") == "thread" ? route.last : route[1]
+    guard let scope, query(path, "files-scope") == scope else { return nil }
+    return cursor
+  }
+
   static func infoSection(_ path: String) -> String? {
     query(path, "section").flatMap { validInfoSections.contains($0) ? $0 : nil }
   }
@@ -411,15 +422,25 @@ enum ChatPath {
     let isReply = parts.count == 6 && parts[2] == "threads" && isUUID(parts[3])
       && parts[4] == "replies" && isUUID(parts[5])
     guard isRoom || isThread || isReply else { return false }
-    let tabs = url.queryItems?.filter { $0.name == "tab" } ?? []
-    let fileViews = url.queryItems?.filter { $0.name == "files-view" } ?? []
-    guard tabs.count <= 1, fileViews.count <= 1 else { return false }
+    let items = url.queryItems ?? []
+    let singular = ["tab", "files-view", "files-cursor", "files-page", "files-scope"]
+    guard singular.allSatisfy({ key in items.filter { $0.name == key }.count <= 1 }) else { return false }
+    let files = items.contains { $0.name == "tab" && $0.value == "files" }
     return hasOnlyQuery(url) { name, value in
       guard let value else { return false }
       if name == "message" || name == "messageId" { return isUUID(value) }
       if name == "research" { return isResearchValue(value) }
       if name == "tab" && !isReply { return validRoomTabs.contains(value) }
-      if name == "files-view" { return isThread && value == "thread" && tabs.first?.value == "files" }
+      if files {
+        if name == "files-view" { return isThread && value == "thread" }
+        if name == "files-scope" { return isUUID(value) }
+        if name == "files-page" { return !value.isEmpty && value.allSatisfy { $0.isASCII && $0.isNumber } }
+        if name == "files-cursor" || name == "files-trail" {
+          return !value.isEmpty && value.allSatisfy {
+            $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_")
+          }
+        }
+      }
       // A push names the call to answer here; a reply thread has none.
       if name == "incomingCall" || name == "repositorySetup" { return !isReply && isUUID(value) }
       return false
