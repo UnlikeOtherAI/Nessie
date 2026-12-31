@@ -27,14 +27,14 @@ export const registerTaskDependencyRoutes = (app: FastifyInstance, deps: RouteDe
     createApiResponse(TaskDependenciesRecordSchema.parse({
       taskId,
       ...await readTaskDependenciesFor(deps.prisma, taskId, taskViewerOf(actorContext),
-        await deps.taskVisibilityFor(actorContext)),
+        await deps.taskVisibilityFor(actorContext, taskId)),
     }))
 
   const change = async (request: FastifyRequest, reply: FastifyReply, input: TaskDependencyChange) => {
     const access = await gate(request, reply, input.taskId)
     if (!access) return reply
     const { actorContext, actor } = access
-    const visibility = await deps.taskVisibilityFor(actorContext)
+    const visibility = await deps.taskVisibilityFor(actorContext, input.taskId)
     const outcome = await changeTaskDependencies(deps.prisma, actor, input, {
       readable: async (id) => Boolean(await getTask(deps.prisma, id, actorContext.tenant.organizationId, visibility,
         actorContext.actor.actorId, actorContext.actionContext.uoaIdentity, deps.personDisplays)),

@@ -79,6 +79,8 @@ export type McpToolContext = {
   uoaAssuranceResolver?: import('@nessie/runtime').UoaOrgRequestDeps['assuranceResolver']
   uoaIdentityDirectory?: import('../services/uoa-identity-directory.js').UoaIdentityDirectory
   buildChannelRealtimeScopes?: import('../routes/types.js').RouteDeps['buildChannelRealtimeScopes']
+  /** The projects a ticket search covers: those of every list, and a security project it names. */
+  searchableProjectIds?: import('../routes/types.js').RouteDeps['searchableProjectIds']
   taskVisibilityFor?: import('../routes/types.js').RouteDeps['taskVisibilityFor']
   memoryPool?: Pool | null
   messageMemoryCaptureConfig?: import('../routes/types.js').RouteDeps['messageMemoryCaptureConfig']

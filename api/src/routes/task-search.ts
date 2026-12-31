@@ -16,7 +16,7 @@ import type { RouteDeps } from './types.js'
 export const registerTaskSearchRoutes = (
   app: FastifyInstance, deps: RouteDeps, readVisibilityFor: (actor: AuthorizedActionContext) => Promise<TaskVisibility>,
 ): void => {
-  const { prisma, requireActorContext, requireUserActor, listAccessibleProjectIds } = deps
+  const { prisma, requireActorContext, requireUserActor, searchableProjectIds } = deps
 
   const resolveTaskUserFilter = (
     value: string | undefined,
@@ -86,7 +86,7 @@ export const registerTaskSearchRoutes = (
         actorContext.tenant.organizationId,
         ticketSearchFiltersOf(query),
         {
-          accessibleProjectIds: await listAccessibleProjectIds(actorContext),
+          accessibleProjectIds: await searchableProjectIds(actorContext, query),
           isOrganizationAdmin: isAdminActor(actorContext),
         },
         deps.authSecret,

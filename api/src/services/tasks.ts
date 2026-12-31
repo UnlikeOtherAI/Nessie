@@ -136,6 +136,7 @@ export const readTaskDependenciesFor = async (
 const applyPublicReadAccess = (task: ProjectTaskRecord, visibility?: TaskVisibility): void => {
   if (visibility?.includePublicProjects && task.projectId
     && !visibility.accessibleProjectIds.includes(task.projectId)
+    && !visibility.securityProjectIds?.includes(task.projectId)
     && task.ownerUserId !== visibility.actorUserId && task.assigneeUserId !== visibility.actorUserId) {
     task.viewerCanEdit = false
   }

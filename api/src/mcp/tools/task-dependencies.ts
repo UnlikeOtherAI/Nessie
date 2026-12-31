@@ -27,7 +27,7 @@ const UpdateDependenciesInput = z.object({
 /** Both sides of a ticket the caller has already read, as this account may read each. */
 export const readDependencies = async (context: McpToolContext, taskId: string) => readTaskDependenciesFor(
   context.prisma, taskId, taskViewerOf(context.actorContext, context.personDisplays),
-  await context.taskVisibilityFor?.(context.actorContext),
+  await context.taskVisibilityFor?.(context.actorContext, taskId),
 )
 
 const change = async (context: McpToolContext, input: TaskDependencyChange) => {

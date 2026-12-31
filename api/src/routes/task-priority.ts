@@ -25,7 +25,7 @@ export function registerTaskPriorityRoute(
     const taskId = parseInput(TaskIdSchema, routeParams(request.params, 'taskId').taskId, reply, 'taskId')
     const body = taskId && parseInput(SetTaskPriorityBodySchema, request.body, reply)
     if (!taskId || !body) return reply
-    const task = await getTask(prisma, taskId, actor.tenant.organizationId, await taskVisibilityFor(actor),
+    const task = await getTask(prisma, taskId, actor.tenant.organizationId, await taskVisibilityFor(actor, taskId),
       actor.actor.actorId, actor.actionContext.uoaIdentity, deps.personDisplays)
     if (!task) return sendApiError(reply, 404, 'NOT_FOUND', 'Task not found')
     const result = await setTicketPriority(prisma, triageViewer(actor), task, body, taskEventOriginFor(request))

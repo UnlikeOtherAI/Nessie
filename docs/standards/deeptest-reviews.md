@@ -74,6 +74,16 @@ operation there and all have it.
 - A change whose connection broke is not repeated by itself (`clients-identity-transport.ts`): DeepTest may have
   started the review already.
 
+## Who reads a security ticket
+
+A member of the security project whose identity UnlikeOtherAI confirms at that moment, on the page and through a
+connected program alike. Everybody else, organisation owners included, gets "not found".
+
+- A read of one named ticket (the ticket, its comments, files, dependencies and priority, and every MCP ticket tool)
+  passes the ticket's id to `taskVisibilityFor(actor, taskId)`, which asks `isProjectAccessibleToActor`.
+- A search answers with security tickets only when it names their project or board (`searchableProjectIds`).
+- Lists, searches that name neither, and everything else built on `listAccessibleProjectIds` leave them out.
+
 ## Tests
 
 `api/test/deeptest-*.test.ts` (Postgres), `worker/src/run/pa-tools/code-reviews.test.ts`,

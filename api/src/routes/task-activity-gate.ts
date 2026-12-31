@@ -39,7 +39,7 @@ export const createTaskActivityGate = (deps: RouteDeps) => async (
         deps.prisma,
         taskId,
         actorContext.tenant.organizationId,
-        await deps.taskVisibilityFor(actorContext),
+        await deps.taskVisibilityFor(actorContext, taskId),
         actorContext.actor.actorId,
         actorContext.actionContext.uoaIdentity,
         deps.personDisplays,

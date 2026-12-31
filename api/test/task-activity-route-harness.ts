@@ -98,6 +98,7 @@ export const createRouteHarness = async (
       (request as FastifyRequest & { actorContext?: AuthorizedActionContext }).actorContext ?? null,
     requireUserActor: () => true,
     listAccessibleProjectIds: async () => listAccessibleProjectIds(prisma, viewer()),
+    searchableProjectIds: async () => listAccessibleProjectIds(prisma, viewer()),
     taskVisibilityFor: async () => projectTaskVisibilityFor(prisma, viewer()),
     isProjectAccessibleToActor: async (_: unknown, projectId: string) =>
       isProjectAccessibleToUser(prisma, viewer(), projectId),

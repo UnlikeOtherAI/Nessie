@@ -114,6 +114,38 @@ linked('a security project opens to DeepTest only for a member whose identity is
   assert.equal((await d.call('nessie_code_review_finding_get', { projectId, findingId: 'a' })).code, 'SECURITY_PROJECT_NOT_FOUND')
 })
 
+linked('DeepTest finds the ticket it wrote in a security project again, for a confirmed member only', async (w, d, prisma) => {
+  const projectId = w.project.id
+  await prisma.project.update({ where: { id: projectId }, data: { isSecurityProject: true } })
+  const reference = 'deeptest-0f1e2d3c4b5a6978'
+  const made = await d.call('nessie_task_create', { projectId, boardId: w.board.id, title: 'Injekce v přihlášení',
+    detail: `Nález z DeepTestu.\n\n${reference}` })
+  const taskId = (made.task as { id: string }).id
+  const find = async (filters: Record<string, unknown>) =>
+    ((await d.call('nessie_task_search', { text: reference, ...filters })).tasks as { id: string }[]).map(({ id }) => id)
+
+  assert.deepEqual(await find({ projectId }), [taskId], 'so an answer that was lost never makes a second ticket')
+  assert.deepEqual(await find({ boardId: w.board.id }), [taskId])
+  assert.deepEqual(await find({}), [], 'a search that names no project says nothing of it')
+  const read = await d.call('nessie_task_get', { taskId })
+  assert.match(JSON.stringify(read), new RegExp(reference))
+  assert.equal((await d.call('nessie_task_comment_list', { taskId })).error, undefined)
+
+  const closed = async (why: string) => {
+    assert.deepEqual([await find({ projectId }), await find({ boardId: w.board.id })], [[], []], why)
+    for (const tool of ['nessie_task_get', 'nessie_task_comment_list']) {
+      assert.ok((await d.call(tool, { taskId })).error, `${why}: ${tool}`)
+    }
+  }
+  for (const identity of ['none', 'refused'] as const) {
+    d.state.identity = identity
+    await closed(`identity ${identity}`)
+  }
+  d.state.identity = 'verified'
+  await prisma.projectMember.deleteMany({ where: { projectId, userId: w.user.id } })
+  await closed('a colleague who is not on the project')
+})
+
 inWorld('replicas racing for one signed call let exactly one through, and old receipts go', async (_w, prisma) => {
   const product = `race-${process.pid}-${Date.now()}`
   const now = new Date()

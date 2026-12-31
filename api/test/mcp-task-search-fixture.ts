@@ -7,6 +7,7 @@ import {
   createLivePersonDisplayResolver, isProjectAccessibleToUser, projectTaskVisibilityFor, seedDefaultBoard,
 } from '@nessie/team-admin'
 
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import { createKnowledgeAccess } from '../src/routes/knowledge-base-access.js'
 import { seedDefaultPolicies } from '../src/services/policy-seed.js'
@@ -167,6 +168,7 @@ export const seedTaskSearchWorld = async () => {
     const viewer = { isOrganizationAdmin: admin, organizationId: org.id, teamId, userId }
     return {
       actorContext, prisma, scopes, personDisplays, cursorSecret: 'synthetic-task-search-cursor-secret',
+      searchableProjectIds: createRequestHelpers(prisma).searchableProjectIds,
       encryptionKeyRing: { activeVersion: 'test', keys: { test: 'synthetic-task-search-key' } },
       checkPolicy: (client, actor, resourceType, action) => checkPolicy(client, actor, resourceType, action),
       getTask: async id => getTask(prisma, id, org.id,
