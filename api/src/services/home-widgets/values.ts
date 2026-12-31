@@ -73,7 +73,9 @@ export const keepHomeWidgetValues = async (source: HomeWidgetSource, answer: unk
   })
   const evaluated = await evaluateSandboxedJmespath(expression, answer)
   if (!evaluated.ok) return { ok: false, reason: evaluated.error }
-  const result = evaluated.value as { values?: Record<string, unknown>; rows?: Record<string, unknown>[] | null; count?: number }
+  const result = evaluated.value as {
+    values?: Record<string, unknown>; rows?: Record<string, unknown>[] | null; count?: number
+  }
   const reasons: string[] = []
   const scalars = (record: Record<string, unknown>, where: string) => Object.fromEntries(
     Object.entries(record).map(([key, value]) => {

@@ -53,7 +53,8 @@ export const registerHomeWidgetRoutes = (app: FastifyInstance, deps: RouteDeps, 
     if (!body) return reply
     const context = reader.contextFor(request, actor, async () => actor, goneSignal(reply))
     reply.header('cache-control', 'private, no-store')
-    return createApiResponse((await reader.read(context, body.data, clockOf(body.timeZone, actor.actor.actorId))).content)
+    const { content } = await reader.read(context, body.data, clockOf(body.timeZone, actor.actor.actorId))
+    return createApiResponse(content)
   })
 
   app.post('/api/v1/integrations/home-widgets/design', { bodyLimit: BODY_LIMIT }, async (request, reply) => {

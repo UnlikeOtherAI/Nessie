@@ -42,6 +42,23 @@
         "<strong>Agent portraits</strong> sets how your team’s agents are drawn. See <portraits>agent portraits</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Home Screen widgets on iPhone and iPad",
+      "text": [
+        "Describe a widget in your own words and Nessie draws it with your team’s data and a background made for it, for example “my next meeting over a painted sunrise”."
+      ],
+      "steps": [
+        "On your iPhone or iPad, open your account menu → <strong>Home Screen widgets</strong>.",
+        "Press <strong>Describe your own</strong>, or open one of the <strong>Ideas</strong>. Say what it should show and how it should look, and ask for changes until you like the preview. Then press <strong>Save</strong>.",
+        "On your Home Screen, touch and hold an empty spot, tap <strong>Edit</strong> → <strong>Add Widget</strong>, and add Nessie in any size.",
+        "Touch and hold the new widget, tap <strong>Edit Widget</strong> and choose yours. To resize it, touch and hold it and drag its corner."
+      ],
+      "after": [
+        "A widget shows only what you can open in Nessie yourself, and it can’t change anything.",
+        "Your widgets follow you to your other iPhones and iPads through iCloud. Open Nessie there once in the same team, then add the widget to that Home Screen.",
+        "iOS decides when a widget updates. If you don’t open Nessie for a week or more, a widget can stop updating until you do."
+      ]
+    },
     "navigation": {
       "title": "Reorder navigation and add project shortcuts",
       "steps": [

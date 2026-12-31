@@ -42,6 +42,23 @@
         "<strong>Agentų portretai</strong> nustato, kaip piešiami jūsų komandos agentai. Žr. <portraits>agentų portretai</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Pradžios ekrano valdikliai „iPhone“ ir „iPad“",
+      "text": [
+        "Apibūdinkite valdiklį savais žodžiais, ir Nessie nupieš jį su jūsų komandos duomenimis ir jam sukurtu fonu, pavyzdžiui, „kitas mano susitikimas virš nutapyto saulėtekio“."
+      ],
+      "steps": [
+        "Savo „iPhone“ arba „iPad“ atidarykite paskyros meniu → <strong>Pradžios ekrano valdikliai</strong>.",
+        "Paspauskite <strong>Apibūdinti savo</strong> arba atidarykite vieną iš <strong>Idėjų</strong>. Pasakykite, ką jis turi rodyti ir kaip atrodyti, ir prašykite pakeitimų, kol peržiūra patiks. Tada paspauskite <strong>Įrašyti</strong>.",
+        "Pradžios ekrane palieskite ir palaikykite tuščią vietą, palieskite <strong>Redaguoti</strong> → <strong>Pridėti valdiklį</strong> ir pridėkite bet kokio dydžio Nessie.",
+        "Palieskite ir palaikykite naują valdiklį, palieskite <strong>Redaguoti valdiklį</strong> ir pasirinkite savąjį. Norėdami pakeisti dydį, palaikykite jį ir vilkite kampą."
+      ],
+      "after": [
+        "Valdiklis rodo tik tai, ką patys galite atidaryti Nessie, ir nieko negali pakeisti.",
+        "Valdikliai per „iCloud“ keliauja į kitus jūsų „iPhone“ ir „iPad“. Ten vieną kartą atidarykite Nessie toje pačioje komandoje ir pridėkite valdiklį prie to pradžios ekrano.",
+        "„iOS“ sprendžia, kada valdiklis atnaujinamas. Jei neatidarysite Nessie savaitę ar ilgiau, valdiklis gali nebeatsinaujinti, kol jos neatidarysite."
+      ]
+    },
     "navigation": {
       "title": "Pertvarkykite navigaciją ir pridėkite projektų sparčiuosius klavišus",
       "steps": [

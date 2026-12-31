@@ -42,6 +42,23 @@
         "<strong>Agent portraits</strong>用于设置你团队中智能体的绘制方式。参见<portraits>agent portraits</portraits>。"
       ]
     },
+    "homeWidgets": {
+      "title": "iPhone 和 iPad 上的主屏幕小组件",
+      "text": [
+        "用自己的话描述一个小组件，Nessie 就会用你团队的数据和专门制作的背景把它画出来，例如“在手绘日出上显示我的下一个会议”。"
+      ],
+      "steps": [
+        "在 iPhone 或 iPad 上打开账户菜单 → <strong>主屏幕小组件</strong>。",
+        "按 <strong>描述你自己的</strong>，或打开一个 <strong>创意</strong>。说明它要显示什么、看起来怎样，并继续提出修改，直到你满意预览。然后按 <strong>保存</strong>。",
+        "在主屏幕上按住空白处，轻点 <strong>编辑</strong> → <strong>添加小组件</strong>，然后以任意尺寸添加 Nessie。",
+        "按住新的小组件，轻点 <strong>编辑小组件</strong> 并选择你的小组件。要调整大小，请按住它并拖动一角。"
+      ],
+      "after": [
+        "小组件只显示你自己能在 Nessie 中打开的内容，并且不能更改任何东西。",
+        "你的小组件会通过 iCloud 出现在你的其他 iPhone 和 iPad 上。先在那台设备上用同一个团队打开一次 Nessie，再把小组件添加到它的主屏幕。",
+        "小组件何时更新由 iOS 决定。如果你一周或更久没有打开 Nessie，小组件可能会停止更新，直到你再次打开。"
+      ]
+    },
     "navigation": {
       "title": "重新排列导航并添加项目快捷方式",
       "steps": [

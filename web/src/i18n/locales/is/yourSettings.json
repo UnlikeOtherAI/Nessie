@@ -42,6 +42,23 @@
         "<strong>Myndir umboðsmanna</strong> stillir hvernig umboðsmenn teymisins þíns eru teiknaðir. Sjá <portraits>myndir umboðsmanna</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Græjur á heimaskjá iPhone og iPad",
+      "text": [
+        "Lýstu græju með þínum eigin orðum og Nessie teiknar hana með gögnum teymisins þíns og bakgrunni sem er gerður fyrir hana, til dæmis „næsti fundur minn yfir málaðri sólarupprás“."
+      ],
+      "steps": [
+        "Opnaðu reikningsvalmyndina á iPhone eða iPad → <strong>Græjur á heimaskjá</strong>.",
+        "Ýttu á <strong>Lýstu þinni eigin</strong> eða opnaðu eina af <strong>Hugmyndunum</strong>. Segðu hvað hún á að sýna og hvernig hún á að líta út og biddu um breytingar þar til þér líkar forskoðunin. Ýttu svo á <strong>Vista</strong>.",
+        "Haltu fingri á auðum stað á heimaskjánum, ýttu á <strong>Breyta</strong> → <strong>Bæta við græju</strong> og bættu Nessie við í hvaða stærð sem er.",
+        "Haltu fingri á nýju græjunni, ýttu á <strong>Breyta græju</strong> og veldu þína. Til að breyta stærðinni heldurðu fingri á henni og dregur hornið."
+      ],
+      "after": [
+        "Græja sýnir aðeins það sem þú getur sjálf(ur) opnað í Nessie og getur ekki breytt neinu.",
+        "Græjurnar fylgja þér í önnur iPhone- og iPad-tæki í gegnum iCloud. Opnaðu Nessie þar einu sinni í sama teymi og bættu svo græjunni við þann heimaskjá.",
+        "iOS ákveður hvenær græja uppfærist. Ef þú opnar ekki Nessie í viku eða lengur getur græja hætt að uppfærast þar til þú gerir það."
+      ]
+    },
     "navigation": {
       "title": "Endurraðaðu leiðsögn og bættu við flýtileiðum verkefna",
       "steps": [

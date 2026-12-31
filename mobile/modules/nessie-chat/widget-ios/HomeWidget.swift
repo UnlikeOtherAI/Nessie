@@ -103,8 +103,9 @@ struct HomeWidgetTimeline: AppIntentTimelineProvider {
     var entries = [HomeWidgetEntry(date: now, record: record, content: content, needsApp: needsApp)]
     // The date on a widget turns over at midnight, whether or not an update comes then.
     let next = now.addingTimeInterval(Self.pause)
-    if let midnight = Calendar.current.nextDate(after: now, matching: DateComponents(hour: 0), matchingPolicy: .nextTime),
-      midnight.timeIntervalSince(now) < 12 * 60 * 60 {
+    let midnight = Calendar.current.nextDate(
+      after: now, matching: DateComponents(hour: 0), matchingPolicy: .nextTime)
+    if let midnight, midnight.timeIntervalSince(now) < 12 * 60 * 60 {
       entries.append(HomeWidgetEntry(date: midnight, record: record, content: content, needsApp: needsApp))
     }
     return Timeline(entries: entries, policy: .after(next))

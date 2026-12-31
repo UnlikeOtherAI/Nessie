@@ -29,6 +29,14 @@ const stampDir = cacheRoot ? join(cacheRoot, 'stamps') : null
 const clangCacheDir = cacheRoot ? join(cacheRoot, 'clang-module-cache') : null
 
 if (cacheRoot) {
+  // Clang's modules name the folder they were compiled in and are refused in any other. A fleet worker gives a kept
+  // cache to a job in another folder, so a cache that moved starts again.
+  const placeFile = join(cacheRoot, 'place')
+  if (!existsSync(placeFile) || readFileSync(placeFile, 'utf8') !== cacheRoot) {
+    for (const dir of [moduleDir, stampDir, clangCacheDir]) rmSync(dir, { recursive: true, force: true })
+    mkdirSync(cacheRoot, { recursive: true })
+    writeFileSync(placeFile, cacheRoot)
+  }
   mkdirSync(moduleDir, { recursive: true })
   mkdirSync(stampDir, { recursive: true })
   mkdirSync(clangCacheDir, { recursive: true })

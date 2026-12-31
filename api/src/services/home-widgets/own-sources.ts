@@ -129,8 +129,8 @@ const tickets: McpToolDefinition = {
     const isOrganizationAdmin = isAdminActor(actorContext)
     const accessibleProjectIds = await searchableProjectIds(actorContext, {})
     const pages = await Promise.all(OPEN_STATUSES.map(status => searchTasksForUser(prisma, organizationId,
-      { assigneeUserId: userId, status, limit: 50 }, { accessibleProjectIds, isOrganizationAdmin }, cursorSecret, userId,
-      actorContext.actionContext.uoaIdentity, teamId, context.personDisplays, context.holderId)))
+      { assigneeUserId: userId, status, limit: 50 }, { accessibleProjectIds, isOrganizationAdmin }, cursorSecret,
+      userId, actorContext.actionContext.uoaIdentity, teamId, context.personDisplays, context.holderId)))
     const due = (value: string | null | undefined) => value ? Date.parse(value) : Number.POSITIVE_INFINITY
     const open = pages.flatMap(page => page.data).map(task => ({
       id: task.id, key: task.key ?? null, title: task.title, status: task.status, priority: task.priority,

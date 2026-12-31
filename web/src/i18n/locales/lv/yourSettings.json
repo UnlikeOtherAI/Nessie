@@ -42,6 +42,23 @@
         "<strong>Aģentu portreti</strong> nosaka, kā tiek zīmēti jūsu komandas aģenti. Skatiet <portraits>aģentu portretus</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Sākuma ekrāna logrīki iPhone un iPad ierīcē",
+      "text": [
+        "Aprakstiet logrīku saviem vārdiem, un Nessie to uzzīmēs ar jūsu komandas datiem un tam radītu fonu, piemēram, “mana nākamā sapulce virs uzgleznota saullēkta”."
+      ],
+      "steps": [
+        "iPhone vai iPad ierīcē atveriet konta izvēlni → <strong>Sākuma ekrāna logrīki</strong>.",
+        "Nospiediet <strong>Aprakstīt savu</strong> vai atveriet kādu no <strong>Idejām</strong>. Pasakiet, kas tam jārāda un kā jāizskatās, un lūdziet izmaiņas, līdz priekšskatījums jums patīk. Pēc tam nospiediet <strong>Saglabāt</strong>.",
+        "Sākuma ekrānā turiet pirkstu tukšā vietā, pieskarieties <strong>Rediģēt</strong> → <strong>Pievienot logrīku</strong> un pievienojiet Nessie jebkurā izmērā.",
+        "Turiet pirkstu uz jaunā logrīka, pieskarieties <strong>Rediģēt logrīku</strong> un izvēlieties savējo. Lai mainītu izmēru, turiet to un velciet aiz stūra."
+      ],
+      "after": [
+        "Logrīks rāda tikai to, ko jūs pats varat atvērt Nessie, un neko nevar mainīt.",
+        "Logrīki seko jums uz citām iPhone un iPad ierīcēm, izmantojot iCloud. Tur vienreiz atveriet Nessie tajā pašā komandā un pēc tam pievienojiet logrīku šim sākuma ekrānam.",
+        "iOS nosaka, kad logrīks tiek atjaunināts. Ja neatverat Nessie nedēļu vai ilgāk, logrīks var pārstāt atjaunināties, līdz to atverat."
+      ]
+    },
     "navigation": {
       "title": "Pārkārtojiet navigāciju un pievienojiet projektu saīsnes",
       "steps": [

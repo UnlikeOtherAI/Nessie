@@ -42,6 +42,23 @@
         "<strong>Potret agen</strong> mengatur cara agen tim Anda digambar. Lihat <portraits>potret agen</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widget layar utama di iPhone dan iPad",
+      "text": [
+        "Jelaskan widget dengan kata-kata Anda sendiri, lalu Nessie menggambarnya dengan data tim Anda dan latar belakang yang dibuat khusus, misalnya “rapat saya berikutnya di atas lukisan matahari terbit”."
+      ],
+      "steps": [
+        "Di iPhone atau iPad, buka menu akun → <strong>Widget layar utama</strong>.",
+        "Tekan <strong>Jelaskan milik Anda</strong> atau buka salah satu <strong>Ide</strong>. Katakan apa yang harus ditampilkan dan seperti apa bentuknya, lalu minta perubahan sampai Anda menyukai pratinjaunya. Kemudian tekan <strong>Simpan</strong>.",
+        "Di layar utama, sentuh dan tahan area kosong, ketuk <strong>Edit</strong> → <strong>Tambah Widget</strong>, lalu tambahkan Nessie dalam ukuran apa pun.",
+        "Sentuh dan tahan widget baru, ketuk <strong>Edit Widget</strong>, lalu pilih milik Anda. Untuk mengubah ukurannya, sentuh dan tahan lalu seret sudutnya."
+      ],
+      "after": [
+        "Widget hanya menampilkan apa yang bisa Anda buka sendiri di Nessie, dan tidak dapat mengubah apa pun.",
+        "Widget Anda ikut ke iPhone dan iPad Anda yang lain melalui iCloud. Buka Nessie di sana satu kali dalam tim yang sama, lalu tambahkan widget ke layar utama itu.",
+        "iOS menentukan kapan widget diperbarui. Jika Anda tidak membuka Nessie selama seminggu atau lebih, widget dapat berhenti diperbarui sampai Anda membukanya."
+      ]
+    },
     "navigation": {
       "title": "Susun ulang navigasi dan tambahkan pintasan proyek",
       "steps": [

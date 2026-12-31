@@ -42,6 +42,23 @@
         "<strong>Ajan portreleri</strong>, ekibinizin ajanlarının nasıl çizileceğini belirler. Bkz. <portraits>ajan portreleri</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "iPhone ve iPad’de ana ekran araç takımları",
+      "text": [
+        "Bir araç takımını kendi sözlerinizle anlatın; Nessie onu ekibinizin verileriyle ve ona özel bir arka planla çizer. Örneğin: “boyanmış bir gün doğumunun üzerinde sıradaki toplantım”."
+      ],
+      "steps": [
+        "iPhone veya iPad’inizde hesap menünüzü açın → <strong>Ana ekran araç takımları</strong>.",
+        "<strong>Kendinizinkini anlatın</strong> düğmesine basın veya <strong>Fikirler</strong>den birini açın. Ne göstereceğini ve nasıl görüneceğini söyleyin, önizlemeyi beğenene kadar değişiklik isteyin. Ardından <strong>Kaydet</strong> düğmesine basın.",
+        "Ana ekranda boş bir yere basılı tutun, <strong>Düzenle</strong> → <strong>Araç Takımı Ekle</strong> seçeneğine dokunun ve Nessie’yi istediğiniz boyutta ekleyin.",
+        "Yeni araç takımına basılı tutun, <strong>Araç Takımını Düzenle</strong> seçeneğine dokunun ve kendinizinkini seçin. Boyutunu değiştirmek için basılı tutup köşesinden sürükleyin."
+      ],
+      "after": [
+        "Araç takımı yalnızca Nessie’de sizin açabildiklerinizi gösterir ve hiçbir şeyi değiştiremez.",
+        "Araç takımlarınız iCloud aracılığıyla diğer iPhone ve iPad’lerinize de gelir. Orada Nessie’yi aynı ekipte bir kez açın, sonra araç takımını o ana ekrana ekleyin.",
+        "Araç takımının ne zaman güncelleneceğine iOS karar verir. Nessie’yi bir hafta veya daha uzun süre açmazsanız araç takımı, siz açana kadar güncellenmeyi bırakabilir."
+      ]
+    },
     "navigation": {
       "title": "Reorder navigation ve ekle proje shortcuts",
       "steps": [

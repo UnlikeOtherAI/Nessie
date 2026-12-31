@@ -42,6 +42,23 @@
         "<strong>Portreti agentov</strong> določa, kako se rišejo agenti vaše ekipe. Glejte <portraits>portreti agentov</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Pripomočki na začetnem zaslonu iPhona in iPada",
+      "text": [
+        "Opišite pripomoček s svojimi besedami in Nessie ga nariše s podatki vaše ekipe in ozadjem, narejenim zanj, na primer »moj naslednji sestanek nad naslikanim sončnim vzhodom«."
+      ],
+      "steps": [
+        "Na iPhonu ali iPadu odprite meni računa → <strong>Pripomočki na začetnem zaslonu</strong>.",
+        "Pritisnite <strong>Opišite svojega</strong> ali odprite eno od <strong>Zamisli</strong>. Povejte, kaj naj prikazuje in kakšen naj bo, ter prosite za spremembe, dokler vam predogled ni všeč. Nato pritisnite <strong>Shrani</strong>.",
+        "Na začetnem zaslonu pridržite prazno mesto, tapnite <strong>Uredi</strong> → <strong>Dodaj pripomoček</strong> in dodajte Nessie v poljubni velikosti.",
+        "Pridržite novi pripomoček, tapnite <strong>Uredi pripomoček</strong> in izberite svojega. Velikost spremenite tako, da ga pridržite in povlečete za vogal."
+      ],
+      "after": [
+        "Pripomoček prikazuje samo to, kar lahko v Nessie odprete sami, in ne more ničesar spremeniti.",
+        "Pripomočki vam prek iClouda sledijo na druge iPhone in iPade. Tam enkrat odprite Nessie v isti ekipi, nato pa dodajte pripomoček na tisti začetni zaslon.",
+        "iOS odloča, kdaj se pripomoček posodobi. Če Nessie ne odprete teden dni ali dlje, se lahko pripomoček neha posodabljati, dokler je ne odprete."
+      ]
+    },
     "navigation": {
       "title": "Preuredite navigacijo in dodajte bližnjice projektov",
       "steps": [

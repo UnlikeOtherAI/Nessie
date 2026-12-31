@@ -42,6 +42,23 @@
         "<strong>Ritratti tal-aġenti</strong> jissettja kif jinġibdu l-aġenti tat-tim tiegħek. Ara <portraits>ritratti tal-aġenti</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Widgets tal-iskrin ewlieni fuq iPhone u iPad",
+      "text": [
+        "Iddeskrivi widget bi kliemek stess u Nessie jpinġih bid-data tat-tim tiegħek u bi sfond magħmul għalih, pereżempju “il-laqgħa li jmiss tiegħi fuq tlugħ ix-xemx impitter”."
+      ],
+      "steps": [
+        "Fuq l-iPhone jew l-iPad tiegħek, iftaħ il-menu tal-kont → <strong>Widgets tal-iskrin ewlieni</strong>.",
+        "Agħfas <strong>Iddeskrivi tiegħek</strong> jew iftaħ waħda mill-<strong>Ideat</strong>. Għid x’għandu juri u kif għandu jidher, u itlob bidliet sakemm togħġbok id-dehra minn qabel. Imbagħad agħfas <strong>Issejvja</strong>.",
+        "Fuq l-iskrin ewlieni, żomm sebgħek fuq post vojt, agħfas <strong>Editja</strong> → <strong>Żid Widget</strong>, u żid Nessie fi kwalunkwe daqs.",
+        "Żomm sebgħek fuq il-widget il-ġdid, agħfas <strong>Editja l-Widget</strong> u agħżel tiegħek. Biex tibdillu d-daqs, żomm sebgħek fuqu u iġbed ir-rokna."
+      ],
+      "after": [
+        "Widget juri biss dak li tista’ tiftaħ int stess f’Nessie, u ma jista’ jibdel xejn.",
+        "Il-widgets jimxu miegħek għall-iPhones u l-iPads l-oħra tiegħek permezz ta’ iCloud. Iftaħ Nessie hemm darba fl-istess tim, imbagħad żid il-widget ma’ dak l-iskrin ewlieni.",
+        "iOS jiddeċiedi meta widget jiġi aġġornat. Jekk ma tiftaħx Nessie għal ġimgħa jew aktar, widget jista’ jieqaf jaġġorna sakemm tiftħu."
+      ]
+    },
     "navigation": {
       "title": "Ordna mill-ġdid in-navigazzjoni u żid shortcuts tal-proġetti",
       "steps": [

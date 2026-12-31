@@ -6,7 +6,7 @@ import { homeWidgetSvgProblem } from './home-widget-svg.js'
  * A Home Screen widget a person described (docs/standards/home-widgets.md).
  *
  * The design is a document, not code: an iPhone draws it with
- * `mobile/modules/nessie-home-widgets`, whose `HomeWidgetDesign.swift` reads
+ * `mobile/modules/nessie-chat/ios/HomeWidgets`, whose `HomeWidgetDesign.swift` reads
  * these names. A design is kept in the person's iCloud and lives longer than
  * the app that made it, so an installed app must keep reading what a newer
  * server writes: add optional fields and new node types, never rename one.
@@ -208,17 +208,21 @@ const measure = (node: HomeWidgetNode): { nodes: number; depth: number } => {
     depth: 1 + Math.max(0, ...parts.map(part => part.depth)) }
 }
 
-export const HOME_WIDGET_TEMPLATE = /\{\{\s*([a-zA-Z]\w*)(?:\.([a-zA-Z]\w*))?\s*(?:\|\s*([a-z]+)(?::([\w-]+))?\s*)?\}\}/g
+export const HOME_WIDGET_TEMPLATE =
+  /\{\{\s*([a-zA-Z]\w*)(?:\.([a-zA-Z]\w*))?\s*(?:\|\s*([a-z]+)(?::([\w-]+))?\s*)?\}\}/g
 export const HOME_WIDGET_FORMATS = ['number', 'compact', 'percent', 'currency', 'time', 'date', 'weekday', 'day',
   'relative', 'timer', 'initials'] as const
 
 /** Every value a layout names, with where it stands, and whether a row is around it. */
 const references = (node: HomeWidgetNode, inRow: boolean, path: string,
-  found: (problem: string, path: string) => void, known: (source: string, key: string | undefined, inRow: boolean) => boolean,
+  found: (problem: string, path: string) => void,
+  known: (source: string, key: string | undefined, inRow: boolean) => boolean,
 ): void => {
   const check = (text: string | undefined, field: string) => {
     if (text === undefined) return
-    const rest = text.replace(HOME_WIDGET_TEMPLATE, (whole, source: string, key: string | undefined, format: string | undefined) => {
+    const rest = text.replace(HOME_WIDGET_TEMPLATE, (
+      whole, source: string, key: string | undefined, format: string | undefined,
+    ) => {
       if (!known(source, key, inRow)) found(`${whole} is not a value of this widget's data.`, `${path}.${field}`)
       if (format && !(HOME_WIDGET_FORMATS as readonly string[]).includes(format)) {
         found(`${format} is not a format. Use ${HOME_WIDGET_FORMATS.join(', ')}.`, `${path}.${field}`)
@@ -302,8 +306,9 @@ export const HomeWidgetDesignSchema = DesignShape.superRefine((design, context) 
 /** The reads of the widgets on one device, sent when the app opens and when a design changes. */
 export const HomeWidgetFeedBodySchema = z.object({
   installationId: z.string().uuid(),
-  widgets: z.array(z.object({ id: z.string().uuid(), data: z.array(HomeWidgetSourceSchema).max(HOME_WIDGET_LIMITS.sources) })
-    .strict()).max(60),
+  widgets: z.array(z.object({
+    id: z.string().uuid(), data: z.array(HomeWidgetSourceSchema).max(HOME_WIDGET_LIMITS.sources),
+  }).strict()).max(60),
 }).strict()
 export const HomeWidgetFeedSchema = z.object({ key: z.string(), expiresAt: z.string().datetime() })
 export type HomeWidgetFeed = z.infer<typeof HomeWidgetFeedSchema>

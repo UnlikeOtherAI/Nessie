@@ -42,6 +42,23 @@
         "<strong>Portreti agenata</strong> određuje kako se crtaju agenti vašeg tima. Pogledajte <portraits>portrete agenata</portraits>."
       ]
     },
+    "homeWidgets": {
+      "title": "Vidžeti za početni ekran na iPhone-u i iPad-u",
+      "text": [
+        "Opišite vidžet svojim rečima, a Nessie ga nacrta s podacima vašeg tima i pozadinom napravljenom za njega, na primer „moj sledeći sastanak iznad naslikanog izlaska sunca“."
+      ],
+      "steps": [
+        "Na iPhone-u ili iPad-u otvorite meni naloga → <strong>Vidžeti za početni ekran</strong>.",
+        "Pritisnite <strong>Opišite svoj</strong> ili otvorite neku od <strong>Ideja</strong>. Recite šta treba da prikazuje i kako treba da izgleda i tražite izmene dok vam se pregled ne dopadne. Zatim pritisnite <strong>Sačuvaj</strong>.",
+        "Na početnom ekranu dodirnite i zadržite prazno mesto, dodirnite <strong>Uredi</strong> → <strong>Dodaj vidžet</strong> i dodajte Nessie u bilo kojoj veličini.",
+        "Dodirnite i zadržite novi vidžet, dodirnite <strong>Uredi vidžet</strong> i izaberite svoj. Da biste mu promenili veličinu, zadržite ga i prevucite ugao."
+      ],
+      "after": [
+        "Vidžet prikazuje samo ono što i sami možete da otvorite u Nessie i ne može ništa da promeni.",
+        "Vidžeti vas prate na druge iPhone i iPad uređaje preko iCloud-a. Tamo jednom otvorite Nessie u istom timu, pa dodajte vidžet na taj početni ekran.",
+        "iOS odlučuje kada se vidžet ažurira. Ako Nessie ne otvorite nedelju dana ili duže, vidžet može prestati da se ažurira dok ga ne otvorite."
+      ]
+    },
     "navigation": {
       "title": "Promijenite redoslijed navigacije i dodajte prečace projekata",
       "steps": [
