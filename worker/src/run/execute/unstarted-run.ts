@@ -71,7 +71,10 @@ export const terminalizeUnstartedRun = async (
     await deps.prisma.taskEvent.create({
       data: {
         eventType: 'run.failed',
-        payload: { message: reason, reason: options.modelFailureReason },
+        payload: {
+          message: context.conversationReturn ? options.modelFailureReason : reason,
+          reason: options.modelFailureReason,
+        },
         taskId: context.task.id,
       },
     })

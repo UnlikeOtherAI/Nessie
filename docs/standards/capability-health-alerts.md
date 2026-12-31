@@ -207,12 +207,16 @@ quiet, for hours when a provider's account is out of credit.
   (`isAgentModelFailure`, `@nessie/schemas` `agent-model-health.ts`): the provider
   refuses the key, is out of credit or cannot be reached, the model is gone, or a
   local/CLI model stops answering (`local_cli_signed_out`, `local_cli_not_installed`,
-  `local_cli_unsupported`, `local_cli_incomplete`, `local_cli_changed`,
-  `local_configuration`, `local_endpoint_protocol`). A rate limit, a timeout, a
-  deliberate pause/stop, or a transient disconnect does not count. A team out of
-  its own credits hears from billing. A single person's private override on a
-  shared built-in agent, or a board-research override, never taints the shared
-  agent's health row.
+  `local_cli_unsupported`, `local_cli_incomplete`, `local_configuration`,
+  `local_endpoint_protocol`). Turning off Make available for a CLI engine on the
+  computer (`switched_off`) counts as `local_configuration` because the agent
+  cannot answer until it is turned back on or changed. A rate limit, a timeout, a
+  paused host, a stopped/cancelled turn (`local_cli_stopped`), an auto-rebound
+  CLI digest change (`local_cli_changed`), or a transient disconnect does not
+  count. A team out of its own credits hears from billing. A single person's
+  private override on a shared built-in agent, or a run pinned to another cloud
+  model (`outcomeModelProvider`), never taints or clears the agent's own health
+  row.
 - **The reason is kept** on the agent (`agents.model_health_reason`,
   `model_health_revision`). One conditional UPDATE is the claim
   (`noteAgentModelFailure`, `@nessie/team-admin`): only the first failure since the

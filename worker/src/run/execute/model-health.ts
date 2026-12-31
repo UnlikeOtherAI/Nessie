@@ -5,12 +5,12 @@ import { isInteractiveRun } from './continuation.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 /**
- * A run using a single person's private choice on a shared built-in agent, or
- * a sponsor's local authority for board research, does not speak for the
- * shared agent's own configured model.
+ * A run using a pinned cloud model override (`outcomeModelProvider`) or a
+ * single person's private choice on a shared built-in agent does not speak for
+ * the agent's own configured model.
  */
 const isPerRunModelOverride = (context: RunContext): boolean =>
-  Boolean(context.boardResearchWorkId)
+  Boolean(context.run.outcomeModelProvider)
   || Boolean(
     context.agent.systemManaged && (
       context.run.localInferenceBindingId

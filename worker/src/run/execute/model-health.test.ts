@@ -4,8 +4,10 @@ import test from 'node:test'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { handleRunExecutionFailure } from './failure.js'
 import { localCliFrameError } from './local-cli-engine.js'
+import { resolveRunLocalInferenceBinding } from './local-inference-binding.js'
 import { LocalInferenceDispatchError } from './local-inference-dispatch-error.js'
 import { noteModelFailure, noteModelWorks } from './model-health.js'
+import { admitRunFunding } from './run-funding-admission.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 
 const ID = {
@@ -25,8 +27,12 @@ const makeHarness = () => {
   const alerts: Array<Record<string, unknown>> = []
   const taskEvents: Array<{ eventType: string; payload: Record<string, unknown>; taskId: string }> = []
   let agentHealthUpdates = 0
+  let agentHealthClears = 0
   const tx = {
-    $executeRaw: async () => 1,
+    $executeRaw: async (query: { strings?: readonly string[] }) => {
+      if ((query?.strings?.join(' ') ?? '').includes('model_health_reason = NULL')) agentHealthClears += 1
+      return 1
+    },
     $queryRaw: async (query: { strings?: readonly string[] }) => {
       const sql = query?.strings?.join(' ') ?? ''
       if (sql.includes('UPDATE agents')) {
@@ -58,12 +64,16 @@ const makeHarness = () => {
     },
     realtimeTransport: { publishSse: async () => undefined, publishWs: async () => undefined },
   } as unknown as ExecutionDependencies
-  return { alerts, deps, getAgentHealthUpdates: () => agentHealthUpdates, taskEvents }
+  return {
+    alerts, deps, getAgentHealthClears: () => agentHealthClears,
+    getAgentHealthUpdates: () => agentHealthUpdates, taskEvents,
+  }
 }
 
 const makeContext = (over: {
   boardResearchWorkId?: string
   localInferenceBindingId?: string | null
+  outcomeModelProvider?: string | null
   provider?: string | null
   systemManaged?: boolean
 } = {}): RunContext => ({
@@ -72,7 +82,7 @@ const makeContext = (over: {
     effort: 'high',
     executionMode: 'inference',
     id: ID.agent,
-    localInferenceBindingId: over.localInferenceBindingId ?? ID.binding,
+    localInferenceBindingId: over.localInferenceBindingId === undefined ? ID.binding : over.localInferenceBindingId,
     model: 'cli:codex',
     name: 'CTO',
     ownerUserId: ID.owner,
@@ -88,7 +98,10 @@ const makeContext = (over: {
     systemChannelType: null, teamId: ID.team, visibility: 'public',
   },
   consumedSources: createConsumedSourceSink(),
-  run: { createdAt: new Date(), id: ID.run, replyPlacement: null, threadId: ID.thread },
+  run: {
+    createdAt: new Date(), id: ID.run, replyPlacement: null, threadId: ID.thread,
+    ...(over.outcomeModelProvider !== undefined ? { outcomeModelProvider: over.outcomeModelProvider } : {}),
+  },
   task: { id: ID.task },
 })
 
@@ -136,14 +149,62 @@ test('stopped or oversized local turns record their specific notice without aler
   }
 })
 
-test('private built-in overrides and board-research runs never taint or clear shared agent health', async () => {
+test('private built-in overrides and pinned cloud runs never taint or clear agent health', async () => {
   const builtInPrivate = makeContext({ systemManaged: true, localInferenceBindingId: ID.binding })
-  const boardResearch = makeContext({ boardResearchWorkId: '00000000-0000-4000-8000-00000000000d' })
-  for (const context of [builtInPrivate, boardResearch]) {
+  const pinnedCloud = makeContext({
+    localInferenceBindingId: null, outcomeModelProvider: 'openai', provider: 'openai',
+  })
+  for (const context of [builtInPrivate, pinnedCloud]) {
     const harness = makeHarness()
-    await noteModelFailure(harness.deps, unattendedPayload, context, 'local_cli_incomplete')
+    await noteModelFailure(harness.deps, unattendedPayload, context, 'billing')
     await noteModelWorks(harness.deps, context)
     assert.equal(harness.getAgentHealthUpdates(), 0)
     assert.equal(harness.alerts.length, 0)
   }
+})
+
+test('board-research runs on the agent’s own local model both alert on failure and clear on recovery', async () => {
+  const harness = makeHarness()
+  const context = makeContext({ boardResearchWorkId: '00000000-0000-4000-8000-00000000000d' })
+  await noteModelFailure(harness.deps, unattendedPayload, context, 'local_cli_incomplete')
+  assert.equal(harness.getAgentHealthUpdates(), 1)
+  assert.equal(harness.alerts.length, 1)
+  await noteModelWorks(harness.deps, context)
+  assert.equal(harness.getAgentHealthClears(), 1)
+})
+
+test('admitRunFunding classifies revoked hosts as local_configuration while leaving paused hosts silent', async () => {
+  const runCase = async (hostState: { pausedAt: Date | null; revokedAt: Date | null }) => {
+    const harness = makeHarness()
+    const prisma = harness.deps.prisma as unknown as Record<string, unknown>
+    prisma.agentLocalInferenceBinding = {
+      findFirst: async () => ({
+        capabilitySnapshot: {}, hostId: 'host-1', id: ID.binding, manifestDigest: 'a'.repeat(64),
+        modelName: 'cli:codex', numCtx: 100_000, preparedEditorUoaSubject: null, revision: 1,
+      }),
+    }
+    prisma.localInferenceHost = {
+      findFirst: async () => ({
+        cliEngine: 'codex', cliWithdrawnAt: null, cliWithdrawnReason: null, connectionEpoch: 1,
+        custodianUserId: ID.owner, executorId: null, id: 'host-1', inventory: [], inventoryObservedAt: new Date(),
+        lastSeenAt: new Date(), pausedAt: hostState.pausedAt, revokedAt: hostState.revokedAt, role: 'local_cli',
+      }),
+    }
+    const resolution = await resolveRunLocalInferenceBinding(harness.deps, makeContext())
+    const admitted = await admitRunFunding(harness.deps, unattendedPayload, makeContext(), null)
+    return { admitted, harness, resolution }
+  }
+
+  const revoked = await runCase({ pausedAt: new Date(), revokedAt: new Date() })
+  assert.equal(revoked.admitted, null)
+  assert.equal(revoked.resolution.kind === 'unavailable' ? revoked.resolution.modelFailureReason : null,
+    'local_configuration')
+  assert.equal(revoked.harness.alerts.length, 1)
+  assert.equal(revoked.harness.taskEvents[0]?.payload.reason, 'local_configuration')
+
+  const paused = await runCase({ pausedAt: new Date(), revokedAt: null })
+  assert.equal(paused.admitted, null)
+  assert.equal(paused.resolution.kind === 'unavailable' ? paused.resolution.modelFailureReason : null, undefined)
+  assert.equal(paused.harness.alerts.length, 0)
+  assert.equal(paused.harness.taskEvents.length, 0)
 })

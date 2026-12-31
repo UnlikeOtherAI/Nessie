@@ -17,13 +17,13 @@ test('only a failure a person has to repair says the model does not answer', () 
   for (const reason of [
     'billing', 'auth_permanent', 'model_not_found', 'provider_connection_unavailable',
     'local_cli_signed_out', 'local_cli_not_installed', 'local_cli_unsupported',
-    'local_cli_incomplete', 'local_cli_changed', 'local_configuration', 'local_endpoint_protocol',
+    'local_cli_incomplete', 'local_configuration', 'local_endpoint_protocol',
   ]) {
     assert.equal(isAgentModelFailure(reason), true, reason)
   }
-  // The team's own credits are billing's to tell; transient, stopped, or per-turn errors do not count.
+  // The team's own credits are billing's to tell; transient, self-rebound, stopped, or per-turn errors do not count.
   for (const reason of [
-    'credits_exhausted', 'rate_limit', 'timeout', 'unknown', 'local_cli_stopped',
+    'credits_exhausted', 'rate_limit', 'timeout', 'unknown', 'local_cli_changed', 'local_cli_stopped',
     'local_connection_lost', 'local_context_overflow', 'local_endpoint_unavailable', 'local_inference',
   ]) {
     assert.equal(isAgentModelFailure(reason), false, reason)
@@ -107,12 +107,35 @@ dbTest('the owner hears once per outage, a teammate never, and a run that ends w
     assert.equal(await prisma.userAlert.count({ where: { actorAgentId: unowned.id } }), 0)
     assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: unowned.id } })).modelHealthReason, 'billing')
 
-    // An agent bound to a local/CLI model alerts its owner once when the CLI stops answering and clears on recovery.
-    const localBound = await prisma.agent.create({
+    // A team agent bound to its owner's local Codex CLI alerts once when Codex stops answering and clears on recovery.
+    const executor = await prisma.executor.create({
       data: {
-        name: 'CTO', organizationId: org.id, teamId: team.id, ownerUserId: owner.id,
-        provider: 'local/ollama', model: 'cli:codex', localInferenceBindingId: randomUUID(),
+        organizationId: org.id, scopeKind: 'private', pairingOwnerUserId: owner.id,
+        pairingTeamId: team.id, label: 'dictator.lan', status: 'online',
       },
+    })
+    const host = await prisma.localInferenceHost.create({
+      data: {
+        organizationId: org.id, custodianUserId: owner.id, displayLabel: 'dictator.lan',
+        transport: 'executor', executorId: executor.id, role: 'local_cli', cliEngine: 'codex',
+        lastSeenAt: new Date(), inventoryObservedAt: new Date(), inventory: [],
+      },
+    })
+    const localBound = await prisma.agent.create({
+      data: { name: 'CTO', organizationId: org.id, teamId: team.id, ownerUserId: owner.id, visibility: 'team' },
+    })
+    const binding = await prisma.agentLocalInferenceBinding.create({
+      data: {
+        organizationId: org.id, agentId: localBound.id, hostId: host.id, modelName: 'cli:codex',
+        manifestDigest: 'a'.repeat(64), numCtx: 100_000, policyVersion: 0, status: 'active',
+        capabilitySnapshot: { ownPlanForTeam: true, uoaTeamGrant: randomUUID() },
+        agentEditRevision: localBound.updatedAt, preparedEditorUserId: owner.id,
+        preparedEditorTokenVersion: owner.tokenVersion,
+      },
+    })
+    await prisma.agent.update({
+      where: { id: localBound.id },
+      data: { provider: 'local/ollama', model: 'cli:codex', localInferenceBindingId: binding.id },
     })
     await fail(localBound.id, 'local_cli_stopped')
     assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: localBound.id } })).modelHealthReason, null)
@@ -126,6 +149,10 @@ dbTest('the owner hears once per outage, a teammate never, and a run that ends w
     assert.equal((await visible(owner.id)).filter((row) => row.actorAgentId === localBound.id).length, 0)
     assert.equal((await prisma.agent.findUniqueOrThrow({ where: { id: localBound.id } })).modelHealthReason, null)
   } finally {
+    await prisma.agent.updateMany({ where: { organizationId: org.id }, data: { localInferenceBindingId: null } })
+    await prisma.agentLocalInferenceBinding.deleteMany({ where: { organizationId: org.id } })
+    await prisma.localInferenceHost.deleteMany({ where: { organizationId: org.id } })
+    await prisma.executor.deleteMany({ where: { organizationId: org.id } })
     await prisma.agent.deleteMany({ where: { organizationId: org.id } })
     await prisma.organization.delete({ where: { id: org.id } }).catch(() => undefined)
     await prisma.user.deleteMany({ where: { id: { in: [owner.id, teammate.id] } } })

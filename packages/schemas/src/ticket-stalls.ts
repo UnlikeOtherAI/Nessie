@@ -48,8 +48,7 @@ export const RUN_FAILURES_WITHOUT_A_MODEL: ReadonlySet<string> = new Set<AgentFa
   'auth', 'auth_permanent', 'billing', 'billing_configuration', 'credentials_missing', 'credentials_scope',
   'credits_exhausted', 'model_not_found', 'provider_connection_unavailable', 'provider_forbidden',
   // Local/CLI model failures no later run repairs by itself: signed out,
-  // uninstalled, unsupported, changed, quota/turn failure, or broken host config.
+  // uninstalled, unsupported, incomplete/quota-exhausted turn, or broken config.
   'local_cli_signed_out', 'local_cli_not_installed', 'local_cli_unsupported',
-  'local_cli_incomplete', 'local_cli_changed',
-  'local_configuration', 'local_endpoint_protocol',
+  'local_cli_incomplete', 'local_configuration', 'local_endpoint_protocol',
 ])

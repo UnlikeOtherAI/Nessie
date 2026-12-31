@@ -56,7 +56,7 @@ since a run last ended well. The class of a failure is on the run's `run.failed`
 event (`payload.reason`); `RUN_FAILURES_WITHOUT_A_MODEL` lists the ones a person has
 to repair, including non-retryable local/CLI model faults (`local_cli_signed_out`,
 `local_cli_not_installed`, `local_cli_unsupported`, `local_cli_incomplete`,
-`local_cli_changed`, `local_configuration`, `local_endpoint_protocol`). A run that is
+`local_configuration`, `local_endpoint_protocol`). A run that is
 on its way is the retry, so it clears the row until it ends.
 
 A ticket a person took over only counts after three days, because people work
