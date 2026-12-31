@@ -22,7 +22,7 @@ export const taskChecklistTools = (): McpToolDefinition[] => [
       requireScope(context.scopes, 'boards_read')
       const task = await context.getTask(input.taskId as string)
       if (!task) return { error: TASK_NOT_REACHABLE }
-      return getTaskChecklist(context.prisma, taskActorFromContext(context.actorContext), task.id)
+      return getTaskChecklist(context.prisma, taskActorFromContext(context.actorContext, undefined, task), task.id)
     },
   },
   {
@@ -46,7 +46,7 @@ export const taskChecklistTools = (): McpToolDefinition[] => [
       if (!task) return { error: TASK_NOT_REACHABLE }
       const change = ChecklistChange.parse(input.change)
       const outcome = await writeTaskChecklist(context.prisma,
-        taskActorFromContext(context.actorContext, context.taskEventOrigin), { taskId: task.id, change })
+        taskActorFromContext(context.actorContext, context.taskEventOrigin, task), { taskId: task.id, change })
       if ('error' in outcome) return outcome
       const teamId = outcome.projectId ? await projectOwningTeamId(context.prisma, outcome.projectId) : null
       if (context.realtime && teamId) await publishTaskActivity(context.realtime, {

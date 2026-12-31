@@ -25,6 +25,7 @@ import {
 } from '@nessie/runtime'
 import { registerGlobalAuthHook } from './lib/global-auth-hook.js'
 import { authorizeUoaRequest } from './services/uoa-request-authorization.js'
+import { createProductDelegationServiceFromEnv } from './services/product-delegation/service.js'
 import { createLivePersonDisplayResolver, resolveUoaBaseUrl } from '@nessie/team-admin'
 import { registerRequestTiming } from './lib/request-timing.js'
 import { createUoaIdentityDirectory } from './services/uoa-identity-directory.js'
@@ -292,10 +293,12 @@ export const buildApp = async (
     await teamData.close()
     await disconnectPrismaClient()
   })
+  const authorizeWithCustody: typeof authorizeUoaRequest = (organizationId, identity, deps) =>
+    authorizeUoaRequest(organizationId, identity, { ...deps, assuranceResolver: uoaAssuranceResolver })
   registerGlobalAuthHook(app, { authenticateRequest, config, prisma, rateLimiter,
     agentGrantDeps: agentGrantDeps({ encryptionKeyRing, uoaAssuranceResolver, config }),
-    authorizeUoaRequest: (organizationId, identity, deps) => authorizeUoaRequest(organizationId, identity,
-      { ...deps, assuranceResolver: uoaAssuranceResolver }) })
+    authorizeUoaRequest: authorizeWithCustody,
+    productDelegation: createProductDelegationServiceFromEnv(prisma, { authorize: authorizeWithCustody }) })
   registerBillingAccessHook(app, prisma, { assuranceResolver: uoaAssuranceResolver })
   registerSupervisedMemberHook(app, prisma)
   registerTeamSectionHook(app, prisma)

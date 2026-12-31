@@ -9,7 +9,7 @@ import { registerMcpTeamAccessRoutes } from '../src/routes/mcp-agent-team-access
 
 export const ISSUER = 'https://api.example.test'
 const ADMIN = 'https://app.example.test'
-const REDIRECT = 'https://claude.ai/api/mcp/auth_callback'
+export const REDIRECT = 'https://claude.ai/api/mcp/auth_callback'
 
 type Seed = {
   organizationId: string

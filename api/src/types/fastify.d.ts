@@ -3,6 +3,7 @@ import type { AgentAccessCredential, VoiceDeviceCredential } from '@prisma/clien
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { RequestTiming } from '@nessie/runtime'
 import type { BillingAccessCheck } from '../lib/billing-access-hook.js'
+import type { ProductDelegation } from '../services/product-delegation/service.js'
 import type { AuthenticatedRequestState } from '../services/request-admission.js'
 
 declare module 'fastify' {
@@ -52,6 +53,11 @@ declare module 'fastify' {
      */
     agentCredential?: boolean
     /**
+     * This route also accepts the key of another UnlikeOtherAI product, with its two proofs
+     * (docs/standards/product-delegation.md). The flag is the scope here too: `POST /mcp` alone sets it.
+     */
+    productDelegation?: boolean
+    /**
      * `false` leaves the route to answer CORS itself: `@fastify/cors` skips a
      * route whose config says so (its per-route override). The website chat's
      * public family (`/api/widget/v1/*`) admits a page by the widget's own
@@ -78,6 +84,8 @@ declare module 'fastify' {
      * the actor context beside it is an ordinary one for the granting human.
      */
     agentCredential?: AgentAccessCredential & { hasAdditionalTeams?: boolean }
+    /** Set only when another product made this one call for the person in `actorContext`. */
+    productDelegation?: ProductDelegation
     /**
      * Set by the global auth hook, and only there, when the request
      * authenticated with a person's own session token — the web admin, the

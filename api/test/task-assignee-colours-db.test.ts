@@ -98,10 +98,11 @@ dbTest('selected UOA teammates can be assigned after the directory cutover and d
         resolveHost: async () => ['93.184.216.34'],
         fetchImpl: async url => {
           assert.equal(url.pathname, `/org/organisations/${externalOrgId}/teams/${externalTeamId}/members`)
+          const asked = url.searchParams.get('subject_ids')?.split(',')
           return Response.json({ data: [
             { subject, displayName: 'Requester', orgRole: 'member', status: 'ACTIVE' },
             ...(active ? [{ subject: recipientSubject, displayName: 'Teammate', orgRole: 'member', status: 'ACTIVE' }] : []),
-          ] })
+          ].filter((person) => !asked || asked.includes(person.subject)) })
         },
       }
       const actor: AuthorizedActionContext = {
@@ -113,7 +114,9 @@ dbTest('selected UOA teammates can be assigned after the directory cutover and d
       registerTaskRoutes(app, { prisma, uoaIdentityDirectory: createUoaIdentityDirectory({ rosterDeps: roster }),
         requireActorContext: () => actor, requireUserActor: () => true,
         taskVisibilityFor: async () => ({ accessibleProjectIds: [project.id], teamId: team.id, actorUserId: user.id }),
-        listAccessibleProjectIds: async () => [project.id], personDisplays: createLivePersonDisplayResolver(roster),
+        listAccessibleProjectIds: async () => [project.id],
+        isProjectAccessibleToActor: async (_: unknown, projectId: string) => projectId === project.id,
+        personDisplays: createLivePersonDisplayResolver(roster),
         realtimeHub: { publishWs: async () => ({}) } } as unknown as RouteDeps, roster)
       const people = await app.inject({ method: 'GET', url: '/api/v1/tasks/assignees' })
       assert.equal(people.statusCode, 200, people.body)

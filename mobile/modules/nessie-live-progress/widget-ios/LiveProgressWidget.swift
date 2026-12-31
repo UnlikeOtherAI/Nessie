@@ -6,7 +6,10 @@ import WidgetKit
 struct NessieLiveProgressWidgets: WidgetBundle {
   var body: some Widget {
     LiveProgressWidget()
+    // Nessie Family shows its own things and has no team to read.
+    #if !NESSIE_FAMILY
     HomeWidget()
+    #endif
   }
 }
 

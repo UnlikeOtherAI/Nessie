@@ -2,7 +2,7 @@ import {
   createDashboardMembership, DashboardAccessError, DashboardServiceError, listDashboardsForActor, loadWidgetProjection,
   resolveDashboardActor,
 } from '@nessie/dashboard'
-import { listAccessibleProjectIds, selectedTeamIdOf } from '@nessie/db'
+import { selectedTeamIdOf } from '@nessie/db'
 import { isAdminActor, TeamCalendarWeekSchema, type ConfigurableTeamSection } from '@nessie/schemas'
 import { z } from 'zod'
 
@@ -121,15 +121,13 @@ const tickets: McpToolDefinition = {
   description: 'The open tickets assigned to this person in every project they can open, the earliest due date first '
     + 'and then those without one: key, title, status, priority, dueDate, overdue and a path.',
   run: async (context) => {
-    const { actorContext, cursorSecret, prisma } = context
+    const { actorContext, cursorSecret, prisma, searchableProjectIds } = context
     const teamId = selectedTeamIdOf(actorContext.tenant)
-    if (!cursorSecret) return { error: 'Tickets are not available here.' }
+    if (!cursorSecret || !searchableProjectIds) return { error: 'Tickets are not available here.' }
     const { organizationId } = actorContext.tenant
     const userId = actorContext.actor.actorId
     const isOrganizationAdmin = isAdminActor(actorContext)
-    const accessibleProjectIds = await listAccessibleProjectIds(prisma, {
-      isOrganizationAdmin, organizationId, teamId, userId,
-    })
+    const accessibleProjectIds = await searchableProjectIds(actorContext, {})
     const pages = await Promise.all(OPEN_STATUSES.map(status => searchTasksForUser(prisma, organizationId,
       { assigneeUserId: userId, status, limit: 50 }, { accessibleProjectIds, isOrganizationAdmin }, cursorSecret, userId,
       actorContext.actionContext.uoaIdentity, teamId, context.personDisplays, context.holderId)))
@@ -137,7 +135,8 @@ const tickets: McpToolDefinition = {
     const open = pages.flatMap(page => page.data).map(task => ({
       id: task.id, key: task.key ?? null, title: task.title, status: task.status, priority: task.priority,
       // A due date is a day, not the instant it begins somewhere.
-      dueDate: task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : null, overdue: due(task.dueDate) < Date.now(),
+      dueDate: task.dueDate ? new Date(task.dueDate).toISOString().slice(0, 10) : null,
+      overdue: due(task.dueDate) < Date.now(),
       path: task.projectId ? `/projects/${task.projectId}/board?task=${task.id}` : '/projects',
     })).sort((a, b) => due(a.dueDate) === due(b.dueDate) ? 0 : due(a.dueDate) - due(b.dueDate))
     return { tickets: open, overdue: open.filter(task => task.overdue).length }

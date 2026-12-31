@@ -4,7 +4,7 @@ import { z, type ZodTypeAny } from 'zod'
 
 import type { AgentConnectionTeam } from '../services/mcp-agent/agent-teams.js'
 import type { SkillEvalArm } from './skill-eval.js'
-import type { McpToolContext } from './tool-context.js'
+import type { McpToolContext, McpToolDefinition } from './tool-context.js'
 
 /**
  * Which of a connection's teams a tool call runs in.
@@ -39,6 +39,9 @@ export type McpConnection = {
    * section needs and this connection lacks. Every tool still checks its own.
    */
   scopes: readonly AgentAccessScope[]
+  /** Wraps each tool a call runs, to record it. Set for another product's calls (`product-delegation/audit.ts`). */
+  runTool?: (context: McpToolContext, tool: McpToolDefinition, args: Record<string, unknown>,
+    run: () => Promise<unknown>) => Promise<unknown>
   /** An evaluation arm, on a local evaluation stack only (`./skill-eval.ts`). Absent on every other connection. */
   skillEvalArm?: SkillEvalArm
 }

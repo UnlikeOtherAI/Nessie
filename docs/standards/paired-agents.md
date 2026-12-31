@@ -1,6 +1,6 @@
 # Paired agents — lending an account to an outside program
 
-**Scope:** Nessie as an MCP **server** (`POST /mcp`, `/mcp/oauth/*`, `/mcp/auth/*`) where outside programs act under a human-lent credential (`api/src/mcp/`, `api/src/routes/mcp-agent-{auth,oauth}.ts`). Outbound connectors live at `/api/v1/integrations/mcp/*` ([mcp-connectors](mcp-connectors.md)); setup: [connecting-mcp-clients](../connecting-mcp-clients.md).
+**Scope:** Nessie as an MCP **server** (`POST /mcp`, `/mcp/oauth/*`, `/mcp/auth/*`) where outside programs act under a human-lent credential (`api/src/mcp/`, `api/src/routes/mcp-agent-{auth,oauth}.ts`). Outbound connectors live at `/api/v1/integrations/mcp/*` ([mcp-connectors](mcp-connectors.md)); setup: [connecting-mcp-clients](../connecting-mcp-clients.md). Another UnlikeOtherAI product calling for its signed-in person pairs nothing: [product delegation](product-delegation.md).
 **Gate:** `test:mcp-oauth`, `test:mcp-team-admission`, `test:sub-agent-templates`, `test:agent-mcp-edit`, `test:family-calendar`, `test:e2e:agent-pairing`, `test:e2e:mail-programs`; unit/DB suites in `api/test/mcp-*.test.ts`, `uoa-agent-grant.test.ts`.
 
 ## The invariants

@@ -283,6 +283,9 @@ export const AuditActionSchema = z.enum([
   'inference.model_residency.required_updated',
   // Who may choose one level, at the organisation or a team: scope, team, tier, access.
   'inference.model_level_access.updated',
+  // Another UnlikeOtherAI product changed something here for the person using it: the tool, the outcome
+  // and the tickets it made (docs/standards/product-delegation.md). Metadata names the product.
+  'product.tool_called',
   // MCP connector instances and the credentials bound to them. The
   // credential reference is audited, never the secret material itself.
   'mcp.instance.created',

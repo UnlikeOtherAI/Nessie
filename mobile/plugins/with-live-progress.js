@@ -14,6 +14,7 @@ const MODULE = path.join(__dirname, '../modules/nessie-live-progress')
 module.exports = config => {
   const scheme = Array.isArray(config.scheme) ? config.scheme[0] : config.scheme
   const group = `group.${config.ios.bundleIdentifier}.dictation`
+  const family = config.extra?.nessieVariant?.id === 'family'
   config = withInfoPlist(config, mod => {
     mod.modResults.NSSupportsLiveActivities = true
     mod.modResults.NSSupportsLiveActivitiesFrequentUpdates = true
@@ -30,7 +31,7 @@ module.exports = config => {
       },
       entitlements: { 'com.apple.security.application-groups': [group] },
       // The design system is compiled in, not linked, so its files are not a module here.
-      settings: { SWIFT_ACTIVE_COMPILATION_CONDITIONS: '"$(inherited) NESSIE_WIDGET_EXTENSION"' },
+      settings: { SWIFT_ACTIVE_COMPILATION_CONDITIONS: `"$(inherited) NESSIE_WIDGET_EXTENSION${family ? ' NESSIE_FAMILY' : ''}"` },
     })
     return mod
   })

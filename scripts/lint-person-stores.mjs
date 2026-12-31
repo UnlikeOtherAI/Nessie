@@ -57,6 +57,8 @@ export const STORES = [
   // The pin key includes the person's id in ChatAPI.cacheScope. PersonStore.forget removes it on sign-out.
   [`${CHAT_IOS}T3/T3Computers.swift`, 2, 'person'],
   [`${CHAT_IOS}Finance/FinanceOperation.swift`, 3, 'person'],
+  // The widgets of the app group and their feed keys. `HomeWidgetLibrary.forget` takes the person's.
+  [`${CHAT_IOS}HomeWidgets/Shared/HomeWidgetStore.swift`, 2, 'person'],
   [`${CHAT_IOS}InstalledRelease.swift`, 1, 'person'],
   [`${CHAT_IOS}NativeListCards.swift`, 1, 'person'],
   [`${CHAT_IOS}NativeTicketCompareCard.swift`, 2, 'person'],

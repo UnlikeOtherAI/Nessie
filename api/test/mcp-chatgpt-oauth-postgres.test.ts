@@ -7,7 +7,7 @@ import { registerGlobalAuthHook } from '../src/lib/global-auth-hook.js'
 import { registerMcpEndpointRoutes } from '../src/routes/mcp-endpoint.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { RateLimiter } from '../src/services/rate-limit.js'
-import { ISSUER, actorIn, buildApp, cleanup, form, post, seed, startSignIn } from './mcp-oauth-teams-fixture.js'
+import { ISSUER, REDIRECT, actorIn, buildApp, cleanup, form, post, seed, startSignIn } from './mcp-oauth-teams-fixture.js'
 
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -50,7 +50,7 @@ dbTest('ChatGPT OAuth confines code exchange, refresh and standing-team calls to
     const code = new URL(approved.body.data.redirectTo).searchParams.get('code')!
     const exchange = (fields: Record<string, string>) => auth.inject({ method: 'POST', url: '/mcp/oauth/token',
       ...form({ client_id: clientId, ...fields }) })
-    const grant = { code, code_verifier: verifier, grant_type: 'authorization_code' }
+    const grant = { code, code_verifier: verifier, grant_type: 'authorization_code', redirect_uri: REDIRECT }
     const other = path === chatPath ? '/mcp' : chatPath
     assert.equal((await exchange({ ...grant, resource: ISSUER + other })).json().error, 'invalid_target')
     const issued = await exchange(grant)

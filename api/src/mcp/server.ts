@@ -121,7 +121,9 @@ const runAdmittedTool = async (
   if ('error' in resolved) return toolResult(resolved, true)
   try {
     if (tool.requiredScope) requireScope(resolved.context.scopes, tool.requiredScope)
-    const payload = await tool.run(resolved.context, toolInput)
+    const { context } = resolved
+    const run = async () => tool.run(context, toolInput)
+    const payload = connection.runTool ? await connection.runTool(context, tool, toolInput, run) : await run()
     if (tool.returnsMcpResult) return boundedCodingSessionToolResult(payload)
     if (payload instanceof McpImageResult) {
       const result = toolResult(payload.metadata)

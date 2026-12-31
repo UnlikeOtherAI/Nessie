@@ -6,6 +6,8 @@ import WidgetKit
 /// reads their values with.
 @MainActor final class HomeWidgetLibrary: ObservableObject {
   static let shared = HomeWidgetLibrary()
+  /// Nessie Family has no widgets of its own.
+  static let isOffered = Bundle.main.bundleIdentifier != "works.nessie.family"
   /// The kind of `HomeWidget` in the widget extension.
   private static let kind = "works.nessie.home-widget"
   /// A key lasts as long as the sign-in it was made with. Opening the app renews it, at most this often.
@@ -37,7 +39,7 @@ import WidgetKit
 
   /// A screen of a signed-in person opened.
   func admit(_ api: ChatAPI) {
-    guard store != nil else { return }
+    guard Self.isOffered, store != nil else { return }
     self.api = api
     if user != api.userID {
       user = api.userID

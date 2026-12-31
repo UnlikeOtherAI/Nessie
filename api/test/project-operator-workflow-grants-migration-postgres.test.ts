@@ -30,13 +30,13 @@ const migrationSql = readFileSync(resolve(
 
 const WORKFLOW_WRITES = ['workflow_create', 'workflow_update', 'workflow_install', 'workflow_trigger_create', 'workflow_run']
 
-test('the migration covers exactly the workflow verbs that moved behind the operator arm', () => {
-  const moved = BUILTIN_TOOL_DEFINITIONS
+test('the migration covers the workflow verbs that moved behind the operator arm', () => {
+  // Verbs added since were born there, so no agent held them without the grant.
+  const behindTheArm = BUILTIN_TOOL_DEFINITIONS
     .filter((tool) => tool.category === 'workflows' || tool.id.startsWith('workflow_'))
     .filter((tool) => tool.projectOperator === true)
     .map((tool) => tool.id)
-    .sort()
-  assert.deepEqual(moved, [...WORKFLOW_WRITES].sort())
+  assert.deepEqual(WORKFLOW_WRITES.filter((id) => !behindTheArm.includes(id)), [])
   for (const id of WORKFLOW_WRITES) assert.match(migrationSql, new RegExp(`'${id}'`), id)
 })
 

@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Allow 12-hour idle backoff for owner-escalated archive retirements and already-notified failed CI on blocked tickets",
+  "changes": [
+    "Record ownerCheckAt on intent.archiveRetirement when one-shot archive retirement hits the reversal guard, stop re-prompting dev_thread_organize in session checks and digests, surface retirementOwnerCheck in dev_thread_read references, and let settled Review tickets back off to 12 hours until the owner updates the thread in T3 Code.",
+    "Allow blocked_idle 12-hour backoff on prerequisite- or answer-blocked tickets whose idle open PR only has already-notified failed checks on the current head with no pending outbox, while continuing to tighten immediately on pending, unknown, incomplete, or newly failed checks."
+  ]
+}

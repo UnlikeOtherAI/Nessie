@@ -33,7 +33,8 @@ type McpCaller = Pick<McpToolContext,
   'holderId' | 'mail' | 'mcpAccessInheritanceEnabled' | 'replaceTeamAvatar' | 'scopes'>
 
 type McpCall = {
-  request: Pick<FastifyRequest, 'ip' | 'port' | 'headers' | 'authenticatedWith' | 'agentCredential' | 'voiceCredential'>
+  request: Pick<FastifyRequest, 'ip' | 'port' | 'headers' | 'authenticatedWith' | 'agentCredential' | 'productDelegation'
+    | 'voiceCredential'>
   publicOrigin: string
   codingSessions?: CodingSessionToolGateway
 }
@@ -136,7 +137,7 @@ export const createMcpToolContexts = (
           prisma,
           taskId,
           teamActor.tenant.organizationId,
-          await deps.taskVisibilityFor(teamActor),
+          await deps.taskVisibilityFor(teamActor, taskId),
           teamActor.actor.actorId,
           teamActor.actionContext.uoaIdentity,
           deps.personDisplays,
@@ -144,6 +145,7 @@ export const createMcpToolContexts = (
       },
       codeReviews: deepTestServiceDeps({ ...deps, realtime: deps.realtimeHub }, teamActor),
       isProjectAccessibleToActor: deps.isProjectAccessibleToActor,
+      searchableProjectIds: deps.searchableProjectIds,
       taskVisibilityFor: deps.taskVisibilityFor,
       knowledge,
       prisma,

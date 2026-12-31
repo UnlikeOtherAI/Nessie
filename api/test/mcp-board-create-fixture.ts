@@ -8,6 +8,7 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { isAdminActor } from '@nessie/schemas'
 import { createLivePersonDisplayResolver, isProjectAccessibleToUser } from '@nessie/team-admin'
 import { seedTicketPublication } from '../../packages/team-admin/test/ticket-publication-db-fixture.js'
+import { createRequestHelpers } from '../src/lib/request-helpers.js'
 import { buildNessieMcpServer } from '../src/mcp/server.js'
 import type { McpToolContext } from '../src/mcp/tool-context.js'
 import {
@@ -38,6 +39,7 @@ export const boardCallFixture = (
       organizationId: org.id, userId: actor.actor.actorId, teamId: actor.tenant.teamId!,
       isOrganizationAdmin: isAdminActor(actor),
     }, id),
+    searchableProjectIds: createRequestHelpers(prisma).searchableProjectIds,
     getTask: id => getTask(prisma, id, org.id, { accessibleProjectIds: [project.id], actorUserId: user.id,
       teamId: team.id }, user.id, undefined, personDisplays),
     realtime: { publishWs: async (_scope, event) => { published.push(event); return {} as never } },

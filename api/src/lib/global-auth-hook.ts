@@ -13,11 +13,12 @@ import {
 } from '../services/mcp-agent/agent-credential.js'
 import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
 import { sendApiError } from './api.js'
-import { credentialMatchesMcpRoute, resolveMcpResourceOrigin } from './public-origin.js'
+import { credentialMatchesMcpRoute, resolveMcpResourceOrigin, resolvePublicOrigin } from './public-origin.js'
 import { CHATGPT_MCP_PATH } from '../services/mcp-agent/resource.js'
 import { timeAdmission } from './request-timing.js'
 import type { ServerContext } from './server-context.js'
 import type { AgentGrantDeps } from '../services/mcp-agent/agent-connection-grant.js'
+import type { ProductDelegationService } from '../services/product-delegation/service.js'
 import { retireRequestUoaRead } from '../services/request-uoa-read.js'
 import { retireRequestAdmissionFacts } from '../services/request-admission-cache.js'
 import { isWebsocketQueryTokenRoute } from '../services/request-admission.js'
@@ -30,6 +31,8 @@ type GlobalAuthHookDeps = Pick<
   authorizeUoaRequest?: Parameters<typeof verifyVoiceDeviceCredential>[2]
   /** Renews a connected program's UOA grant on its own calls. */
   agentGrantDeps?: AgentGrantDeps
+  /** The other products that may call for their signed-in person. Absent where none is registered. */
+  productDelegation?: ProductDelegationService | null
 }
 
 /**
@@ -82,7 +85,8 @@ const agentResourceMetadataUrl = (
  */
 export const registerGlobalAuthHook = (
   app: FastifyInstance,
-  { authenticateRequest, authorizeUoaRequest, agentGrantDeps, config, prisma, rateLimiter }: GlobalAuthHookDeps,
+  { authenticateRequest, authorizeUoaRequest, agentGrantDeps, config, prisma, productDelegation,
+    rateLimiter }: GlobalAuthHookDeps,
 ): void => {
   app.addHook('onResponse', async (request) => {
     retireRequestUoaRead(request.actorContext)
@@ -205,8 +209,28 @@ export const registerGlobalAuthHook = (
       return undefined
     }
 
+    // Another UnlikeOtherAI product, calling for the person using it. Its key is recognised by its hash,
+    // so any other bearer goes on below. The key proves the product and nothing about a person: it is
+    // refused wherever a route does not opt in, and without both proofs of this one call.
+    const product = presented ? productDelegation?.registrationFor(presented) : null
+    if (product && productDelegation) {
+      if (request.routeOptions.config.productDelegation !== true) {
+        return sendApiError(reply, 403, 'PRODUCT_KEY_OUT_OF_SCOPE', 'This key is only accepted on POST /mcp.')
+      }
+      const admitted = await productDelegation.admit(product, {
+        audience: resolvePublicOrigin(request, config), body: request.body, headers: request.headers,
+      })
+      if (!admitted.ok) {
+        request.log.warn({ code: admitted.code, product: product.name }, 'A product call was refused')
+        return sendApiError(reply, admitted.status, admitted.code, admitted.message)
+      }
+      request.actorContext = admitted.actorContext
+      request.productDelegation = admitted.delegation
+      return undefined
+    }
+
     // A person's own session token, verified: the one credential whose ticket
-    // changes may start or steer an agent's work. Voice and agent credentials
+    // changes may start or steer an agent's work. Voice, agent and product credentials
     // returned above and never reach this line.
     const authenticated = await authenticateRequest(request, reply)
     if (!authenticated) {

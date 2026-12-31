@@ -304,6 +304,8 @@ dbSuite('paired-agent document search and history', () => {
     // Ben's own notes, which Sam reaches only through a share.
     pages.notes = await createDocument(ids.myDocs, a.projectId, 'Notes for Sam',
       '<p>Lighthouse notes, first draft.</p>', ids.ben)
+    // Published once: a draft that never was is replaced by the next one and leaves the list.
+    await provider.publishPage({ organizationId: ids.organization, pageId: pages.notes.id, actorUserId: ids.ben })
     await provider.updatePage(pages.notes.id, { organizationId: organization.id,
       body: '<p>Lighthouse notes, second draft.</p>', versionIntent: 'version', authorId: ids.ben, authorType: 'user' })
     await prisma.knowledgePageShare.create({ data: { organizationId: organization.id, pageId: pages.notes.id,
@@ -382,7 +384,7 @@ dbSuite('paired-agent document search and history', () => {
       versionId: rotaVersions.published }), UNREACHABLE, 'Pam may not open the history the route refuses her')
     assert.equal(((await run('nessie_doc_get', 'sam:a', { pageId: pages.notes.id,
       versionId: (await routeVersions('sam:a', pages.notes.id) as string[])[1] })).version as { versionNumber: number })
-      .versionNumber, 1, 'Sam reads the first draft through the share')
+      .versionNumber, 1, 'Sam reads the first version through the share')
   })
 
   test('the page read is the page route’s for every reader, and serves a published-only reader as the route does', async () => {

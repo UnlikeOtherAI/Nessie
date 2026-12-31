@@ -46,6 +46,7 @@ const setup = async (t: TestContext) => {
     uoaAssuranceResolver: async () => { throw new Error('The local fixture has no UOA assurance') },
     personDisplays: createLivePersonDisplayResolver(),
     prisma,
+    realtimeHub: { publishWs: async () => ({}) },
     allowedCorsOrigins: new Set([ORIGIN]),
     parseHeaderValue: (value: string) => value,
     isJsonContentType: () => true,

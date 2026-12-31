@@ -96,6 +96,12 @@ export type ProjectViewer = {
   userId: string
   /** Live-checked in the current request (`false` elides nested `guest_setups` subqueries). */
   viewerIsGuest?: boolean
+  /**
+   * The security projects whose membership and live identity check this request
+   * has already passed, for the one ticket it is about. Absent, a ticket read
+   * leaves every security project out.
+   */
+  securityProjectIds?: string[]
 }
 
 /**

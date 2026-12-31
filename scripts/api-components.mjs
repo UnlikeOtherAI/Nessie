@@ -906,6 +906,7 @@ export const API_COMPONENTS = [
       'api/src/services/mcp-*.ts',
       'api/src/services/mcp-agent/',
       'api/src/services/private-mailbox*.ts',
+      'api/src/services/product-delegation/',
       'api/src/services/product-webhook-secret.ts',
       'api/src/services/tools.ts',
       'api/test/app-catalog-row.fixture.ts',
