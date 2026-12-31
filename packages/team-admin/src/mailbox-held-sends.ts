@@ -158,7 +158,8 @@ const openHeldSend = async (
     clientRequestId: row.clientRequestId, connection, organizationId: row.organizationId,
     ownerUserId: row.ownerUserId, mail: { ...payload.mail, idempotencyKey: row.clientRequestId },
   })
-  const endpoints = await mailboxEndpointsFor(prisma, connection, deps.encryptionSecret).catch(async (error: unknown) => {
+  const reachable = mailboxEndpointsFor(prisma, connection, deps.encryptionSecret)
+  const endpoints = await reachable.catch(async (error: unknown) => {
     if (!(error instanceof MailboxCredentialMissingError)) throw error
     await markMailboxNeedsReauthorization(prisma, connection.id, connection)
     throw new ConnectedMailError('NEEDS_REAUTHORIZATION')
@@ -201,7 +202,8 @@ export const dispatchHeldMailboxSend = async (
     send = await openHeldSend(prisma, row, payload, now, deps)
   } catch (error) {
     const settlement = settleFailure(failureBeforeSending(error))
-    return await settleMailboxSend(prisma, { action: row, claimedAt: now }, settlement) ? outcome(settlement.state) : null
+    const settled = await settleMailboxSend(prisma, { action: row, claimedAt: now }, settlement)
+    return settled ? outcome(settlement.state) : null
   }
   const attempt = await attemptMailboxSend(prisma, send, deps, settleFailure)
   return attempt.state === 'sent' || attempt.settled ? outcome(attempt.state) : null

@@ -92,7 +92,9 @@ export const attemptMailboxSend = async (
   settleFailure: SettleMailboxFailure = settleForWaitingSender,
 ): Promise<MailboxSendAttempt> => {
   const { action, claimedAt, connection, mail } = send
-  const fail = async (failure: MailboxSendFailure, error: (settled: boolean) => unknown): Promise<MailboxSendAttempt> => {
+  const fail = async (
+    failure: MailboxSendFailure, error: (settled: boolean) => unknown,
+  ): Promise<MailboxSendAttempt> => {
     const settlement = settleFailure(failure)
     const settled = await settleMailboxSend(prisma, send, settlement).catch(() => {
       console.error('[mailbox-send-transport] an attempt could not be settled')

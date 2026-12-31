@@ -120,7 +120,9 @@ export const resolveStaleMailboxSendDispatches = async (
   const candidates = await prisma.mailboxSendAction.findMany({
     where: { state: 'dispatching', claimedAt: { lt: staleAt } },
     orderBy: { claimedAt: 'asc' },
-    select: { claimedAt: true, clientRequestId: true, connectionId: true, id: true, organizationId: true, ownerUserId: true },
+    select: {
+      claimedAt: true, clientRequestId: true, connectionId: true, id: true, organizationId: true, ownerUserId: true,
+    },
     take: 50,
   })
   const settled: typeof candidates = []
