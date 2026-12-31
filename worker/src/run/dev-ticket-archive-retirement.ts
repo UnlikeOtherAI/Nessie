@@ -92,18 +92,29 @@ export async function settleArchived(db: PrismaClient, client: DevT3Client, prio
     }
     if (i === steps.length || (prior.page.thread.settled && !thread.settled)) throw changed()
     const reserved = { key, step, id: randomUUID() }
-    const previous = await db.$transaction(async tx => {
+    const reservation = await db.$transaction(async tx => {
       const { retired, link } = await verify(tx)
       const saved = retired.intent.archiveRetirement
       if (saved && steps.indexOf(saved.step) >= steps.indexOf(step)) {
-        throw new Error('A prior retirement step may have been reversed. Leave it alone and check with the owner.')
+        if (!saved.ownerCheckAt) {
+          const escalated = JSON.stringify({
+            archiveRetirement: { ...saved, ownerCheckAt: new Date().toISOString() },
+          })
+          await tx.$executeRaw`UPDATE dev_ticket_writers SET intent = intent || ${escalated}::jsonb
+            WHERE id = ${link.id}::uuid`
+        }
+        return { kind: 'reversed' as const }
       }
       if (!saved && (initial || i > 0 || step !== 'unarchive')) throw changed()
       const pin = JSON.stringify({ archiveRetirement: reserved })
       await tx.$executeRaw`UPDATE dev_ticket_writers SET intent = intent || ${pin}::jsonb
         WHERE id = ${link.id}::uuid`
-      return saved
+      return { kind: 'reserved' as const, previous: saved }
     }, options)
+    if (reservation.kind === 'reversed') {
+      throw new Error('A prior retirement step may have been reversed. Leave it alone and check with the owner.')
+    }
+    const previous = reservation.previous
     const outcome = await dispatchRetirement(db, step, async tx => {
       const { retired, page, link } = await verify(tx)
       if (retired.intent.archiveRetirement?.id !== reserved.id) throw changed()

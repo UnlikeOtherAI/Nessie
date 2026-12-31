@@ -132,25 +132,54 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
   await clearPending(prisma, work.id)
 
-  // Interrupted archiveRetirement on a superseded writer keeps the ticket hourly.
+  // Superseded archived-unsettled or interrupted archiveRetirement keeps the ticket hourly,
+  // while an owner-escalated reversal (ownerCheckAt) allows 12h idle_review backoff
+  // unless the link itself reopens to working/waiting.
   const supersededId = randomUUID()
+  const supLink = {
+    id: supersededId, organizationId: s.organizationId, teamId: s.teamId, environmentId: randomUUID(),
+    taskId: task.id, projectId: s.projectId, remoteProjectId: 'proj-old', threadId: 't3-old',
+    requestKey: randomUUID(), requestDigest: 'd', credentialDigest: 'c', role: 'implementer',
+    title: 'Superseded session', state: 'closed', provider: 'codex', agentId: s.agentId, runId: context.run.id,
+    organizeState: { archived: true, settled: false, snoozed: false, group: null },
+  }
   await prisma.$executeRaw`
-    UPDATE dev_ticket_writers SET intent = '{}'::jsonb WHERE id = ${writerId}::uuid`
+    UPDATE dev_ticket_writers SET intent = '{}'::jsonb, session_id = 't3-new', last_run_id = 'run-new'
+    WHERE id = ${writerId}::uuid`
+  await prisma.devThreadLink.create({ data: supLink })
   await prisma.$executeRaw`
     INSERT INTO dev_ticket_writers (
       id, task_id, work_id, agent_id, project_id, team_id, organization_id,
       assignment_revision, generation, source, request_key, intent,
-      released_at, worktree, branch
+      created_at, released_at, withdrawn_at, session_id, last_run_id, worktree, branch, shutdown
     ) VALUES (
       ${supersededId}::uuid, ${task.id}::uuid, ${work.id}::uuid, ${s.agentId}::uuid,
       ${s.projectId}::uuid, ${s.teamId}::uuid, ${s.organizationId}::uuid,
-      1, 1, 't3', ${randomUUID()}::uuid, '{"archiveRetirement":true}'::jsonb,
-      now(), '/tmp/wt', 'feat/old'
+      1, 1, 't3', ${randomUUID()}::uuid, '{}'::jsonb,
+      now() - interval '1 minute', now(), now(), 't3-old', 'run-old', '/tmp/wt', 'feat/old', '{"archived":true}'::jsonb
     )`
   assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
   assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
   await clearPending(prisma, work.id)
+  await prisma.$executeRaw`
+    UPDATE dev_ticket_writers SET intent = '{"archiveRetirement":true}'::jsonb WHERE id = ${supersededId}::uuid`
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+  await clearPending(prisma, work.id)
+  const ownerEscalated = JSON.stringify({
+    archiveRetirement: { key: 'k', id: randomUUID(), step: 'unarchive', ownerCheckAt: new Date().toISOString() },
+  })
+  await prisma.$executeRaw`
+    UPDATE dev_ticket_writers SET intent = ${ownerEscalated}::jsonb WHERE id = ${supersededId}::uuid`
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE)
+  await clearPending(prisma, work.id)
+  await prisma.devThreadLink.update({ where: { id: supersededId }, data: { state: 'working' } })
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_HOURLY_CHECK_NOTE)
+  await clearPending(prisma, work.id)
   await prisma.$executeRaw`DELETE FROM dev_ticket_writers WHERE id = ${supersededId}::uuid`
+  await prisma.devThreadLink.delete({ where: { id: supersededId } })
 
   // A later non-PR writer released with shutdown.missing=true keeps the ticket hourly
   // even when an earlier writer was cleanly archived, while a provably unstarted

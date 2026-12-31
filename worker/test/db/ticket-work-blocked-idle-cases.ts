@@ -123,13 +123,46 @@ export async function runBlockedIdleReminderTests(
     data: { pullRequestUrl: null, lastPrState: null },
   })
 
-  // Recorded failing or pending lastChecks tighten via sweep.
+  // Recorded failing or pending lastChecks tighten via sweep when unnotified.
   for (const checks of [{ passed: 2, failed: 1, pending: 0 }, { passed: 2, failed: 0, pending: 1 }]) {
     await armLong()
     await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: checks } })
     await assertTightened('lastChecks ' + JSON.stringify(checks))
     await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: Prisma.DbNull } })
   }
+
+  // Already-notified failed CI on current head with no outbox allows 12h blocked_idle;
+  // outbox, new head, new check id, or extra work.lastChecks failure still tighten.
+  const snap = { head: 'abc123', state: 'open', incomplete: ['checks'], checks: { c1: { id: 'r1', state: 'failed' } } }
+  const notifiedFailed = { status: 'confirmed', snapshot: snap, notified: snap }
+  const oneFail = { passed: 0, failed: 1, pending: 0 }
+  const setFb = (fb: unknown) => prisma.$executeRaw`UPDATE dev_ticket_writers
+    SET feedback_state = ${JSON.stringify(fb)}::jsonb WHERE id = ${writerId}::uuid`
+  await setFb(notifiedFailed)
+  await prisma.agentTicketWork.update({
+    where: { id: work.id },
+    data: { pullRequestUrl: 'https://github.com/acme/app/pull/55', lastPrState: 'OPEN', lastChecks: oneFail },
+  })
+  await clearPending(prisma, work.id)
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: context.run.id, now }), true)
+  assert.equal((await pendingOf(prisma, work.id))[0]!.note, TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE)
+  for (const [label, fb, lc] of [
+    ['outbox pending', { ...notifiedFailed, outbox: { key: 'k1' } }, null],
+    ['new head', { ...notifiedFailed, snapshot: { ...snap, head: 'def456' } }, null],
+    ['new check id', { ...notifiedFailed, snapshot: { ...snap, checks: { c1: { id: 'r2', state: 'failed' } } } }, null],
+    ['extra work.lastChecks failure', notifiedFailed, { passed: 0, failed: 2, pending: 0 }],
+  ] as const) {
+    await armLong()
+    await setFb(fb)
+    if (lc) await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: lc } })
+    await assertTightened(label)
+    await setFb(notifiedFailed)
+    await prisma.agentTicketWork.update({ where: { id: work.id }, data: { lastChecks: oneFail } })
+  }
+  await setFb(cleanFeedback)
+  await prisma.agentTicketWork.update({
+    where: { id: work.id }, data: { pullRequestUrl: null, lastPrState: null, lastChecks: Prisma.DbNull },
+  })
 
   // H2: Work-unit failing checks and merged PR state tighten via sweep.
   const def = await prisma.workflowDefinition.create({

@@ -71,13 +71,22 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   delete earlier.dropAction
   assert.deepEqual(reservations, ['unarchive'])
   assert.ok(earlier.archived && !earlier.settled)
+  assert.match(await oldCheck(), /archived without settlement/, 'unconfirmed unarchive stays actionable until checked')
   await assert.rejects(settle(), /reversed/)
   assert.deepEqual(reservations, ['unarchive'], 'never repeat an unconfirmed unarchive automatically')
+  const escalated = await db.devTicketWriter.findUniqueOrThrow({ where: { id: retiredId } })
+  assert.ok(((escalated.intent as Prisma.JsonObject).archiveRetirement as Prisma.JsonObject)?.ownerCheckAt)
+  assert.doesNotMatch(await oldCheck(), /archived without settlement/, 'owner-escalated reversal stops nagging settle')
+  const escalatedStatus = await oldStatus()
+  assert.equal(escalatedStatus?.retirementOwnerCheck, true)
+  assert.match(escalatedStatus?.notice ?? '', /do not retry settle/)
   earlier.archived = false
   earlier.loseSettle = true
   earlier.refuseArchive = true
   await assert.rejects(settle(), /may still have gone through/)
   assert.deepEqual(reservations, ['unarchive', 'settle', 'archive'])
+  const advanced = await db.devTicketWriter.findUniqueOrThrow({ where: { id: retiredId } })
+  assert.equal(((advanced.intent as Prisma.JsonObject).archiveRetirement as Prisma.JsonObject)?.ownerCheckAt, undefined)
   assert.ok(earlier.settled && !earlier.archived)
   delete earlier.loseSettle
   delete earlier.refuseArchive
@@ -85,6 +94,7 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   delete earlier.settledAt
   await assert.rejects(settle(), /reversed/)
   assert.equal(earlier.settled, false, 'never settle again after an owner reopens the session')
+  assert.equal((await oldStatus())?.retirementOwnerCheck, true)
   await db.agentTicketWork.update({ where: { id: workId }, data: { awaitingAnswerAt: new Date() } })
   assert.match((await oldStatus())?.notice ?? '', /Wait for the open answer/)
   await db.agentTicketWork.update({ where: { id: workId }, data: { awaitingAnswerAt: null } })

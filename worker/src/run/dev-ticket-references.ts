@@ -104,10 +104,14 @@ export async function ticketReferences(ctx: BuiltinToolRuntimeContext, raw: unkn
     sessions.push({ sessionId: id, ownerTicketId: writer.taskId, statusOnly: !owns || archiveOnly, state: link.state,
       checkedAt: link.lastCheckedAt, released: !!writer.releasedAt,
       ...(owns && writer.intent.archiveRetirement ? { archiveOnly: true, retirementPending: true,
+        ...(writer.intent.archiveRetirement.ownerCheckAt ? { retirementOwnerCheck: true } : {}),
         ...(unconfirmedEarlierTransfers ? { unconfirmedEarlierTransfers: true } : {}),
         notice: (archive?.awaitingAnswer ? 'Wait for the open answer before resuming settlement.'
-          : 'Cleanup is incomplete. Recheck the replacement and holds, then verify with settle and retire:true. '
-            + 'A reversed step stops cleanup. Respect a reopening. Do not send work or start a copy.')
+          : writer.intent.archiveRetirement.ownerCheckAt
+            ? 'A prior retirement step may have been reversed. Leave it alone and check with the owner; '
+              + 'do not retry settle until the owner updates it in T3 Code.'
+            : 'Cleanup is incomplete. Recheck the replacement and holds, then verify with settle and retire:true. '
+              + 'A reversed step stops cleanup. Respect a reopening. Do not send work or start a copy.')
           + transferWarning }
         : archiveOnly ? { archiveOnly: true,
           ...(unconfirmedEarlierTransfers ? { unconfirmedEarlierTransfers: true } : {}),

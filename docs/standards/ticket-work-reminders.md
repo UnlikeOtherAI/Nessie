@@ -8,13 +8,17 @@ a run that ends without one gets one. Two idle-waiting states back off automatic
 12 hours (`720` minutes) and honour explicit `check_back_in` delays up to 24 hours
 (`1440` minutes): (1) a `Review` ticket with zero unreleased writers, no active native
 or pending T3 reviewers, no open-PR failing/pending checks, and all settlement receipts
-confirmed (including after a confirmed settled merge while waiting on human UAT/closure),
-or awaiting a human answer; and (2) an `In progress` or `Review` ticket blocked on open
-formal prerequisites or awaiting a human answer whose unreleased coding sessions are
-recently observed cleanly idle with confirmed clean CI (on the ticket and any work units),
-no merged PR awaiting closure, no active native or pending T3 reviewers, and no pending
-settlements. Leaving either state (unblocking, an answer, failing/pending checks, active
-sessions, or a merge) pulls any reminder beyond 60 minutes back inside the hourly window.
+confirmed (including after a confirmed settled merge while waiting on human UAT/closure,
+or when a superseded archive-retirement reversal has already been escalated to the owner
+via `ownerCheckAt`), or awaiting a human answer; and (2) an `In progress` or `Review`
+ticket blocked on open formal prerequisites or awaiting a human answer whose unreleased
+coding sessions are recently observed cleanly idle with confirmed CI (on the ticket and
+any work units — already-notified failed checks on the current PR head with no pending
+outbox allow backoff while any pending, unknown, incomplete, or newly failed check
+tightens), no merged PR awaiting closure, no active native or pending T3 reviewers, and
+no pending settlements. Leaving either state (unblocking, an answer, newly failing or
+pending checks, active sessions, or a merge) pulls any reminder beyond 60 minutes back
+inside the hourly window.
 After a single failed wake (for example a brief local-host offline blip), both idle states
 retry hourly instead of backing off 12 hours; two consecutive failures restore 12-hour backoff
 so persistent outages do not spam hourly notices.
