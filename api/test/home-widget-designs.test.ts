@@ -89,6 +89,14 @@ test('only the named values leave the server', async () => {
     rows: [{ title: 'A', who: 'Hana' }, { title: 'C', who: null }] } })
 })
 
+test('a sum of values is one value, and a function that does not exist is said', async () => {
+  const source = { id: 'inbox', tool: 'x', arguments: {} }
+  assert.deepEqual(await keepHomeWidgetValues({ ...source, values: { total: 'sum([direct, shared])' } },
+    { direct: 2, shared: 1 }), { ok: true, content: { values: { total: 3 } } })
+  const unknown = await keepHomeWidgetValues({ ...source, values: { total: 'add(direct, shared)' } }, { direct: 2 })
+  assert.match(unknown.ok ? '' : unknown.reason, /^total: Unknown function/)
+})
+
 test('an answer without the list is no rows; a list where one value belongs is said', async () => {
   const source = { id: 'work', tool: 'x', arguments: {}, rows: { at: 'events', columns: { title: 'title' } } }
   assert.deepEqual(await keepHomeWidgetValues(source, {}), { ok: true, content: { values: { count: 0 }, rows: [] } })
