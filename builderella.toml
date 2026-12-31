@@ -335,7 +335,7 @@ description = "Builds the whole Android app for an arm64 emulator, against the j
 artifacts = ["mobile/android/app/build/outputs/apk/emulator/*.apk"]
 hosts = ["any"]
 requires = ["android-sdk", "jdk>=17"]
-cpu = 2
+cpu = 4
 memory = "13GiB"
 timeout = "240m"
 # Nothing under mobile/android: the build makes that folder itself and refuses one that is already there.
@@ -1859,7 +1859,8 @@ run = "node worker/scripts/run-worker-component.mjs db-sessions"
 [recipes.api-build]
 description = "Build @nessie/api and its workspace dependencies"
 hosts = ["any"]
-cpu = 2
+# Runs turbo with --concurrency=2 (two parallel tsc processes + V8 GC saturate a 2-CPU hard cap at 1.93 CPUs).
+cpu = 3
 # Measured peak is 10.38 GiB; 11GiB avoids underreserved_memory while keeping server2/umac eligible.
 memory = "11GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
@@ -1917,7 +1918,8 @@ run = "pnpm exec turbo run build --filter=@nessie/api... --concurrency=2"
 [recipes.api-typecheck]
 description = "Typecheck @nessie/api against workspace declarations"
 hosts = ["any"]
-cpu = 2
+# Runs turbo with --concurrency=2 (measured 2.81–3.13 CPUs sustained against 2.0 reserved on advisory hosts).
+cpu = 3
 # The worker build (a heap of up to 5 GB) and the API check (up to 6 GB) can run together.
 memory = "14GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
@@ -2281,7 +2283,7 @@ run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs knowled
 description = "Run @nessie/api projects, boards, tasks & workflows test component"
 hosts = ["any"]
 cpu = 2
-memory = "4GiB"
+memory = "7GiB"
 caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
 inputs = [
   "package.json",
