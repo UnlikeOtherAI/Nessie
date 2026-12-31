@@ -136,8 +136,9 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   // while an owner-escalated reversal (ownerCheckAt) allows 12h idle_review backoff
   // unless the link itself reopens to working/waiting.
   const supersededId = randomUUID()
+  const supEnv = await prisma.devEnvironment.create({ data: { organizationId: s.organizationId, teamId: s.teamId } })
   const supLink = {
-    id: supersededId, organizationId: s.organizationId, teamId: s.teamId, environmentId: randomUUID(),
+    id: supersededId, organizationId: s.organizationId, teamId: s.teamId, environmentId: supEnv.id,
     taskId: task.id, projectId: s.projectId, remoteProjectId: 'proj-old', threadId: 't3-old',
     requestKey: randomUUID(), requestDigest: 'd', credentialDigest: 'c', role: 'implementer',
     title: 'Superseded session', state: 'closed', provider: 'codex', agentId: s.agentId, runId: context.run.id,
@@ -180,6 +181,7 @@ runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled rec
   await clearPending(prisma, work.id)
   await prisma.$executeRaw`DELETE FROM dev_ticket_writers WHERE id = ${supersededId}::uuid`
   await prisma.devThreadLink.delete({ where: { id: supersededId } })
+  await prisma.devEnvironment.delete({ where: { id: supEnv.id } })
 
   // A later non-PR writer released with shutdown.missing=true keeps the ticket hourly
   // even when an earlier writer was cleanly archived, while a provably unstarted
