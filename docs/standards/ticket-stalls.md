@@ -88,7 +88,13 @@ intervals up to 24 hours while event wakes (`dependency_unblocked`, human replie
 session activity) still fire immediately:
 - a `Review` ticket with no unreleased writers, no active native or pending T3 reviewers,
   no open-PR failing/pending CI, and all coding-session settlements confirmed (including
-  after a settled merge while waiting on UAT) or awaiting a human answer;
+  after a settled merge while waiting on UAT) or awaiting a human answer.
+  A disputed retirement awaiting owner confirmation also permits this interval.
+  A longer interval does not confirm settlement. The private wake identifies the outstanding check
+  under the session's current access rules. It does not ask for another retirement
+  attempt or a duplicate request. The shared row carries only the reminder note.
+  Previously scheduled automatic Review notes use the corrected wording when they fire.
+  Explicit notes retain their original text.
 - an `In progress` or `Review` ticket blocked on open formal prerequisites or awaiting a
   human answer whose unreleased coding sessions are recently observed cleanly idle with
   confirmed CI (already-notified failed checks on the current PR head with no pending

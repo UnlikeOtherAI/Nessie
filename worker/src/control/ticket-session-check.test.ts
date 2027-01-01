@@ -41,3 +41,9 @@ test('distinguish a lost send, an uncertain move, a human decision and an overdu
   assert.match(sessionCheckNote({ ...live, overdue: true }), /hour/)
   assert.equal(sessionCheckNote({ ...live, released: true, overdue: true, pendingSend: true }), '')
 })
+
+test('an owner check takes precedence over a retirement retry for the same session', () => {
+  const note = sessionCheckNote({ ...merged, settled: false, archivedUnsettled: true, retirementOwnerCheck: true })
+  assert.match(note, /awaits owner confirmation/)
+  assert.doesNotMatch(note, /dev_thread_organize/)
+})

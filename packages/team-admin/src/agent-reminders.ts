@@ -16,6 +16,7 @@ import {
 
 import {
   acknowledgeRecoveredImportPeers,
+  archiveRetirementOwnerCheckSql,
   archivedUnsettledLinkSql,
   isIdleSettledReviewWork,
   isIdleWaitingTicketWork,
@@ -26,6 +27,7 @@ import {
 import { writeTicketWorkThreadRow } from './ticket-work-thread.js'
 
 export {
+  archiveRetirementOwnerCheckSql,
   archivedUnsettledLinkSql,
   isIdleSettledReviewWork,
   isIdleWaitingTicketWork,
@@ -243,8 +245,9 @@ export const setAgentReminder = async (
 /** The note on the reminder a run gets when it ends live work without one. */
 export const TICKET_WORK_HOURLY_CHECK_NOTE = 'Hourly progress check: the ticket is still yours.'
 
-/** The note on the longer fallback reminder for settled Review tickets waiting on humans or another ticket. */
-export const TICKET_WORK_IDLE_REVIEW_CHECK_NOTE = 'Scheduled review check: the ticket is still in Review with its coding session settled.'
+/** Idle scheduling is not evidence of settlement. Old automatic notes may still be queued. */
+export const LEGACY_IDLE_REVIEW_CHECK_NOTE = 'Scheduled review check: the ticket is still in Review with its coding session settled.'
+export const TICKET_WORK_IDLE_REVIEW_CHECK_NOTE = 'Review check. Verify outstanding work and session receipts before Done.'
 
 /** The note on the longer fallback reminder for cleanly idle tickets blocked on prerequisites or awaiting an answer. */
 export const TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE =
