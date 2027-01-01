@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check ticket notices with the original authorizer",
+  "changes": [
+    "The PostgreSQL test now records the authorizer when it creates the work, so it can exercise private delivery after a team sign-in changes without trying to rewrite the original authorization."
+  ]
+}

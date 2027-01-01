@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import { it, type TestContext } from 'node:test'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
-async function noticeFixture(t: TestContext, ctx: Parent, seed: TicketWorkSeed) {
-  const f = await coordinationFixture(ctx, seed, 'ordinary')
+async function noticeFixture(t: TestContext, ctx: Parent, seed: TicketWorkSeed, ownerIdentity?: UoaSessionIdentity) {
+  const f = await coordinationFixture(ctx, seed, 'ordinary', ownerIdentity)
   const { organizationId } = seed
   if (!await f.prisma.agent.count({ where: { organizationId, agentKind: 'personal_assistant' } })) {
     await f.prisma.agent.create({ data: { organizationId, name: 'Personal Assistant',
@@ -120,24 +121,23 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
   it('delivers a later secret independently and retries scope with the ticket owner’s own UOA sign-in', async t => {
     const { ctx, seed } = fixture()
     const { organizationId, teamId, editorId, outsiderId } = seed
-    const f = await noticeFixture(t, ctx, seed)
-    const { prisma } = f
+    const { prisma } = ctx
     const externalOrgId = randomUUID()
     const externalTeamId = randomUUID()
     const org = { id: organizationId }
     const team = { id: teamId }
-    const users = await prisma.$transaction([editorId, outsiderId].map(id =>
-      prisma.user.update({ where: { id }, data: { uoaSub: randomUUID() }, select: { id: true, uoaSub: true } })))
+    const users = [editorId, outsiderId].map(id => ({ id, uoaSub: randomUUID() }))
     const { createUoaWorkerAuthorityFixture } = await import('./uoa-worker-authority-fixture.js')
     const authority = await createUoaWorkerAuthorityFixture(prisma, {
       organizationId, teamId, externalOrganizationId: externalOrgId, externalTeamId, users,
     })
     try {
+      // The work origin is immutable. Capture the proof during creation, before
+      // switching this local fixture to the bound team for the notice checks.
+      const f = await noticeFixture(t, ctx, seed, authority.identity(editorId))
+      for (const { id, uoaSub } of users) await prisma.user.update({ where: { id }, data: { uoaSub } })
       await prisma.organization.update({ where: org, data: { externalOrgId } })
       await prisma.team.update({ where: team, data: { externalOrgId, externalTeamId } })
-      await prisma.agentTicketWork.update({ where: { id: f.work.id }, data: { ownerOrigin: {
-        organizationId, teamId, userId: editorId, uoaIdentity: authority.identity(editorId),
-      } } })
       // Expire the authorizer's original proof before the first observation.
       await prisma.uoaAssuranceCredential.update({ where: { id: authority.identity(editorId).assuranceCredentialId },
         data: { expiresAt: new Date(0) } })
