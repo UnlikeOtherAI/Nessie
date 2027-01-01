@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import { BROWSER_ACT_TOOL_ID, BROWSER_CONTROL_TOOL_ID, BROWSER_OPEN_TOOL_ID } from '@nessie/runtime'
 
+import { commonBrowserRequest } from '../browser-control-actions.js'
 import { createConsumedSourceSink } from './disclosure-basis.js'
 import { blocksPrivateConversationWrite } from './private-conversation-write-gate.js'
 import type { RunContext } from './types.js'
@@ -78,18 +79,20 @@ test('nothing private read, nothing blocked, whatever the session', () => {
 
 test('common browser requests use the same private-source fence, including URLs on new tabs', () => {
   const context = contextFor('personal_assistant', [OWNER])
-  for (const method of ['tabs.new', 'tab.goto', 'tab.type', 'tab.click', 'page.press', 'page.scroll']) {
-    const params = method === 'tabs.new' || method === 'tab.goto' ? { url: 'https://example.test/?private=data' }
-      : method === 'tab.type' ? { ref: 'r1', text: 'private words' }
-        : method === 'tab.click' ? { ref: 'r1' }
-          : method === 'page.press' ? { key: 'Enter' } : { deltaY: 20 }
+  const url = 'https://example.test/?private=data'
+  for (const [method, params] of [
+    ['tabs.new', { url }], ['tabs.select', {}], ['tabs.close', {}],
+    ['tab.goto', { url }], ['tab.type', { ref: 'r1', text: 'private words' }], ['tab.click', { ref: 'r1' }],
+    ['page.press', { key: 'Enter' }], ['page.scroll', { deltaY: 20 }],
+  ] as const) {
     const args = { request: { version: 1, method, tabId: 'tab-a', params } }
+    assert.equal(commonBrowserRequest(args)?.method, method)
     assert.equal(blocksPrivateConversationWrite({ context, isExternal: false, toolName: BROWSER_CONTROL_TOOL_ID,
       args, browserTarget: { kind: 'team', ownerUserId: null } }), true, method)
     assert.equal(blocksPrivateConversationWrite({ context, isExternal: false, toolName: BROWSER_CONTROL_TOOL_ID,
       args, browserTarget: { kind: 'personal', ownerUserId: OWNER } }), false, method)
   }
-  for (const method of ['tab.snapshot', 'tabs.list', 'tabs.select', 'tabs.close', 'capabilities', 'documentation']) {
+  for (const method of ['tab.snapshot', 'tab.screenshot', 'tabs.list', 'capabilities', 'documentation']) {
     assert.equal(blocksPrivateConversationWrite({ context, isExternal: false, toolName: BROWSER_CONTROL_TOOL_ID,
       args: { request: { version: 1, method, tabId: 'tab-a', params: {} } },
       browserTarget: { kind: 'team', ownerUserId: null } }), false, method)

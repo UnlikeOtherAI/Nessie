@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Restore worker approval coverage",
+  "changes": [
+    "The approval tests now model an agent with no ticket triggers. Browser privacy tests check that selecting and closing tabs require the same protections as other actions."
+  ]
+}
