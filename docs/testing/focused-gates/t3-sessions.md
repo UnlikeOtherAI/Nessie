@@ -100,6 +100,8 @@ pnpm exec turbo run test:t3-session-files --filter=@nessie/executor-manage --fil
 
 ## Actor operation admission and lock composition
 
+- The `dev-t3-db` isolation cases share a project, Computer registration and grant. Run them serially through cleanup. A per-case timer can start the next case while PostgreSQL is still changing the grant. The lock-order checks retain their own deadline for observing contention and use `NOWAIT` for the competing lock.
+
 - **Finite-read doorway**: `api/test/t3-finite-reads.test.ts` in `@nessie/api#test:t3-session-broker`; browser boundary fixtures in `@nessie/schemas#test:t3-session-foundation`; executor-manage broker gate has distinct UI/MCP constructor + catalog offer/replay negative PG fixture.
 - **Authority & batch locks**: `test:t3-environment-authority` (`@nessie/executor-manage`) covers malformed ref, consumed-socket parent revoke, cross-team ref, forged admission, batch bound, all-target scope, UI producer refusals (unadmitted DTO, agent/machine delegation, non-read methods), MCP separate grant, JSONB key-reorder scope equality. Combined PG run must mix credential/actor batches against grant changes, family renewal/revoke, source capture transitions.
 - **Manual qualification**: WebMCP + internal/external MCP: multi-thread titles w/ separate grants, atomic snapshot denial for ungranted lineage, offline recovery, expiry/revoke during pull. (5 finite actor method policies do not advertise working native effect issuer or unbound stream.)

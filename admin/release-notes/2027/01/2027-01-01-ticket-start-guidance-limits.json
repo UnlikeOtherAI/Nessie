@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Clarify ticket start guidance for project agents",
+  "changes": [
+    "The ticket writer guide distinguishes past skips from the current Run now action. The final board permission check is unchanged.",
+    "Ticket isolation tests finish cleaning up the shared project before the next test starts, including on busy build machines."
+  ]
+}
