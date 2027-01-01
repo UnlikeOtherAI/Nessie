@@ -4,6 +4,7 @@ import test from 'node:test'
 import { Prisma, PrismaClient } from '@prisma/client'
 
 import {
+  createTaskComment,
   listBoardTaskTypes,
   moveProjectTaskToColumn,
   seedBoardTaskTypes,
@@ -190,4 +191,25 @@ runDatabaseTest('a hierarchy save and an ordinary save of the same ticket both c
   assert.deepEqual(await state(ctx, child), {
     boardId: null, parentTaskId: epic, typeId: types.feature, title: 'Card form, saved cards too', priority: 'high',
   })
+})
+
+runDatabaseTest('an agent comment and a board move both commit in either lock order', async (t) => {
+  const ctx = await setup(t)
+  const { prisma, first, second, s } = ctx
+  for (const commentFirst of [true, false]) {
+    const taskId = await ticket(ctx, 'Verification', ctx.types.feature)
+    const comment = () => createTaskComment(first, { ...s.member, agentId: s.agentId, unattended: true },
+      { taskId, body: 'Rechecking the fixes' })
+    const move = () => moveProjectTaskToColumn(second, {
+      taskId, organizationId: s.organizationId, columnId: s.devColumnId, actorId: s.memberId,
+      origin: { kind: 'session' },
+    })
+    // With the project held, a comment used to queue at the archive trigger without a ticket lock.
+    // The move could then take the ticket, blocking the comment's foreign key check on release.
+    const writers = commentFirst ? [comment, move] : [move, comment]
+    const results = await releasedTogether(prisma, s.projectId, writers)
+    for (const result of results) assert.ok(!('error' in fulfilled(result)))
+    assert.equal((await state(ctx, taskId)).boardId, s.devBoard.id)
+    assert.equal(await prisma.taskComment.count({ where: { taskId, authorAgentId: s.agentId } }), 1)
+  }
 })

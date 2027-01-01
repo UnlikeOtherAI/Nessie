@@ -30,21 +30,8 @@ import {
   taskAttachmentSelect,
 } from './task-attachments.js'
 
-/**
- * A ticket's flat comment thread. A comment belongs to its author — the
- * person, or the agent whose run wrote it — and only the author edits or
- * deletes it (the `softDeleteMessage` rule). Deletion is soft: the body is
- * blanked, `deletedAt` set, and the comment's files are marked removed —
- * they stay on the ticket, downloadable, like any removed file.
- */
-
-/**
- * The provider half of a comment on a mirrored ticket. Each method returns
- * the provider's echo, a refusal, or null when the ticket is not mirrored.
- * An absent method means the adapter cannot do that write: a new comment then
- * stays Nessie-only, and an edit or delete of an imported one is refused
- * `COMMENT_NOT_WRITABLE`. Only called for a `read_write` source.
- */
+// Only the author can edit or soft-delete. Removed files remain downloadable on the ticket.
+/** Without provider support, new posts stay local and imported comments are read-only. */
 export type TaskCommentWriteBack = {
   createComment?: (input: { taskId: string; body: string }) => Promise<
     { ok: true; comment: NormalisedComment } | BoardSourceWriteBackError | null
@@ -106,10 +93,7 @@ const authorOf = (row: CommentRow): TaskCommentAuthor | null => {
   return null
 }
 
-/**
- * Shown only when some author is expressible: a Nessie comment whose author
- * row was deleted has none, and is left out rather than shown as nobody's.
- */
+/** Omit comments whose author no longer exists. */
 export const listableCommentWhere: Prisma.TaskCommentWhereInput = {
   deletedAt: null,
   OR: [{ authorUserId: { not: null } }, { authorAgentId: { not: null } }, { sourceId: { not: null } }],
@@ -240,12 +224,7 @@ const readComment = async (prisma: PrismaClient, actor: TaskActor, id: string) =
   return record
 }
 
-/**
- * Add a comment, optionally with the actor's own uploads. On a `read_write`
- * mirrored ticket whose adapter can post comments, the provider is asked
- * first and the row is written from its echo (so it carries `externalId`);
- * otherwise the comment is Nessie-only.
- */
+/** Ask the provider before the transaction and persist its echo with the actor's own uploads. */
 export const createTaskComment = async (
   prisma: PrismaClient,
   actor: TaskActor,
@@ -253,11 +232,7 @@ export const createTaskComment = async (
     taskId: string
     body: string
     attachmentIds?: readonly string[]
-    /**
-     * An agent's comment asks the people on the ticket something
-     * (`ticket_comment_add`'s `awaitsAnswer`): stamped on its `comment_added`
-     * event, and it opens the question on the agent's live work for the ticket.
-     */
+    /** Opens a question on this agent's live work and marks the comment_added event. */
     awaitsAnswer?: boolean
   },
   deps: { writeBack?: TaskCommentWriteBack; publicationReceipt?: TicketPublicationReceipt;
@@ -283,12 +258,13 @@ export const createTaskComment = async (
     authorAgentId: actor.agentId ?? null,
   }
   const commentId = await prisma.$transaction(async (tx) => {
+    // Match board moves. The archive trigger locks the project before the insert checks its ticket FK.
+    await lockTicketForWork(tx, task.id)
     const command = input.body.trim()
     const requesterCommand = !link && !actor.agentId && actor.userId && actor.origin?.kind === 'session'
       && (command === 'Hold merge' || command === 'Release merge hold')
     let holdWorkId: string | undefined
     if (requesterCommand) {
-      await lockTicketForWork(tx, task.id)
       const requester = deps.requesterContext
       if (!task.projectId || !requester || requester.actor.actorType !== 'user' || requester.actor.actorId !== actor.userId
         || requester.tenant.organizationId !== task.organizationId
@@ -306,7 +282,6 @@ export const createTaskComment = async (
       holdWorkId = work.id
     }
     if (deps.publicationReceipt) {
-      await lockTicketForWork(tx, task.id)
       await tx.$queryRaw`SELECT id FROM projects WHERE id = ${task.projectId}::uuid FOR UPDATE`
     }
     const external = echo && link

@@ -1736,6 +1736,9 @@ inputs = [
   "api/prisma",
   "api/src",
   "api/test/agent-card-waiting-fixture.ts",
+  "api/test/comms-fixture.ts",
+  "api/test/comms-meta-fixture.ts",
+  "api/test/support-triage-fixture.ts",
   "worker",
 ]
 
