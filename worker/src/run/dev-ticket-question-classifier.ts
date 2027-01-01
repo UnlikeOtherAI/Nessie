@@ -110,16 +110,18 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
   const claimed = await db.$transaction(async tx => {
     const current = await lockedCoordination(tx, writer, link, routes)
     if (current.id !== session.id) return []
-    if (candidates.length) await tx.devTicketCoordination.createMany({ skipDuplicates: true, data: candidates.map(requestId => ({
-      ...scope, coordinatorRunId: session.coordinatorRunId, runId, requestId,
-      key: 'question:' + requestId, kind: 'question', status: 'open',
-    })) })
+    if (candidates.length) await tx.devTicketCoordination.createMany({
+      skipDuplicates: true, data: candidates.map(requestId => ({
+        ...scope, coordinatorRunId: session.coordinatorRunId, runId, requestId,
+        key: 'question:' + requestId, kind: 'question', status: 'open',
+      })),
+    })
     const fresh = await tx.devTicketCoordination.updateManyAndReturn({ where: {
       ...scope, runId, kind: 'question', status: 'open', verdict: null, requestId: { in: candidates },
       OR: [{ leaseUntil: null }, { leaseUntil: { lte: new Date() } }],
     }, data: { leaseUntil }, select: { requestId: true, questionDigest: true, status: true } })
     // The old notice stays authoritative unless an unchanged question earns
-    // a fresh engineering verdict. A crash leaves the same recoverable lease.
+    // a confident route. A crash leaves the same recoverable lease.
     const older = recheck.slice(0, 8 - fresh.length)
     if (!older.length) return fresh
     const reclaimed = await tx.devTicketCoordination.updateManyAndReturn({ where: {
@@ -151,12 +153,12 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
     })
     if (!decision) return
     if (status === 'human') {
-      const eligible = decision.verdict === 'engineering' && decision.questionDigest === questionDigest
+      const reroute = decision.verdict !== 'unknown' && decision.questionDigest === questionDigest
       await db.devTicketCoordination.updateMany({ where: {
         ...scope, runId, kind: 'question', requestId, status: 'human', verdict: 'unknown', questionDigest,
         questionPolicy: null, approvalId: seen.get(requestId)!.approvalId, leaseUntil,
       }, data: { questionPolicy, leaseUntil: null,
-        ...(eligible ? { status: 'classified', verdict: 'engineering', approvalId: null } : {}) } })
+        ...(reroute ? { status: 'classified', verdict: decision.verdict, approvalId: null } : {}) } })
       return
     }
     await db.devTicketCoordination.updateMany({ where: {

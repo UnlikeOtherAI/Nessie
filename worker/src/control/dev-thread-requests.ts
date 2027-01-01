@@ -1,4 +1,4 @@
-import { describeThreadWake, hasUnlinkedPull } from './dev-thread-wake.js'
+import { describeThreadWake, dispatchThreadWake, hasUnlinkedPull } from './dev-thread-wake.js'
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
 import { areProvenStaleQuestions, readProvenStalePendingIds } from '../run/dev-ticket-stale-pending.js'
@@ -387,20 +387,16 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const pull = deliveries.some(d => d.dedupeKey === dedupe(pullKey))
     const child = [...approvalKeys].some(key => deliveries.some(d => d.dedupeKey === dedupe(key)))
     const approval = protectedKeys.some(key => deliveries.some(d => d.dedupeKey === dedupe(key)))
-    const outcome = await seam.wakeTicketWork(tx, {
+    const onlyPull = pull && deliveries.length === 1
+    const sent = await dispatchThreadWake(tx, delivery.id, onlyPull, () => seam.wakeTicketWork(tx, {
       trigger: prepared, task: { id: taskId, projectId }, workId, deliveryId: delivery.id,
       reason: 't3_request', machineLess: false, resumes: false, untrusted: false,
       event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(),
         described: describeThreadWake({ id, unresolved: !!unresolved, child, approval, quiet: !!quiet, finished,
           moved: !!writer && writer.intent.unconfirmedMoveRun === writer.lastRunId, active: !!active,
-          pull, onlyPull: pull && deliveries.length === 1 }) },
-    })
-    if (outcome.outcome === 'refused') {
-      if (!pull || deliveries.length !== 1) throw new Error('Ticket work changed during T3 notification')
-      // A hint alone cannot roll back private routing. Leave its key available on resume.
-      await tx.agentTriggerDelivery.delete({ where: { id: delivery.id } })
-      return
-    }
+          pull, onlyPull }) },
+    }))
+    if (!sent) return
     const deliveredAt = new Date()
     await tx.agentTriggerDelivery.updateMany({ where: { id: { in: deliveries.map(d => d.id) } },
       data: { status: 'delivered', deliveredAt } })

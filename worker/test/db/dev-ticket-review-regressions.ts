@@ -196,29 +196,60 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal(f.classificationInputs.length, 2)
   })
 
-  it('leaves a protected decision private after a legacy review, without repeated checks', async () => {
+  for (const verdict of ['scope', 'spend'] as const) {
+    it('sends exactly one private ' + verdict + ' notice after rechecking an expired unknown', async () => {
+      const { ctx, seed } = fixture()
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      await f.prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: seed.outsiderId } })
+      const before = await f.wakes()
+      f.remote.question = verdict === 'scope' ? 'Planner approval needed. Which deadline wins?'
+        : 'Máme koupit další licenci?'
+      f.remote.classification = 'unknown'
+      await f.check()
+      const item = (await f.query()).find(row => row.kind === 'question')
+      assert.ok(item?.approvalId)
+      const where = { id: item.id }
+      await f.prisma.approvalRequest.update({ where: { id: item.approvalId }, data: { status: 'expired' } })
+      await f.check()
+      assert.equal(f.classificationInputs.length, 1, 'current policy questions are never reclassified')
+      await f.prisma.devTicketCoordination.update({ where, data: { questionPolicy: null } })
+      f.remote.classification = verdict
+      await f.check()
+      await f.check()
+      const current = await f.prisma.devTicketCoordination.findUniqueOrThrow({ where })
+      assert.equal(current.status, 'human')
+      assert.equal(current.verdict, verdict)
+      assert.ok(current.approvalId && current.approvalId !== item.approvalId)
+      const cards = await f.prisma.approvalRequest.findMany({ where: { taskId: f.task.id,
+        context: { path: ['itemId'], equals: item.id } } })
+      assert.equal(cards.length, 2)
+      const card = cards.find(row => row.id === current.approvalId)
+      assert.equal(card?.status, 'pending')
+      assert.equal(card?.requiredApproverUserId, verdict === 'scope' ? seed.outsiderId : seed.editorId)
+      assert.equal(f.classificationInputs.length, 2)
+      assert.equal(await f.wakes(), before)
+      assert.equal(f.sentAnswers.size, 0)
+      await assert.rejects(f.tool({ action: 'question', itemId: item.id }), /not an eligible/)
+    })
+  }
+
+  it('preserves private routing when a pull-only kickoff throws after writing', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')
     const before = await f.wakes()
-    f.remote.question = 'Planner signoff needed. Which deadline wins over the manual move?'
-    f.remote.classification = 'unknown'
-    await f.check()
-    const item = (await f.query()).find(row => row.kind === 'question')
-    assert.ok(item?.approvalId)
-    const where = { id: item.id }
-    await f.prisma.approvalRequest.update({ where: { id: item.approvalId }, data: { status: 'expired' } })
-    await f.check()
-    assert.equal(f.classificationInputs.length, 1, 'current policy questions are never reclassified')
-    await f.prisma.devTicketCoordination.update({ where, data: { questionPolicy: null } })
+    f.remote.openPr = f.remote.failWake = true
+    f.remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
+    f.remote.question = 'potřebuju schválení změny rozsahu'
     f.remote.classification = 'scope'
     await f.check()
-    await f.check()
-    const current = await f.prisma.devTicketCoordination.findUniqueOrThrow({ where })
-    assert.equal(current.status, 'human')
-    assert.equal(current.approvalId, item.approvalId)
-    assert.equal(f.classificationInputs.length, 2)
+    assert.equal(f.wakeNotices.length, 1)
     assert.equal(await f.wakes(), before)
-    await assert.rejects(f.tool({ action: 'question', itemId: item.id }), /not an eligible/)
+    assert.ok((await f.query()).some(item => item.status === 'human' && item.approvalId))
+    f.remote.failWake = false
+    await f.check()
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
+    assert.equal(f.classificationInputs.length, 1)
   })
 
   it('requires the independent verdict before exposing or answering a writer request', async () => {

@@ -203,7 +203,10 @@ Agent-only status and private approvals. No new controls.
 - Recheck the T3 request and audience. Jev sees eligible questions and structural status.
   Equivalent test routes are engineering. Business sign-off, bypasses and access stay human.
   Reassess a legacy unknown once after its notice expires, only on the same pending turn
-  and digest. Only a confident engineering result can return it to the agent for review.
+  and digest. A confident engineering result lets the assigned agent review it. A new scope
+  verdict requests a private decision from the ticket owner or starter, spending from the
+  connection owner. An unchanged unknown triggers no new card. A failed PR hint retries
+  independently of private delivery.
 
 ### Backfill an existing ticket inventory
 

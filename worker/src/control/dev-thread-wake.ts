@@ -1,3 +1,5 @@
+import type { Prisma } from '@prisma/client'
+import type { TicketWorkSeamOutcome } from './ticket-work-seam.js'
 import { activeTicketTurn, type ticketTimeline } from '@nessie/mcp-manage'
 import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
 import type { TicketWriter } from '../run/dev-ticket-writer.js'
@@ -66,4 +68,27 @@ export function describeThreadWake({ id, unresolved, child, approval, quiet, fin
       + 'Never send credentials, grant approval or bypass a pending request.',
   }
   return pull ? { ...notice, text: notice.text + ' ' + checkPull } : notice
+}
+
+// A PR hint is advisory. Undo its kickoff and release just its newly inserted
+// delivery key on failure. Keep the observation and private question routing.
+export async function dispatchThreadWake(tx: Prisma.TransactionClient, deliveryId: string,
+  onlyPull: boolean, wake: () => Promise<TicketWorkSeamOutcome>) {
+  if (!onlyPull) {
+    if ((await wake()).outcome === 'refused') throw new Error('Ticket work changed during T3 notification')
+    return true
+  }
+  await tx.$executeRaw`SAVEPOINT ticket_pull_hint`
+  let sent = false
+  try {
+    sent = (await wake()).outcome !== 'refused'
+  } catch {
+    console.warn('[worker.dev-thread] unlinked PR wake deferred', { deliveryId })
+  }
+  if (!sent) {
+    await tx.$executeRaw`ROLLBACK TO SAVEPOINT ticket_pull_hint`
+    await tx.agentTriggerDelivery.delete({ where: { id: deliveryId } })
+  }
+  await tx.$executeRaw`RELEASE SAVEPOINT ticket_pull_hint`
+  return sent
 }

@@ -142,9 +142,9 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
       findExisting: tx => tx.approvalRequest.findFirst({ where: { teamId: writer.teamId,
         action: APPROVAL_ACTIONS.ticketCodingDecision,
         organizationId: writer.organizationId, requiredApproverUserId: userId,
-        // A former unknown may now have been read and escalated to the ticket owner.
+        // A new verdict needs its own notice even when the recipient is unchanged.
         context: { path: ['itemId'], equals: item.id },
-        ...(scopeDecision ? { AND: [{ context: { path: ['kind'], equals: 'scope' } }] } : {}),
+        AND: [{ context: { path: ['kind'], equals: item.verdict ?? 'unknown' } }],
       } }),
       matches: () => false,
       prepare: async tx => {
