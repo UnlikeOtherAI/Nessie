@@ -384,8 +384,12 @@ test('common snapshots reset after gestures while repeated common mutations reta
   }
 })
 
-test('dev observation tools reset after actions while dev mutations retain cumulative limits', () => {
-  for (const name of DEV_OBSERVATION_TOOL_NAMES) {
+test('dev observation tools reset after other calls while dev mutations retain cumulative limits', () => {
+  const expectedDevObservations = [
+    'dev_build_read', 'dev_builds', 'dev_machines', 'dev_t3_readiness', 'dev_thread_read', 'dev_thread_wait',
+  ]
+  assert.deepEqual([...DEV_OBSERVATION_TOOL_NAMES].sort(), expectedDevObservations)
+  for (const name of expectedDevObservations) {
     assert.ok(OBSERVATION_TOOL_NAMES.has(name), `${name} is an observation tool`)
     assert.equal(CODING_OBSERVATION_TOOL_NAMES.has(name), false, `${name} is not a native coding-session tool`)
   }
@@ -406,10 +410,11 @@ test('dev observation tools reset after actions while dev mutations retain cumul
     }), null)
     counts = restoreLoopCounts(Object.fromEntries(counts))
   }
+  // A live Dev observation streak also survives checkpoint restore and refuses on the 4th consecutive call.
   assert.equal(countToolCall(counts, 'dev_thread_read', readRefs), null)
-  for (let call = 2; call < OBSERVATION_LOOP_THRESHOLD; call += 1) {
-    assert.equal(countToolCall(counts, 'dev_thread_read', readRefs), null)
-  }
+  assert.equal(countToolCall(counts, 'dev_thread_read', readRefs), null)
+  counts = restoreLoopCounts(Object.fromEntries(counts))
+  assert.equal(countToolCall(counts, 'dev_thread_read', readRefs), null)
   assert.equal(countToolCall(counts, 'dev_thread_read', readRefs)?.nudge, REPEATED_OBSERVATION_NUDGE)
 
   const coord = new Map<string, number>()
@@ -420,10 +425,25 @@ test('dev observation tools reset after actions while dev mutations retain cumul
       assert.equal(countToolCall(coord, 'dev_thread_send', { sessionId: 's1', message: `m-${action}-${step}` }), null)
     }
   }
-  const decide = { sessionId: 's1', action: 'decide', itemId: 'i1', answers: { q1: 'yes' } }
-  assert.equal(countToolCall(coord, 'dev_thread_coordinate', decide), null)
-  assert.equal(countToolCall(coord, 'dev_thread_coordinate', { sessionId: 's1', action: 'status' }), null)
-  assert.equal(countToolCall(coord, 'dev_thread_coordinate', decide), null)
-  assert.equal(countToolCall(coord, 'dev_thread_coordinate', { sessionId: 's1', action: 'status' }), null)
-  assert.equal(countToolCall(coord, 'dev_thread_coordinate', decide)?.nudge, REPEATED_CALL_NUDGE)
+  const statusRead = { sessionId: 's1', action: 'status' }
+  for (let call = 1; call < OBSERVATION_LOOP_THRESHOLD; call += 1) {
+    assert.equal(countToolCall(coord, 'dev_thread_coordinate', statusRead), null)
+  }
+  assert.equal(countToolCall(coord, 'dev_thread_coordinate', statusRead)?.nudge, REPEATED_OBSERVATION_NUDGE)
+
+  // Mutating and malformed dev_thread_coordinate actions stay under the cumulative 3-call limit.
+  for (const nonObservationArgs of [
+    { sessionId: 's1', action: 'decide', itemId: 'i1', answers: { q1: 'yes' } },
+    { sessionId: 's1' },
+    { sessionId: 's1', action: 123 },
+    { sessionId: 's1', action: 'STATUS' },
+    { sessionId: 's1', action: ' status ' },
+  ]) {
+    const isolated = new Map<string, number>()
+    assert.equal(countToolCall(isolated, 'dev_thread_coordinate', nonObservationArgs), null)
+    assert.equal(countToolCall(isolated, 'dev_thread_coordinate', statusRead), null)
+    assert.equal(countToolCall(isolated, 'dev_thread_coordinate', nonObservationArgs), null)
+    assert.equal(countToolCall(isolated, 'dev_thread_coordinate', statusRead), null)
+    assert.equal(countToolCall(isolated, 'dev_thread_coordinate', nonObservationArgs)?.nudge, REPEATED_CALL_NUDGE)
+  }
 })

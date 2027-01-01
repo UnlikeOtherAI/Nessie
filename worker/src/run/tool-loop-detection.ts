@@ -60,6 +60,7 @@ export const DEV_OBSERVATION_TOOL_NAMES: ReadonlySet<string> = new Set([
   'dev_thread_wait',
   'dev_machines',
   'dev_builds',
+  'dev_build_read',
   'dev_t3_readiness',
 ])
 
