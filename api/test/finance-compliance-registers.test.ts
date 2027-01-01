@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import { after, describe, it } from 'node:test'
 import { PrismaClient } from '@prisma/client'
+import { FinanceEntityCreateInputSchema } from '@nessie/schemas/finance-entities'
+import {
+  CreateComplianceObligationInputSchema, CreateRegisterMonitorInputSchema,
+} from '@nessie/schemas/finance-compliance'
 import {
   CzAresRegisterAdapter,
   FiYtjRegisterAdapter,
@@ -226,7 +230,7 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
     const scopeA = { organizationId: org.id, teamId: teamA.id }
     const scopeB = { organizationId: org.id, teamId: teamB.id }
 
-    const ukEntity = await createFinanceEntity(prisma, scopeA, {
+    const ukEntity = await createFinanceEntity(prisma, scopeA, FinanceEntityCreateInputSchema.parse({
       name: 'Acme UK Ltd',
       legalName: 'Acme UK Ltd',
       entityKind: 'company',
@@ -235,8 +239,8 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
       companyRegistrationNumber: '12345678',
       vatRegistered: true,
       vatNumber: 'GB123456789',
-    })
-    const czEntity = await createFinanceEntity(prisma, scopeA, {
+    }))
+    const czEntity = await createFinanceEntity(prisma, scopeA, FinanceEntityCreateInputSchema.parse({
       name: 'Bohemia Soft s.r.o.',
       legalName: 'Bohemia Soft s.r.o.',
       entityKind: 'company',
@@ -244,7 +248,7 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
       currency: 'CZK',
       companyRegistrationNumber: '27082440',
       vatRegistered: false,
-    })
+    }))
 
     const now = new Date('2026-07-14T10:00:00.000Z')
     await assert.rejects(seedEntityStatutoryObligations(prisma, scopeA, ukEntity.id, 2026, now),
@@ -322,7 +326,7 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
     assert.equal(reopened.nextReminderAt, adjusted.nextReminderAt)
 
     // Custom deadline creation
-    const custom = await createComplianceObligation(prisma, scopeA, {
+    const custom = await createComplianceObligation(prisma, scopeA, CreateComplianceObligationInputSchema.parse({
       entityId: ukEntity.id,
       obligationCode: 'gb_custom_rd_claim',
       periodKey: '2026',
@@ -331,7 +335,7 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
       authority: 'HMRC',
       dueDate: '2026-09-15',
       reminderDaysBefore: [30, 10, 1],
-    }, now)
+    }), now)
     assert.equal(custom.source, 'manual')
 
     // Same-day UK Companies House sync updates entity legalName + both statutory obligations in place
@@ -381,20 +385,20 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
     assert.ok(acked.acknowledgedAt)
 
     // P2.7: auto_api rejected for manual-only register (DE Handelsregister)
-    const deEntity = await createFinanceEntity(prisma, scopeA, {
+    const deEntity = await createFinanceEntity(prisma, scopeA, FinanceEntityCreateInputSchema.parse({
       name: 'Berlin GmbH',
       entityKind: 'company',
       countryCode: 'DE',
       currency: 'EUR',
       companyRegistrationNumber: 'HRB 12345 B',
-    })
+    }))
     await assert.rejects(
-      () => upsertRegisterMonitor(prisma, scopeA, {
+      () => upsertRegisterMonitor(prisma, scopeA, CreateRegisterMonitorInputSchema.parse({
         entityId: deEntity.id,
         registerCode: 'de_handelsregister',
         externalCompanyId: 'HRB 12345 B',
         monitorMode: 'auto_api',
-      }),
+      })),
       /auto_api_not_supported/,
     )
     // No agent checks a register, so a monitor cannot say that one does.
@@ -403,12 +407,12 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
       externalCompanyId: 'HRB 12345 B',
       monitorMode: 'agent_check',
     } as never), { name: 'ZodError' })
-    const deMonitor = await upsertRegisterMonitor(prisma, scopeA, {
+    const deMonitor = await upsertRegisterMonitor(prisma, scopeA, CreateRegisterMonitorInputSchema.parse({
       entityId: deEntity.id,
       registerCode: 'de_handelsregister',
       externalCompanyId: 'HRB 12345 B',
       monitorMode: 'manual_portal',
-    })
+    }))
     // P1.22: observe-only (applyChanges: false) does not consume pending diff for subsequent applyChanges: true
     const deObserve = await syncRegisterMonitor(prisma, scopeA, deMonitor.id, {
       manualSnapshot: { legalName: 'Berlin Tech GmbH', accountsNextDue: '2027-12-31' },

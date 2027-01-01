@@ -63,7 +63,7 @@ for (const example of ['payment', 'repayment', 'nil']) {
 }
 await verify('Strict VAT types', () => pnpm([
   ...api, 'node', '--max-old-space-size=8192', '../node_modules/typescript/bin/tsc', '--noEmit',
-  '--module', 'NodeNext', '--target', 'ES2022', '--strict', '--noUnusedLocals', '--skipLibCheck',
+  '--module', 'NodeNext', '--target', 'ES2022', '--lib', 'ES2022', '--strict', '--noUnusedLocals', '--skipLibCheck',
   '--noUncheckedIndexedAccess', '--types', 'node', 'test/finance-hmrc-sandbox.ts', 'test/finance-gb-vat.test.ts',
   'test/finance-hmrc-vat.test.ts', 'test/finance-compliance-registers.test.ts', 'test/finance-cfo-sandbox.test.ts',
 ]))
