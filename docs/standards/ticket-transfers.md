@@ -45,11 +45,13 @@ the superseded predecessor may already have been archived by reconciliation with
 including after a trigger-authority rotation or with a stale `organizeState.archived` flag (when
 no newer observation exists after `releasedAt`, proven instead by a non-missing `shutdown.archived`
 receipt). Archive-only settlement via `dev_thread_organize` (`action: settle`, `retire: true`) is
-allowed only when the direct transfer successor holds current launch authority on the same
-assignment, branch, repository, and transferred PR number (a multi-hop chain stops at a rotated
-intermediate), the predecessor Computer's own live descriptor grant has not changed since launch,
-every linked PR (including the predecessor's recorded PR) is verified closed on GitHub with no
-open branch PRs, and the session is idle with no holds. Transcript reads and all other actions
+requires current launch authority on the successor, the same assignment, branch, repository and PR,
+and an unchanged descriptor grant on the predecessor Computer. When the destination restarted
+under a new rule, follow each verified PR transfer on that same destination to a current writer.
+Every intermediate writer must be released and archived, with its own delivered launch and unchanged
+grant. A fork, changed route or credential, mismatched head or original marker stops the check.
+Nessie verifies that GitHub closed all linked PRs, including the recorded PR, and that the branch
+has no open PR. Only idle sessions without holds can settle. Transcript reads and all other actions
 remain refused. If the superseded session itself had earlier transfer sources without confirmed
 settlement receipts, both `dev_thread_read({ references: true })` and settlement return an explicit
 `unconfirmedEarlierTransfers` notice so those sources are checked with the owner before Done.

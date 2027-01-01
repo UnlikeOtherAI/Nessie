@@ -230,7 +230,7 @@ visible delegation. The later turn and any reviews it started stay private.
 
 An early writer may hold a prior rule's revision. A released, archived writer without a PR
 verifies delivery against the unchanged grant and a same-Computer replacement; a transferred-PR
-predecessor verifies via its direct successor ([ticket-transfers.md](ticket-transfers.md)).
+predecessor verifies each handoff to a current successor ([ticket-transfers.md](ticket-transfers.md)).
 The inventory marks it `archiveOnly` and `statusOnly`: no transcript access, only explicit
 retirement by settlement. Nessie rechecks archive, grant, replacement, holds and live T3 state.
 T3 refuses to settle an archived thread. On an explicit settlement with
@@ -243,7 +243,8 @@ T3 call. A retry can confirm it and continue, but cannot repeat an ambiguous
 command or undo a reopening. Respect a reversed step and check with the owner.
 A replacement with the same verified grant can take over as proof. T3 can drop
 closed links between steps. Nessie rechecks the current links and branch each
-time and requires both archive and settlement on readback.
+time and requires both archive and settlement on readback. When releasing a writer,
+Nessie saves the final T3 archive and settlement state unless a newer observation arrived.
 
 Only [repository feedback](../testing/repository-feedback-routing.md) may
 reach a completed T3 turn waiting solely on its own open PR watch. The

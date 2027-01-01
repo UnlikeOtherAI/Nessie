@@ -235,8 +235,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   source.queued = true
   await assert.rejects(claim(), /idle ticket/)
   source.queued = false
-  // Simulate a move that overtook an unconfirmed send. The last turn has
-  // identity but no project audience. Repeating a read must not opt it in.
+  // A move overtook an unconfirmed send. Rereading the private last turn must not give it an audience.
   const updated = await db.devTicketTurn.updateMany({ where: { writerId: sessionId, runId: writer.lastRunId! },
     data: { receipt: { continued: true } } })
   assert.equal(updated.count, 1)
@@ -257,8 +256,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     data: { intent: { ...writer.intent, ...data } as Prisma.InputJsonValue } })
   const mergeState = () => db.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId },
     select: { feedbackState: true, prNumber: true, prHead: true } })
-  // A successful poll leaves a token on the writer, including after the
-  // final merge wake. Its late replies must no longer match after recovery.
+  // Late poll replies must no longer match after recovery, even after a final merge wake.
   const poll = async (id: string) => {
     const feedbackClaim = randomUUID()
     await db.devTicketWriter.update({ where: { id }, data: { feedbackClaim, feedbackCheckedAt: new Date() } })
@@ -280,8 +278,7 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
     assert.deepEqual((await mergeState()).feedbackState, pending)
     await db.devTicketWriter.update({ where, data: { feedbackState: feedbackState as Prisma.InputJsonValue } })
   }
-  // The PR was linked on an earlier head. The confirmed merge record
-  // and the live publisher, not that earlier publication, pin the decision.
+  // The confirmed merge and live publisher pin the decision even if the PR was linked on an earlier head.
   await db.devTicketWriter.update({ where: { id: sessionId }, data: { prHead: tip } })
   const receipt = await mergeState()
   await setIntent({ recoveredMergeRun: writer.lastRunId })
@@ -320,6 +317,9 @@ async function exerciseMove(base: Context, seed: Seed, a: Host, b: Host, connect
   await reconcile()
   assert.ok((await readWriter(db, sessionId))?.releasedAt)
   assert.ok(source.archived)
+  const closed = await db.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })
+  assert.equal((closed.organizeState as Prisma.JsonObject).settled, true, 'the final read replaces pre-merge state')
+  assert.equal((closed.organizeState as Prisma.JsonObject).archived, true)
   const destination: MockThread = { ...source, projectId: 'proj-b', threadId: 'recovered-follow-up',
     archived: false, settled: false, worktreePath: '/wt/changed', latestRunId: 'private-turn',
     items: [{ runId: 'private-turn', type: 'user_message', text: 'private original' },

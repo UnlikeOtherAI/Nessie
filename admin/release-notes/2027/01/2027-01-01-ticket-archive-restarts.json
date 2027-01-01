@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Verify earlier sessions after a transferred PR restarts",
+  "changes": [
+    "Ticket agents can settle an earlier archived session when the PR passed through multiple verified sessions on the destination Computer. Each handoff must preserve the PR and its original marker.",
+    "When releasing a session, Nessie records the archive and settlement status it just verified in T3 Code."
+  ]
+}

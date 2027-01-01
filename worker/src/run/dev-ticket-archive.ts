@@ -11,14 +11,31 @@ import { endedWriter, isShutdownArchivedBeforeObservation, readWriter, type Tick
 
 const denied = () => new WriterWithdrawn('No authority over this archived session.')
 
-/** A superseded PR-carrying predecessor whose trigger authority rotated can be
- * settled archive-only when its direct verified transfer successor holds current
- * authority (a multi-hop chain stops at a rotated intermediate) and the
- * predecessor Computer's own descriptor grant has remained unchanged. */
-async function transferredArchiveAuthority(db: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink,
-  work: { triggerId: string; awaitingAnswerAt: Date | null }) {
-  await endedWriter(db, writer, link, { allowGrantRotation: true })
-  const [proof] = await db.$queryRaw<{ id: string; triggerId: string; launchRevision: string; createdAt: Date }[]>`
+function requireArchivedWriter(writer: TicketWriter, link: DevThreadLink) {
+  const state = DevSessionOrganizeStateSchema.safeParse(link.organizeState).data
+  const archived = Boolean(state?.archived || isShutdownArchivedBeforeObservation(writer, link))
+  if (!writer.releasedAt || !writer.withdrawnAt || !writer.sessionId || !writer.lastRunId || writer.workUnitId
+    || !writer.branch || !writer.worktree
+    || writer.publication || writer.pendingTurn
+    || writer.intent.recoveredMergeRun || writer.intent.approvedMoveSettlement || writer.intent.importWatch
+    || writer.intent.importBinding || writer.intent.importSuccessor
+    || writer.intent.importAttempt || writer.intent.importToken || writer.intent.importSettlement
+    || writer.intent.importCleanup || writer.intent.unconfirmedMoveRun || writer.intent.settledMoveAt
+    || !link.fencedAt || state?.snoozed || (!archived && !writer.intent.archiveRetirement)
+    || link.role !== 'implementer'
+    || link.id !== writer.id || link.threadId !== writer.sessionId || link.taskId !== writer.taskId
+    || link.agentId !== writer.agentId || link.teamId !== writer.teamId || link.projectId !== writer.projectId
+    || link.organizationId !== writer.organizationId || link.environmentId !== writer.intent.environmentId
+    || link.remoteProjectId !== writer.intent.t3ProjectId) throw denied()
+  return state
+}
+
+type Binding = { writer: TicketWriter; link: DevThreadLink }
+type ActiveWork = { triggerId: string; awaitingAnswerAt: Date | null }
+
+// Every edge needs its own completed launch delivery and unchanged descriptor grant.
+async function transferSuccessor(db: Prisma.TransactionClient, { writer, link }: Binding, work: ActiveWork) {
+  const [proof, ambiguous] = await db.$queryRaw<{ id: string; triggerId: string; launchRevision: string; createdAt: Date }[]>`
     SELECT n.id, w.trigger_id AS "triggerId", q.launch_revision AS "launchRevision", d.created_at AS "createdAt"
     FROM dev_ticket_writers d
     JOIN agent_ticket_work w ON w.id = d.work_id AND w.agent_id = d.agent_id AND w.task_id = d.task_id
@@ -51,8 +68,8 @@ async function transferredArchiveAuthority(db: Prisma.TransactionClient, writer:
       AND nl.project_id = n.project_id AND nl.organization_id = n.organization_id
     WHERE d.id = ${writer.id}::uuid AND d.work_id = ${writer.workId}::uuid AND d.source = 't3'
       AND d.pr_number = ${writer.prNumber}
-    ORDER BY n.created_at DESC, n.id LIMIT 1`
-  if (!proof) throw denied()
+    ORDER BY n.created_at DESC, n.id LIMIT 2`
+  if (!proof || ambiguous) throw denied()
   const next = await readWriter(db, proof.id)
   const target = next && await db.devThreadLink.findUnique({ where: { id: proof.id } })
   if (!next || !target || !sameWriterFence(writer, next) || !next.sessionId || !next.lastRunId || next.workUnitId
@@ -65,8 +82,41 @@ async function transferredArchiveAuthority(db: Prisma.TransactionClient, writer:
     || target.projectId !== link.projectId || target.taskId !== link.taskId
     || (target.fencedAt && !next.releasedAt)
     || !await matchesRotatedArchiveDelivery(db, writer, writer.intent.instanceId, proof)) throw denied()
-  await endedWriter(db, next, target)
-  return { writer: next, link: target, archiveOnly: true, awaitingAnswer: !!work.awaitingAnswerAt }
+  return { writer: next, link: target }
+}
+
+// After a cross-Computer transfer, the destination can restart on the same
+// route under a new trigger. An old grant is evidence of history only. Require
+// an unbroken PR lineage to a writer with current authority on that route.
+async function transferredArchiveAuthority(db: Prisma.TransactionClient, writer: TicketWriter, link: DevThreadLink,
+  work: ActiveWork) {
+  await endedWriter(db, writer, link, { allowGrantRotation: true })
+  let source = { writer, link }
+  const seen = new Set([JSON.stringify([writer.machineId, writer.sessionId])])
+  const marker = writer.intent.transfer?.marker ?? writer.id
+  for (;;) {
+    const next = await transferSuccessor(db, source, work)
+    const n = next.writer
+    const physical = JSON.stringify([n.machineId, n.sessionId])
+    if (seen.has(physical)) throw denied()
+    const { rotated } = await endedWriter(db, n, next.link, { allowGrantRotation: true })
+    if (source.writer !== writer) {
+      const prior = source.writer
+      if (n.machineId !== prior.machineId || n.intent.instanceId !== prior.intent.instanceId
+        || n.intent.policy !== prior.intent.policy || next.link.environmentId !== source.link.environmentId
+        || next.link.remoteProjectId !== source.link.remoteProjectId
+        || next.link.credentialDigest !== source.link.credentialDigest) throw denied()
+    }
+    if (rotated || source.writer !== writer) {
+      if (n.prNumber !== writer.prNumber || !source.writer.prHead || n.intent.transfer?.head !== source.writer.prHead
+        || n.intent.transfer.marker !== marker) throw denied()
+    }
+    if (!rotated) return { ...next, archiveOnly: true, awaitingAnswer: !!work.awaitingAnswerAt }
+    requireArchivedWriter(n, next.link)
+    if (n.intent.archiveRetirement) throw denied()
+    seen.add(physical)
+    source = next
+  }
 }
 
 /** The old scheme pinned every edit to a rule, including wording changes.
@@ -82,22 +132,7 @@ export async function archiveAuthority(db: Prisma.TransactionClient, writer: Tic
   } catch (error) {
     if (!(error instanceof WriterWithdrawn)) throw error
   }
-  const state = DevSessionOrganizeStateSchema.safeParse(link.organizeState).data
-  const archived = Boolean(state?.archived || isShutdownArchivedBeforeObservation(writer, link))
-  if (!writer.releasedAt || !writer.withdrawnAt || !writer.sessionId || !writer.lastRunId || writer.workUnitId
-    || !writer.branch || !writer.worktree
-    || writer.publication || writer.pendingTurn
-    || writer.intent.recoveredMergeRun || writer.intent.approvedMoveSettlement || writer.intent.importWatch
-    || writer.intent.importBinding || writer.intent.importSuccessor
-    || writer.intent.importAttempt || writer.intent.importToken || writer.intent.importSettlement
-    || writer.intent.importCleanup || writer.intent.unconfirmedMoveRun || writer.intent.settledMoveAt
-    || !link.fencedAt || state?.snoozed || (!archived && !writer.intent.archiveRetirement)
-    || link.role !== 'implementer'
-    || link.id !== writer.id || link.threadId !== writer.sessionId || link.taskId !== writer.taskId
-    || link.agentId !== writer.agentId || link.teamId !== writer.teamId || link.projectId !== writer.projectId
-    || link.organizationId !== writer.organizationId || link.environmentId !== writer.intent.environmentId
-    || link.remoteProjectId !== writer.intent.t3ProjectId) throw denied()
-
+  const state = requireArchivedWriter(writer, link)
   const work = await reconciliationWork(db, writer)
   if (!work?.triggerId) throw denied()
   if (writer.prNumber) {
