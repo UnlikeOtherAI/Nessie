@@ -115,6 +115,10 @@ runDatabaseTest('explicit private assignment runs in owner home with exact board
   assert.ok(!list.outputPreview.includes(unrelated.id))
   assert.equal((await runTicketListTool(context, { status: 'cancelled' })).outputPreview,
     'No matches (assigned ticket, cancelled).')
+  const attention = await runTicketListTool(context, { needsAttention: true })
+  assert.match(attention.outputPreview, /assigned ticket, in_progress, needs attention/)
+  assert.doesNotMatch(attention.outputPreview, /visible project tickets|oldest updates|may be missing/)
+  assert.ok(!attention.outputPreview.includes(unrelated.id))
   assert.match((await runTicketReadTool(context, { ticketId: task.id })).outputPreview, /Project-owned ticket details/)
   await assert.rejects(runTicketReadTool(context, { ticketId: unrelated.id }))
   const epicType = await prisma.taskType.create({ data: { organizationId: s.organizationId,
