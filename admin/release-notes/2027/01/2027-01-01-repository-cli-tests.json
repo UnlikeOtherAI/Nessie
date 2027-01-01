@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Run repository setup tests on Windows",
+  "changes": [
+    "Windows workers now exercise the same missing GitHub CLI, split error message and closed input cases as Unix workers. Forgejo path checks tolerate the host directory separator."
+  ]
+}
