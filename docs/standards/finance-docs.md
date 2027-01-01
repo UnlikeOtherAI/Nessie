@@ -73,6 +73,8 @@ Deterministic jurisdiction logic lives in `api/src/services/finance-country/`:
 
 ## 5. Compliance Calendar, Statutory Exports & Same-Day National Register Monitoring
 
+The [HMRC VAT sandbox](../testing/finance-hmrc-vat.md) is developer tooling only. It uses synthetic examples and an HMRC test organisation. No production or team-facing filing action is registered. Sandbox receipts never update the compliance calendar.
+
 Implemented in `api/src/services/finance-compliance/`, `api/src/routes/finance-compliance.ts`, `worker/src/control/finance-register-sync.ts`, and `admin/src/components/features/finance/compliance/` (`/finance/live/compliance`):
 - **28-country catalogue (`catalogue*.ts`):** Every EU27 + UK country defines its statutory export obligations (VAT returns, VAT ledgers/SAF-T/JPK/KSeF/SII/myDATA, CIT, annual accounts, payroll, EC Sales, confirmation statements) with format/dialect, cadence, weekend-rolling due-date rules, and official national register metadata.
 - **Same-day national register sync:** Live `safeFetch` adapters for `cz_ares`, `gb_companies_house`, `fr_annuaire_entreprises`, and `fi_prh_ytj` plus portal snapshots a person records for all 24 other EU member states. Snapshot diffs log `FinanceRegisterChangeEvent` rows and immediately update `FinanceEntity` (`legalName`, `vatNumber`, `vatRegistered`) and matching `FinanceComplianceObligation` due dates/reminders on the same day.
