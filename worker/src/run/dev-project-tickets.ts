@@ -57,7 +57,7 @@ export async function projectTicketStatus(ctx: BuiltinToolRuntimeContext, access
     uoaIdentity: ctx.actorContext.actionContext.uoaIdentity,
   })
   const tickets = []
-  let disclosedSkip = false
+  let disclosedBoardDetails = false
   for (const task of page) {
     signal.throwIfAborted()
     const taskId = task.id
@@ -71,8 +71,11 @@ export async function projectTicketStatus(ctx: BuiltinToolRuntimeContext, access
       const ownRule = skip && await prisma.agentTrigger.count({ where: { id: skip.triggerId,
         type: 'ticket_changed', agentId, scopeProjectId: projectId } })
       const lastSkip = skip && ownRule ? skip.reason : null
-      if (lastSkip) disclosedSkip = true
-      tickets.push({ ...ticket, activeWork: false, lastSkip })
+      // Report exactly the action offered on this editor's board, independently of
+      // any historical skip. Never return trigger IDs, names or start proofs.
+      if (view.viewerCanEditBoard) disclosedBoardDetails = true
+      tickets.push({ ...ticket, activeWork: false, lastSkip,
+        ...(view.viewerCanEditBoard && { runNowOffered: Boolean(view.startableAssignmentTriggers?.length) }) })
       continue
     }
     const rows = await prisma.devTicketWriter.findMany({ where: { ...scope, taskId, workId: work.id,
@@ -112,12 +115,14 @@ export async function projectTicketStatus(ctx: BuiltinToolRuntimeContext, access
   const visible = await readableProjectTickets(ctx, live, { ...assignments, id: { in: page.map(t => t.id) } }, signal)
   if (visible.length !== page.length) throw denied()
   // A public project can remain readable after the requester loses the right to edit its board.
-  if (disclosedSkip && !await canActorEditProjectBoards(prisma, live.member.actorContext, projectId)) throw denied()
+  if (disclosedBoardDetails && !await canActorEditProjectBoards(prisma, live.member.actorContext, projectId)) throw denied()
   signal.throwIfAborted()
   stampDevSetupDisclosure(ctx, live, true)
   return { state: 'ticket_status', projectId, statusOnly: true, tickets, environmentsTruncated: truncated,
     ...(tasks.length > page.length ? { after: page.at(-1)!.id } : {}),
     notice: 'Each listed writer has a ticket repository route even if the board has no connected source. '
       + 'This snapshot covers up to eight recent visible writers per active assignment. Absence proves nothing. '
-      + 'Verify live activity, reviews, merges and every settlement in the owning ticket run. A skipped start is not active work.' }
+      + 'Verify live activity, reviews, merges and every settlement in the owning ticket run. '
+      + 'lastSkip is historical. Suggest Run now only when runNowOffered is true for the requesting editor. '
+      + 'If false, check the ticket type and current assignment rules. Do not reclassify work to force a start.' }
 }

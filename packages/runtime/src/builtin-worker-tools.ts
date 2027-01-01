@@ -128,7 +128,7 @@ export const DELEGATE_TOOL_DEFINITION: BuiltinToolDefinition = {
 // agent's catalog (`ToolCatalog`); no inline or task worker holds it.
 export const CAPABILITY_USE_TOOL_DEFINITION: BuiltinToolDefinition = {
   id: CAPABILITY_USE_TOOL_ID, category: 'agents', label: 'Capability Worker',
-  summary: 'Hand a task to a worker with the operations available to it in one capability group.',
+  summary: 'Delegate a task using a worker’s permitted tools in one capability group.',
   description: 'Run a self-contained task in a worker with this capability or group already loaded. Only its result returns. '
     + 'Use delegated ticket tools directly. Workers do not inherit project, identity or live requester grants. '
     + 'Keep small repeated calls here. The same group keeps state within this run. It sees only your task and context and cannot ask questions.',
