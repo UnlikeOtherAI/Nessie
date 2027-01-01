@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie crée les échéances à partir du pays, du type, de l’immatriculation à la TVA et de l’exercice de l’entreprise, et commence à surveiller son principal registre national. Vérifiez les dates avec votre expert-comptable : elles viennent de la liste de règles de Nessie, et votre cas peut être différent, par exemple avec un report.",
-      "Générer à nouveau la même année conserve les dates que vous avez ajustées."
+      "Générer à nouveau la même année conserve les dates que vous avez ajustées.",
+      "Pour la TVA britannique, sélectionnez les fins de période indiquées dans votre compte HMRC. Vérifiez les échéances estimées, même le week-end. Enregistrez le dépôt séparément et conservez un rappel de paiement s’il reste de la TVA à payer."
     ]
   },
   "add": {

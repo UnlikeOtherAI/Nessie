@@ -39,6 +39,11 @@ export const CountryTaxInvoiceInputSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   customerName: z.string().min(1),
   customerCountry: z.string().length(2),
+  /** Sterling VAT shown on the source document, signed for credits. */
+  gbVatAmount: z.number().finite().optional(),
+  /** UK VAT tax point or input VAT claim date, when different from the document date. */
+  gbVatDate: z.string().date().optional(),
+  gbGoodsDispatchedFromNiToEu: z.boolean().optional(),
   customerVatNumber: z.string().nullable().optional(),
   netAmount: z.number(),
   vatRatePercent: z.number().min(0).max(100),
@@ -63,6 +68,10 @@ export const CountryTaxReceiptInputSchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   supplierName: z.string().min(1),
   supplierCountry: z.string().length(2),
+  gbVatAmount: z.number().finite().optional(),
+  /** UK VAT tax point or input VAT claim date, when different from the document date. */
+  gbVatDate: z.string().date().optional(),
+  gbPurchaseTreatment: z.enum(['domestic_reverse_charge', 'international_services', 'gold', 'ni_eu_acquisition', 'postponed_import']).optional(),
   supplierVatNumber: z.string().nullable().optional(),
   category: z.enum([
     'operating_expense',
@@ -113,6 +122,8 @@ export const CountryTaxCalculationRequestSchema = z.object({
   entityKind: z.enum(['company', 'sole_trader', 'personal']).default('company'),
   regionCode: z.string().optional(),
   localMultiplier: z.number().positive().optional(),
+  /** Only standard invoice accounting is implemented for UK working papers. */
+  gbVatScheme: z.literal('standard').optional(),
   vatRegistered: z.boolean().default(true),
   isSme: z.boolean().default(true),
   associatedCompaniesCount: z.number().int().min(0).optional(),

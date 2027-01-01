@@ -480,8 +480,8 @@
           "title": "Uztur dēli pareizu",
           "text": "Katrs termiņš ir uzdevums. Aģents to pārvieto, kad darbs notiek, un pirms iesniegšanas lūdz partneri to pārskatīt.",
           "demo": {
-            "ask": "Iesniegt PVN deklarāciju uzņēmumam Barker Ltd · 4 120 £ jāmaksā",
-            "chip": "Pārskatījusi un iesniegusi Priya"
+            "ask": "Barker Ltd · PVN deklarācija · 4 120 £ jāmaksā",
+            "chip": "Priya iesniedza deklarāciju ārpus Nessie"
           }
         }
       ],

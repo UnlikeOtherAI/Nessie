@@ -480,8 +480,8 @@
           "title": "Tient le tableau à jour",
           "text": "Chaque échéance est un ticket. L’agent le déplace au fil du travail et demande à l’associé de relire avant le dépôt.",
           "demo": {
-            "ask": "Déposer la déclaration de TVA de Barker Ltd · 4 120 £ dus",
-            "chip": "Relue et déposée par Priya"
+            "ask": "Barker Ltd · Déclaration de TVA · 4 120 £ dus",
+            "chip": "Priya a déposé la déclaration en dehors de Nessie"
           }
         }
       ],

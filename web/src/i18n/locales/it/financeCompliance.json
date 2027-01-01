@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie crea le scadenze in base al paese, al tipo, alla registrazione IVA e all’esercizio finanziario dell’azienda, e inizia a controllare il suo principale registro nazionale. Verifica le date con il tuo commercialista: derivano dall’elenco di regole di Nessie e il tuo caso può essere diverso, per esempio con una proroga.",
-      "Generare di nuovo lo stesso anno mantiene le date che hai modificato."
+      "Generare di nuovo lo stesso anno mantiene le date che hai modificato.",
+      "Per l’IVA britannica seleziona le date di fine periodo indicate nel tuo account HMRC. Verifica le scadenze stimate, anche nel fine settimana. Registra l’invio separatamente e mantieni un promemoria di pagamento se devi ancora versare l’IVA."
     ]
   },
   "add": {

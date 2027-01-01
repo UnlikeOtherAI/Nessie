@@ -2491,6 +2491,76 @@ kind = "test"
 needs = ["deps"]
 run = "pnpm --filter @nessie/api exec node scripts/run-api-component.mjs finance"
 
+[recipes.finance-vat-proof]
+description = "UK VAT calculations, deadlines, HMRC driver and a disposable PostgreSQL database"
+hosts = ["any"]
+requires = ["docker", "node>=22", "pnpm"]
+timeout = "75m"
+cpu = 3
+memory = "12GiB"
+caches = [{ name = "pnpm-hoisted-modules-fixed", scope = "project", mode = "fixed" }, { name = "turbo", path = ".turbo", scope = "project" }]
+inputs = [
+  "package.json",
+  "pnpm-lock.yaml",
+  "scripts/builderella-install.mjs",
+  "pnpm-workspace.yaml",
+  "turbo.json",
+  "tsconfig.json",
+  "tsconfig.base.json",
+  "admin/package.json",
+  "web/package.json",
+  "cli/package.json",
+  "mobile/package.json",
+  "mobile/patches",
+  "native/dictation-mobile/package.json",
+  "desktop/package.json",
+  "gateway/package.json",
+  "executor/package.json",
+  "executor/pnpm-lock.yaml",
+  "executor/LICENSE",
+  "executor/tray-windows/package.json",
+  "executor/packages",
+  "executor/scripts/compile.mjs",
+  "executor/tsconfig.base.json",
+  "executor/packaging/session-engine",
+  "executor/patches/t3-session",
+  "executor/src/t3-session/requests",
+  "packages",
+  "worker",
+  "scripts/api-components.mjs",
+  "scripts/agent-permissions/suite-database.mjs",
+  "scripts/finance-vat-proof.mjs",
+  "scripts/ci-pr-tests.mjs",
+  "api/package.json",
+  "api/tsconfig.json",
+  "api/tsconfig.build.json",
+  "api/patches",
+  "api/scripts",
+  "api/prisma",
+  "api/src",
+  "api/test",
+]
+
+[[recipes.finance-vat-proof.steps]]
+name = "install"
+run = ["node", "scripts/builderella-install.mjs"]
+
+[[recipes.finance-vat-proof.steps]]
+name = "prisma"
+needs = ["install"]
+run = "pnpm --filter @nessie/api prisma:generate"
+
+[[recipes.finance-vat-proof.steps]]
+name = "deps"
+needs = ["prisma"]
+run = "pnpm exec turbo run build --filter=@nessie/team-admin... --concurrency=1"
+
+[[recipes.finance-vat-proof.steps]]
+name = "test"
+kind = "test"
+needs = ["deps"]
+run = "node scripts/finance-vat-proof.mjs"
+
 [recipes.api-test-comms]
 description = "Run @nessie/api clients, CRM, newsletters, outreach & SMS test component"
 hosts = ["any"]

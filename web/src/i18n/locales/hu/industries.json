@@ -480,8 +480,8 @@
           "title": "A tábla mindig pontos",
           "text": "Minden határidő egy feladat. Az ügynök a munka haladtával mozgatja, és a beadás előtt a partnert kéri, hogy nézze át.",
           "demo": {
-            "ask": "Barker Ltd áfabevallásának beadása · esedékes: 4 120 £",
-            "chip": "Priya átnézte és beadta"
+            "ask": "Barker Ltd · Áfabevallás · esedékes: 4 120 £",
+            "chip": "Priya a Nessie-n kívül nyújtotta be"
           }
         }
       ],

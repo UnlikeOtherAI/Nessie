@@ -480,8 +480,8 @@
           "title": "Tiene il registro vero",
           "text": "Ogni scadenza è un ticket. L’agente la sposta man mano che il lavoro procede e chiede al socio di controllare prima del deposito.",
           "demo": {
-            "ask": "Depositare la dichiarazione IVA per Barker Ltd · 4.120 £ da versare",
-            "chip": "Controllata e depositata da Priya"
+            "ask": "Barker Ltd · Dichiarazione IVA · 4.120 £ da versare",
+            "chip": "Priya ha presentato la dichiarazione fuori da Nessie"
           }
         }
       ],

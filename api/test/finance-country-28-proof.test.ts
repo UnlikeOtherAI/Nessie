@@ -78,7 +78,7 @@ function buildDemoRequest(cc: EuUkCountryCode, fx: CountryDemoFixture): CountryT
     receipts: [
       { id: `${cc}-rcpt-1`, date: '2026-02-10', number: `${cc}-RCPT-001`, supplierName: 'Local Office & Hardware', supplierCountry: cc, category: 'operating_expense', netAmount: Math.round(30_000 * s), vatRatePercent: fx.vatRate, vatDeductiblePercent: 100, reverseCharge: false },
       { id: `${cc}-rcpt-2`, date: '2026-05-12', number: `${cc}-RCPT-002`, supplierName: 'Client Dinner Bistro', supplierCountry: cc, category: 'entertainment_non_deductible', netAmount: Math.round(2_000 * s), vatRatePercent: fx.vatRate, vatDeductiblePercent: 0, reverseCharge: false },
-      { id: `${cc}-rcpt-3`, date: '2026-08-01', number: `${cc}-RCPT-003`, supplierName: 'Cloud Infra EU', supplierCountry: cc === 'IE' ? 'NL' : 'IE', category: 'professional_services', netAmount: Math.round(10_000 * s), vatRatePercent: fx.vatRate, vatDeductiblePercent: 100, reverseCharge: true },
+      { id: `${cc}-rcpt-3`, date: '2026-08-01', number: `${cc}-RCPT-003`, supplierName: 'Cloud Infra EU', supplierCountry: cc === 'IE' ? 'NL' : 'IE', category: 'professional_services', netAmount: Math.round(10_000 * s), vatRatePercent: fx.vatRate, vatDeductiblePercent: 100, reverseCharge: true, ...(cc === 'GB' ? { gbPurchaseTreatment: 'international_services' } : {}) },
     ],
     employees: [
       { id: `${cc}-emp-1`, name: 'Lead Engineer', annualGrossSalary: Math.round(50_000 * s), isDirector: false, churchTaxOptIn: false },

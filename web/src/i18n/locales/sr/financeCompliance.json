@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie pravi rokove prema zemlji poslovanja, vrsti, registraciji PDV-a i finansijskoj godini, i počinje da prati njegov glavni nacionalni registar. Proverite datume sa svojim računovođom: dolaze sa Nessie-jevog spiska pravila, a vaš slučaj može biti drugačiji, na primer zbog produženja.",
-      "Ponovno generisanje iste godine zadržava datume koje ste prilagodili."
+      "Ponovno generisanje iste godine zadržava datume koje ste prilagodili.",
+      "За британски ПДВ изаберите завршетке периода приказане на налогу HMRC. Проверите процењене рокове, укључујући викенде. Засебно забележите подношење и задржите подсетник за плаћање ако још дугујете ПДВ."
     ]
   },
   "add": {

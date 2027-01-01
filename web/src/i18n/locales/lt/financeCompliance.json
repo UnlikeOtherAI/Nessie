@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie sukuria terminus pagal verslo šalį, tipą, PVM registraciją ir finansinius metus bei pradeda stebėti jo pagrindinį nacionalinį registrą. Datas patikrinkite su savo buhalteriu: jos paimtos iš Nessie taisyklių sąrašo, o jūsų atvejis gali skirtis, pavyzdžiui dėl pratęsimo.",
-      "Generuojant tuos pačius metus iš naujo, išsaugomos datos, kurias pakeitėte."
+      "Generuojant tuos pačius metus iš naujo, išsaugomos datos, kurias pakeitėte.",
+      "JK PVM laikotarpių pabaigas pasirinkite pagal HMRC paskyrą. Patikrinkite numatomas datas, net jei jos tenka savaitgaliui. Pateikimą pažymėkite atskirai ir palikite mokėjimo priminimą, jei dar reikia sumokėti PVM."
     ]
   },
   "add": {

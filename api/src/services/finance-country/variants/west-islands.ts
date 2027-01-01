@@ -5,6 +5,7 @@ import type {
 } from '@nessie/schemas/finance-country-tax'
 import { BaseCountryFinanceHandler, computeProgressiveBrackets } from '../base-handler.js'
 import { renderFrFecExport } from '../custom-exports.js'
+import { calculateGbVat } from '../gb-vat.js'
 import { getReportingPeriodInfo } from '../tax-math.js'
 import {
   verifyFrSirenOrSiret,
@@ -31,7 +32,7 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
         standardRate: 20,
         reducedRates: [5, 0],
         registrationThreshold: 90_000,
-        filingCadence: 'quarterly (1 month + 7 days)',
+        filingCadence: 'Check the period and deadline in your HMRC VAT account.',
         euVatPrefix: 'GB',
       },
       cit: {
@@ -80,7 +81,7 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
         extension: 'json',
         format: 'json',
         mimeType: 'application/json',
-        dialectName: 'HMRC MTD 9-Box VAT Digital Link JSON',
+        dialectName: 'UK VAT working paper',
         dateFormat: 'YYYY-MM-DD',
         decimalSeparator: '.',
       },
@@ -229,27 +230,8 @@ export class GbCountryFinanceHandler extends BaseCountryFinanceHandler {
     }
   }
 
-  protected override buildVatReturnBoxes(t: {
-    outputVat: number; reverseChargeOutputVat: number; deductibleInputVat: number; netVatPayable: number
-    totalTaxableSalesNet: number; totalPurchasesNet: number; reverseChargePurchasesNet: number
-    intraEuSalesNet: number; exportsNet: number
-  }): Record<string, number> {
-    const box1 = this.round(t.outputVat + t.reverseChargeOutputVat)
-    const box2 = 0
-    const box3 = this.round(box1 + box2)
-    const box4 = t.deductibleInputVat
-    const box5 = this.round(box3 - box4)
-    return {
-      box1_vat_due_sales: box1,
-      box2_vat_due_acquisitions: box2,
-      box3_total_vat_due: box3,
-      box4_vat_reclaimed: box4,
-      box5_net_vat: box5,
-      box6_total_sales_ex_vat: Math.trunc(t.totalTaxableSalesNet + t.reverseChargePurchasesNet),
-      box7_total_purchases_ex_vat: Math.trunc(t.totalPurchasesNet),
-      box8_eu_supplies_xi: Math.trunc(t.intraEuSalesNet),
-      box9_eu_acquisitions_xi: 0,
-    }
+  override calculateVat(request: CountryTaxCalculationRequest): CountryTaxCalculationResult['vat'] {
+    return calculateGbVat(request, this.spec)
   }
 }
 

@@ -480,8 +480,8 @@
           "title": "Hält das Board aktuell",
           "text": "Jede Frist ist ein Ticket. Der Agent verschiebt es, während die Arbeit läuft, und bittet den Partner um eine Prüfung vor der Einreichung.",
           "demo": {
-            "ask": "Umsatzsteuererklärung für Barker Ltd einreichen · 4.120 £ fällig",
-            "chip": "Geprüft und eingereicht von Priya"
+            "ask": "Barker Ltd · Umsatzsteuererklärung · 4.120 £ fällig",
+            "chip": "Priya hat die Erklärung außerhalb von Nessie eingereicht"
           }
         }
       ],

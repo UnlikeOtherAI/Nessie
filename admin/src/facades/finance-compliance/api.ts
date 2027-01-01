@@ -10,6 +10,7 @@ import {
   FinanceRegisterChangeEventSchema,
   FinanceRegisterMonitorSchema,
   UpdateComplianceObligationInputSchema,
+  type GbVatSchedule,
   type CheckRegisterMonitorInput,
   type CreateComplianceObligationInput,
   type CreateRegisterMonitorInput,
@@ -20,6 +21,7 @@ import { readTeamContentContext, runInAdmittedTeamContent } from '../../lib/team
 import { useFinanceGetRead, useScopedFinanceRead } from '../finance-shared/read'
 
 export type {
+  GbVatSchedule,
   CheckRegisterMonitorInput,
   CountryCatalogueEntry,
   CountryExportObligationSpec,
@@ -57,10 +59,11 @@ const CheckMonitorResponseSchema = z.object({
 export type SeedObligationsResponse = z.infer<typeof SeedObligationsResponseSchema>
 export type CheckMonitorResponse = z.infer<typeof CheckMonitorResponseSchema>
 export type ComplianceErrorKey =
-  | 'notFound' | 'conflict' | 'denied' | 'invalid' | 'adapterUnavailable' | 'fetchFailed' | 'unavailable'
+  | 'vatHistory' | 'notFound' | 'conflict' | 'denied' | 'invalid' | 'adapterUnavailable' | 'fetchFailed' | 'unavailable'
 
 export function complianceErrorKey(error: unknown): ComplianceErrorKey {
   if (error instanceof ApiClientError) {
+    if (error.code === 'FINANCE_UK_VAT_HISTORY') return 'vatHistory'
     if (error.code === 'FINANCE_COMPLIANCE_NOT_FOUND' || error.status === 404) return 'notFound'
     if (error.code === 'FINANCE_COMPLIANCE_CONFLICT' || error.status === 409) return 'conflict'
     if (error.code === 'FINANCE_REGISTER_ADAPTER_UNAVAILABLE' || error.status === 422) return 'adapterUnavailable'
@@ -104,9 +107,10 @@ export const seedEntityObligations = (
   entityId: string,
   taxYear: number,
   canUse: () => boolean,
+  gbVatSchedule?: GbVatSchedule,
 ): Promise<SeedObligationsResponse> => runWrite(canUse, async () =>
   SeedObligationsResponseSchema.parse(
-    await api.post(`${ENTITIES_BASE}/${encodeURIComponent(entityId)}/obligations/seed`, { taxYear }),
+    await api.post(`${ENTITIES_BASE}/${encodeURIComponent(entityId)}/obligations/seed`, { taxYear, ...(gbVatSchedule ? { gbVatSchedule } : {}) }),
   ))
 
 export const createComplianceObligation = (

@@ -480,8 +480,8 @@
           "title": "Menjaga papan tetap akurat",
           "text": "Setiap tenggat adalah sebuah tiket. Agen memindahkannya seiring pekerjaan berjalan dan meminta mitra meninjau sebelum pelaporan.",
           "demo": {
-            "ask": "Laporkan VAT untuk Barker Ltd · £4.120 jatuh tempo",
-            "chip": "Ditinjau dan dilaporkan oleh Priya"
+            "ask": "Barker Ltd · SPT PPN · £4.120 jatuh tempo",
+            "chip": "Priya melaporkan di luar Nessie"
           }
         }
       ],

@@ -480,8 +480,8 @@
           "title": "Mban tabelën të saktë",
           "text": "Çdo afat është një detyrë. Agjenti e zhvendos ndërsa punohet, dhe i kërkon partnerit ta shqyrtojë përpara dorëzimit.",
           "demo": {
-            "ask": "Dorëzo deklaratën e TVSH-së për Barker Ltd · 4.120 £ për t’u paguar",
-            "chip": "Shqyrtuar dhe dorëzuar nga Priya"
+            "ask": "Barker Ltd · Deklarata e TVSH-së · 4.120 £ për t’u paguar",
+            "chip": "Priya e dorëzoi deklaratën jashtë Nessie"
           }
         }
       ],

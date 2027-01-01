@@ -480,8 +480,8 @@
           "title": "Mantiene el tablero al día",
           "text": "Cada plazo es una tarjeta. El agente la mueve a medida que avanza el trabajo y pide al socio que la revise antes de presentarla.",
           "demo": {
-            "ask": "Presentar la declaración de IVA de Barker Ltd · 4.120 £ a pagar",
-            "chip": "Revisado y presentado por Priya"
+            "ask": "Barker Ltd · Declaración del IVA · 4.120 £ a pagar",
+            "chip": "Priya presentó la declaración fuera de Nessie"
           }
         }
       ],

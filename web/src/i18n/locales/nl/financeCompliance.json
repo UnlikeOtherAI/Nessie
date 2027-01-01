@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie maakt de deadlines aan op basis van het land, type, de btw-registratie en het boekjaar van het bedrijf, en begint het belangrijkste nationale register ervan te volgen. Controleer de data met je accountant: ze komen uit de regellijst van Nessie en jouw eigen geval kan afwijken, bijvoorbeeld met uitstel.",
-      "Als je hetzelfde jaar opnieuw genereert, blijven de data die je hebt aangepast behouden."
+      "Als je hetzelfde jaar opnieuw genereert, blijven de data die je hebt aangepast behouden.",
+      "Kies voor Britse btw de einddatums van de tijdvakken in je HMRC-account. Controleer de geschatte deadlines, ook in het weekend. Registreer de aangifte apart en behoud een betalingsherinnering als je nog btw moet betalen."
     ]
   },
   "add": {

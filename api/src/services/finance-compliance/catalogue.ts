@@ -6,6 +6,7 @@ import type {
   CountryCatalogueEntry,
   CountryExportObligationSpec,
   CountryNationalRegisterSpec,
+  GbVatSchedule,
 } from '@nessie/schemas/finance-compliance'
 import { WEST_CENTRAL_CATALOGUE } from './catalogue-west-central.js'
 import { NORTH_SOUTH_EAST_CATALOGUE } from './catalogue-north-south-east.js'
@@ -53,6 +54,7 @@ export type GeneratedObligationSeed = {
 export interface GenerateStatutoryObligationsInput {
   countryCode: EuUkCountryCode
   taxYear: number
+  gbVatSchedule?: GbVatSchedule
   vatRegistered: boolean
   entityKind: string
   fiscalYearStartMonth: number
@@ -241,7 +243,8 @@ function makeSeed(
     cadence: spec.cadence,
     periodStart,
     periodEnd,
-    statutoryDueDate: shiftWeekendToMonday(rawDueDate),
+    // HMRC requires both the return and payment by the actual date, even on a weekend.
+    statutoryDueDate: spec.obligationCode === 'gb_vat_mtd' ? rawDueDate : shiftWeekendToMonday(rawDueDate),
     defaultReminderDays: [...spec.defaultReminderDays],
   }
 }
@@ -352,6 +355,23 @@ export function generateStatutoryObligationsForYear(
     }
 
     const rule = DUE_RULES[spec.obligationCode] ?? defaultRuleFor(spec)
+    if (spec.obligationCode === 'gb_vat_mtd') {
+      // The selected year identifies the period end. A January quarter starts in November.
+      const schedule = input.gbVatSchedule ?? 'mar'
+      if (schedule === 'manual') continue
+      const span = schedule === 'monthly' ? 1 : 3
+      const firstEnd = { monthly: 1, jan: 1, feb: 2, mar: 3 }[schedule]
+      for (let month = firstEnd, q = 1; month <= 12; month += span, q++) {
+        const [startYear, startMonth] = addMonthsToYm(input.taxYear, month, 1 - span)
+        const start = startYear + '-' + pad2(startMonth) + '-01'
+        const end = input.taxYear + '-' + pad2(month) + '-' + lastDayOfMonth(input.taxYear, month)
+        const key = input.taxYear + '-' + (span === 1 ? pad2(month) : 'Q' + q)
+        const due = resolvePeriodDue(input.taxYear, month, rule)
+        const seed = makeSeed(spec, key, spec.title + ' · ' + start + ' – ' + end, start, end, due)
+        seeds.push({ ...seed, cadence: span === 1 ? 'monthly' : 'quarterly' })
+      }
+      continue
+    }
 
     if (spec.cadence === 'monthly') {
       for (let month = 1; month <= 12; month += 1) {

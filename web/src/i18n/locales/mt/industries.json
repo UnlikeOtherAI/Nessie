@@ -480,8 +480,8 @@
           "title": "Iżomm il-bord veritier",
           "text": "Kull skadenza hija ticket. L-aġent iħarrikha hekk kif jitwettaq ix-xogħol u jitlob li s-sieħeb jirrevedi qabel ma tiġi ffajlata.",
           "demo": {
-            "ask": "Iffajla d-dikjarazzjoni tal-VAT għal Barker Ltd · £4,120 dovuti",
-            "chip": "Irrivedut u ffajlat minn Priya"
+            "ask": "Barker Ltd · Denunzja tal-VAT · £4,120 dovuti",
+            "chip": "Priya ppreżentat id-denunzja barra minn Nessie"
           }
         }
       ],

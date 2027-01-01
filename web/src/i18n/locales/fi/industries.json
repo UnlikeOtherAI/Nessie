@@ -480,8 +480,8 @@
           "title": "Pitää taulun ajan tasalla",
           "text": "Jokainen määräaika on tiketti. Agentti siirtää sitä työn edetessä ja pyytää osakasta tarkistamaan ennen ilmoittamista.",
           "demo": {
-            "ask": "Tee Barker Ltd:n ALV-ilmoitus · maksettavaa 4 120 £",
-            "chip": "Priya tarkisti ja ilmoitti"
+            "ask": "Barker Ltd · ALV-ilmoitus · maksettavaa 4 120 £",
+            "chip": "Priya teki ilmoituksen Nessien ulkopuolella"
           }
         }
       ],

@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie crea los plazos a partir del país, el tipo, el registro de IVA y el ejercicio de la empresa, y empieza a vigilar su principal registro nacional. Comprueba las fechas con tu asesor: vienen de la lista de normas de Nessie y tu caso puede ser distinto, por ejemplo con una prórroga.",
-      "Volver a generar el mismo año conserva las fechas que ajustaste."
+      "Volver a generar el mismo año conserva las fechas que ajustaste.",
+      "Para el IVA británico, elige los cierres de periodo que figuran en tu cuenta de HMRC. Comprueba las fechas estimadas, incluso en fin de semana. Registra la presentación por separado y conserva el recordatorio de pago si aún debes IVA."
     ]
   },
   "add": {

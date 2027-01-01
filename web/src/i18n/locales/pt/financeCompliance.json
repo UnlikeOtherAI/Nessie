@@ -27,7 +27,8 @@
     ],
     "after": [
       "O Nessie cria os prazos a partir do país, do tipo, do registo de IVA e do ano financeiro do negócio, e começa a acompanhar o seu principal registo nacional. Verifique as datas com o seu contabilista: vêm da lista de regras do Nessie e o seu caso pode ser diferente, por exemplo com uma prorrogação.",
-      "Gerar outra vez o mesmo ano mantém as datas que ajustou."
+      "Gerar outra vez o mesmo ano mantém as datas que ajustou.",
+      "Para o IVA britânico, selecione os fins de período indicados na sua conta HMRC. Confirme os prazos estimados, mesmo ao fim de semana. Registe a entrega separadamente e mantenha um lembrete de pagamento se ainda houver IVA a pagar."
     ]
   },
   "add": {

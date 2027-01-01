@@ -480,8 +480,8 @@
           "title": "Ține tabla la zi",
           "text": "Fiecare termen este un tichet. Agentul îl mută pe măsură ce lucrarea avansează și îi cere partenerului să verifice înainte de depunere.",
           "demo": {
-            "ask": "Depuneți declarația de TVA pentru Barker Ltd · 4.120 £ de plată",
-            "chip": "Verificată și depusă de Priya"
+            "ask": "Barker Ltd · Decont de TVA · 4.120 £ de plată",
+            "chip": "Priya a depus decontul în afara Nessie"
           }
         }
       ],

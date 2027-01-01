@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie, son tarihleri işletmenin ülkesine, türüne, KDV kaydına ve mali yılına göre oluşturur ve ana ulusal kaydını izlemeye başlar. Tarihleri muhasebecinizle kontrol edin: bunlar Nessie’nin kural listesinden gelir ve sizin durumunuz farklı olabilir; örneğin bir erteleme varsa.",
-      "Aynı yılı yeniden oluşturmak, düzenlediğiniz tarihleri korur."
+      "Aynı yılı yeniden oluşturmak, düzenlediğiniz tarihleri korur.",
+      "Birleşik Krallık KDV’si için HMRC hesabınızdaki dönem sonlarını seçin. Hafta sonuna denk gelenler dâhil tahmini tarihleri kontrol edin. Beyanname teslimini ayrı kaydedin ve hâlâ KDV borcunuz varsa ödeme hatırlatıcısını koruyun."
     ]
   },
   "add": {

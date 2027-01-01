@@ -480,8 +480,8 @@
           "title": "Ploča ostaje točna",
           "text": "Svaki rok je zadatak na ploči. Agent ga pomiče dok se posao odvija i traži od partnera da pregleda prije predaje.",
           "demo": {
-            "ask": "Predati PDV prijavu za Barker Ltd · 4.120 £ dugovano",
-            "chip": "Pregledala i predala Priya"
+            "ask": "Barker Ltd · Prijava PDV-a · 4.120 £ dugovano",
+            "chip": "Priya je predala prijavu izvan aplikacije Nessie"
           }
         }
       ],

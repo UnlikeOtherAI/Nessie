@@ -1877,6 +1877,20 @@
     }
   },
   "compliance": {
+    "vat": {
+      "periodEnds": "Fine dei periodi IVA",
+      "manual": "Altri periodi · inserisci le scadenze IVA manualmente",
+      "check": "Verifica le date con HMRC",
+      "estimate": "Dichiarazione IVA britannica (stima)",
+      "recorded": "Contrassegnata come presentata",
+      "confirm": "Si registra solo la presentazione. Resta dell’IVA da pagare?",
+      "pending": "Mantieni un promemoria di pagamento",
+      "noPayment": "Nulla da pagare",
+      "payment": "Pagamento IVA britannica",
+      "markPaid": "Segna come pagato",
+      "paid": "Segnato come pagato",
+      "reopen": "Riapri pagamento"
+    },
     "title": "Conformità e registri",
     "subtitle": "Monitora scadenze legali, variazioni nei registri nazionali e formati export di 28 paesi.",
     "navLabel": "Conformità e registri",
@@ -2017,6 +2031,7 @@
     },
     "errors": {
       "notFound": "Elemento di conformità non trovato.",
+      "vatHistory": "Questo calendario IVA contiene già modifiche o promemoria. Verifica i periodi con HMRC e correggi le singole scadenze.",
       "conflict": "Esiste già un elemento equivalente.",
       "denied": "Non hai i permessi per visualizzare o modificare i dati di conformità.",
       "invalid": "Controlla i valori inseriti e riprova.",

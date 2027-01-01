@@ -480,8 +480,8 @@
           "title": "Utrzymuje tablicę w porządku",
           "text": "Każdy termin to zgłoszenie. Agent przesuwa je w miarę postępu prac i prosi partnera o przegląd przed złożeniem.",
           "demo": {
-            "ask": "Złożyć deklarację VAT dla Barker Ltd · 4 120 £ do zapłaty",
-            "chip": "Sprawdzone i złożone przez Priyę"
+            "ask": "Barker Ltd · Deklaracja VAT · 4 120 £ do zapłaty",
+            "chip": "Priya złożyła deklarację poza Nessie"
           }
         }
       ],

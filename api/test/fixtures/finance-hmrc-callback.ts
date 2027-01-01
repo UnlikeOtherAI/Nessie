@@ -1,4 +1,4 @@
-import { createServer } from 'node:http'
+import { createServer, type RequestListener } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { callback, SandboxError } from '../../src/services/finance-hmrc-vat/sandbox.js'
 
@@ -8,7 +8,7 @@ export function authorise(login: URL, show: (link: string) => void, port = Numbe
   const start = '/start/' + randomUUID()
   return new Promise((resolve, reject) => {
     let started = false
-    const server = createServer((request, response) => {
+    const receive: RequestListener = (request, response) => {
       response.setHeader('Cache-Control', 'no-store')
       response.setHeader('Content-Type', 'text/plain; charset=utf-8')
       response.setHeader('Referrer-Policy', 'no-referrer')
@@ -32,23 +32,39 @@ export function authorise(login: URL, show: (link: string) => void, port = Numbe
         return
       }
       response.end('Return to the Nessie sandbox terminal. You can close this tab.')
-      clearTimeout(deadline)
-      server.close()
+      close()
       resolve(result)
-    })
+    }
+    // Register localhost exactly as supplied to HMRC. Reserve both loopback
+    // addresses before showing the link so either browser resolution works.
+    const v4 = createServer(receive)
+    const v6 = createServer(receive)
+    function close() {
+      clearTimeout(deadline)
+      for (const server of [v4, v6]) {
+        server.close()
+        server.closeIdleConnections()
+      }
+    }
     const deadline = setTimeout(() => {
-      server.close()
-      server.closeAllConnections()
+      close()
+      v4.closeAllConnections()
+      v6.closeAllConnections()
       reject(new SandboxError('HMRC sandbox sign-in timed out.'))
     }, 300_000)
-    server.once('error', () => {
-      clearTimeout(deadline)
+    const failure = () => {
+      close()
       reject(new SandboxError('Cannot start the local HMRC callback. Check port ' + target.port + '.'))
+    }
+    v4.once('error', failure)
+    v6.once('error', (error: NodeJS.ErrnoException) => {
+      if (error.code === 'EAFNOSUPPORT' || error.code === 'EADDRNOTAVAIL') show(target.origin + start)
+      else failure()
     })
-    server.listen(port, '127.0.0.1', () => {
-      const address = server.address()
+    v4.listen(port, '127.0.0.1', () => {
+      const address = v4.address()
       if (address && typeof address !== 'string') target.port = String(address.port)
-      show(target.origin + start)
+      v6.listen({ port: Number(target.port), host: '::1', ipv6Only: true }, () => show(target.origin + start))
     })
   })
 }

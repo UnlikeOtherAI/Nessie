@@ -31,8 +31,15 @@ function countdownBadge(
   item: FinanceComplianceObligation,
   t: (key: string, opts?: Record<string, unknown>) => string,
 ): { label: string; tone: PillTone } {
-  if (item.status === 'submitted') return { label: t('compliance.status.submitted'), tone: 'success' }
-  if (item.status === 'dismissed') return { label: t('compliance.status.dismissed'), tone: 'muted' }
+  if (item.status === 'submitted') {
+    const key = item.obligationCode === 'gb_vat_payment' ? 'compliance.vat.paid'
+      : item.obligationCode === 'gb_vat_mtd' ? 'compliance.vat.recorded' : 'compliance.status.submitted'
+    return { label: t(key), tone: 'success' }
+  }
+  if (item.status === 'dismissed') {
+    const key = item.obligationCode === 'gb_vat_payment' ? 'compliance.vat.noPayment' : 'compliance.status.dismissed'
+    return { label: t(key), tone: 'muted' }
+  }
   if (item.daysRemaining < 0) {
     return {
       label: t('compliance.countdown.overdue', { count: Math.abs(item.daysRemaining) }),
@@ -65,6 +72,7 @@ export function ComplianceDeadlinesPanel({
   const mobile = useMobileLayout()
   const { t } = useTranslation('finance')
   const { t: common } = useTranslation('common')
+  const [confirming, setConfirming] = useState<string>()
   const [showAdd, setShowAdd] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editDueDate, setEditDueDate] = useState('')
@@ -137,6 +145,13 @@ export function ComplianceDeadlinesPanel({
           {sorted.map((item) => {
             const badge = countdownBadge(item, t)
             const isEditing = editingId === item.id
+            const filing = item.obligationCode === 'gb_vat_mtd'
+            const payment = item.obligationCode === 'gb_vat_payment'
+            const record = async (gbVatPaymentPending?: boolean) => {
+              const success = await onUpdate(item.id, { status: 'submitted',
+                ...(gbVatPaymentPending === undefined ? {} : { gbVatPaymentPending }) })
+              if (success) setConfirming(undefined)
+            }
             const isClosed = item.status === 'submitted' || item.status === 'dismissed'
             const reminderText = item.reminderDaysBefore.length > 0
               ? item.reminderDaysBefore.map((d) => `${d}d`).join(', ')
@@ -162,13 +177,18 @@ export function ComplianceDeadlinesPanel({
                 }
                 title={
                   <span className="inline-flex flex-wrap items-center gap-2">
-                    <span>{item.title}</span>
+                    <span>{payment ? t('compliance.vat.payment') + ' · ' + (item.periodEnd ?? item.periodKey)
+                      : filing && item.periodStart && item.periodEnd
+                        ? t('compliance.vat.estimate') + ' · ' + item.periodStart + ' – ' + item.periodEnd
+                        : item.title}</span>
                     <Pill radius="chip" size="sm" tone={badge.tone} uppercase={false}>
                       {badge.label}
                     </Pill>
-                    <Pill radius="chip" size="sm" tone="info" uppercase={false}>
-                      {formatDialectLabel(item)}
-                    </Pill>
+                    {!payment && !filing && (
+                      <Pill radius="chip" size="sm" tone="info" uppercase={false}>
+                        {formatDialectLabel(item)}
+                      </Pill>
+                    )}
                     {item.adjustedBy && (
                       <Pill radius="chip" size="sm" tone="outline" uppercase={false}>
                         {t(`compliance.adjustedBy.${item.adjustedBy}`)}
@@ -178,24 +198,38 @@ export function ComplianceDeadlinesPanel({
                 }
                 trailing={
                   <div className="flex flex-wrap items-center gap-2">
-                    {!isClosed && (
+                    {filing && !isClosed && confirming === item.id && (
+                      <div className="flex max-w-sm flex-wrap items-center gap-2">
+                        <p className="text-sm">{t('compliance.vat.confirm')}</p>
+                        <Button compact disabled={busy} onClick={() => { void record(true) }} variant="secondary">
+                          {t('compliance.vat.pending')}
+                        </Button>
+                        <Button compact disabled={busy} onClick={() => { void record(false) }} variant="secondary">
+                          {t('compliance.vat.noPayment')}
+                        </Button>
+                        <Button compact disabled={busy} onClick={() => setConfirming(undefined)} variant="secondary">
+                          {common('cancel')}
+                        </Button>
+                      </div>
+                    )}
+                    {!isClosed && (!filing || confirming !== item.id) && (
                       <Button
                         compact
                         disabled={busy}
-                        onClick={() => { void onUpdate(item.id, { status: 'submitted' }) }}
+                        onClick={() => { if (filing) setConfirming(item.id); else void record() }}
                         variant="secondary"
                       >
-                        {t('compliance.actions.markSubmitted')}
+                        {payment ? t('compliance.vat.markPaid') : t('compliance.actions.markSubmitted')}
                       </Button>
                     )}
-                    {item.status === 'submitted' && (
+                    {(item.status === 'submitted' || (payment && item.status === 'dismissed')) && (
                       <Button
                         compact
                         disabled={busy}
                         onClick={() => { void onUpdate(item.id, { status: 'upcoming' }) }}
                         variant="secondary"
                       >
-                        {t('compliance.actions.markNotSubmitted')}
+                        {payment ? t('compliance.vat.reopen') : t('compliance.actions.markNotSubmitted')}
                       </Button>
                     )}
                     <Button

@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie crea els terminis a partir del país, el tipus, el registre d’IVA i l’exercici de l’empresa, i comença a vigilar el seu principal registre nacional. Comprova les dates amb el teu comptable: vénen de la llista de normes de Nessie i el teu cas pot ser diferent, per exemple amb una pròrroga.",
-      "Tornar a generar el mateix any manté les dates que hagis ajustat."
+      "Tornar a generar el mateix any manté les dates que hagis ajustat.",
+      "Per a l’IVA britànic, trieu els finals de període del compte de l’HMRC. Comproveu les dates estimades, fins i tot en cap de setmana. Registreu la presentació per separat i manteniu un recordatori de pagament si encara deveu IVA."
     ]
   },
   "add": {

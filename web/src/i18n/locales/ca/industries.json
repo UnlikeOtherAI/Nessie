@@ -480,8 +480,8 @@
           "title": "Manté el tauler al dia.",
           "text": "Cada termini és un tiquet. L’agent el mou mentre avança la feina i demana al soci que revisi abans de presentar.",
           "demo": {
-            "ask": "Presentar la declaració d’IVA de Barker Ltd · 4.120 £ pendents",
-            "chip": "Revisada i presentada per Priya"
+            "ask": "Barker Ltd · Declaració de l’IVA · 4.120 £ pendents",
+            "chip": "La Priya l’ha presentada fora de Nessie"
           }
         }
       ],

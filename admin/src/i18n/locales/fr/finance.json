@@ -1877,6 +1877,20 @@
     }
   },
   "compliance": {
+    "vat": {
+      "periodEnds": "Fin des périodes de TVA",
+      "manual": "Autres périodes · saisir les échéances de TVA manuellement",
+      "check": "Vérifiez les dates auprès du HMRC",
+      "estimate": "Déclaration de TVA britannique (estimation)",
+      "recorded": "Déclaration marquée comme déposée",
+      "confirm": "Seul le dépôt est enregistré. Reste-t-il de la TVA à payer ?",
+      "pending": "Garder un rappel de paiement",
+      "noPayment": "Rien à payer",
+      "payment": "Paiement de TVA britannique",
+      "markPaid": "Marquer comme payé",
+      "paid": "Marqué comme payé",
+      "reopen": "Rouvrir le paiement"
+    },
     "title": "Conformité et registres",
     "subtitle": "Suivez les échéances légales, les changements de registres et les formats d’export de 28 pays.",
     "navLabel": "Conformité et registres",
@@ -2017,6 +2031,7 @@
     },
     "errors": {
       "notFound": "Cet enregistrement de conformité est introuvable.",
+      "vatHistory": "Ce calendrier de TVA contient déjà des modifications ou des rappels. Vérifiez les périodes auprès de HMRC et ajustez les dates individuellement.",
       "conflict": "Un enregistrement similaire existe déjà.",
       "denied": "Vous n’avez pas l’autorisation d’accéder à la conformité.",
       "invalid": "Vérifiez les valeurs saisies et réessayez.",

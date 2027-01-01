@@ -53,6 +53,7 @@ describe('28-country statutory exports & national registers catalogue', () => {
           /^\d{4}-\d{2}-\d{2}$/,
           `Invalid date ${seed.statutoryDueDate} for ${cc}/${seed.obligationCode}`,
         )
+        if (seed.obligationCode === 'gb_vat_mtd') continue
         const day = new Date(`${seed.statutoryDueDate}T00:00:00Z`).getUTCDay()
         assert.notEqual(day, 0, `${cc}/${seed.obligationCode} landed on Sunday (${seed.statutoryDueDate})`)
         assert.notEqual(day, 6, `${cc}/${seed.obligationCode} landed on Saturday (${seed.statutoryDueDate})`)
@@ -101,6 +102,23 @@ describe('28-country statutory exports & national registers catalogue', () => {
     assert.equal(shiftWeekendToMonday('2027-07-31'), '2027-08-02')
     assert.equal(shiftWeekendToMonday('2026-08-02'), '2026-08-03')
     assert.equal(shiftWeekendToMonday('2026-08-07'), '2026-08-07')
+    const schedule = (gbVatSchedule: 'jan' | 'feb' | 'monthly') => generateStatutoryObligationsForYear({
+      countryCode: 'GB', taxYear: 2028, vatRegistered: true, entityKind: 'company', gbVatSchedule,
+      fiscalYearStartMonth: 4, fiscalYearStartDay: 6,
+    }).filter(seed => seed.obligationCode === 'gb_vat_mtd')
+    const jan = schedule('jan')[0]!
+    assert.deepEqual([jan.periodStart, jan.periodEnd, jan.statutoryDueDate],
+      ['2027-11-01', '2028-01-31', '2028-03-07'])
+    assert.equal(schedule('feb')[0]!.periodStart, '2027-12-01')
+    assert.equal(schedule('monthly').length, 12)
+    assert.equal(schedule('monthly')[1]!.periodEnd, '2028-02-29')
+    assert.equal(schedule('monthly')[1]!.statutoryDueDate, '2028-04-07')
+    const ukVat = generateStatutoryObligationsForYear({
+      countryCode: 'GB', taxYear: 2026, vatRegistered: true, entityKind: 'company',
+      fiscalYearStartMonth: 1, fiscalYearStartDay: 1,
+    }).filter(seed => seed.obligationCode === 'gb_vat_mtd')
+    assert.deepEqual(ukVat.map(seed => seed.statutoryDueDate),
+      ['2026-05-07', '2026-08-07', '2026-11-07', '2027-02-07'])
   })
 
   it('parses authentic CZ ARES, UK Companies House, FR Annuaire, and FI PRH/YTJ responses', async () => {
@@ -229,10 +247,21 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
     })
 
     const now = new Date('2026-07-14T10:00:00.000Z')
-    const ukSeeded = await seedEntityStatutoryObligations(prisma, scopeA, ukEntity.id, 2026, now)
+    await assert.rejects(seedEntityStatutoryObligations(prisma, scopeA, ukEntity.id, 2026, now),
+      /gb_vat_schedule_required/)
+    const ukSeeded = await seedEntityStatutoryObligations(prisma, scopeA, ukEntity.id, 2026, now, 'mar')
     assert.ok(ukSeeded.obligations.length >= 5)
     assert.equal(ukSeeded.monitor.registerCode, 'gb_companies_house')
 
+    const seed = (schedule?: 'monthly' | 'jan' | 'mar' | 'manual') =>
+      seedEntityStatutoryObligations(prisma, scopeA, ukEntity.id, 2026, now, schedule)
+    const vatCount = async (schedule?: 'monthly' | 'jan' | 'mar' | 'manual') =>
+      (await seed(schedule)).obligations.filter(row => row.obligationCode === 'gb_vat_mtd').length
+    assert.equal(await vatCount('manual'), 0)
+    assert.equal(await vatCount('monthly'), 12)
+    assert.equal(await vatCount(), 12)
+    assert.equal(await vatCount('jan'), 4)
+    assert.equal(await vatCount('mar'), 4)
     const czSeeded = await seedEntityStatutoryObligations(prisma, scopeA, czEntity.id, 2026, now)
     assert.ok(czSeeded.obligations.length >= 5)
     assert.equal(czSeeded.monitor.registerCode, 'cz_ares')
@@ -257,11 +286,36 @@ describe('compliance calendar & same-day national register sync (Postgres)', { s
     assert.deepEqual(adjusted.reminderDaysBefore, [21, 7, 2])
     assert.equal(adjusted.daysRemaining, 31)
 
+    await assert.rejects(seed('monthly'), /gb_vat_schedule_in_use/)
+    assert.equal((await seed()).obligations.find(row => row.id === adjusted.id)?.dueDate, adjusted.dueDate)
+    const record = (id: string, pending?: boolean) => updateComplianceObligation(prisma, scopeA, id,
+      { status: 'submitted', gbVatPaymentPending: pending }, now)
+    await assert.rejects(record(q2Vat.id), /invalid_vat_payment_choice/)
+    const payments = async () => (await getComplianceDashboard(prisma, scopeA, { entityId: ukEntity.id }, now))
+      .obligations.filter(row => row.obligationCode === 'gb_vat_payment')
+    const nil = dashBefore.obligations.find(o => o.obligationCode === 'gb_vat_mtd' && o.periodKey === '2026-Q1')!
+    await record(nil.id, false)
+    assert.equal((await payments()).length, 0)
     // A filing marked submitted by mistake opens again, with its reminders.
     const filed = await updateComplianceObligation(prisma, scopeA, q2Vat.id,
-      { status: 'submitted', submissionReference: 'receipt-1' }, now)
+      { status: 'submitted', submissionReference: 'receipt-1', gbVatPaymentPending: true }, now)
     assert.equal(filed.status, 'submitted')
     assert.equal(filed.nextReminderAt, null)
+    await record(q2Vat.id, true)
+    const outstanding = await payments()
+    assert.equal(outstanding.length, 1)
+    const payment = outstanding[0]!
+    assert.equal(payment.dueDate, adjusted.dueDate)
+    assert.equal(payment.nextReminderAt, adjusted.nextReminderAt)
+    await record(q2Vat.id, false)
+    assert.equal((await payments())[0]!.status, 'dismissed')
+    assert.equal((await payments())[0]!.submittedAt, null)
+    await record(q2Vat.id, true)
+    assert.equal((await payments())[0]!.nextReminderAt, adjusted.nextReminderAt)
+    await assert.rejects(updateComplianceObligation(prisma, scopeB, payment.id, { status: 'submitted' }, now))
+    await updateComplianceObligation(prisma, scopeA, payment.id, { status: 'submitted' }, now)
+    await record(q2Vat.id, true)
+    assert.equal((await payments())[0]!.nextReminderAt, null)
     const reopened = await updateComplianceObligation(prisma, scopeA, q2Vat.id, { status: 'upcoming' }, now)
     assert.deepEqual([reopened.status, reopened.submittedAt, reopened.submissionReference],
       [adjusted.status, null, null])

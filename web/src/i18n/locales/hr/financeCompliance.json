@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie stvara rokove prema državi poslovnog subjekta, vrsti, registraciji PDV-a i financijskoj godini te počinje pratiti njegov glavni nacionalni registar. Provjerite datume s računovođom: dolaze s Nessiejevog popisa pravila, a vaš slučaj može biti drugačiji, primjerice zbog produžetka.",
-      "Ponovno generiranje iste godine zadržava datume koje ste prilagodili."
+      "Ponovno generiranje iste godine zadržava datume koje ste prilagodili.",
+      "Za britanski PDV odaberite završetke razdoblja prema računu HMRC-a. Provjerite procijenjene datume, uključujući vikende. Zasebno zabilježite predaju i zadržite podsjetnik za plaćanje ako još dugujete PDV."
     ]
   },
   "add": {

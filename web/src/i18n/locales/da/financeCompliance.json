@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie opretter fristerne ud fra virksomhedens land, type, momsregistrering og regnskabsår og begynder at følge dens nationale hovedregister. Kontrollér datoerne med din revisor: De kommer fra Nessies liste over regler, og din egen sag kan afvige, fx ved en udsættelse.",
-      "Hvis du genererer det samme år igen, beholdes de datoer, du har justeret."
+      "Hvis du genererer det samme år igen, beholdes de datoer, du har justeret.",
+      "For britisk moms skal du vælge periodernes slutdatoer ud fra din HMRC-konto. Kontrollér de anslåede datoer, også i weekender. Registrér indberetningen særskilt, og behold en betalingspåmindelse, hvis du stadig skylder moms."
     ]
   },
   "add": {

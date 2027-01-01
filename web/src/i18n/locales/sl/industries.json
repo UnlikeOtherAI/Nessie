@@ -480,8 +480,8 @@
           "title": "Tabla ostane resnična",
           "text": "Vsak rok je kartica. Agent jo premakne, ko poteka delo, in pred oddajo prosi partnerja za pregled.",
           "demo": {
-            "ask": "Oddaj DDV-ov obračun za Barker Ltd · 4.120 £ za plačilo",
-            "chip": "Pregledala in oddala Priya"
+            "ask": "Barker Ltd · Obračun DDV · 4.120 £ za plačilo",
+            "chip": "Priya je obračun oddala zunaj aplikacije Nessie"
           }
         }
       ],

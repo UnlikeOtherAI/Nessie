@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie lager fristene ut fra virksomhetens land, type, mva-registrering og regnskapsår, og begynner å følge hovedregisteret i landet. Sjekk datoene med regnskapsføreren din: de kommer fra Nessies liste over regler, og din egen sak kan avvike, for eksempel med en utvidelse.",
-      "Å generere det samme året igjen beholder datoene du justerte."
+      "Å generere det samme året igjen beholder datoene du justerte.",
+      "For britisk merverdiavgift velger du periodeslutt som vist i HMRC-kontoen din. Sjekk de anslåtte fristene, også i helgene. Registrer innleveringen separat og behold betalingspåminnelsen hvis du fortsatt skylder mva."
     ]
   },
   "add": {

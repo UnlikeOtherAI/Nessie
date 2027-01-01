@@ -412,7 +412,14 @@ describe('cross-model peer-weight adversarial reviewer (P0.4, P1.30, P2.3)', () 
     assert.ok(codes.includes('DUPLICATE_INVOICE_NUMBER'))
     assert.ok(codes.includes('ENTERTAINMENT_VAT_DEDUCTED'))
     assert.ok(codes.includes('NON_STATUTORY_VAT_RATE'))
-    assert.ok(codes.includes('CLAIMED_TOTAL_MISMATCH'))
+    assert.ok(codes.includes('GB_VAT_CALCULATION_BLOCKED'))
+    assert.equal(tampered.independentSummary, null)
+    assert.equal(tampered.scriptResult, null)
+    const wrongTotal = runAdversarialFinanceReview({
+      countryCode: 'GB', taxYear: 2026, primaryModel: tampered.primaryModel,
+      dataset: SAMPLE_UK_DATASET, claimedTotals: { netVatPayable: 100 },
+    })
+    assert.ok(wrongTotal.findings.some(f => f.code === 'CLAIMED_TOTAL_MISMATCH'))
     assert.ok(codes.includes('INVALID_STATUTORY_IDENTIFIER'))
   })
 })

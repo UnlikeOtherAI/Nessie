@@ -480,8 +480,8 @@
           "title": "Holder tavlen sand",
           "text": "Hver frist er en opgave. Agenten flytter den, mens arbejdet sker, og beder partneren gennemgå den, før den indberettes.",
           "demo": {
-            "ask": "Indberet momsen for Barker Ltd · 4.120 £ forfalder",
-            "chip": "Gennemgået og indberettet af Priya"
+            "ask": "Barker Ltd · Momsangivelse · 4.120 £ forfalder",
+            "chip": "Priya indberettede uden for Nessie"
           }
         }
       ],

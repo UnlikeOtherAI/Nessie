@@ -480,8 +480,8 @@
           "title": "Udržuje nástěnku v pořádku",
           "text": "Každý termín je úkol na nástěnce. Agent ho přesouvá, jak se práce odehrává, a před podáním požádá partnera o kontrolu.",
           "demo": {
-            "ask": "Podat přiznání k DPH za Barker Ltd · splatné 4 120 £",
-            "chip": "Zkontrolováno a podáno: Priya"
+            "ask": "Barker Ltd · Přiznání k DPH · splatné 4 120 £",
+            "chip": "Priya podala přiznání mimo Nessie"
           }
         }
       ],

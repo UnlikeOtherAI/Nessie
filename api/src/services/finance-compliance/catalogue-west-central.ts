@@ -70,7 +70,7 @@ export const WEST_CENTRAL_CATALOGUE: Record<WestCentralCountryCode, CountryCatal
     currency: 'GBP',
     taxAuthority: 'HMRC',
     exports: [
-      exp('gb_vat_mtd', 'MTD VAT Return (9-Box)', 'vat', 'json', 'HMRC MTD 9-Box VAT Digital Link JSON', 'HMRC', 'quarterly', '1 month and 7 days after VAT quarter end'),
+      exp('gb_vat_mtd', 'UK VAT return (estimated)', 'vat', 'json', 'UK VAT working paper', 'HMRC', 'quarterly', 'Check your period and due date with HMRC. Weekend deadlines still apply.'),
       exp('gb_cit_ct600', 'Corporation Tax Return (CT600)', 'cit', 'xml', 'HMRC CT600 iXBRL XML', 'HMRC', 'annual', '12 months after accounting period end (tax due at 9M+1d)', R_ANNUAL),
       exp('gb_annual_accounts', 'Statutory Annual Accounts', 'annual_accounts', 'xbrl', 'Companies House iXBRL Accounts', 'Companies House', 'annual', '9 months after accounting reference date', R_ANNUAL),
       exp('gb_confirmation_stmt', 'Confirmation Statement (CS01)', 'confirmation_statement', 'portal', 'Companies House CS01 Filing', 'Companies House', 'annual', 'Within 14 days after annual review period', R_STD),

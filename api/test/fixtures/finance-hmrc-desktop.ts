@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { homedir, networkInterfaces, release, type, userInfo } from 'node:os'
@@ -48,6 +49,7 @@ export function describeDesktop(raw: string, device: {
   family: string
   osVersion: string
   osUser: string
+  version: string
 }) {
   let input: unknown
   try {
@@ -70,17 +72,41 @@ export function describeDesktop(raw: string, device: {
     'Gov-Client-User-IDs': pairs({ os: device.osUser }),
     'Gov-Client-Window-Size': pairs(window),
     'Gov-Vendor-Product-Name': 'Nessie',
-    'Gov-Vendor-Version': pairs({ Nessie: '0.1.0' }),
+    'Gov-Vendor-Version': pairs({ Nessie: device.version }),
   }
 }
 
-export async function desktopHeaders(raw: string) {
+export async function confirmDeviceUse(ask: (prompt: string) => Promise<string>) {
+  if (await ask('Type TEST ORGANISATION to confirm the test VRN and these prerequisites. ') !== 'TEST ORGANISATION'
+    || await ask('Send device data to the HMRC sandbox? Type YES to continue. ') !== 'YES') {
+    throw new SandboxError('Cancelled before connecting to HMRC.')
+  }
+}
+
+export function runnerRevision() {
+  return execFileSync('git', ['rev-parse', '--short=12', 'HEAD'], { encoding: 'utf8' }).trim()
+}
+
+async function productVersion() {
+  if (process.platform === 'darwin') {
+    return execFileSync('/usr/bin/sw_vers', ['-productVersion'], { encoding: 'utf8' }).trim()
+  }
+  if (process.platform === 'linux') {
+    const info = await readFile('/etc/os-release', 'utf8')
+    const version = /^VERSION_ID="?([^"\n]+)"?$/m.exec(info)?.[1]
+    if (!version) throw new SandboxError('Cannot determine the Linux distribution version.')
+    return version
+  }
+  return release()
+}
+
+export async function desktopHeaders(raw: string, version: string) {
   const id = await deviceId()
   const family = process.platform === 'win32' ? 'Windows' : process.platform === 'darwin' ? 'MacOS' : type()
   const user = userInfo().username
   const osUser = process.platform === 'win32' && process.env.USERDOMAIN
     ? process.env.USERDOMAIN + '\\' + user : user
-  const fixed = describeDesktop(raw, { id, family, osVersion: release(), osUser })
+  const fixed = describeDesktop(raw, { id, family, osVersion: await productVersion(), osUser, version })
   return () => {
     const network = Object.values(networkInterfaces()).flatMap(rows => rows ?? [])
       .filter(row => !row.internal)
