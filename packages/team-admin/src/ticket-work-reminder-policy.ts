@@ -185,6 +185,24 @@ const alreadyNotifiedFailedCheckSql = Prisma.sql`
     AND d.feedback_state->'notified'->'checks'->(chk.key)->>'rerun' IS DISTINCT FROM 'true'
   ), false)`
 
+const prFeedbackTightensSql = Prisma.sql`
+  d.feedback_state->>'status' IS DISTINCT FROM 'confirmed'
+  OR (${feedbackOutboxPresentSql})
+  OR lower(COALESCE(d.feedback_state#>>'{snapshot,state}', '')) = 'merged'
+  OR EXISTS (
+    SELECT 1 FROM jsonb_array_elements_text(
+      COALESCE(d.feedback_state->'snapshot'->'incomplete', '[]'::jsonb)
+    ) lane
+    WHERE lane IN ('actions', 'statuses')
+  )
+  OR EXISTS (
+    SELECT 1 FROM jsonb_each(
+      COALESCE(d.feedback_state->'snapshot'->'checks', '{}'::jsonb)
+    ) chk
+    WHERE chk.value->>'state' IN ('pending', 'unknown')
+      OR (chk.value->>'state' = 'failed' AND NOT (${alreadyNotifiedFailedCheckSql}))
+  )`
+
 const openUnitPrChecksSql = Prisma.sql`
   wu.id IS NOT NULL
   AND upper(COALESCE(wu.last_pr_state, '')) NOT IN ('MERGED', 'CLOSED')
@@ -353,24 +371,7 @@ export const isIdleWaitingTicketWork = async (
           OR d.publication IS NOT NULL
           OR (d.intent ? 'importWatch')
           OR (wu.id IS NOT NULL AND upper(COALESCE(wu.last_pr_state, '')) = 'MERGED')
-          OR (d.pr_number IS NOT NULL AND (
-            d.feedback_state->>'status' IS DISTINCT FROM 'confirmed'
-            OR (${feedbackOutboxPresentSql})
-            OR lower(COALESCE(d.feedback_state#>>'{snapshot,state}', '')) = 'merged'
-            OR EXISTS (
-              SELECT 1 FROM jsonb_array_elements_text(
-                COALESCE(d.feedback_state->'snapshot'->'incomplete', '[]'::jsonb)
-              ) lane
-              WHERE lane IN ('actions', 'statuses')
-            )
-            OR EXISTS (
-              SELECT 1 FROM jsonb_each(
-                COALESCE(d.feedback_state->'snapshot'->'checks', '{}'::jsonb)
-              ) chk
-              WHERE chk.value->>'state' IN ('pending', 'unknown')
-                OR (chk.value->>'state' = 'failed' AND NOT (${alreadyNotifiedFailedCheckSql}))
-            )
-          ))
+          OR (d.pr_number IS NOT NULL AND (${prFeedbackTightensSql}))
           OR NOT EXISTS (
             SELECT 1 FROM dev_thread_links l
             WHERE l.id = d.id
@@ -413,13 +414,65 @@ export const isIdleWaitingTicketWork = async (
     || Number(counts.openUnitPrChecks) > 0) {
     return null
   }
+  const openWorkPr = work.pullRequestUrl !== null && (work.lastPrState ?? '').toUpperCase() !== 'CLOSED'
+  let effectiveMatchingWorkPr = Number(counts.matchingWorkPr)
+  let effectiveNotifiedFailed = Number(counts.notifiedFailedChecks)
+  // A blocked ticket whose matching open-PR writer was cleanly archived/released can still
+  // back off to 12h when that newest released writer already confirmed and notified every
+  // failed check on its exact pr_head with no pending outbox. A new head pushed after
+  // release or a failed retired feedback read always tightens back to <=60m.
+  if (openWorkPr && effectiveMatchingWorkPr === 0) {
+    const [latestReleased] = await tx.$queryRaw<Array<{
+      clean: boolean; headChanged: boolean; unverified: boolean; notifiedFailed: bigint
+    }>>(Prisma.sql`
+      SELECT
+        COALESCE((
+          d.shutdown->>'archived' = 'true'
+          AND d.shutdown->>'missing' IS NULL
+          AND d.pr_head IS NOT NULL
+          AND d.feedback_state#>>'{snapshot,head}' = d.pr_head
+          AND NOT (${prFeedbackTightensSql})
+        ), false) AS clean,
+        COALESCE((
+          COALESCE(NULLIF(d.feedback_state#>>'{notified,head}', ''), d.pr_head) IS NOT NULL
+          AND COALESCE(d.feedback_state#>>'{snapshot,head}', '') <> ''
+          AND d.feedback_state#>>'{snapshot,head}'
+            <> COALESCE(NULLIF(d.feedback_state#>>'{notified,head}', ''), d.pr_head)
+        ), false) AS "headChanged",
+        COALESCE(d.feedback_state->>'status' = 'unverified', false) AS unverified,
+        CASE
+          WHEN d.feedback_state->>'status' = 'confirmed'
+          THEN (
+            SELECT count(*)
+            FROM jsonb_each(COALESCE(d.feedback_state->'snapshot'->'checks', '{}'::jsonb)) chk
+            WHERE chk.value->>'state' = 'failed' AND (${alreadyNotifiedFailedCheckSql})
+          )
+          ELSE 0
+        END::bigint AS "notifiedFailed"
+      FROM dev_ticket_writers d
+      JOIN agent_ticket_work w ON w.id = d.work_id
+      WHERE d.work_id = ${workId}::uuid
+        AND d.released_at IS NOT NULL
+        AND d.work_unit_id IS NULL
+        AND d.pr_number IS NOT NULL
+        AND w.pull_request_url ~ ('/' || d.pr_number::text || '([/?#]|$)')
+      ORDER BY d.created_at DESC, d.id DESC
+      LIMIT 1
+    `)
+    if (latestReleased) {
+      if (latestReleased.headChanged || latestReleased.unverified) return null
+      if (latestReleased.clean) {
+        effectiveMatchingWorkPr = 1
+        effectiveNotifiedFailed = Number(latestReleased.notifiedFailed)
+      }
+    }
+  }
   if (workFailedChecks > 0
-    && (Number(counts.matchingWorkPr) === 0 || Number(counts.notifiedFailedChecks) < workFailedChecks)) {
+    && (effectiveMatchingWorkPr === 0 || effectiveNotifiedFailed < workFailedChecks)) {
     return null
   }
-  // When the work itself tracks an open PR without a matching unreleased ticket PR writer,
+  // When the work itself tracks an open PR without a matching verified ticket PR writer,
   // require verified clean check counts rather than null/unknown checks.
-  const openWorkPr = work.pullRequestUrl !== null && (work.lastPrState ?? '').toUpperCase() !== 'CLOSED'
-  if (openWorkPr && Number(counts.matchingWorkPr) === 0 && !isCleanChecksObject(work.lastChecks)) return null
+  if (openWorkPr && effectiveMatchingWorkPr === 0 && !isCleanChecksObject(work.lastChecks)) return null
   return 'blocked_idle'
 }

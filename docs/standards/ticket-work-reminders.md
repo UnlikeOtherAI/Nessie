@@ -14,8 +14,13 @@ via `ownerCheckAt`), or awaiting a human answer; and (2) an `In progress` or `Re
 ticket blocked on open formal prerequisites or awaiting a human answer whose unreleased
 coding sessions are recently observed cleanly idle with confirmed CI (on the ticket and
 any work units — already-notified failed checks on the current PR head with no pending
-outbox allow backoff while any pending, unknown, incomplete, or newly failed check
-tightens), no merged PR awaiting closure, no active native or pending T3 reviewers, and
+outbox allow backoff on either an idle unreleased writer or, when no unreleased writer
+matches the open PR, the newest cleanly archived released writer whose confirmed snapshot
+matches its `pr_head`, while `reconcileRetiredFeedback` keeps open-PR `snapshot`, `status`
+and `lastChecks` fresh without touching `notified` or queuing turns so any new head,
+pending/unknown/incomplete/newly failed check, or failed read tightens the reminder back
+inside 60 minutes on the next sweep), no merged PR awaiting closure, no active native or
+pending T3 reviewers, and
 no pending settlements. Leaving either state (unblocking, an answer, newly failing or
 pending checks, active sessions, a merge, or recovery of a peer Computer that previously
 blocked a released import scan) pulls any reminder beyond 60 minutes back inside the

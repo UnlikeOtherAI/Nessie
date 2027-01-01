@@ -14,6 +14,7 @@ import { readWriter } from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import { feedbackHost, HEAD, injection } from './repository-feedback-host-fixture.js'
 import { feedbackRoutingFixture } from './repository-feedback-routing-fixture.js'
+import { testRetiredOpenPrFeedbackTightensBlockedBackoff } from './repository-feedback-retired-ci.js'
 
 const dbOnly = { skip: !process.env.DATABASE_URL }
 
@@ -494,3 +495,6 @@ test('a retried feedback notice does not dispatch when lastRunId advances before
   assert.equal(notices.length, 0)
   assert.equal((await readWriter(db, writer.id))?.pendingTurn, null)
 })
+
+test('retired open-PR feedback sweep updates snapshot/lastChecks and tightens blocked backoff', dbOnly,
+  testRetiredOpenPrFeedbackTightensBlockedBackoff)

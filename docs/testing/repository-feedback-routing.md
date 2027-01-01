@@ -25,7 +25,10 @@ both signatures, wrong repository IDs, replay, a missed edit while disconnected,
 an external merge with an unavailable or archived writer, marked follow-up PRs,
 base ancestry, a conflict while waiting for a person, a busy writer, an edit and trigger revision change during an uncertain send in
 a long conversation, definitive send refusals, in-flight revocation, concurrent
-ticket wakes, unchanged checks and a terminal observation for a retired writer.
+ticket wakes, unchanged checks, a terminal observation for a retired writer, and
+open-PR CI tracking for a retired writer on active unitless ticket work (refreshing
+`snapshot`, `status` and `lastChecks` without touching `notified` or queuing turns so
+new failures, reruns, new heads and failed reads tighten blocked backoff inside 60m).
 
 For the PR watch case, keep T3's watch active on the writer's only open PR.
 Check that the current recorded turn finished and the matching watch is the

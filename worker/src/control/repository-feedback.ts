@@ -36,6 +36,26 @@ async function forgejoDeliveryReceipt(
     ...(sha ? { forgejoLiveMerge: { sha, pullRequestUrl: writerPullRequestUrl(writer) } } : {}) } }
 }
 
+function prChecksUpdate(provider: string, snapshot: RepositoryFeedbackSnapshot) {
+  const verified = Object.values(snapshot.checks)
+  const counts = {
+    passed: verified.filter(check => check.state === 'passed').length,
+    failed: verified.filter(check => check.state === 'failed').length,
+    pending: verified.filter(check => check.state === 'pending' || check.state === 'unknown').length,
+  }
+  const hasActionsCoverage = provider === 'github'
+    && !snapshot.incomplete.includes('actions')
+    && !snapshot.incomplete.includes('statuses')
+    && verified.some(check => check.kind === 'action')
+  const incompleteCI = snapshot.incomplete.some(lane =>
+    lane === 'actions' || lane === 'statuses' || (lane === 'checks' && !hasActionsCoverage))
+  return {
+    lastPrState: snapshot.state.toUpperCase(),
+    prSeenAt: new Date(),
+    lastChecks: incompleteCI && !counts.failed ? Prisma.DbNull : counts,
+  }
+}
+
 export async function recordFeedbackObservation(deps: FeedbackDeps, claim: FeedbackClaim, scope: FeedbackScope,
   remote: RepositoryFeedbackSnapshot | undefined, readAfter?: string) {
   return deps.db.$transaction(async tx => {
@@ -91,22 +111,7 @@ export async function recordFeedbackObservation(deps: FeedbackDeps, claim: Feedb
         { snapshot, changed: changes.count, objections: changes.objections.length }), changes.count > 0)
     }
     if (changed || state.status !== 'confirmed' || (live.writer.intent.repository.provider === 'forgejo' && remote.state === 'merged')) {
-      const verified = Object.values(snapshot.checks)
-      const counts = {
-        passed: verified.filter(check => check.state === 'passed').length,
-        failed: verified.filter(check => check.state === 'failed').length,
-        pending: verified.filter(check => check.state === 'pending' || check.state === 'unknown').length,
-      }
-      const hasActionsCoverage = live.writer.intent.repository.provider === 'github'
-        && !snapshot.incomplete.includes('actions')
-        && !snapshot.incomplete.includes('statuses')
-        && verified.some(check => check.kind === 'action')
-      const incompleteCI = snapshot.incomplete.some(lane =>
-        lane === 'actions' || lane === 'statuses' || (lane === 'checks' && !hasActionsCoverage))
-      const data = {
-        lastPrState: snapshot.state.toUpperCase(), prSeenAt: new Date(),
-        lastChecks: incompleteCI && !counts.failed ? Prisma.DbNull : counts,
-      }
+      const data = prChecksUpdate(live.writer.intent.repository.provider, snapshot)
       if (live.writer.workUnitId) await tx.workUnit.update({ where: { id: live.writer.workUnitId,
         generation: live.writer.generation }, data })
       else await tx.agentTicketWork.update({ where: { id: live.writer.workId }, data: {
@@ -143,7 +148,19 @@ async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim
       && repo.base === repository.source.base && repo.publisher === writer.intent.repository.publisher
   })
   if (!route) return
-  const { remote, readAfter } = await loadFeedback(deps, claim, writer, route, { stateOnly: true })
+  const prUrl = writerPullRequestUrl(writer)
+  const activeWorkWhere = {
+    id: writer.workId, projectId: writer.projectId, status: 'active' as const, endedAt: null,
+    pullRequestUrl: prUrl, task: { archivedAt: null, startGeneration: writer.generation },
+  }
+  const [currentWork, currentRow] = await Promise.all([
+    writer.workUnitId ? null : deps.db.agentTicketWork.findFirst({ where: activeWorkWhere, select: { id: true } }),
+    deps.db.devTicketWriter.findUnique({ where: { id: writer.id }, select: { feedbackState: true } }),
+  ])
+  const priorState = stateSchema.parse(currentRow?.feedbackState ?? {})
+  const trackOpenCi = !writer.workUnitId && !!currentWork && (priorState.snapshot?.state ?? 'open') === 'open'
+  const { remote, readAfter } = await loadFeedback(deps, claim, writer, route,
+    trackOpenCi ? { inlineCursor: priorState.snapshot?.forgejoInlineCursor } : { stateOnly: true })
   await deps.db.$transaction(async tx => {
     await lockFeedback(tx, claim, writer)
     const row = await tx.devTicketWriter.findFirst({ where: { id: writer.id, feedbackClaim: claim.token,
@@ -152,29 +169,61 @@ async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim
     const fresh = await readFeedbackRepository(tx, claim, writer)
     if (!row || fresh?.launchRevision !== repository.launchRevision
       || fresh?.source.generation !== repository.source.generation) return
+    const activeWork = !writer.workUnitId
+      && await tx.agentTicketWork.findFirst({ where: activeWorkWhere, select: { id: true } })
     const state = stateSchema.parse(row.feedbackState ?? {})
     state.readAfter = readAfter
-    if (remote) await reconcileMergedTicket(tx, writer, remote, state)
-    if (remote?.state === 'merged' && state.mergeWake === remote.mergeCommit) state.status = 'confirmed'
-    if (remote && (state.snapshot?.state !== remote.state || state.snapshot.mergeCommit !== remote.mergeCommit)) {
-      const payload = history({ writer }, 'observed', { snapshot: remote, changed: 1, objections: 0 })
+    if (trackOpenCi && activeWork && !remote) {
+      state.status = 'unverified'
+      await tx.agentTicketWork.updateMany({
+        where: { id: writer.workId, projectId: writer.projectId, status: 'active', endedAt: null,
+          pullRequestUrl: prUrl },
+        data: { lastChecks: Prisma.DbNull },
+      })
+      await save(tx, claim, state)
+      return
+    }
+    const snapshot = remote && trackOpenCi ? retainUnverified(remote, state.snapshot) : remote
+    if (snapshot) await reconcileMergedTicket(tx, writer, snapshot, state)
+    if (snapshot?.state === 'merged' && state.mergeWake === snapshot.mergeCommit) state.status = 'confirmed'
+    const stateChanged = !!snapshot
+      && (state.snapshot?.state !== snapshot.state || state.snapshot.mergeCommit !== snapshot.mergeCommit)
+    const ciChanged = !!snapshot && trackOpenCi && !!activeWork
+      && (!state.snapshot || observationDigest(state.snapshot) !== observationDigest(snapshot)
+        || state.status !== 'confirmed')
+    if (stateChanged && snapshot) {
+      const payload = history({ writer }, 'observed', { snapshot, changed: 1, objections: 0 })
       await tx.agentTriggerDelivery.create({ data: { triggerId: claim.repositoryTriggerId,
         launchRevision: fresh.launchRevision, source: feedbackSource, subjectKey: writer.id, payload,
         status: 'delivered', deliveredAt: new Date() } })
       await recordFeedbackEvent(tx, writer, claim.repositoryTriggerId, payload)
+    }
+    if ((stateChanged || ciChanged) && snapshot) {
       if (writer.workUnitId) await tx.workUnit.updateMany({
-        where: {
-          id: writer.workUnitId, generation: writer.generation, pullRequestUrl: writerPullRequestUrl(writer)
-        },
-        data: { lastPrState: remote.state.toUpperCase(), prSeenAt: new Date() }
+        where: { id: writer.workUnitId, generation: writer.generation, pullRequestUrl: prUrl },
+        data: { lastPrState: snapshot.state.toUpperCase(), prSeenAt: new Date() },
       })
-      else await tx.agentTicketWork.updateMany({ where: { id: writer.workId, projectId: writer.projectId,
-        pullRequestUrl: writerPullRequestUrl(writer) }, data: { lastPrState: remote.state.toUpperCase(),
-        prSeenAt: new Date(), ...await forgejoDeliveryReceipt(tx, writer, remote) } })
-      state.snapshot = remote
+      else await tx.agentTicketWork.updateMany({
+        where: { id: writer.workId, projectId: writer.projectId, pullRequestUrl: prUrl },
+        data: {
+          ...(trackOpenCi ? prChecksUpdate(writer.intent.repository.provider, snapshot)
+            : { lastPrState: snapshot.state.toUpperCase(), prSeenAt: new Date() }),
+          ...await forgejoDeliveryReceipt(tx, writer, snapshot),
+        },
+      })
+      state.snapshot = snapshot
+    }
+    // Always persist the refreshed snapshot on retired open-PR tracking so check run IDs
+    // (excluded from observationDigest) stay current for already-notified CI comparisons.
+    if (snapshot && trackOpenCi && activeWork) {
+      state.snapshot = snapshot
+      if (snapshot.state !== 'merged') state.status = 'confirmed'
     }
     await save(tx, claim, state)
-    if (remote) await settleRepositoryHints(tx, claim, { ...fresh, writer }, remote.head, false)
+    if (snapshot) {
+      await settleRepositoryHints(tx, claim, { ...fresh, writer }, snapshot.head,
+        trackOpenCi && snapshot.incomplete.length > 0)
+    }
   })
 }
 
