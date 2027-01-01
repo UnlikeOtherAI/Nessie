@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
+import { beforeBoardLock } from './blocked-comment.js'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { LiveVerificationEvalSchema } from '@nessie/schemas'
 import {
@@ -21,6 +22,7 @@ test('live Eval definitions reject unsupported mutations and URL credentials', (
 dbTest('merge and observed deployment gate every Done write, with live failure, wake and retest', async () => {
   const db = new PrismaClient()
   const org = await db.organization.create({ data: { name: 'Live gate fixture' } })
+  const sandboxId = randomUUID()
   const reader = await db.user.create({ data: { displayName: 'Read-only board viewer' } })
   try {
     const project = await db.project.create({ data: { organizationId: org.id, name: 'Site', visibility: 'public' } })
@@ -174,11 +176,20 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
       status: 'active', lastPrState: 'MERGED', deliveryReceipt: { merge: { mergeCommit: sha } },
     } })
     await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/, 'a new work record requires its own proof')
+    const sandboxProject = await db.project.create({ data: {
+      id: sandboxId, organizationId: org.id, teamId: team.id, name: 'Separate sandbox project',
+    } })
+    const sandboxBoard = await db.board.create({ data: {
+      organizationId: org.id, projectId: sandboxProject.id, name: 'Sandbox', position: 0,
+    } })
+    await updateTarget({ url: environment, sandbox: { projectId: sandboxProject.id, boardId: sandboxBoard.id } })
     const next = { ...credentials, workId: replacement.id }
     assert.equal(await checkTicketLiveVerification(db, next), 'awaiting_verification')
     assert.equal(await checkTicketLiveVerification(db, { ...next, expectedDeployedSha: sha,
       tester: { kind: 'user', userId: user.id }, observations: [{ ...observedFlow, outcome: 'passed' }] }), 'verified')
-    assert.equal((await directDone()).count, 1)
+    // The completion trigger must wait on the sandbox project without holding its board.
+    const completed = await beforeBoardLock(db, sandboxProject.id, sandboxBoard.id, 'writer', async () => directDone())
+    assert.equal(completed.count, 1)
     await assert.rejects(db.taskEval.update({ where: { id: manualEval.id }, data: { title: 'Other observation' } }),
       /REOPEN_TICKET_BEFORE_EDITING_LIVE_EVAL/)
     await db.task.update({ where: { id: task.id }, data: { status: 'review' } })
@@ -187,6 +198,7 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     await assert.rejects(directDone, /LIVE_VERIFICATION_REQUIRED/, 'rehoming cannot remove the requirement')
     await db.user.delete({ where: { id: user.id } })
   } finally {
+    await db.project.deleteMany({ where: { id: sandboxId, organizationId: org.id } })
     await db.organization.delete({ where: { id: org.id } })
     await db.user.delete({ where: { id: reader.id } })
     await db.$disconnect()

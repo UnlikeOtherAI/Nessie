@@ -4,6 +4,7 @@
   "title": "Prevent deadlocks between board moves and comments",
   "changes": [
     "A board move could block a comment on any ticket on that board. Local comments and shared-board discussions now release the project before waiting for a busy ticket.",
+    "When a ticket uses another project for verification, the completion check locks that project before its sandbox board. This prevents a deadlock with a concurrent rename or access change.",
     "The board test job includes the three shared fixtures its support tests import."
   ]
 }
