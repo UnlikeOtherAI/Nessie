@@ -211,7 +211,6 @@ const EXACT_TOP_UNIT_TEST_OWNER = {
   'nessie-help-tools': 'unit-tools',
   'nessie-support-report-offer': 'unit-tools',
   'task-set-search-dispatch': 'unit-tools',
-  'treg-tool': 'unit-tools',
   'web-discovery': 'unit-tools',
   'web-fetch-private-source': 'unit-tools',
   'website-chat-run': 'unit-tools',
@@ -268,7 +267,7 @@ const UNIT_TOOLS_SRC_RUN_RE = prefixRe(
   'executor-', 'finance-compliance-', 'finance-docs$', 'finance-native-', 'finance-register-sync$',
   'history-lookup$', 'kelpie-result$', 'local-program-catalog$', 'mail-tool-',
   'mcp-', 'mention-people$', 'message-attachments', 'nessie-',
-  'platform-skill-', 'project-operator-', 'retained-import-',
+  'platform-skill-', 'project-operator-', 'retained-import-', 'treg-',
   'sandboxed-tool-', 'schedule-', 'subtask-tools$', 'task-set-tools$',
   'ticket-work-', 'tool-', 'web-',
 )
