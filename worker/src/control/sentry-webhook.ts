@@ -96,12 +96,12 @@ export const dispatchSentryWebhook = async (
 
     const assertDestinationBoard = async (tx: Prisma.TransactionClient): Promise<void> => {
       const board = await tx.$queryRaw<{ id: string }[]>`
-        SELECT b.id FROM boards b JOIN projects p ON p.id = b.project_id
+        SELECT b.id FROM projects p JOIN boards b ON p.id = b.project_id
         WHERE b.id = ${boardId}::uuid AND b.project_id = ${projectId}::uuid
           AND b.archived_at IS NULL AND b.managed_source_id IS NULL
           AND b.organization_id = ${organizationId}::uuid AND p.organization_id = b.organization_id
           AND p.deleted_at IS NULL AND p.archived_at IS NULL
-        FOR SHARE OF b FOR NO KEY UPDATE OF p
+        FOR UPDATE OF p FOR SHARE OF b
       `
       if (!board.length) throw new TriggerLaunchOriginError('sentry_destination_unavailable',
         'its configured board is archived, managed or missing')

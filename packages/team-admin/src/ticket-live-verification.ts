@@ -208,7 +208,7 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
 
   return prisma.$transaction(async tx => {
     await lockTicketForWork(tx, ticket.id)
-    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${ticket.projectId}::uuid FOR SHARE`
+    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${ticket.projectId}::uuid FOR UPDATE`
     const current = await readTicketVerification(tx, ticket.id)
     const currentBasis = current && await deliveryBasis(tx, current, input.workId)
     if (!current || current.archivedAt || current.status === 'done' || !currentBasis

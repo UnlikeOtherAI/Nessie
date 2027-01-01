@@ -7,6 +7,7 @@ import { dispatchSentryWebhook } from '../../src/control/sentry-webhook.js'
 import { dispatchWebhookTrigger } from '../../src/control/trigger-webhook.js'
 import { resolveTriggerExecutionOrigin } from '../../src/control/trigger-origin.js'
 import { queueTriggerRun } from '../../src/control/trigger-run.js'
+import { beforeBoardLock } from '../../../packages/team-admin/test/blocked-comment.js'
 import { runDatabaseTest } from './support.js'
 import { seedSentry } from './sentry-webhook-fixture.js'
 
@@ -42,7 +43,7 @@ runDatabaseTest('concurrent deliveries create one Bug per issue and repeat event
   await prisma.task.update({ where: { id: taskId }, data: { boardId: null, detail: 'Human investigation',
     status: 'done', priority: 'low', assigneeAgentId: null } })
   const repeated = event({ kind: 'event', count: 100, seenAt: '2026-11-10T12:00:00.000Z', release: 'new-release' })
-  await send(repeated, 'repeat')
+  await beforeBoardLock(prisma, s.project.id, s.board.id, 'sharing', () => send(repeated, 'repeat'))
   await send(repeated, 'repeat')
   const updated = await prisma.task.findUniqueOrThrow({ where: { id: taskId } })
   assert.equal(updated.detail, 'Human investigation')

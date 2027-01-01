@@ -3,6 +3,7 @@ import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import { PrismaClient } from '@prisma/client'
 import Fastify from 'fastify'
+import { beforeBoardLock } from '../../packages/team-admin/test/blocked-comment.js'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { checkTicketLiveVerification } from '@nessie/team-admin'
 import { confirmRevisionContract, registerTicketLiveVerificationRoutes } from '../src/routes/ticket-live-verification.js'
@@ -143,7 +144,8 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
     assert.equal((await fire(foreign.key)).statusCode, 404)
     assert.equal(await db.task.count({ where: { id: foreign.scratchId } }), 0)
     const authorized = await reserve(mine.team.id)
-    const results = await Promise.all([fire(authorized.key), fire(authorized.key)])
+    const results = await beforeBoardLock(db, mine.project.id, mine.board.id, 'verification',
+      () => Promise.all([fire(authorized.key), fire(authorized.key)]))
     assert.deepEqual(results.map(response => response.statusCode), [204, 204])
     const scratch = await db.task.findUniqueOrThrow({ where: { id: authorized.scratchId } })
     assert.equal(scratch.boardId, mine.board.id)

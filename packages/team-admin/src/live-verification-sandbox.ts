@@ -58,17 +58,17 @@ export async function runSandboxTicketChallenge(prisma: PrismaClient, key: strin
     if (!challenge || challenge.deployedSha !== revision || challenge.expiresAt <= new Date()) return false
     if (challenge.finishedAt) return true
     await lockTicketForWork(tx, challenge.taskId)
-    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${challenge.projectId}::uuid FOR SHARE`
+    const [locked] = await tx.$queryRaw<{ peer: string | null }[]>`
+      SELECT public.lock_ticket_delivery_projects(${challenge.projectId}::uuid) AS peer`
     const ticket = await readTicketVerification(tx, challenge.taskId)
     const sandbox = ticket?.target?.sandbox
-    if (!sandbox || ticket.projectId !== challenge.projectId
+    if (!sandbox || sandbox.projectId !== locked?.peer || ticket.projectId !== challenge.projectId
       || ticket.targetRevision !== challenge.targetRevision
       || ticket.liveVerificationRevision !== challenge.evalRevision
       || ticket.archivedAt || !isLiveVerificationCheckStatus(ticket)) return false
     const declaration = await tx.taskEval.findFirst({ where: { id: challenge.evalId, taskId: challenge.taskId },
       select: { liveVerification: true } })
     if (LiveVerificationEvalSchema.safeParse(declaration?.liveVerification).data?.method !== 'sandbox_ticket') return false
-    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${sandbox.projectId}::uuid FOR SHARE`
     await tx.$queryRaw`SELECT id FROM boards WHERE id = ${sandbox.boardId}::uuid FOR SHARE`
     const board = await tx.board.findFirst({
       where: liveVerificationSandboxWhere(challenge.teamId, sandbox.projectId, sandbox.boardId),

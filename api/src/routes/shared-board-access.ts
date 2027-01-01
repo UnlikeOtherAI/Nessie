@@ -32,19 +32,22 @@ const boardSelect = {
 
 export const lockSharedBoard = async (
   tx: Prisma.TransactionClient, shareId: string, teamId: string, where: Prisma.ResourceShareWhereInput,
+  mode: 'read' | 'write',
 ) => {
   // Hold the grant through the read or edit so a concurrent downgrade/revocation
   // orders before or after this operation. The board lock also pins its default pool.
+  // Ticket and discussion writes can take an exclusive project lock in a trigger. Acquire it
+  // up front so two concurrent submissions never both try to upgrade a shared lock.
   const locks = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
-  SELECT s.id FROM resource_shares s JOIN boards b ON b.id = s.board_id
-  JOIN projects p ON p.id = b.project_id AND p.team_id = s.source_team_id
+  SELECT s.id FROM projects p JOIN boards b ON b.project_id = p.id
+  JOIN resource_shares s ON s.board_id = b.id AND s.source_team_id = p.team_id
   WHERE s.id = ${shareId}::uuid AND s.recipient_team_id = ${teamId}::uuid
     AND s.scope = 'board' AND s.board_id = s.target_board_id
-  FOR SHARE OF s,b,p
+  ${mode === 'write' ? Prisma.sql`FOR UPDATE OF p FOR SHARE OF b,s` : Prisma.sql`FOR SHARE OF p,b,s`}
 `)
   if (!locks.length) return null
   const share = await tx.resourceShare.findFirst({
-    where: { id: shareId, ...where },
+    where: { id: shareId, AND: [where, { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] }] },
     select: { effectiveAccess: true, board: { select: boardSelect } },
   })
   const board = share?.board

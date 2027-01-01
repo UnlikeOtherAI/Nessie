@@ -29,10 +29,11 @@ export const saveMemberBoardShare = async (
     )
       return false
     const canEdit = await canActorEditProjectBoards(tx, actor, projectId)
-    // Serialise changes of mode, revocation and new grants with board removal.
+    // Exclude a live verifier before waiting for the board. It holds both rows
+    // FOR SHARE and needs to upgrade the project when it writes the sandbox task.
     const [source] = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
-      SELECT b.id FROM boards b JOIN projects p ON p.id = b.project_id
-      JOIN teams t ON t.id = p.team_id
+      SELECT b.id FROM projects p JOIN teams t ON t.id = p.team_id
+      JOIN boards b ON b.project_id = p.id
       WHERE b.id = ${boardId}::uuid AND b.project_id = ${projectId}::uuid
         AND p.organization_id = ${actor.tenant.organizationId}::uuid AND b.organization_id = p.organization_id
         AND p.team_id = ${actor.tenant.teamId}::uuid AND t.external_org_id = ${identity.organizationId}
@@ -42,7 +43,7 @@ export const saveMemberBoardShare = async (
           WHERE g.team_id = t.id AND g.user_id = ${actor.actor.actorId}::uuid))
             OR EXISTS (SELECT 1 FROM project_members pm
           WHERE pm.project_id = p.id AND pm.user_id = ${actor.actor.actorId}::uuid) OR ${canEdit})
-      FOR UPDATE OF b FOR SHARE OF p, t
+      FOR NO KEY UPDATE OF p FOR SHARE OF t FOR UPDATE OF b
     `)
     if (!source || !actor.tenant.teamId) return false
     if (access && access !== 'read' && !canEdit) return false
