@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import { it } from 'node:test'
+import type { Prisma } from '@prisma/client'
+import { advanceInterruptedWriterChecks } from '../../src/control/ticket-writer-recheck.js'
+import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { ticketLaunchGrants } from '@nessie/mcp-manage'
 import { canonicalExecutorPayload, ExecutorDaemonHeartbeatRequestSchema,
   ExecutorDaemonHeartbeatResponseSchema } from '@nessie/schemas'
@@ -169,6 +172,56 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     assert.equal(f.sentAnswers.size, 1)
     assert.equal((await f.query()).filter(row => row.verdict === 'approval').length, 1)
     assert.equal(f.remote.latest, original)
+  })
+
+  it('advances one hourly check after a changed pickup grant interrupts the current writer', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const { prisma, sessionId, work, task } = f
+    await prisma.task.update({ where: { id: task.id }, data: {
+      status: 'in_progress', assigneeAgentId: seed.agentId, assigneeUserId: null,
+    } })
+    await prisma.run.update({ where: { id: f.ctx.run.id }, data: { status: 'completed', finishedAt: new Date() } })
+    assert.ok(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: null }))
+    const pending = () => prisma.agentReminder.findFirstOrThrow({ where: { workId: work.id, status: 'pending' } })
+    const before = await pending()
+    const where = { id: seed.triggerId }
+    const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where })
+    const config = trigger.config as Prisma.InputJsonObject
+    try {
+      await prisma.agentTrigger.update({ where, data: { config: { ...config, onAssignment: !config.onAssignment } } })
+      const now = new Date(+before.createdAt + 60_000)
+      const check = () => advanceInterruptedWriterChecks(prisma, now)
+      await check()
+      assert.deepEqual(await pending(), before, 'do not wake while the session is still running')
+      await reconcileWithdrawnWriter(prisma, sessionId, ctx.mcpSecrets!.resolver, f.connect, f.routes)
+      assert.ok(f.remote.archived)
+      const update = (automaticCheck: boolean) => prisma.agentReminder.update({
+        where: { id: before.id }, data: { automaticCheck },
+      })
+      await update(false)
+      await check()
+      assert.equal(+(await pending()).dueAt, +before.dueAt, 'an explicit reminder retains its timing')
+      await update(true)
+      await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
+      await check()
+      assert.deepEqual(await pending(), before, 'an outstanding question still blocks recovery')
+      await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
+      const counts = await Promise.all([check(), check()])
+      assert.deepEqual(counts.sort(), [0, 1])
+      const advanced = await pending()
+      assert.equal(advanced.id, before.id)
+      assert.equal(+advanced.dueAt, +now)
+      assert.match(advanced.note, /current permissions/)
+      assert.equal(await check(), 0)
+      await prisma.agentReminder.update({ where: { id: before.id }, data: { status: 'fired', firedAt: now } })
+      assert.ok(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: null, now }))
+      const later = await pending()
+      assert.equal(await check(), 0)
+      assert.deepEqual(await pending(), later)
+    } finally {
+      await prisma.agentTrigger.update({ where, data: { config } })
+    }
   })
 
   it('rearms only the automatic hourly check while one writer is demonstrably progressing', async () => {
