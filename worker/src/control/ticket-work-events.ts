@@ -14,10 +14,7 @@ import {
   type TicketWorkKickoffEvent,
   type TicketWorkWakeReason,
 } from '@nessie/schemas'
-import {
-  LEGACY_IDLE_REVIEW_CHECK_NOTE, readStalledTickets, taskDetailSha256, ticketStallSentence,
-  TICKET_WORK_IDLE_REVIEW_CHECK_NOTE,
-} from '@nessie/team-admin'
+import { readStalledTickets, taskDetailSha256, ticketReminderNote, ticketStallSentence } from '@nessie/team-admin'
 import { checkTicketSession } from './ticket-session-check.js'
 import { ticketReferenceNote } from '../run/ticket-reference.js'
 
@@ -332,8 +329,7 @@ const describeReminder = async (loader: Loader, taskId: string, reminderId: stri
   const [stall] = await readStalledTickets(loader.prisma, {
     now: reminder.dueAt, organizationId: loader.organizationId, projectId: loader.projectId, taskIds: [taskId],
   })
-  const message = reminder.automaticCheck && reminder.note === LEGACY_IDLE_REVIEW_CHECK_NOTE
-    ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE : reminder.note
+  const message = ticketReminderNote(reminder)
   const note = message.length > ROW_NOTE_MAX_CHARS ? `${message.slice(0, ROW_NOTE_MAX_CHARS - 1)}…` : message
   return {
     text: `The reminder you set at ${set} UTC to check back in ${minutes} minutes fired. Your note: `

@@ -17,7 +17,7 @@ import {
   type TicketWorkKickoffEvent,
 } from '@nessie/schemas'
 import { TICKET_RULE_HINT } from '@nessie/runtime'
-import { resolveProjectTaskDetailPlacement } from '@nessie/team-admin'
+import { resolveProjectTaskDetailPlacement, ticketReminderNote } from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
 import { loadTicketWorkDigest, renderTicketWorkDigest, type TicketWorkDigest } from './ticket-work-digest.js'
@@ -334,7 +334,8 @@ export const loadTicketWorkKickoffFacts = async (
       pullRequestUrl: true, deliveryReceipt: true,
       agentId: true,
       awaitingAnswerAt: true,
-      reminders: { where: { status: 'pending' }, orderBy: { dueAt: 'asc' }, take: 1, select: { dueAt: true, note: true } },
+      reminders: { where: { status: 'pending' }, orderBy: { dueAt: 'asc' }, take: 1,
+        select: { dueAt: true, note: true, automaticCheck: true } },
       startedBy: { select: { displayName: true } },
       task: {
         select: {
@@ -426,7 +427,8 @@ export const loadTicketWorkKickoffFacts = async (
       deliveryPolicy: Boolean(work.deliveryReceipt && typeof work.deliveryReceipt === 'object' && 'deliveryPolicy' in work.deliveryReceipt),
       deliveryHold: Boolean(work.deliveryReceipt && typeof work.deliveryReceipt === 'object' && 'hold' in work.deliveryReceipt),
       pullRequestUrl: work.pullRequestUrl,
-      pendingReminder: work.reminders[0] ?? null,
+      pendingReminder: work.reminders[0]
+        ? { dueAt: work.reminders[0].dueAt, note: ticketReminderNote(work.reminders[0]) } : null,
       awaitingAnswerAt: work.awaitingAnswerAt,
       autonomousDrive: drive && driveCap > 0
         ? { mode: drive.mode, effectiveMaxParallel: driveCap, activeInProgress }

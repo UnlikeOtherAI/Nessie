@@ -92,6 +92,15 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
     assert.match(wake.text, /Do not retry retirement/)
     assert.doesNotMatch(wake.text, /dev_thread_organize/)
   }
+  const beforeHold = await db.agentTicketWork.findUniqueOrThrow({ where: { id: workId } })
+  try {
+    await db.agentTicketWork.update({ where: { id: workId },
+      data: { deliveryReceipt: { hold: { agentId, runId: ctx.run.id, at: at.toISOString() } } } })
+    assert.doesNotMatch(await oldCheck(), /awaits owner confirmation/)
+  } finally {
+    await db.agentTicketWork.update({ where: { id: workId },
+      data: { deliveryReceipt: beforeHold.deliveryReceipt ?? Prisma.DbNull } })
+  }
   const escalatedStatus = await oldStatus()
   assert.equal(escalatedStatus?.retirementOwnerCheck, true)
   assert.match(escalatedStatus?.notice ?? '', /do not retry settle/)

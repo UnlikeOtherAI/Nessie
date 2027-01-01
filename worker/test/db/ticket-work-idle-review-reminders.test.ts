@@ -6,12 +6,13 @@ import { drainPendingThreadMessages } from '@nessie/db'
 import { endTicketWork } from '@nessie/executor-manage'
 import { kickoffEventAllowsEndedWork } from '@nessie/schemas'
 import {
-  ensureTicketWorkCheckBack,
+  ensureTicketWorkCheckBack, LEGACY_IDLE_REVIEW_CHECK_NOTE, loadTaskTicketWork,
   TICKET_WORK_HOURLY_CHECK_NOTE,
   TICKET_WORK_IDLE_REVIEW_CHECK_NOTE,
 } from '@nessie/team-admin'
 
 import { sweepDueAgentReminders } from '../../src/control/agent-reminder-fire.js'
+import { loadTicketWorkKickoffFacts, renderTicketWorkKickoff } from '../../src/control/ticket-work-kickoff.js'
 import { kickoffMetadata } from '../../src/control/ticket-work-run.js'
 import { runTicketWorkSweep } from '../../src/control/ticket-work-sweep.js'
 import { revalidateClaimedTicketQuestions } from '../../src/run/execute/ticket-question-kickoff.js'
@@ -58,6 +59,34 @@ const assertNoLiveRuns = async (prisma: PrismaClient, threadId: string) => {
     where: { threadId, status: { in: ['pending', 'running', 'waiting_approval', 'waiting_input'] } },
   }), 0, `expected no live runs on thread ${threadId}`)
 }
+
+runDatabaseTest('pending Review notes agree across the ticket view and kickoff without rewriting explicit notes', async t => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const seen = new Set<string>()
+  const { task, work } = await startWork(prisma, s, seen)
+  await move(prisma, s, task.id, s.columns.review)
+  await drainTicketJobs(prisma, s, seen)
+  await finishRuns(prisma, work.threadId)
+  const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: s.triggerId } })
+  for (const automaticCheck of [true, false]) {
+    await clearPending(prisma, work.id)
+    const reminder = await prisma.agentReminder.create({ data: {
+      threadId: work.threadId, workId: work.id, agentId: s.agentId, automaticCheck,
+      note: LEGACY_IDLE_REVIEW_CHECK_NOTE, dueAt: new Date(Date.now() + 60_000), status: 'pending',
+    } })
+    const expected = automaticCheck ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE : LEGACY_IDLE_REVIEW_CHECK_NOTE
+    const view = await loadTaskTicketWork(prisma, { taskId: task.id, organizationId: s.organizationId,
+      teamId: s.teamId, viewerUserId: s.editorId })
+    const pending = view.records.find(record => record.id === work.id)?.pendingReminder
+    assert.equal(pending?.id, reminder.id)
+    assert.equal(pending?.note, expected)
+    const facts = await loadTicketWorkKickoffFacts(prisma, { workId: work.id, wakeNumber: 2, trigger })
+    assert.equal(facts.work.pendingReminder?.note, expected)
+    assert.ok(renderTicketWorkKickoff(facts, []).includes(JSON.stringify(expected)))
+  }
+})
 
 runDatabaseTest('settled Review tickets back off to 12h, guard all unsettled receipts, and tighten via sweep on non-waking moves', async (t) => {
   const prisma = new PrismaClient()

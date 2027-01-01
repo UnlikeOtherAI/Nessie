@@ -249,6 +249,10 @@ export const TICKET_WORK_HOURLY_CHECK_NOTE = 'Hourly progress check: the ticket 
 export const LEGACY_IDLE_REVIEW_CHECK_NOTE = 'Scheduled review check: the ticket is still in Review with its coding session settled.'
 export const TICKET_WORK_IDLE_REVIEW_CHECK_NOTE = 'Review check. Verify outstanding work and session receipts before Done.'
 
+export const ticketReminderNote = (reminder: { automaticCheck: boolean; note: string }): string =>
+  reminder.automaticCheck && reminder.note === LEGACY_IDLE_REVIEW_CHECK_NOTE
+    ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE : reminder.note
+
 /** The note on the longer fallback reminder for cleanly idle tickets blocked on prerequisites or awaiting an answer. */
 export const TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE =
   'Scheduled blocked check: the ticket is waiting on open prerequisites or an answer while its coding session is idle.'
