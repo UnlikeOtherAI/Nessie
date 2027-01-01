@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep restricted ticket checks with the project lead",
+  "changes": [
+    "Helpers see only operations they can use without the lead’s project, identity or live requester permissions. The lead can still read ticket evidence directly."
+  ]
+}

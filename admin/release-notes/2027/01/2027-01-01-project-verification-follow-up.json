@@ -4,7 +4,6 @@
   "title": "Show verification gaps outside automatic ticket pickup",
   "changes": [
     "Project leads can see their Done tickets with unchecked ordinary Evals and In progress tickets without live work. The project drive read reports the same counts through chat, REST and MCP.",
-    "Helpers no longer advertise ticket reads that require the lead’s own project access.",
     "The lead checks existing evidence before planning parallel verification. The counts never restart closed work or change a result."
   ]
 }
