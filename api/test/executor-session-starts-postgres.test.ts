@@ -3,12 +3,14 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { prepareRunExecutorBindingAuthority } from '@nessie/executor-manage'
 import { originalCodingFixture } from '../../packages/executor-manage/test/original-coding-fixture.js'
 import { mintPrivateAssignmentProof } from '../../packages/executor-manage/test/private-assignment-fixture.js'
 import { seedSessionStartComputer } from './fixtures/session-start-computer.js'
 import {
   AuthorizedActionContextSchema,
   RunExecuteJobPayloadSchema,
+  withDelegatedSystemDmIdentity,
   type AuthorizedActionContext,
   type ExecutorSessionStartBody,
 } from '@nessie/schemas'
@@ -149,7 +151,16 @@ runDatabaseTest('managed start status requires the same sign-in and waits for th
     const binding = await f.bind()
     const { triggerMessageId: id } = await f.raw.run.findUniqueOrThrow({ where: { id: binding.runId } })
     assert.ok(id)
-    const commandId = await f.command(binding)
+    // The PA job carries a delegated identity. The worker re-admits the Computer's original binding.
+    const home = await f.raw.channel.findUniqueOrThrow({ where: { id: f.channelId } })
+    const queued = withDelegatedSystemDmIdentity(f.owner, home)
+    assert.equal(queued.actionContext.effectiveUserId, f.ownerId)
+    const authority = await prepareRunExecutorBindingAuthority(f.prisma, {
+      runId: binding.runId, actorContext: queued,
+    }, f.admission)
+    assert.equal(authority.status, 'allowed')
+    assert.equal(authority.actorContext.actionContext.effectiveUserId, undefined)
+    const commandId = await f.command(binding, authority.actorContext)
     assert.equal((await f.poll())?.commandId, commandId)
     const sessionId = randomUUID()
     await f.result(commandId, sessionId)

@@ -16,7 +16,7 @@ import { createExecutorCommand } from '../src/executor-commands.js'
 import { pollAuthorizedExecutorCommand, recordAuthorizedExecutorCommandReceipt } from '../src/executor-daemon-control.js'
 import { executorCommandDigest, decryptExecutorCommandJson } from '../src/executor-command-codec.js'
 import { ExecutorCodingSessionAuthoritySchema, executorCodingSessionResultScope,
-  executorManagedSessionEvidenceInput } from '@nessie/schemas'
+  executorManagedSessionEvidenceInput, personalAssistantHomeKey } from '@nessie/schemas'
 import { exchangeExecutorSessionViews } from '../src/executor-session-views.js'
 
 /** A new real pairing and control-plane start; all external responses are signed synthetic fixture messages. */
@@ -42,7 +42,13 @@ export const originalCodingFixture = async (options: { maxSessions?: number; dev
     })
   }
   const channel = await f.raw.channel.create({ data: { label: 'Original coding fixture',
-    slug: `custody-${randomUUID()}`, organizationId: f.organizationId, projectId: f.projectId, teamId: f.teamId } })
+    organizationId: f.organizationId, projectId: f.projectId, teamId: f.teamId,
+    ...(options.devStart ? {
+      type: 'dm', visibility: 'private', systemChannelType: 'personal_assistant',
+      dmKey: personalAssistantHomeKey({ organizationId: f.organizationId, userId: f.ownerId, teamId: f.teamId }),
+      members: { create: { userId: f.ownerId } },
+    } : { slug: `custody-${randomUUID()}` }),
+  } })
   const tools = await ensureExecutorLogicalTools(f.prisma, f.organizationId)
   const agent = await f.raw.agent.create({ data: { name: 'Original coding fixture', organizationId: f.organizationId,
     toolPolicy: Object.fromEntries(LOCAL_APPS.map(key => [tools.get(key as never)!, true])) } })
