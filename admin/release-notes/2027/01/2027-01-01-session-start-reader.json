@@ -3,6 +3,6 @@
   "audience": "internal",
   "title": "Check a new coding session with the original owner’s identity",
   "changes": [
-    "The New session status check now passes the signed-in owner to the command result reader. A managed session can open once the Computer reports it. A different user or a changed connection still cannot read the result."
+    "The New session status check now passes the signed-in owner to the command result reader. A managed session can open once the Computer reports it. If the sign-in or connection changes, the outcome stays unknown so that retrying does not launch a duplicate."
   ]
 }

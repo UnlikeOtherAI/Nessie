@@ -67,7 +67,9 @@ export const originalCodingFixture = async (options: { maxSessions?: number; dev
   const ownerKey = executorCodingSessionOwnerKey(f.executorId, { actorUserId: f.ownerId, agentId: agent.id })
   const bind = async (actor = f.owner, admit = true) => {
     const message = await f.raw.message.create({ data: { threadId: thread.id, role: 'user',
-      userId: actor.actor.actorId, content: 'Run synthetic coding fixture' } })
+      userId: actor.actor.actorId, content: 'Run synthetic coding fixture',
+      ...(options.devStart ? { metadata: { devSessionStart: { executorId: f.executorId, fingerprint: 'fixture' } } } : {}),
+    } })
     const run = await f.prisma.$transaction(async tx => {
       const origin = admit ? await recordManualStartDelivery(tx, actor, { agentId: agent.id },
         { kind: 'computer_launch', subjectId: thread.id, actionKey: message.id }) : null

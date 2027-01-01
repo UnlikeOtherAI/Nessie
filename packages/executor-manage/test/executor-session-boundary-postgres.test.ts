@@ -33,8 +33,8 @@ test('a managed start outcome requires the original reader and current connectio
     const run = await f.raw.run.findUniqueOrThrow({ where: { id: binding.runId }, select: { triggerMessageId: true } })
     assert.ok(run.triggerMessageId)
     const read = (actor = f.owner) => readExecutorSessionStartOutcome(f.prisma, f.encryption, run.triggerMessageId!, actor)
-    const withheld = { state: 'refused', code: 'EXECUTOR_CODING_SESSION_RESULT_WITHHELD' }
-    assert.deepEqual(await read(), { state: 'started', sessionId })
+    const withheld = { state: 'refused', code: 'outcome_unknown' }
+    assert.deepEqual(await read(await f.actorFor(f.ownerId)), { state: 'started', sessionId })
     assert.deepEqual(await read(await f.actorFor(f.adminId)), withheld)
     await f.connect()
     assert.deepEqual(await read(), withheld)

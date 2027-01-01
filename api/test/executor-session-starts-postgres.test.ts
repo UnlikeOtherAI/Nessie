@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import test from 'node:test'
 
 import { PrismaClient } from '@prisma/client'
+import { originalCodingFixture } from '../../packages/executor-manage/test/original-coding-fixture.js'
+import { mintPrivateAssignmentProof } from '../../packages/executor-manage/test/private-assignment-fixture.js'
 import { seedSessionStartComputer } from './fixtures/session-start-computer.js'
 import {
   AuthorizedActionContextSchema,
@@ -139,6 +141,28 @@ runDatabaseTest('the owner’s start is one message and one run with the exact c
     await world.cleanup()
     await prisma.$disconnect()
   }
+})
+
+runDatabaseTest('managed start status uses a fresh admission from the same sign-in and waits for the report', async () => {
+  const f = await originalCodingFixture({ devStart: true })
+  try {
+    const binding = await f.bind()
+    const { triggerMessageId: id } = await f.raw.run.findUniqueOrThrow({ where: { id: binding.runId } })
+    assert.ok(id)
+    const commandId = await f.command(binding)
+    assert.equal((await f.poll())?.commandId, commandId)
+    const sessionId = randomUUID()
+    await f.result(commandId, sessionId)
+    const read = (actor: AuthorizedActionContext) => readExecutorSessionStart(f, actor, f.executorId, id)
+    const common = { channelId: f.channelId, id }
+    assert.deepEqual(await read(await f.actorFor(f.ownerId)), { ...common, state: 'starting' })
+    await f.report([{ sessionId, ownerKey: f.ownerKey, title: 'New session', agent: 'claude',
+      root: 'nessie', status: 'working', updatedAt: new Date().toISOString() }])
+    assert.deepEqual(await read(await f.actorFor(f.ownerId)), { ...common, state: 'started', sessionId })
+    await assert.rejects(read(await f.actorFor(f.adminId)), { code: 'EXECUTOR_NOT_FOUND' })
+    const phone = await mintPrivateAssignmentProof(f, f.ownerId, { sameFamily: false })
+    assert.deepEqual(await read(phone), { ...common, state: 'refused', code: 'outcome_unknown' })
+  } finally { await f.cleanup() }
 })
 
 runDatabaseTest('nobody but the owner, no other team, no unreported folder and no unavailable computer', async () => {
