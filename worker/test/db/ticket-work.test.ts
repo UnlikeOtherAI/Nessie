@@ -16,6 +16,7 @@ import {
   updateAgentTrigger,
 } from '@nessie/team-admin'
 
+import { ticketWorkCardMessageId } from '@nessie/team-admin/ticket-work-conversation'
 import { claimThreadRunOrPend, drainPendingThreadMessages } from '../../src/run/thread-serialization.js'
 import { runTicketMoveTool } from '../../src/run/pa-tools/tickets.js'
 import { runDatabaseTest } from './support.js'
@@ -155,8 +156,14 @@ runDatabaseTest('a board editor\'s move starts work: one record, its own thread,
   assert.notEqual(job.interactive, true)
 
   // The editor hears from the agent in their own DM with it (ticket-work-started-ack.test.ts).
-  const ack = await prisma.message.findUniqueOrThrow({ where: { id: work.id },
-    select: { role: true, agentId: true, thread: { select: { channel: { select: { type: true } } } } } })
+  const [ack, ...others] = await prisma.message.findMany({
+    where: { metadata: { path: ['ticketWorkStarted', 'workId'], equals: work.id } },
+    select: { id: true, threadId: true, role: true, agentId: true,
+      thread: { select: { channel: { select: { type: true } } } } },
+  })
+  assert.ok(ack)
+  assert.equal(others.length, 0)
+  assert.equal(ack.id, ticketWorkCardMessageId(work.id, ack.threadId))
   assert.deepEqual([ack.role, ack.agentId, ack.thread.channel.type], ['assistant', s.agentId, 'dm'])
 })
 

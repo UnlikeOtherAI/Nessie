@@ -21,7 +21,7 @@ import { recordTaskEvent } from './task-event-dispatch.js'
 import { linkApprovedTicketPublication } from './ticket-publication-link.js'
 import type { TicketPublicationReceipt } from './ticket-publication-receipt.js'
 import { ticketPublicationRefused } from './ticket-publication-content.js'
-import { lockTicketForWork } from './ticket-work-lock.js'
+import { withCommentLocks } from './task-comment-transaction.js'
 import {
   attachmentRemover,
   linkUploadsToTask,
@@ -31,7 +31,8 @@ import {
 } from './task-attachments.js'
 
 // Only the author can edit or soft-delete. Removed files remain downloadable on the ticket.
-/** Without provider support, new posts stay local and imported comments are read-only. */
+/** Only for read_write sources. Null means no mirror. Without a provider method, new posts
+ * stay local and imported comments are read-only. */
 export type TaskCommentWriteBack = {
   createComment?: (input: { taskId: string; body: string }) => Promise<
     { ok: true; comment: NormalisedComment } | BoardSourceWriteBackError | null
@@ -257,9 +258,7 @@ export const createTaskComment = async (
     authorUserId: actor.agentId ? null : actor.userId,
     authorAgentId: actor.agentId ?? null,
   }
-  const commentId = await prisma.$transaction(async (tx) => {
-    // Match board moves. The archive trigger locks the project before the insert checks its ticket FK.
-    await lockTicketForWork(tx, task.id)
+  const commentId = await withCommentLocks(prisma, task, async (tx) => {
     const command = input.body.trim()
     const requesterCommand = !link && !actor.agentId && actor.userId && actor.origin?.kind === 'session'
       && (command === 'Hold merge' || command === 'Release merge hold')
@@ -280,9 +279,6 @@ export const createTaskComment = async (
           || receipt['hold']['userId'] !== actor.userId) return null
       }
       holdWorkId = work.id
-    }
-    if (deps.publicationReceipt) {
-      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${task.projectId}::uuid FOR UPDATE`
     }
     const external = echo && link
       ? {
@@ -432,7 +428,7 @@ export const updateTaskComment = async (
       externalUpdatedAt = new Date(outcome.comment.updatedAt)
     }
   }
-  await prisma.$transaction(async (tx) => {
+  const changed = await withCommentLocks(prisma, task, async (tx) => {
     await tx.taskComment.update({
       where: { id: comment.id },
       data: { body, editedAt: new Date(), ...(externalUpdatedAt ? { externalUpdatedAt } : {}) },
@@ -440,7 +436,9 @@ export const updateTaskComment = async (
     await tx.taskEvent.create({
       data: { taskId: task.id, eventType: 'comment_edited', payload: { by: taskEventBy(actor), commentId: comment.id } },
     })
+    return true
   })
+  if (changed === null) return { error: 'NOT_FOUND' }
   return { comment: await readComment(prisma, actor, comment.id), projectId: task.projectId }
 }
 
@@ -468,7 +466,7 @@ export const deleteTaskComment = async (
     if (outcome && 'error' in outcome) return outcome
   }
   const by = taskEventBy(actor)
-  await prisma.$transaction(async (tx) => {
+  const changed = await withCommentLocks(prisma, task, async (tx) => {
     await tx.taskComment.update({
       where: { id: comment.id },
       data: { body: '', deletedAt: new Date() },
@@ -478,7 +476,7 @@ export const deleteTaskComment = async (
     })
     const live = { taskCommentId: comment.id, organizationId: task.organizationId, removedAt: null }
     const files = await tx.attachment.findMany({ where: live, select: { id: true } })
-    if (files.length === 0) return
+    if (files.length === 0) return true
     await tx.attachment.updateMany({
       where: { ...live, id: { in: files.map((file) => file.id) } },
       data: { removedAt: new Date(), ...attachmentRemover(actor), removedReason: COMMENT_REMOVAL_REASON },
@@ -490,6 +488,8 @@ export const deleteTaskComment = async (
         payload: { by, attachmentId: file.id, reason: COMMENT_REMOVAL_REASON, commentId: comment.id },
       })),
     })
+    return true
   })
+  if (changed === null) return { error: 'NOT_FOUND' }
   return { ok: true, projectId: task.projectId }
 }

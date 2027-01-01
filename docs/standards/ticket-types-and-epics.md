@@ -39,7 +39,7 @@ One-level epic tree (`Task.parentTaskId`). Separate from [dependencies](ticket-n
 
 ## The lock
 
-Comment creation takes the ticket work lock before inserting. The archive trigger then locks the project before PostgreSQL checks the ticket foreign key. This keeps concurrent board moves and comments in ticket-first order. Provider calls stay outside the transaction.
+Comment writes lock the project and try the ticket without waiting. If a board move holds the ticket, they release the project before waiting and retry only lock acquisition. This also lets project-first archives and default changes finish. Provider calls stay outside the transaction.
 
 - Take ticket row + named epic row `FOR UPDATE` in id order (`lockTaskRows`), **then** project row (`lockTaskRowsThenProject`, matching `tasks_protect_archived_board`). Prevents `40P01` deadlock with FK share lock on epic row.
 - Update runs `lockTaskHierarchyRows` before type change's row lock so all rows lock in id order. Sprint setter and move lock ticket row then project.

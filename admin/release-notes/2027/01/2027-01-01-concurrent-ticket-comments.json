@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "audience": "internal",
-  "title": "Keep board moves and comments in the same lock order",
+  "title": "Prevent deadlocks between board moves and comments",
   "changes": [
-    "Posting a comment while moving the same ticket could make PostgreSQL reject one of the writes. Both operations now lock the ticket first.",
+    "A board move could block a comment on any ticket on that board. Comments now release the project before waiting for a busy ticket.",
     "The board test job includes the three shared fixtures its support tests import."
   ]
 }

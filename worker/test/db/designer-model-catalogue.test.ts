@@ -236,6 +236,7 @@ runDatabaseTest('agent_create puts an agent on the named one of two linked accou
   const message = await refusal(runAgentCreateTool(context, {
     model: 'kimi-for-coding',
     name: 'Pirate',
+    visibility: 'private',
     provider: 'subscription/kimi',
   }))
   assert.match(message, /Choose which Kimi for Coding account/)
@@ -244,14 +245,16 @@ runDatabaseTest('agent_create puts an agent on the named one of two linked accou
     model: 'kimi-for-coding',
     modelSubscriptionId: second,
     name: 'Pirate',
+    visibility: 'private',
     provider: 'subscription/kimi',
   })
   const agentId = /\]\(\/admin\/agents\/([0-9a-f-]{36})\)/.exec(created.outputPreview)?.[1]
   assert.ok(agentId, created.outputPreview)
   const agent = await prisma.agent.findUniqueOrThrow({
     where: { id: agentId },
-    select: { model: true, modelSubscriptionId: true, ownerUserId: true, provider: true },
+    select: { model: true, modelSubscriptionId: true, ownerUserId: true, provider: true, visibility: true },
   })
+  assert.equal(agent.visibility, 'private')
   assert.equal(agent.provider, 'subscription/kimi')
   assert.equal(agent.model, 'kimi-for-coding')
   assert.equal(agent.modelSubscriptionId, second)

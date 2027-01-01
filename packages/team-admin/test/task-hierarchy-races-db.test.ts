@@ -5,11 +5,15 @@ import { Prisma, PrismaClient } from '@prisma/client'
 
 import {
   createTaskComment,
+  deleteTaskComment,
+  updateTaskComment,
   listBoardTaskTypes,
   moveProjectTaskToColumn,
   seedBoardTaskTypes,
   updateProjectTask,
 } from '../src/index.js'
+import { removeBoard } from '../src/board-lifecycle.js'
+import { updateBoard } from '../src/board-structure.js'
 import { seedTaskActivity, type TaskActivitySeed } from './task-activity-db-fixture.js'
 
 /**
@@ -193,7 +197,7 @@ runDatabaseTest('a hierarchy save and an ordinary save of the same ticket both c
   })
 })
 
-runDatabaseTest('an agent comment and a board move both commit in either lock order', async (t) => {
+runDatabaseTest('an agent comment and a board move both commit in either arrival order', async (t) => {
   const ctx = await setup(t)
   const { prisma, first, second, s } = ctx
   for (const commentFirst of [true, false]) {
@@ -212,4 +216,50 @@ runDatabaseTest('an agent comment and a board move both commit in either lock or
     assert.equal((await state(ctx, taskId)).boardId, s.devBoard.id)
     assert.equal(await prisma.taskComment.count({ where: { taskId, authorAgentId: s.agentId } }), 1)
   }
+})
+
+runDatabaseTest('editing and deleting a comment can race a board move', async t => {
+  const { prisma, first, second, s } = await setup(t)
+  const taskId = s.nativeTaskId
+  const created = await createTaskComment(first, s.member, { taskId, body: 'Draft' })
+  assert.ok(!('error' in created))
+  const input = { taskId, commentId: created.comment.id }
+  const move = (columnId: string) => () => moveProjectTaskToColumn(second, {
+    taskId, organizationId: s.organizationId, columnId, actorId: s.memberId, origin: { kind: 'session' },
+  })
+  const edit = () => updateTaskComment(first, s.member, { ...input, body: 'Revised' })
+  const remove = () => deleteTaskComment(first, s.member, input)
+  for (const writers of [[edit, move(s.devColumnId)], [remove, move(s.boardColumnId)]]) {
+    const results = await releasedTogether(prisma, s.projectId, writers)
+    for (const result of results) assert.ok(!('error' in fulfilled(result)))
+  }
+  const row = await prisma.taskComment.findUniqueOrThrow({ where: { id: input.commentId } })
+  assert.ok(row.editedAt && row.deletedAt)
+  assert.equal(row.body, '')
+})
+
+runDatabaseTest('a default-board switch can finish ahead of a comment on an implicit ticket', async t => {
+  const ctx = await setup(t)
+  const { prisma, first, second, s } = ctx
+  const taskId = s.nativeTaskId
+  const results = await releasedTogether(prisma, s.projectId, [
+    () => updateBoard(first, s.projectId, s.devBoard.id, { isDefault: true }),
+    () => createTaskComment(second, s.member, { taskId, body: 'Still here' }),
+  ])
+  for (const result of results) assert.ok(!('error' in fulfilled(result)))
+  assert.equal((await state(ctx, taskId)).boardId, s.board.id)
+  assert.equal(await prisma.taskComment.count({ where: { taskId } }), 1)
+})
+
+runDatabaseTest('an archive ahead of a comment keeps the ticket read-only without a deadlock', async t => {
+  const { prisma, first, second, s } = await setup(t)
+  const taskId = s.nativeTaskId
+  const [archive, comment] = await releasedTogether(prisma, s.projectId, [
+    () => removeBoard(first, s.projectId, s.board.id, { action: 'archive', newDefaultBoardId: s.devBoard.id }),
+    () => createTaskComment(second, s.member, { taskId, body: 'Too late' }),
+  ])
+  assert.deepEqual(fulfilled(archive), { ok: true })
+  assert.ok(comment?.status === 'rejected')
+  assert.match(String(comment.reason), /BOARD_ARCHIVED/)
+  assert.equal(await prisma.taskComment.count({ where: { taskId } }), 0)
 })
