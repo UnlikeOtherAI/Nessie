@@ -4,7 +4,7 @@ import { DEV_SECTION_SCOPE } from '@nessie/runtime'
 import { runDevT3Readiness } from '../../src/run/dev-t3-readiness.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
-import { newTask, seedTicketWork, ticketWorkInteractiveTurn } from './ticket-work-fixture.js'
+import { move, newTask, seedTicketWork, ticketWorkInteractiveTurn } from './ticket-work-fixture.js'
 import { createUoaWorkerAuthorityFixture } from './uoa-worker-authority-fixture.js'
 
 export async function checkProjectTicketStatus(parent: Parent) {
@@ -16,6 +16,7 @@ export async function checkProjectTicketStatus(parent: Parent) {
     const f = await coordinationFixture(parent, seed, 'ordinary')
     const skipped = await newTask(prisma, seed)
     const hidden = await newTask(prisma, seed)
+    await move(prisma, seed, skipped.id, seed.columns.inProgress)
     await prisma.task.updateMany({ where: { id: { in: [skipped.id, f.task.id] } },
       data: { status: 'review', assigneeAgentId: agentId, ownerUserId: editorId } })
     await prisma.task.update({ where: { id: hidden.id }, data: { status: 'in_progress', assigneeUserId: editorId } })
@@ -38,13 +39,29 @@ export async function checkProjectTicketStatus(parent: Parent) {
     const [started] = result.tickets.filter((t: { activeWork: boolean }) => t.activeWork)
     assert.equal(started.taskId, f.task.id)
     assert.equal(started.writers.length, 1)
+    assert.ok(!('runNowOffered' in started))
     const tail = await status(await setup(), { after: result.tickets.at(-1).taskId })
     assert.deepEqual(tail.tickets, [])
     assert.deepEqual(Object.keys(started.writers[0]).sort(),
       ['archived', 'checkedAt', 'pullRequest', 'released', 'settled', 'state'])
     assert.ok(result.tickets.some((t: { taskId: string; lastSkip?: string }) =>
       t.taskId === skipped.id && t.lastSkip === 'token_origin'))
-    for (const id of [f.sessionId, f.environmentId, f.work.id, hidden.id, f.task.title]) {
+    const skippedRow = (report: typeof result) =>
+      report.tickets.find((t: { taskId: string }) => t.taskId === skipped.id)
+    const original = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: triggerId } })
+    const config = { ...original.config as object, onAssignment: true }
+    await prisma.task.update({ where: { id: skipped.id }, data: { assignmentTriggerIds: [triggerId], typeId: null } })
+    await prisma.agentTrigger.update({ where: { id: triggerId }, data: { config: { ...config, typeIds: [randomUUID()] } } })
+    const restricted = skippedRow(await status(await setup()))
+    assert.equal(restricted.lastSkip, 'token_origin')
+    assert.equal(restricted.runNowOffered, false)
+    await prisma.agentTrigger.update({ where: { id: triggerId }, data: { config } })
+    const offered = skippedRow(await status(await setup()))
+    assert.equal(offered.lastSkip, 'token_origin')
+    assert.equal(offered.runNowOffered, true)
+    assert.ok(!JSON.stringify(offered).includes(triggerId))
+    await prisma.agentTrigger.update({ where: { id: triggerId }, data: { config: original.config as object } })
+    for (const id of [f.sessionId, f.environmentId, f.work.id, hidden.id, f.task.title, triggerId]) {
       assert.ok(!JSON.stringify(result).includes(id))
     }
     assert.ok(turn.consumedSources!.list().some(scope => scope.scopeType === DEV_SECTION_SCOPE))
@@ -107,7 +124,9 @@ export async function checkProjectTicketStatus(parent: Parent) {
     await assert.rejects(status({ ...await setup(), prisma: raced }), /requires current project/)
     assert.equal(revokedAfterRead, true)
     // A fresh request still reads the public assignment but has no board-edit details.
-    assert.equal(skipOf(await status(await setup())), null)
+    const readOnly = await status(await setup())
+    assert.equal(skipOf(readOnly), null)
+    assert.ok(!('runNowOffered' in skippedRow(readOnly)))
     await prisma.projectMember.create({ data: { projectId, userId: editorId } })
 
     const env = await prisma.devEnvironment.findUniqueOrThrow({ where: { id: f.environmentId } })

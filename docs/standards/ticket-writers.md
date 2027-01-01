@@ -180,7 +180,12 @@ approval delivery. No user controls.
 - In live project setup, call `dev_t3_readiness` with `projectId`, `ticketStatus: true`, then `after`.
   Requires readiness, ticket and thread reads. Each page covers eight assignments and up to eight
   recent writers each under the requester’s own current grants and repository routes. Only board
-  editors see this agent’s skipped starts. No T3 calls, session handles or control.
+  editors see this agent’s skipped starts and, on tickets without active work, whether their
+  board currently offers **Run now** (`runNowOffered`). A past `lastSkip` does not establish
+  current eligibility. If the action is unavailable, compare the ticket type with the current
+  assignment rules. An absent flag gives no evidence either way. This agent-only read uses
+  the same ticket view as web and mobile. It returns no trigger details or start authority
+  and makes no T3 calls.
 - Every writer has one controlling ticket. The agent can page through `dev_thread_read`
   with `references: true` and the returned `after`. This includes readable ended writers and concurrent work units. Each unit
   still requires its own live workflow authority.

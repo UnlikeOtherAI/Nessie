@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check whether the board offers Run now",
+  "changes": [
+    "Project agents can check whether the requesting editor has a Run now action on an assigned ticket. A previous skipped start no longer serves as evidence that the action is available.",
+    "The capability worker summary fits the tool catalogue’s 80-character limit."
+  ]
+}
