@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ticketCompletionRule, withMergeHandoff } from '../run/dev-ticket-writer.js'
 import { loadTicketWorkDigest, renderTicketWorkDigest, type TicketWorkDigest } from './ticket-work-digest.js'
 import { renderTicketWorkKickoff } from './ticket-work-kickoff.js'
 
@@ -160,6 +161,15 @@ test('renderTicketWorkDigest renders host mismatch, 12-run 20M replay, low-volum
   assert.match(hostMismatch, /3 runs, token counts unavailable\./)
   assert.match(hostMismatch, /sessionId=sess-12-runs.*highContextReplay=true/)
   assert.doesNotMatch(hostMismatch, /sessionId=sess-low-vol.*highContextReplay=true/)
+})
+
+test('merge handoff guidance fits beside the PR marker without truncating the brief or settlement rule', () => {
+  const brief = 'Implement the agreed change. ' + ticketCompletionRule
+  const full = withMergeHandoff(brief, 19_700)
+  assert.ok(full.startsWith(brief))
+  assert.match(full, /leave the PR open/)
+  assert.equal(withMergeHandoff(brief, full.length), full)
+  assert.equal(withMergeHandoff(brief, full.length - 1), brief)
 })
 
 test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
