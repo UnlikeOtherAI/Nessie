@@ -77,6 +77,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
     failWake: false, activity: false, failRead: false, failChild: false, noCard: false, openPr: false,
     pullUrl: 'https://github.com/example/demo/pull/10',
+    pullSummary: null as 'fail' | 'changed' | 'ok' | null, summaryReads: 0,
     childOrigin: undefined as string | undefined, completedChild: false, priorChild: false,
     protectedType: 'secret_request' as 'secret_request' | 'approval_request',
     beforeParentRead: undefined as undefined | (() => Promise<void>),
@@ -176,10 +177,18 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         : [[remote.latest, 'notification'], [remote.queued, 'user_message']]) : []
     if (name === 't3_thread_read') await remote.beforeParentRead?.()
     if (name === 't3_thread_read' && remote.failRead) throw new Error('Read interrupted')
+    const summary = name === 't3_thread_read' && remote.pullSummary && args.limit === 1
+      && args.afterPosition === undefined && args.beforePosition === undefined
+    if (summary) {
+      remote.summaryReads++
+      if (remote.pullSummary === 'fail') throw new Error('PR header unavailable')
+    }
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
         blockedOnThreadWait: remote.blocked, link: remote.link,
-        pullRequests: remote.openPr ? [{ url: remote.pullUrl, state: 'open' }] : [],
+        ...(remote.pullSummary ? { pullRequestCount: Number(remote.openPr) } : {}),
+        pullRequests: remote.pullSummary && args.afterPosition !== undefined ? undefined
+          : remote.openPr ? [{ url: remote.pullUrl, state: 'open' }] : [],
         // A background command interrupts the quiet interval without proving a reviewer exists.
         pendingBackgroundTasks: [
           ...(remote.monitor ? [{ kind: 'monitor', taskId: 'background-monitor' }] : []),
@@ -189,7 +198,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         ],
         branch, worktreePath: '/fixture/worktree', status: remote.active ? 'running'
           : remote.cancelled ? remote.child ? 'waiting' : 'cancelled' : remote.terminal,
-        latestRunId: remote.queued ?? remote.latest, activeRunId: remote.active ? remote.latest : null,
+        latestRunId: summary && remote.pullSummary === 'changed' ? 'replacement' : remote.queued ?? remote.latest,
+        activeRunId: remote.active ? remote.latest : null,
         pendingRequestCount: remote.pendingCount ?? (Number(!!remote.question) + Number(!!remote.protectedItem)),
         runtimeMode: 'approval-required',
         providerInstanceId: 'codex', model: remote.model, updatedAt: at },
@@ -242,7 +252,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         position: 1, visibility: 'local', status: 'pending', type: remote.protectedType, title: null,
         text: 'protected prompt text', textTruncated: false, updatedAt: at }] : [])],
       earlierPosition: continuation.length && !older ? 7 : undefined,
-      hasMore: older || remote.hasMore, nextPosition: continuation.length ? older ? 6 : 8 : remote.position,
+      hasMore: older || remote.hasMore, nextPosition: summary ? 99 : continuation.length ? older ? 6 : 8 : remote.position,
       ...(!args.itemId && remote.historyPage ? remote.historyPage(threadId, args) : {}),
     })
     if (name === 't3_thread_wait') {

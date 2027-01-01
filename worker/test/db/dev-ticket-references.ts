@@ -335,6 +335,7 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
       FROM workflow_progress_cursors WHERE writer_id = ${sessionId}::uuid AND monitor_id = ':ticket'`
     assert.equal((await activity()).some(row => row.recent), true)
     f.remote.position = 7
+    f.remote.pullSummary = 'fail'
     f.remote.openPr = true
     await f.check()
     assert.equal(await rearmProgressingSession(prisma, scope, check.id, now), false, 'unlinked open PR')

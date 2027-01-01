@@ -98,7 +98,8 @@ export async function persistProgress(tx: Prisma.TransactionClient, writer: Tick
     && item.sourceThreadId === page.thread.threadId && item.status === 'completed'
     && ['assistant_message', 'dynamic_tool', 'command_execution'].includes(item.type))
     .reduce((latest, item) => Math.max(latest, Date.parse(item.updatedAt)), 0)
-  const activityAt = !page.thread.pullRequests?.length && activity && activity <= Date.now() ? new Date(activity) : null
+  const activityAt = !page.thread.pullRequestCount && !page.thread.pullRequests?.length
+    && activity && activity <= Date.now() ? new Date(activity) : null
   const changed = await tx.$executeRaw`
     INSERT INTO workflow_progress_cursors (writer_id, monitor_id, turn, after_position, concern, activity_at)
     SELECT ${n.writerId}::uuid, ${n.monitorId}, ${n.turn}, ${n.afterPosition}, ${n.concern}, ${activityAt}::timestamp

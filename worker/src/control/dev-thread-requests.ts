@@ -196,7 +196,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   // A queued follow-up can hide a wait on the active run. Even a snapshot
   // that we cannot adopt must disqualify the last healthy check.
   if (writer?.lastRunId && (queued || thread.latestRunId !== writer.lastRunId || unresolved
-    || thread.pullRequests?.length)) {
+    || thread.pullRequestCount || thread.pullRequests?.length)) {
     await db.$executeRaw`UPDATE workflow_progress_cursors p SET activity_at = NULL FROM dev_thread_links l
       WHERE l.id = ${id}::uuid AND p.writer_id = l.id AND p.turn = ${writer.lastRunId}
         AND l.request_check_at IS NOT DISTINCT FROM ${link.requestCheckAt} AND p.activity_at IS NOT NULL`
@@ -322,8 +322,11 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     : undefined
   if (unresolved) requestIds.splice(0, requestIds.length, 'import:' + unresolved)
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
+  const pullKey = 'writer:unlinked-pull'
+  const dedupe = (key: string) => 't3:' + createHash('sha256').update(JSON.stringify([id, key])).digest('hex')
   const pullCandidate = !unresolved && writer && route && coordinated?.kind !== 'session'
-    && hasUnlinkedPull(writer, route, page)
+    && thread.projectId === link.remoteProjectId && await hasUnlinkedPull(writer, route, page, client, async () =>
+      !!await db.agentTriggerDelivery.count({ where: { triggerId, dedupeKey: dedupe(pullKey) } }))
   const resultCandidate = !unresolved && coordinated?.kind === 'questions'
     && effectiveThread.status === 'completed' && effectiveThread.pendingRequestCount
   let observedSignal = false
@@ -364,7 +367,6 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       && await persistProgress(tx, writer, effectivePage, progress)
     if (quiet) observed.push(quiet)
     // Recheck publication under the writer lock after the remote read.
-    const pullKey = 'writer:unlinked-pull'
     const checkPull = pullCandidate && active?.kind !== 'session'
       && await tx.devTicketWriter.count({ where: { id, prNumber: null, pendingTurn: null } })
     if ((checkPull || resultKey) && await allowsAdvisoryWake(tx, workId)) {
@@ -377,7 +379,6 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     // A failed dispatch rolls back the delivery too, allowing the next poll to retry.
     const payload: TicketTriggerDeliveryPayload = { eventType: 't3_request', devThreadLinkId: id,
       taskId, workId, wakeReason: 't3_request', originKind: 'system', outcome: 'follow' }
-    const dedupe = (key: string) => 't3:' + createHash('sha256').update(JSON.stringify([id, key])).digest('hex')
     const deliveries = await tx.agentTriggerDelivery.createManyAndReturn({
       data: observed.map(requestId => ({ triggerId, source: 'session', payload, status: 'pending' as const,
         dedupeKey: dedupe(requestId),

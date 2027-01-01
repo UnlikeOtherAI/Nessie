@@ -78,6 +78,7 @@ const thread = z.object({
   branch: id.nullish(), worktreePath: z.string().max(4096).nullish(), parentThreadId: id.nullish(),
   relationshipToParent: z.string().nullish(),
   latestRunId: id.nullish(), activeRunId: id.nullish(),
+  pullRequestCount: position.nullish().catch(undefined),
   pullRequests: z.array(z.object({ url: z.string().max(1024), state: z.string().nullish() })).nullish(),
   providerInstanceId: id, model: z.string(), updatedAt: z.string().datetime(), link: z.string().optional(),
 }).and(pullWatchEvidence)

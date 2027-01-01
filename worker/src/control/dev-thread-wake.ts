@@ -1,6 +1,6 @@
 import type { Prisma } from '@prisma/client'
 import type { TicketWorkSeamOutcome } from './ticket-work-seam.js'
-import { activeTicketTurn, t3WorkInFlight, type ticketTimeline } from '@nessie/mcp-manage'
+import { activeTicketTurn, t3WorkInFlight, type DevT3Client, type ticketTimeline } from '@nessie/mcp-manage'
 import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
 import type { TicketWriter } from '../run/dev-ticket-writer.js'
 import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
@@ -14,14 +14,31 @@ export async function allowsAdvisoryWake(tx: Prisma.TransactionClient, workId: s
 
 // T3 reports links for the entire thread. Only prompt a lookup on a visible,
 // current writer. The publisher still has to verify the PR and pushed head.
-export function hasUnlinkedPull(writer: TicketWriter, route: TicketWorkspace,
-  page: Awaited<ReturnType<typeof ticketTimeline>>) {
+export async function hasUnlinkedPull(writer: TicketWriter, route: TicketWorkspace,
+  page: Awaited<ReturnType<typeof ticketTimeline>>, client: DevT3Client, alreadySent: () => Promise<boolean>) {
   const { thread } = page
   if (route.isolation !== 'stock' || writer.workUnitId || writer.pendingTurn || writer.prNumber
     || page.hasMore || thread.latestRunId !== writer.lastRunId || !activeTicketTurn(page, writer.lastRunId)
     || thread.readOnly || !thread.worktreePath || thread.branch !== writer.branch
     || thread.model !== writer.intent.choice.model || thread.providerInstanceId !== writer.intent.provider) return false
-  const open = thread.pullRequests?.filter(pull => pull.state === 'open')
+  let pulls = thread.pullRequests
+  // T3 cursor reads can omit all PR details. Only refresh the header for an
+  // eligible writer. Never replace the activity page, cursor or authority.
+  if (thread.pullRequestCount && !pulls?.length) {
+    if (await alreadySent()) return false
+    const fresh = await client.read(thread.threadId, { limit: 1 }, 50, 4000).catch(() => null)
+    if (!fresh || fresh.hasMore) return false
+    const next = fresh.thread
+    if (next.threadId !== thread.threadId || next.projectId !== thread.projectId
+      || next.latestRunId !== writer.lastRunId || next.activeRunId !== writer.lastRunId
+      || next.archived || next.settled || next.movedTo || next.readOnly
+      || next.worktreePath !== thread.worktreePath || next.branch !== thread.branch
+      || next.providerInstanceId !== thread.providerInstanceId || next.model !== thread.model
+      || next.pullRequestCount !== thread.pullRequestCount) return false
+    pulls = next.pullRequests
+  }
+  if (thread.pullRequestCount != null && pulls?.length !== thread.pullRequestCount) return false
+  const open = pulls?.filter(pull => pull.state === 'open')
   if (open?.length !== 1) return false
   const { host, repository, provider } = route.repository
   const prefix = ('https://' + host + '/' + repository + (provider === 'github' ? '/pull/' : '/pulls/')).toLowerCase()

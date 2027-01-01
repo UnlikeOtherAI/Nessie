@@ -164,6 +164,37 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     })
   }
 
+  it('verifies a count-only PR hint on the same turn without advancing the activity cursor', async t => {
+    const { ctx, seed } = fixture()
+    const f = await noticeFixture(t, ctx, seed)
+    const { remote, sessionId } = f
+    remote.position = 5
+    remote.background = true
+    await f.check()
+    const before = await f.wakes()
+    remote.position = 6
+    remote.openPr = true
+    remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
+    remote.pullSummary = 'fail'
+    await f.check()
+    assert.equal(remote.summaryReads, 1)
+    const cursor = async () => (await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).pollPosition
+    assert.equal(await cursor(), 6)
+    remote.pullSummary = 'changed'
+    await f.check()
+    assert.equal(await f.wakes(), before)
+    remote.pullSummary = 'ok'
+    await f.check()
+    const reads = remote.summaryReads
+    await f.check()
+    assert.equal(remote.summaryReads, reads, 'a delivered hint needs no further summary reads')
+    assert.equal(await cursor(), 6)
+    assert.equal(await f.wakes(), before + 1)
+    assert.match(f.wakeNotices.at(-1)!, /dev_thread_publish with pullRequestUrl and head/)
+    assert.ok(!f.wakeNotices.at(-1)!.includes(remote.pullUrl))
+    assert.equal((await f.prisma.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId } })).prNumber, null)
+  })
+
   it('preserves private routing when a pull-only kickoff throws after writing', async t => {
     const { ctx, seed } = fixture()
     const f = await noticeFixture(t, ctx, seed)
