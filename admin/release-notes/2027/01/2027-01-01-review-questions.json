@@ -3,6 +3,7 @@
   "audience": "internal",
   "title": "Surface unanswered Review tickets in project conversations",
   "changes": [
-    "Project leads and paired agents can find up to five assigned Review tickets waiting for an answer, oldest first. The project drive returns ticket references without copying the questions or granting permission to start work."
+    "Project leads and paired agents can find up to five assigned Review tickets waiting for an answer, oldest first. The project drive returns ticket references without copying the questions or granting permission to start work.",
+    "Only the owner of a private agent can see or change its project drive. This also applies to administrators who want to pause automatic pickup."
   ]
 }
