@@ -36,6 +36,11 @@ export async function walkUkVat({ page, button, phone, shot, url }) {
   }
   await page.getByText(/2026-11-07/).first().waitFor({ state: 'attached' })
   await shot('calendar-after')
+  await period.selectOption('monthly')
+  await generate.click()
+  await page.getByRole('alert').filter({ hasText: 'Check the existing periods against HMRC' }).waitFor()
+  await page.getByText(/2026-11-07/).first().waitFor({ state: 'attached' })
+  await period.selectOption('mar')
   await action('Mark submitted')
   await button('Cancel').click()
   await action('Mark submitted')

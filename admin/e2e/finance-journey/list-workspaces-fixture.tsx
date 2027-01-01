@@ -65,7 +65,7 @@ const deadline = () => ({
   submittedAt, submissionReference: null, notes: null,
   createdAt: today + 'T00:00:00Z', updatedAt: today + 'T00:00:00Z',
   title: 'Quarterly VAT return', countryCode: 'GB', authority: 'HMRC', status: submittedAt ? 'submitted' : 'overdue',
-  exportFormat: 'xml', daysRemaining: -2, dueDate: ukVat ? '2026-11-07' : '2026-11-01',
+  exportFormat: ukVat ? 'json' : 'xml', daysRemaining: ukVat ? -4 : -2, dueDate: ukVat ? '2026-11-07' : '2026-11-01',
   statutoryDueDate: ukVat ? '2026-11-07' : '2026-11-01',
   reminderDaysBefore: [7],
 })
@@ -75,7 +75,14 @@ const payment = () => ({
   ...deadline(), id: businesses[1]!.id, obligationCode: 'gb_vat_payment', title: 'UK VAT payment',
   status: paymentSubmittedAt ? 'submitted' : 'overdue', submittedAt: paymentSubmittedAt,
 })
-const client = { post: async (path: string) => {
+const client = { post: async (path: string, body: unknown) => {
+  if (ukVat && path.endsWith('/entities/' + calendarEntity + '/obligations/seed')) {
+    const request = body as { gbVatSchedule?: string; taxYear?: number }
+    if (request.gbVatSchedule === 'monthly' && request.taxYear === 2026) {
+      throw new ApiClientError('Existing VAT reminders', 'FINANCE_UK_VAT_HISTORY', 409)
+    }
+    throw Error('Unexpected UK VAT schedule')
+  }
   if (!path.endsWith('/compliance/obligations')) throw Error('Unsupported fixture write ' + path)
   throw new ApiClientError('Deadline receipt unavailable', undefined, 502)
 }, patch: async (path: string, body: unknown) => {
