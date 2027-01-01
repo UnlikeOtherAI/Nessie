@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "audience": "system",
-  "title": "Choose which public research tools your agent can use",
+  "title": "Find public research tools on demand",
   "changes": [
-    "In the agent’s Web tools, enable individual lookups such as Google keyword ideas, backlinks or YouTube comments. No sign-in is needed for public data.",
+    "Enable Public research tools under Web. Your agent can search for free and load tools for the task, such as a weather forecast or a backlink report. You don’t need to link an account.",
     "Before using each paid tool for the first time, your agent shows the maximum cost in prepaid Nessie credits. You can decline, approve for this session or approve future calls to that tool for your account in this team."
   ]
 }

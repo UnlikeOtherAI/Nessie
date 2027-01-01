@@ -34,6 +34,7 @@ import { authorizeToolExecution, type ToolAuthorizationDecision } from './tool-a
 import { buildApprovalSuspensionResult, createBuiltinToolExecutor } from './builtin-runtime-context.js'
 import { holdStartupTools, offerConversationMove } from './startup-tools.js'
 import { openDesignTurn } from './design-turn.js'
+import { researchCanonical, researchMatch } from '../treg-catalog.js'
 import { createCatalogDispatch } from './catalog-dispatch.js'
 import { gateExplicitGoalDispatch } from './explicit-goal-dispatch.js'
 import { ExplicitGoalIntentAdmissionError } from './explicit-goal-intent.js'
@@ -296,7 +297,7 @@ export const runExecutionAgentLoop = async (
   })
 
   // A call that leaves Nessie: an MCP server's tool, a connector, a computer's program.
-  const isExternalDispatch = (name: string): boolean => localPrograms.calls.has(name)
+  const isExternalDispatch = (name: string): boolean => localPrograms.calls.has(name) || !!researchMatch(catalog, name)
     || externalDispatchPredicate({ executorToolset: input.executorToolset, mcpView })(name)
 
   const executeAuthorizedTool = async (
@@ -354,13 +355,12 @@ export const runExecutionAgentLoop = async (
       return executeExecutorTool(toolName, args, toolCallId, authorization.toolActorContext, boundedSignal, expiresBy)
     }
     return builtinToolExecutor.executeAuthorized(toolName, args, toolCallId, authorization,
-      { signal: boundedSignal, expiresBy })
+      { signal: boundedSignal, expiresBy, researchCatalog: catalog,
+        researchPrepared: isClaimedPreparedCall(prepared, toolName, args, toolCallId) })
     })
   }
   // Meta's tool protocol is namespaced and its models call `default.<tool>` for
-  // a tool offered as `<tool>`; OpenAI's legacy shape did the same with
-  // `functions.`. A prefix is dropped only when the remainder names a tool this
-  // run actually offers, so a genuinely unknown name still fails as unknown.
+  // a tool offered as `<tool>`. Drop prefixes only for names offered in this run.
   const isOfferedToolName = (name: string): boolean =>
     name === TOOL_CATALOG_NAME
     || name === CONTEXT_VIEW_TOOL
@@ -369,7 +369,7 @@ export const runExecutionAgentLoop = async (
     || input.resolvedToolIds.has(name)
     || mcpExposedNames.has(name)
     || input.executorToolset.handledNames.has(name)
-    || localPrograms.calls.has(name)
+    || localPrograms.calls.has(name) || !!researchMatch(catalog, name)
   const normalizeToolName = (name: string): string => {
     if (isOfferedToolName(name)) return name
     const separator = name.indexOf('.')
@@ -381,7 +381,8 @@ export const runExecutionAgentLoop = async (
   // does not inject a second prepared batch.
   const prepared = await claimPreparedCardCall(deps.prisma, payload, context) ?? design?.read ?? null
   const mainDispatch = createCatalogDispatch({ authorize: authorizeMainTool, catalog,
-    canonical: localPrograms.canonical, dispatchArgs: localPrograms.dispatchArgs,
+    canonical: (name, args) => researchCanonical(catalog, name, args) ?? localPrograms.canonical(name, args),
+    dispatchArgs: localPrograms.dispatchArgs,
     executeAuthorized: executeAuthorizedTool, normalizeToolName,
     isPreparedCall: (name, args, callId) => isClaimedPreparedCall(prepared, name, args, callId),
   })

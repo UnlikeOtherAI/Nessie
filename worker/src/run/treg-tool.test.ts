@@ -1,23 +1,28 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { BUILTIN_TOOL_DEFINITIONS, TREG_PUBLIC_TOOL_IDS, tregSessionKey } from '@nessie/runtime'
+import { BUILTIN_TOOL_DEFINITIONS, RESEARCH_SEARCH, ToolCatalog, tregSessionKey } from '@nessie/runtime'
 import { UiLanguageSchema } from '@nessie/schemas'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { authorizeToolCall } from './tool-policy.js'
+import { researchCanonical, researchMatch } from './treg-catalog.js'
 import { tregCard } from './treg-card.js'
 import { runTregTool, tregConsentScope, tregGrantFilter } from './treg-tool.js'
 
-const toolName = 'web_youtube_video_comments'
-const operation = 'youtube.video.comments'
-const args = { query: 'video', reason: 'I can check what viewers asked about.' }
+const match = { id: 'treg.youtube.video.comments', summary: 'YouTube comments', revision: 'a'.repeat(64),
+  ceilingMicro: 50_000, inputSchema: { type: 'object', required: ['video_id'], additionalProperties: false,
+    properties: { video_id: { type: 'string' } } } }
+const selection = { operation: match.id, revision: match.revision, ceilingMicro: match.ceilingMicro }
+const args = { parameters: { video_id: 'video' }, reason: 'I can check what viewers asked about.' }
 const identity = { userId: 'owner', teamId: 'team', organizationId: 'org' }
-const key = tregConsentScope(identity, operation)
+const key = tregConsentScope(identity, selection)
 
 test('a Treg grant cannot cross a person, team, organisation, service or sign-in', () => {
   for (const field of Object.keys(identity)) {
-    assert.notEqual(tregConsentScope({ ...identity, [field]: 'other' }, operation), key)
+    assert.notEqual(tregConsentScope({ ...identity, [field]: 'other' }, selection), key)
   }
-  assert.notEqual(tregConsentScope(identity, 'youtube.video.detail'), key)
+  assert.notEqual(tregConsentScope(identity, { ...selection, operation: 'treg.youtube.video.detail' }), key)
+  assert.notEqual(tregConsentScope(identity, { ...selection, ceilingMicro: 60_000 }), key)
+  assert.notEqual(tregConsentScope(identity, { ...selection, revision: 'b'.repeat(64) }), key)
   const scope = { ...identity, tregConsentKey: key }
   const filter = tregGrantFilter(scope, 'login', 'message')
   assert.deepEqual(filter, {
@@ -34,7 +39,7 @@ test('a Treg grant cannot cross a person, team, organisation, service or sign-in
 
 test('each language shows the marked-up limit and three explicit choices', () => {
   for (const language of UiLanguageSchema.options) {
-    const card = tregCard(language, { ...args, label: 'YouTube comments' })
+    const card = tregCard(language, { ...args, label: 'YouTube comments', query: 'video', maxCredits: 65 })
     assert.equal(card.message, args.reason)
     assert.equal(card.title, 'YouTube comments')
     assert.match(JSON.stringify(card.blocks), /65.*30/)
@@ -46,7 +51,9 @@ test('only a matching stored grant can dispatch. No, pending and forged argument
   let calls = 0
   let cards = 0
   const rows: unknown[] = [null, null, null, { status: 'open' }, null, { status: 'resolved' }, { id: 'granted' }]
+  const catalog = new ToolCatalog([])
   const context = {
+    researchCatalog: catalog,
     actorContext: { actor: { actorType: 'user', actorId: 'owner' }, tenant: identity,
       actionContext: { sessionId: 'session', effectiveUserId: 'owner' } },
     agentId: 'agent', agentKind: 'personal_assistant', channel: identity,
@@ -59,17 +66,32 @@ test('only a matching stored grant can dispatch. No, pending and forged argument
       cards++
       assert.equal(input.tregConsentKey, key)
       assert.deepEqual(input.respondentUserIds, ['owner'])
-      const prepared = { tool: toolName, arguments: args }
+      const prepared = { tool: RESEARCH_SEARCH, arguments: { ...selection, ...args } }
       assert.deepEqual(input.preparedActions, { session: prepared, account: prepared })
       return { cardId: 'card', messageId: 'post', restricted: false }
     },
-    runTregLookup: async (name, input) => {
+    runTregLookup: async request => {
+      if ('action' in request) {
+        assert.deepEqual(request, { action: 'search', query: 'video comments' })
+        return { tools: [match], nextOffset: null }
+      }
       calls++
-      assert.equal(name, toolName)
-      assert.deepEqual(input, args)
-      return { toolName: name, output: [] }
+      assert.deepEqual(request, { ...selection, ...args })
+      return []
     },
   }
+  assert.equal(catalog.snapshot().activeIds.length, 0)
+  const found = await runTregTool(RESEARCH_SEARCH, context, { query: 'video comments' }, services)
+  assert.equal(cards, 0)
+  assert.equal(calls, 0)
+  const toolName = catalog.snapshot().activeIds[0]!
+  assert.match(toolName, /^web_data_youtube_video_comments_/)
+  assert.ok(found.outputPreview.includes(toolName))
+  assert.deepEqual(researchMatch(catalog, toolName), match)
+  assert.equal(researchCanonical(catalog, toolName, args)?.name, RESEARCH_SEARCH)
+  assert.equal(researchCanonical(new ToolCatalog([]), toolName, args), undefined)
+  await assert.rejects(runTregTool(RESEARCH_SEARCH, context, { ...selection, ...args }, services))
+  await assert.rejects(runTregTool(toolName, context, { ...args, parameters: { account: 'me' } }, services))
   await assert.rejects(runTregTool(toolName, context, { ...args, approved: true }, services))
   await assert.rejects(runTregTool(toolName, context, { ...args, operation: 'youtube.video.detail' }, services))
   await assert.rejects(runTregTool('treg_lookup', context, args, services))
@@ -81,19 +103,21 @@ test('only a matching stored grant can dispatch. No, pending and forged argument
   assert.match((await run()).outputPreview, /declined/)
   assert.equal(calls, 0)
   assert.equal(cards, 1)
-  await run()
+  await runTregTool(RESEARCH_SEARCH, {
+    ...context, researchCatalog: new ToolCatalog([]), researchPrepared: true,
+  }, { ...selection, ...args }, services)
   assert.equal(calls, 1)
   assert.equal(rows.length, 0)
 })
 
-test('granting one public tool leaves other tools unavailable, even on the same platform', () => {
+test('search and all loaded tools require explicit live access for both shared and personal agents', () => {
   for (const kind of ['shared', 'personal_assistant'] as const) {
-    const canUse = (id: string, liveRequester = true) => authorizeToolCall(
-      id, new Set(TREG_PUBLIC_TOOL_IDS), BUILTIN_TOOL_DEFINITIONS, { [toolName]: true }, null, kind, { liveRequester },
+    const canUse = (granted: boolean, liveRequester = true) => authorizeToolCall(
+      RESEARCH_SEARCH, new Set([RESEARCH_SEARCH]), BUILTIN_TOOL_DEFINITIONS,
+      { [RESEARCH_SEARCH]: granted }, null, kind, { liveRequester },
     ).allowed
-    assert.equal(canUse(toolName), true)
-    assert.equal(canUse(toolName, false), false)
-    assert.equal(canUse('web_youtube_video_detail'), false)
-    assert.equal(canUse('web_google_keywords_ideas'), false)
+    assert.equal(canUse(true), true)
+    assert.equal(canUse(true, false), false)
+    assert.equal(canUse(false), false)
   }
 })

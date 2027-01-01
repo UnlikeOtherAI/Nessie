@@ -108,7 +108,7 @@ export const createInlineWorkerExecutor = (input: {
     executeBuiltinTool: (tool, values, id, actor, gmailDraftSendApproved,
       signal, expiresBy, hostedEmailSend, ticketPublicationReceipt) =>
       input.builtin.execute(tool, values, actor, tool === 'system_tool_feedback' ? `${outerCallId}:${id}` : id, {
-        gmailDraftSendApproved, signal, expiresBy, hostedEmailSend, ticketPublicationReceipt,
+        gmailDraftSendApproved, signal, expiresBy, hostedEmailSend, ticketPublicationReceipt, researchCatalog: catalog,
       }),
     builtinNames: new Set(definitions.map((definition) => definition.id)),
   })

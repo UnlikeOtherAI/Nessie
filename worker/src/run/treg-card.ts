@@ -1,4 +1,3 @@
-import { TREG_MAX_CREDITS } from '@nessie/runtime'
 import { AgentCardSpecSchema, type UiLanguage } from '@nessie/schemas'
 
 const english = [
@@ -30,14 +29,16 @@ const labels: Record<UiLanguage, readonly [string, string, string, string]> = {
   ],
 }
 
-export const tregCard = (language: UiLanguage, request: { reason: string; label: string; query: string }) => {
+export const tregCard = (language: UiLanguage, request: {
+  reason: string; label: string; query: string; maxCredits: number
+}) => {
   const [question, session, no, account] = labels[language]
   return AgentCardSpecSchema.parse({
     schemaVersion: 1,
     title: request.label,
     message: request.reason,
     subtitle: request.query.length > 200 ? request.query.slice(0, 199) + '…' : request.query,
-    blocks: [{ type: 'text', markdown: question.replace('{max}', String(TREG_MAX_CREDITS)) }],
+    blocks: [{ type: 'text', markdown: question.replace('{max}', String(request.maxCredits)) }],
     actions: [
       { key: 'session', label: session, style: 'primary', submits: true },
       { key: 'no', label: no, style: 'secondary', submits: false },

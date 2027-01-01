@@ -53,8 +53,8 @@ test('the private-source guide line appears only when the run can offer a connec
   assert.ok(!guide(['web_search', 'app_connect_request']).includes(PRIVATE_SOURCE_GUIDE))
 })
 
-test('one public lookup is discoverable without a connected app or other paid tools', () => {
-  const name = 'web_youtube_video_comments'
+test('public tool search is discoverable without a connected app or other paid tools', () => {
+  const name = 'web_research_search'
   const catalog = members([name, 'web_google_keywords_ideas'], [name])
   const plan = planCapabilityWorker(catalog, { capabilityId: 'web', groupId: 'gathering',
     task: 'Find questions from viewers.', inputSummary: 'YouTube comments' }, 200_000)

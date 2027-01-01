@@ -1,30 +1,60 @@
 import { createHash } from 'node:crypto'
 
-import { readTregLookup } from './builtin-treg.js'
+import { z } from 'zod'
 import { providerHttpError } from './inference/connectors/connector-invocations.js'
 import { completeLedgerAttribution } from './ledger-attribution.js'
 import type { LedgerIdentityService } from './ledger-identity.js'
 import type { LedgerAttribution } from './ledger.js'
 import { pinnedFetch } from './url-safety.js'
 
-export { readTregLookup, TREG_PUBLIC_TOOL_IDS } from './builtin-treg.js'
-// 50,000 micro-USD × 1,000 credits/USD × 130%. UOA applies the markup once.
-export const TREG_MAX_CREDITS = 65
+export { RESEARCH_SEARCH, ResearchSearch } from './builtin-treg.js'
+
+const selected = z.object({
+  operation: z.string().max(180).regex(/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)+$/),
+  revision: z.string().regex(/^[a-f0-9]{64}$/),
+  ceilingMicro: z.number().int().min(0).max(999_999_999),
+})
+export const ResearchCall = selected.extend({
+  parameters: z.record(z.unknown()),
+  reason: z.string().trim().min(1).max(240),
+}).strict()
+export type ResearchCall = z.infer<typeof ResearchCall>
+export const ResearchMatches = z.object({
+  tools: z.array(selected.omit({ operation: true }).extend({
+    id: selected.shape.operation,
+    summary: z.string().min(1).max(360),
+    inputSchema: z.object({
+      type: z.literal('object'), properties: z.record(z.unknown()), required: z.array(z.string()),
+      additionalProperties: z.literal(false),
+    }),
+  })).max(5),
+  nextOffset: z.number().int().min(0).max(99).nullable(),
+})
+export type ResearchMatch = z.infer<typeof ResearchMatches>['tools'][number]
+
+// UOA rates the actual receipt. This is only the maximum a person approves.
+export const researchMicrocredits = (ceilingMicro: number) => ceilingMicro * 1300
+export const researchCredits = (ceilingMicro: number) => researchMicrocredits(ceilingMicro) / 1_000_000
 
 export const tregSessionKey = (sessionId?: string | null): string | null =>
   sessionId ? createHash('sha256').update('treg/session/' + sessionId).digest('hex') : null
 
 /** Public tools only. No OAuth credentials can enter this path. */
-export const runTregLookup = async (toolName: string, args: unknown, options: {
+export const runTregLookup = async (
+  request: { action: 'search'; query: string; offset?: number } | ResearchCall,
+  options: {
   attribution: LedgerAttribution
   ledgerIdentity: LedgerIdentityService | null
   toolCallId: string | null
   env?: NodeJS.ProcessEnv
   transport?: typeof pinnedFetch
   signal?: AbortSignal
-}): Promise<{ toolName: string; output: unknown }> => {
-  const { operation, input } = readTregLookup(toolName, args)
-  const { query, country, language, limit } = input
+}): Promise<unknown> => {
+  const search = 'action' in request
+  const body = search ? { action: 'search', query: request.query, offset: request.offset } : {
+    operation: request.operation, revision: request.revision, parameters: request.parameters,
+    approvedMicrocredits: String(researchMicrocredits(request.ceilingMicro)),
+  }
   const env = options.env ?? process.env
   const token = env.LEDGER_PROXY_TOKEN?.trim()
   const base = env.LEDGER_PUBLIC_URL?.trim()
@@ -37,7 +67,7 @@ export const runTregLookup = async (toolName: string, args: unknown, options: {
   }
   const attribution = completeLedgerAttribution(options.attribution)
   const key = createHash('sha256').update(JSON.stringify([
-    toolName, attribution.organizationId, attribution.teamId, attribution.userId,
+    search ? 'search' : request.operation, attribution.organizationId, attribution.teamId, attribution.userId,
     attribution.agentId, attribution.runId, options.toolCallId,
   ])).digest('hex')
   const signed = new Headers(await options.ledgerIdentity.requestHeaders(
@@ -56,8 +86,7 @@ export const runTregLookup = async (toolName: string, args: unknown, options: {
       'X-Nessie-Context': context,
       'X-UOA-Delegation': delegation,
     },
-    body: JSON.stringify({ operation, query, country, language, limit,
-      approvedMicrocredits: String(TREG_MAX_CREDITS * 1_000_000) }),
+    body: JSON.stringify(body),
     signal: AbortSignal.any([AbortSignal.timeout(210_000), ...(options.signal ? [options.signal] : [])]),
   })
   if (!response.ok) {
@@ -68,12 +97,12 @@ export const runTregLookup = async (toolName: string, args: unknown, options: {
     throw new Error(response.status === 409
       ? 'This lookup was already submitted. Do not repeat it.'
       : response.status === 412
-        ? 'The prepaid price has changed. No lookup was sent.'
+        ? 'The tool or its price changed. Search again. No lookup was sent.'
         : `Ledger could not complete the lookup (HTTP ${response.status}). Do not retry automatically.`)
   }
   const result: unknown = await response.json()
   if (!result || typeof result !== 'object' || !('output' in result)) {
     throw new Error('Ledger returned an invalid lookup result.')
   }
-  return { toolName, output: result.output }
+  return result.output
 }

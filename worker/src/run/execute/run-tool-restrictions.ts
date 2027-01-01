@@ -1,5 +1,5 @@
 import {
-  TREG_PUBLIC_TOOL_IDS,
+  RESEARCH_SEARCH,
   HISTORY_LOOKUP_TOOL_ID, MESSAGE_HISTORY_TOOL_ID,
   MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
 } from '@nessie/runtime'
@@ -19,7 +19,7 @@ export const PRIVATE_TICKET_HISTORY_TOOL_IDS: ReadonlySet<string> = new Set([
 
 /** Withheld from, and refused on, a standing run. MCP tools are withheld as a toolset (`withoutMcpTools`). */
 export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set([
-  'http_fetch', 'web_fetch', 'web_search', ...TREG_PUBLIC_TOOL_IDS,
+  'http_fetch', 'web_fetch', 'web_search', RESEARCH_SEARCH,
   'browser_open', 'browser_observe', 'browser_act', 'browser_download', 'browser_login_request', 'browser_tabs',
   'browser_secret_request', 'browser_secret_fill',
   'browser_control',

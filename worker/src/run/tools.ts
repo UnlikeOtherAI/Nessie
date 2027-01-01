@@ -1,3 +1,4 @@
+import { researchMatch } from './treg-catalog.js'
 import { runTregTool } from './treg-tool.js'
 import { dispatchWorkflowV2 } from './pa-tools/workflow-authoring.js'
 import { dispatchFinanceNativeTool } from './finance-native-tools.js'
@@ -12,7 +13,7 @@ import { runNessieHelpTool, runNessieOpenPageTool } from './pa-tools/nessie-help
 import { runScheduleMessageTool } from './schedule-message-tool.js'
 import {
   MEMBER_GUIDANCE_ADD_TOOL_ID, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
-  TREG_PUBLIC_TOOL_IDS,
+  RESEARCH_SEARCH,
 } from '@nessie/runtime'
 import { runMemberGuidanceAddTool } from './pa-tools/member-guidance.js'
 import { runNessieLink } from './nessie-link.js'
@@ -150,7 +151,7 @@ const executeBuiltinToolUncorrected = async (
   const nativeFinance = dispatchFinanceNativeTool(toolName, args, context)
   if (nativeFinance) return nativeFinance
   const inputSummary = summarizeToolInput(args)
-  if (TREG_PUBLIC_TOOL_IDS.has(toolName)) {
+  if (toolName === RESEARCH_SEARCH || researchMatch(context.researchCatalog, toolName)) {
     return wrapTool(inputSummary, () => runTregTool(toolName, context, args))
   }
   const ticket = dispatchTicketTool(toolName, args, context, inputSummary)

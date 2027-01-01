@@ -13,6 +13,8 @@ import type { InvocationRecord } from '@nessie/runtime'
  * are never derived from a model-provided tool payload.
  */
 export type GmailSendAuthorization = {
+  researchCatalog?: import('@nessie/runtime').ToolCatalog
+  researchPrepared?: boolean
   signal?: AbortSignal
   expiresBy?: Date
   hostedEmailSend?: import('./hosted-email-send.js').HostedEmailSendCapability
@@ -142,6 +144,7 @@ export const createBuiltinToolExecutor = ({
     },
     runContext: context,
     toolCallId,
+    researchCatalog: authorization.researchCatalog, researchPrepared: authorization.researchPrepared,
     })
   }
 
@@ -170,13 +173,13 @@ export const createBuiltinToolExecutor = ({
       args: Record<string, unknown>,
       toolCallId: string,
       authorization: Extract<ToolAuthorizationDecision, { decision: 'allow' }>,
-      execution?: { signal?: AbortSignal; expiresBy?: Date },
+      execution?: Pick<GmailSendAuthorization, 'signal' | 'expiresBy' | 'researchCatalog' | 'researchPrepared'>,
     ) =>
       execute(toolName, args, authorization.toolActorContext, toolCallId, {
         hostedEmailSend: authorization.hostedEmailSend,
         gmailDraftSendApproved: authorization.gmailDraftSendApproved,
         ticketPublicationReceipt: authorization.ticketPublicationReceipt,
-        signal: execution?.signal, expiresBy: execution?.expiresBy,
+        ...execution,
       }),
   }
 }
