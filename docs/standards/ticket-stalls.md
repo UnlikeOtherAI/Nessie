@@ -94,7 +94,9 @@ session activity) still fire immediately:
   under the session's current access rules. It does not ask for another retirement
   attempt or a duplicate request. The shared row carries only the reminder note.
   Ticket views, kickoffs and fired reminders also correct previously queued automatic Review notes.
-  After the owner updates the session in T3 Code, check the receipt again before Done.
+  Only after the owner confirms the earlier session is settled and archived in T3 Code,
+  use `dev_thread_organize` with `action:settle` and `retire:true` for that session to record
+  the receipt. Verify it before Done. Kickoffs and wakes identify automatic checks separately from explicit notes.
   Explicit notes retain their original text.
 - an `In progress` or `Review` ticket blocked on open formal prerequisites or awaiting a
   human answer whose unreleased coding sessions are recently observed cleanly idle with

@@ -87,10 +87,11 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
     const expected = automaticCheck ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE : LEGACY_IDLE_REVIEW_CHECK_NOTE
     assert.equal(wake.summary, 'reminder, ' + expected)
     assert.ok(wake.text.includes(expected))
+    assert.match(wake.text, automaticCheck ? /Nessie scheduled this automatic check/ : /The reminder you set/)
     if (automaticCheck) assert.doesNotMatch(wake.text, /coding session settled/)
     assert.match(wake.text, /awaits owner confirmation/)
     assert.match(wake.text, /Do not retry retirement/)
-    assert.doesNotMatch(wake.text, /dev_thread_organize/)
+    assert.match(wake.text, /Only after the owner confirms it is settled and archived, use dev_thread_organize/)
   }
   const beforeHold = await db.agentTicketWork.findUniqueOrThrow({ where: { id: workId } })
   try {

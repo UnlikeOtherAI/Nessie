@@ -336,7 +336,11 @@ export const loadTaskTicketWork = async (
     machineRefusal: refusals.get(row.id) ?? null,
     // Ended work cancels its reminders and answers nothing more.
     pendingReminder: LIVE.has(row.status) && row.reminders[0]
-      ? { id: row.reminders[0].id, dueAt: row.reminders[0].dueAt.toISOString(), note: ticketReminderNote(row.reminders[0]) }
+      ? {
+        id: row.reminders[0].id,
+        dueAt: row.reminders[0].dueAt.toISOString(),
+        note: ticketReminderNote(row.reminders[0]),
+      }
       : null,
     awaitingAnswerAt: LIVE.has(row.status) ? row.awaitingAnswerAt?.toISOString() ?? null : null,
   }))
