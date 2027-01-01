@@ -419,10 +419,11 @@ export const isIdleWaitingTicketWork = async (
   let effectiveNotifiedFailed = Number(counts.notifiedFailedChecks)
   // A blocked ticket whose matching open-PR writer was cleanly archived/released can still
   // back off to 12h when that newest released writer already confirmed and notified every
-  // failed check on its exact pr_head with no pending outbox.
-  if (openWorkPr && workFailedChecks > 0 && effectiveMatchingWorkPr === 0) {
+  // failed check on its exact pr_head with no pending outbox. A new head pushed after
+  // release or a failed retired feedback read always tightens back to <=60m.
+  if (openWorkPr && effectiveMatchingWorkPr === 0) {
     const [latestReleased] = await tx.$queryRaw<Array<{
-      clean: boolean; notifiedFailed: bigint
+      clean: boolean; headChanged: boolean; unverified: boolean; notifiedFailed: bigint
     }>>(Prisma.sql`
       SELECT
         COALESCE((
@@ -432,6 +433,12 @@ export const isIdleWaitingTicketWork = async (
           AND d.feedback_state#>>'{snapshot,head}' = d.pr_head
           AND NOT (${prFeedbackTightensSql})
         ), false) AS clean,
+        COALESCE((
+          d.pr_head IS NOT NULL
+          AND COALESCE(d.feedback_state#>>'{snapshot,head}', '') <> ''
+          AND d.feedback_state#>>'{snapshot,head}' <> d.pr_head
+        ), false) AS "headChanged",
+        COALESCE(d.feedback_state->>'status' = 'unverified', false) AS unverified,
         CASE
           WHEN d.feedback_state->>'status' = 'confirmed'
           THEN (
@@ -451,9 +458,12 @@ export const isIdleWaitingTicketWork = async (
       ORDER BY d.created_at DESC, d.id DESC
       LIMIT 1
     `)
-    if (latestReleased?.clean) {
-      effectiveMatchingWorkPr = 1
-      effectiveNotifiedFailed = Number(latestReleased.notifiedFailed)
+    if (latestReleased) {
+      if (latestReleased.headChanged || latestReleased.unverified) return null
+      if (latestReleased.clean) {
+        effectiveMatchingWorkPr = 1
+        effectiveNotifiedFailed = Number(latestReleased.notifiedFailed)
+      }
     }
   }
   if (workFailedChecks > 0

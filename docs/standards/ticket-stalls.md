@@ -91,8 +91,10 @@ session activity) still fire immediately:
   after a settled merge while waiting on UAT) or awaiting a human answer;
 - an `In progress` or `Review` ticket blocked on open formal prerequisites or awaiting a
   human answer whose unreleased coding sessions are recently observed cleanly idle with
-  confirmed clean CI, no merged PR awaiting closure, no active reviewers, and no pending
-  settlements.
+  confirmed CI (already-notified failed checks on the current PR head with no pending
+  outbox also allow backoff on an idle unreleased writer or the newest cleanly archived
+  released writer matching an open PR while retired feedback stays current), no merged PR
+  awaiting closure, no active reviewers, and no pending settlements.
 The minute sweep tightens reminders back inside 60 minutes as soon as a ticket leaves
 either state. Parked work waits for a person and cancels its reminders. When
 that check, or one the agent set itself, wakes the agent on a ticket that is not

@@ -3,7 +3,7 @@
   "audience": "internal",
   "title": "Allow 12-hour blocked backoff when a retired PR writer already notified failed checks",
   "changes": [
-    "In isIdleWaitingTicketWork, when a blocked ticket has an open PR with failing lastChecks and no unreleased matching writer, accept the newest cleanly archived released writer on that PR if its confirmed feedback matches pr_head with no pending outbox, no merged/incomplete/pending/unknown/unnotified checks, and all failed checks already notified.",
-    "Stops formally blocked tickets with retired writers and already-reported CI failures (such as ImagePrint ERP IE-47) from waking the CTO every hour while preserving immediate wakeups on dependency_unblocked or any new CI failure."
+    "In reconcileRetiredFeedback, perform a full open-PR feedback read for active unitless ticket work so snapshot, status, and work.lastChecks stay current after writer release without modifying notified or queuing turns, marking status unverified and clearing lastChecks on read failures.",
+    "In isIdleWaitingTicketWork, allow 12-hour blocked_idle backoff when no unreleased writer matches an open PR and the newest cleanly archived released writer has confirmed feedback on its exact pr_head with all failed checks already notified; any new head, newly failed/rerun check, or read failure tightens the reminder back inside 60 minutes on the next sweep while dependency_unblocked and human replies wake immediately."
   ]
 }
