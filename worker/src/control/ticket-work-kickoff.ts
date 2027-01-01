@@ -229,7 +229,10 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
       'This run cannot create tickets or change dependencies. For a separate fix, reuse the ticket list you have '
         + 'or call ticket_list without status once if available. Narrow only if needed. Group new findings in one '
         + 'comment here for a board editor, with ticket keys, shareable evidence and requested links. '
-        + 'Flag urgent risks immediately. Skip repeated requests and continue independent checks.',
+        + 'State routine follow-ups as findings without awaitsAnswer. Flag urgent risks immediately in a separate '
+        + 'comment with awaitsAnswer=true if a person must act. Keep checking independent criteria.',
+      'A new comment replaces your open question. If it still needs an answer, repeat the question in the new '
+        + 'comment and keep awaitsAnswer=true. Otherwise avoid repeating requests.',
       'Use dev_thread_coordinate status on any waiting writer. Read each engineering question with question, '
         + 'then decide within the brief or escalate. Never work around an approval or secret request. '
         + 'For implementation, have the writer resolve conflicts and merge when authorized and checks and review pass. '
@@ -247,7 +250,7 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + 'minutes and a short note; it replaces this ticket\'s pending reminder. Formal prerequisites '
         + '(dependency_unblocked) and human replies (awaitsAnswer on ticket_comment_add) already wake you immediately '
         + '— do not set short check_back_in reminders just to poll for them; exit silently so Nessie schedules the '
-        + 'next check (up to 12 hours when idle). Set awaitsAnswer on ticket_comment_add when your comment asks the '
+        + 'next check (up to 12 hours when idle). Set awaitsAnswer on ticket_comment_add when you need to ask the '
         + `people on the ticket something: you are woken when ${answeredBy}.`,
       'A person\'s comment can ask for something from now on, not only on this ticket. Nothing you were told on one ticket '
         + `reaches the next by itself. ${TICKET_RULE_HINT}`,

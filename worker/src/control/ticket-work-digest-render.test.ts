@@ -197,6 +197,15 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
   assert.match(rendered, /cannot create tickets or change dependencies/)
   assert.match(rendered, /ticket_list without status once/)
   assert.match(rendered, /Group new findings in one comment here for a board editor/)
+  assert.match(rendered, /routine follow-ups as findings without awaitsAnswer/)
+  assert.match(rendered, /Flag urgent risks immediately in a separate comment with awaitsAnswer=true if a person must act/)
+  assert.match(rendered, /repeat the question in the new comment and keep awaitsAnswer=true/)
+  const sponsored = renderTicketWorkKickoff({ ...facts, boardResearch: {
+    readyColumnId: 'ready', readyTriggerId: 'trigger', coordinatorAgentId: 'coordinator',
+    crmRegistryEntryIds: ['reader'], crmReadRegistryEntryIds: ['reader'], localOnly: true, dossierIndexing: 'none',
+  } }, [])
+  assert.match(sponsored, /sponsored serial company research/)
+  assert.doesNotMatch(sponsored, /Group new findings|ticket_list without status/)
   const parked = renderTicketWorkKickoff({ ...facts, work: { ...facts.work, status: 'parked' } }, [])
   assert.doesNotMatch(parked, /Group new findings|ticket_list without status/)
   assert.match(rendered, /On follow-up wakes, read only what changed:/)
