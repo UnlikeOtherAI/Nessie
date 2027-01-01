@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check the return trip after saving a chat file",
+  "changes": [
+    "The browser test now checks who can read the saved copy, retries an interrupted save, opens the exact document and goes back without saving twice."
+  ]
+}
