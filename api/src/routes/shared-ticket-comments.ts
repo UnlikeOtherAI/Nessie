@@ -31,7 +31,7 @@ export const registerSharedTicketComments = (app: FastifyInstance, deps: RouteDe
         const unavailable = () => sendApiError(reply, 404, 'TICKET_NOT_FOUND', 'Ticket not found')
         if (!viewer) return reply.sent ? reply : unavailable()
         const taskId = params.taskId
-        const result = await withCommentScope(deps.prisma, taskId, async tx => {
+        const result = await withCommentScope(deps.prisma, taskId, input ? 'write' : 'read', async tx => {
           const grant = await lockSharedBoard(tx, params.shareId, viewer.where.recipientTeamId, viewer.where,
             input ? 'comment' : undefined)
           if (!grant) return null

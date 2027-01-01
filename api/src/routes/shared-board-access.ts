@@ -39,11 +39,11 @@ export const lockSharedBoard = async (
   // Comment insertion takes an exclusive project lock in the archive trigger. Acquire it
   // up front so two concurrent submissions never both try to upgrade a shared lock.
   const locks = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
-  SELECT s.id FROM resource_shares s JOIN boards b ON b.id = s.board_id
-  JOIN projects p ON p.id = b.project_id AND p.team_id = s.source_team_id
+  SELECT s.id FROM projects p JOIN boards b ON b.project_id = p.id
+  JOIN resource_shares s ON s.board_id = b.id AND s.source_team_id = p.team_id
   WHERE s.id = ${shareId}::uuid AND s.recipient_team_id = ${teamId}::uuid
     AND s.scope = 'board' AND s.board_id = s.target_board_id
-  ${mode === 'comment' ? Prisma.sql`FOR UPDATE OF p FOR SHARE OF b,s` : Prisma.sql`FOR SHARE OF s,b,p`}
+  ${mode === 'comment' ? Prisma.sql`FOR UPDATE OF p FOR SHARE OF b,s` : Prisma.sql`FOR SHARE OF p,b,s`}
 `)
   if (!locks.length) return null
   const share = await tx.resourceShare.findFirst({

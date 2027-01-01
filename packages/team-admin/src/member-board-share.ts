@@ -31,8 +31,8 @@ export const saveMemberBoardShare = async (
     const canEdit = await canActorEditProjectBoards(tx, actor, projectId)
     // Serialise changes of mode, revocation and new grants with board removal.
     const [source] = await tx.$queryRaw<{ id: string }[]>(Prisma.sql`
-      SELECT b.id FROM boards b JOIN projects p ON p.id = b.project_id
-      JOIN teams t ON t.id = p.team_id
+      SELECT b.id FROM projects p JOIN teams t ON t.id = p.team_id
+      JOIN boards b ON b.project_id = p.id
       WHERE b.id = ${boardId}::uuid AND b.project_id = ${projectId}::uuid
         AND p.organization_id = ${actor.tenant.organizationId}::uuid AND b.organization_id = p.organization_id
         AND p.team_id = ${actor.tenant.teamId}::uuid AND t.external_org_id = ${identity.organizationId}
@@ -42,7 +42,7 @@ export const saveMemberBoardShare = async (
           WHERE g.team_id = t.id AND g.user_id = ${actor.actor.actorId}::uuid))
             OR EXISTS (SELECT 1 FROM project_members pm
           WHERE pm.project_id = p.id AND pm.user_id = ${actor.actor.actorId}::uuid) OR ${canEdit})
-      FOR UPDATE OF b FOR SHARE OF p, t
+      FOR SHARE OF p, t FOR UPDATE OF b
     `)
     if (!source || !actor.tenant.teamId) return false
     if (access && access !== 'read' && !canEdit) return false

@@ -207,6 +207,10 @@ dbTest(
     assert.equal(concurrent.statusCode, 200, concurrent.body)
     const read = await duringMove(prisma, ownId, s.sourceProjectId, async () => app.inject({ url: comments }))
     assert.equal(read.statusCode, 200, read.body)
+    await prisma.$transaction(async tx => {
+      await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${ownId}::uuid FOR SHARE`
+      assert.equal((await app.inject({ url: comments })).statusCode, 200, 'readers can overlap')
+    })
     const discussion = read.json().data
     assert.equal(discussion.total, 3)
     assert.equal(discussion.comments[0].body, 'Handoff note')
@@ -216,9 +220,13 @@ dbTest(
     const outsideUrl = `${url}/tickets/${outside.id}/comments`
     assert.equal((await app.inject({ url: outsideUrl })).statusCode, 404)
     assert.equal((await app.inject({ method: 'POST', url: outsideUrl, payload: { body: 'Hello' } })).statusCode, 404)
-    actor = source
-    assert.equal((await setAccess('read', 'comment')).statusCode, 200)
-    actor = recipient
+    const downgraded = await duringMove(prisma, ownId, s.sourceProjectId, async () => comment(), async () => {
+      actor = source
+      assert.equal((await setAccess('read', 'comment')).statusCode, 200)
+      actor = recipient
+    })
+    assert.equal(downgraded.statusCode, 403)
+    assert.equal((await app.inject({ url: comments })).json().data.total, discussion.total)
     assert.equal((await comment()).statusCode, 403)
     assert.equal((await app.inject({ url: comments })).statusCode, 200)
     assert.equal((await write(ticket)).statusCode, 403)
