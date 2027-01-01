@@ -124,6 +124,7 @@ private struct HomeWidgetGrid<Content: View>: View {
       columns: [GridItem(.adaptive(minimum: NessieSize.pictureTile), spacing: NessieSpace.s16, alignment: .top)],
       spacing: NessieSpace.s16
     ) { content }
+    .padding(.vertical, NessieSpace.s8)
     .nessiePageMargin()
   }
 }
@@ -159,12 +160,13 @@ struct HomeWidgetPreview: View {
   let content: HomeWidgetContent
   let picture: URL?
   let size: HomeWidgetSize
+  /// How much larger than on the Home Screen it may be drawn.
+  static let growth: CGFloat = 1.2
 
   var body: some View {
     let room = size.room
     Color.clear
       .aspectRatio(room.width / room.height, contentMode: .fit)
-      .frame(maxWidth: room.width * 1.2)
       .overlay {
         GeometryReader { place in
           ZStack {
@@ -177,6 +179,7 @@ struct HomeWidgetPreview: View {
           .scaleEffect(place.size.width / room.width, anchor: .topLeading)
         }
       }
+      .frame(maxWidth: room.width * Self.growth)
       .accessibilityElement(children: .combine)
   }
 }
