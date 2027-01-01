@@ -73,7 +73,8 @@ test('only a matching stored grant can dispatch. No, pending and forged argument
   await assert.rejects(runTregTool(toolName, context, { ...args, approved: true }, services))
   await assert.rejects(runTregTool(toolName, context, { ...args, operation: 'youtube.video.detail' }, services))
   await assert.rejects(runTregTool('treg_lookup', context, args, services))
-  await assert.rejects(runTregTool(toolName, { ...context, run: { ...context.run, interactive: false } }, args, services))
+  const background = { ...context, run: { ...context.run, interactive: false } }
+  await assert.rejects(runTregTool(toolName, background, args, services))
   const run = () => runTregTool(toolName, context, args, services)
   assert.equal((await run()).deliveredToConversation, true)
   assert.equal((await run()).deliveredToConversation, true)
@@ -87,8 +88,9 @@ test('only a matching stored grant can dispatch. No, pending and forged argument
 
 test('granting one public tool leaves other tools unavailable, even on the same platform', () => {
   for (const kind of ['shared', 'personal_assistant'] as const) {
-    const canUse = (id: string, liveRequester = true) => authorizeToolCall(id, new Set(TREG_PUBLIC_TOOL_IDS), BUILTIN_TOOL_DEFINITIONS,
-      { [toolName]: true }, null, kind, { liveRequester }).allowed
+    const canUse = (id: string, liveRequester = true) => authorizeToolCall(
+      id, new Set(TREG_PUBLIC_TOOL_IDS), BUILTIN_TOOL_DEFINITIONS, { [toolName]: true }, null, kind, { liveRequester },
+    ).allowed
     assert.equal(canUse(toolName), true)
     assert.equal(canUse(toolName, false), false)
     assert.equal(canUse('web_youtube_video_detail'), false)

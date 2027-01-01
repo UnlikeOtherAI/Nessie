@@ -52,3 +52,14 @@ test('the private-source guide line appears only when the run can offer a connec
   // Search alone never fetches, so it has nothing to say about a failed fetch.
   assert.ok(!guide(['web_search', 'app_connect_request']).includes(PRIVATE_SOURCE_GUIDE))
 })
+
+test('one public lookup is discoverable without a connected app or other paid tools', () => {
+  const name = 'web_youtube_video_comments'
+  const catalog = members([name, 'web_google_keywords_ideas'], [name])
+  const plan = planCapabilityWorker(catalog, { capabilityId: 'web', groupId: 'gathering',
+    task: 'Find questions from viewers.', inputSummary: 'YouTube comments' }, 200_000)
+  assert('operations' in plan)
+  assert.deepEqual(plan.operations.map(operation => operation.descriptor.toolName), [name])
+  assert.match(plan.systemPrompt, /Nessie credits/)
+  assert.doesNotMatch(plan.systemPrompt, /web_google_keywords_ideas|treg_lookup|app_connect_request/)
+})
