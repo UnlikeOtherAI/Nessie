@@ -99,7 +99,7 @@
     "after": [
       "Is meastachán é an suíomh. Is féidir le VPN, líonra soghluaiste nó líonra comhlachta é a dhéanamh mícheart. Mura dtig le Nessie a rá cá as a tháinig teachtaireacht, taispeánfar an suíomh mar anaithnid.",
       "Déanann Nessie an seoladh a chuardach ar a fhreastalaithe féin. Ní sheolann sé an seoladh chuig seirbhís eile. Ní chóipeáiltear ná an suíomh ná an seoladh chuig do CRM ná chuig an ríomhphost a fhaigheann do bhosca poist.",
-      "Is socrú ar leith é <strong>Taifead seoladh IP</strong>, as feidhm freisin go dtí go gcasann tú air. Coinníonn sé an seoladh as a seoltar gach teachtaireacht agus taispeánann sé leis an teachtaireacht ar feadh 30 lá é. Ansin scriosann Nessie é. Ní mór do ráiteas príobháideachais an méid seo a lua freisin.",
+      "Is socrú ar leith é <strong>Taifead seoladh IP</strong>, as feidhm freisin go dtí go gcasann tú air. Coinníonn sé an seoladh as a seoltar gach teachtaireacht agus taispeánann sé leis an teachtaireacht chomh fada agus a choinníonn Nessie an teachtaireacht. Ní mór do ráiteas príobháideachais an méid seo a lua freisin.",
       "Má chasann tú an socrú as, ní bheidh suíomh ag teachtaireachtaí nua. Fanann na suíomhanna a taifeadadh cheana go dtí go scriosann tú an teachtaireacht, nó go scriosfar í tar éis bliana.",
       "<dbip>Suíomh IP curtha ar fáil ag DB-IP</dbip>"
     ]

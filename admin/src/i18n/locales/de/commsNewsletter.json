@@ -1564,7 +1564,7 @@
         "record": "Ungefähren Standort speichern",
         "recordHelp": "Speichert die Stadt, die Region und das Land, in denen sich eine Person vermutlich befand, anhand ihrer IP-Adresse ermittelt. Ein Standort wird nach einem Jahr gelöscht.",
         "ipAddress": "IP-Adresse speichern",
-        "ipAddressHelp": "Speichert die Adresse, von der das Formular gesendet wurde. Sie wird nach 30 Tagen gelöscht."
+        "ipAddressHelp": "Speichert die Adresse, von der das Formular gesendet wurde. Sie bleibt so lange gespeichert wie die Nachricht oder die Anmeldung."
       }
     },
     "fields": {

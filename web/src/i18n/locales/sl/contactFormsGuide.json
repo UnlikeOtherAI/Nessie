@@ -99,7 +99,7 @@
     "after": [
       "Lokacija je ocena. VPN, mobilno omrežje ali omrežje podjetja jo lahko naredi napačno. Če Nessie ne more ugotoviti, od kod sporočilo prihaja, je lokacija prikazana kot neznana.",
       "Nessie naslov preveri na lastnih strežnikih. Naslova ne pošilja drugi storitvi. Niti lokacija niti IP naslov se ne kopirata v vaš CRM ali v e-pošto, ki jo prejme ekipni poštni predal.",
-      "<strong>Shrani IP naslov</strong> je ločena nastavitev, tudi izklopljena, dokler je ne vklopite. Hrani IP naslov, s katerega je bilo poslano vsako sporočilo, in ga 30 dni prikazuje ob sporočilu. Nato ga Nessie izbriše. Vaša politika zasebnosti mora to omenjati prav tako.",
+      "<strong>Shrani IP naslov</strong> je ločena nastavitev, tudi izklopljena, dokler je ne vklopite. Hrani IP naslov, s katerega je bilo poslano vsako sporočilo, in ga prikazuje ob sporočilu, dokler Nessie hrani sporočilo. Vaša politika zasebnosti mora to omenjati prav tako.",
       "Če nastavitev izklopite, nova sporočila nimajo lokacije. Že shranjene lokacije ostanejo, dokler sporočila ne izbrišete ali dokler ne bo izbrisano po enem letu.",
       "<dbip>IP geolokacija od DB-IP</dbip>"
     ]

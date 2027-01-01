@@ -9,8 +9,5 @@ ALTER TABLE newsletter_signup_forms
 ALTER TABLE contact_form_submissions ADD COLUMN ip_address text, ADD COLUMN location jsonb;
 ALTER TABLE newsletter_signups ADD COLUMN ip_address text, ADD COLUMN location jsonb;
 
--- What the sweep reads to clear a signup's location after a year (a submission is deleted whole by then)
--- and an IP address on either after thirty days.
+-- What the sweep reads to clear a signup's location after a year; a submission is deleted whole by then.
 CREATE INDEX newsletter_signups_located_idx ON newsletter_signups (created_at) WHERE location IS NOT NULL;
-CREATE INDEX newsletter_signups_ip_address_idx ON newsletter_signups (created_at) WHERE ip_address IS NOT NULL;
-CREATE INDEX contact_form_submissions_ip_address_idx ON contact_form_submissions (created_at) WHERE ip_address IS NOT NULL;

@@ -99,7 +99,7 @@
     "after": [
       "Locația este o estimare. Un VPN, o rețea mobilă sau o rețea a companiei o pot face greșită. Dacă Nessie nu poate stabili de unde vine un mesaj, locația apare ca necunoscută.",
       "Nessie caută adresa pe propriile servere. Nu trimite adresa la un alt serviciu. Nici locația, nici adresa IP nu sunt copiate în CRM-ul dvs. sau în e-mailul pe care îl primește cutia poștală.",
-      "<strong>Salvați adresa IP</strong> este o setare separată, tot dezactivată până o porniți. Păstrează adresa IP de la care a fost trimis fiecare mesaj și o afișează alături de mesaj timp de 30 de zile. Apoi Nessie o șterge. Politica de confidențialitate trebuie să menționeze și asta.",
+      "<strong>Salvați adresa IP</strong> este o setare separată, tot dezactivată până o porniți. Păstrează adresa IP de la care a fost trimis fiecare mesaj și o afișează alături de mesaj atâta timp cât Nessie păstrează mesajul. Politica de confidențialitate trebuie să menționeze și asta.",
       "Dacă opriți setarea, mesajele noi nu au locație. Locațiile deja salvate rămân până ștergeți mesajul sau până este șters după un an.",
       "<dbip>Geolocalizare IP de DB-IP</dbip>"
     ]

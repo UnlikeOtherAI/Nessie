@@ -99,7 +99,7 @@
     "after": [
       "Stedet er et anslag. En VPN, et mobilnett eller et bedriftsnett kan gjøre det feil. Hvis Nessie ikke kan se hvor en melding kom fra, vises stedet som ukjent.",
       "Nessie slår opp adressen på sine egne servere. Den sender ikke adressen til en annen tjeneste. Verken stedet eller IP-adressen kopieres til CRM-en din eller til e-posten som postkassen får.",
-      "<strong>Lagre IP-adresse</strong> er en egen innstilling, også av til du slår den på. Den lagrer IP-adressen som hver melding ble sendt fra, og viser den sammen med meldingen i 30 dager. Deretter sletter Nessie den. Personvernerklæringen din må nevne dette også.",
+      "<strong>Lagre IP-adresse</strong> er en egen innstilling, også av til du slår den på. Den lagrer IP-adressen som hver melding ble sendt fra, og viser den sammen med meldingen så lenge Nessie beholder meldingen. Personvernerklæringen din må nevne dette også.",
       "Hvis du slår av innstillingen, får nye meldinger ikke noe sted. Steder som allerede er lagret, blir værende til du sletter meldingen, eller til den slettes etter ett år.",
       "<dbip>IP-geolokalisering av DB-IP</dbip>"
     ]

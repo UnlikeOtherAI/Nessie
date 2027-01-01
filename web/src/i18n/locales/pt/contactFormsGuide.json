@@ -99,7 +99,7 @@
     "after": [
       "A localização é uma estimativa. Uma VPN, uma rede móvel ou uma rede de empresa podem torná-la errada. Se o Nessie não conseguir saber de onde veio uma mensagem, a localização aparece como desconhecida.",
       "O Nessie procura o endereço nos seus próprios servidores. Não envia o endereço para outro serviço. Nem a localização nem o endereço IP são copiados para o seu CRM ou para o email que a caixa de correio recebe.",
-      "<strong>Registar endereço IP</strong> é uma definição separada, também desligada até ligar a opção. Guarda o endereço IP de onde foi enviada cada mensagem e mostra-o com a mensagem durante 30 dias. Depois, o Nessie apaga-o. A sua política de privacidade também tem de mencionar isto.",
+      "<strong>Registar endereço IP</strong> é uma definição separada, também desligada até ligar a opção. Guarda o endereço IP de onde foi enviada cada mensagem e mostra-o com a mensagem enquanto o Nessie mantiver a mensagem. A sua política de privacidade também tem de mencionar isto.",
       "Se desligar a opção, as mensagens novas ficam sem localização. As localizações já registadas mantêm-se até apagar a mensagem, ou até ela ser apagada ao fim de um ano.",
       "<dbip>Geolocalização de IP por DB-IP</dbip>"
     ]

@@ -99,7 +99,7 @@
     "after": [
       "Asukoht on hinnang. VPN, mobiilivõrk või ettevõtte võrk võib selle valeks teha. Kui Nessie ei suuda tuvastada, kust sõnum tuli, kuvatakse asukoht tundmatuna.",
       "Nessie otsib aadressi üles oma serveritest. Ta ei saada aadressi teisele teenusele. Asukohta ega aadressi ei kopeerita sinu CRM-i ega postkasti saadud e-kirjadesse.",
-      "<strong>Salvesta IP-aadress</strong> on eraldi seadistus, samuti väljas, kuni selle sisse lülitad. See hoiab IP-aadressi, millest iga sõnum saadeti, ja kuvab seda sõnumiga koos 30 päeva. Seejärel Nessie kustutab selle. Ka sinu privaatsuspoliitikas peab see olema mainitud.",
+      "<strong>Salvesta IP-aadress</strong> on eraldi seadistus, samuti väljas, kuni selle sisse lülitad. See hoiab IP-aadressi, millest iga sõnum saadeti, ja kuvab seda sõnumiga nii kaua, kui Nessie sõnumit alles hoiab. Ka sinu privaatsuspoliitikas peab see olema mainitud.",
       "Kui lülitad seadistuse välja, ei ole uutel sõnumitel asukohta. Juba salvestatud asukohad jäävad alles, kuni kustutad sõnumi või kuni see kustutatakse aasta pärast.",
       "<dbip>IP-asukoha määramine: DB-IP</dbip>"
     ]

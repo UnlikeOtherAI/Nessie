@@ -99,7 +99,7 @@
     "after": [
       "La ubicación es una estimación. Una VPN, una red móvil o una red de empresa pueden hacerla incorrecta. Si Nessie no puede saber de dónde llegó un mensaje, la ubicación aparece como desconocida.",
       "Nessie busca la dirección en sus propios servidores. No la envía a otro servicio. Ni la ubicación ni la dirección se copian a tu CRM ni al correo que recibe tu buzón.",
-      "<strong>Guardar la dirección IP</strong> es un ajuste aparte, también desactivado hasta que lo actives. Guarda la dirección desde la que se envió cada mensaje y la muestra junto al mensaje durante 30 días. Después, Nessie la elimina. Tu política de privacidad también debe mencionarlo.",
+      "<strong>Guardar la dirección IP</strong> es un ajuste aparte, también desactivado hasta que lo actives. Guarda la dirección desde la que se envió cada mensaje y la muestra junto al mensaje mientras Nessie conserve el mensaje. Tu política de privacidad también debe mencionarlo.",
       "Si desactivas la opción, los mensajes nuevos no tendrán ubicación. Las ubicaciones ya guardadas se mantienen hasta que elimines el mensaje o hasta que se elimine al cabo de un año.",
       "<dbip>Geolocalización IP por DB-IP</dbip>"
     ]

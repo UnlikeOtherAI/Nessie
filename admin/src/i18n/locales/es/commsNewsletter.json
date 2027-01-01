@@ -1564,7 +1564,7 @@
         "record": "Guardar la ubicación aproximada",
         "recordHelp": "Guarda la ciudad, la región y el país donde probablemente estaba una persona, según su dirección IP. Una ubicación se elimina al cabo de un año.",
         "ipAddress": "Guardar la dirección IP",
-        "ipAddressHelp": "Guarda la dirección desde la que se envió el formulario. Se elimina al cabo de 30 días."
+        "ipAddressHelp": "Guarda la dirección desde la que se envió el formulario. Se conserva mientras exista el mensaje o la suscripción."
       }
     },
     "fields": {

@@ -99,7 +99,7 @@
     "after": [
       "Poloha je odhad. VPN, mobilná sieť alebo firemná sieť ju môže urobiť nesprávnou. Ak Nessie nedokáže zistiť, odkiaľ správa prišla, poloha sa zobrazí ako neznáma.",
       "Nessie adresu vyhľadá na vlastných serveroch. Neposiela ju inej službe. Ani poloha, ani IP adresa sa nekopíruje do vášho CRM ani do e-mailu, ktorý dostane schránka.",
-      "<strong>Ukladať IP adresu</strong> je samostatné nastavenie, tiež vypnuté, kým ho nezapnete. Uchováva IP adresu, z ktorej bola každá správa odoslaná, a zobrazuje ju pri správe 30 dní. Potom ju Nessie vymaže. Vaše zásady ochrany súkromia musia toto tiež spomínať.",
+      "<strong>Ukladať IP adresu</strong> je samostatné nastavenie, tiež vypnuté, kým ho nezapnete. Uchováva IP adresu, z ktorej bola každá správa odoslaná, a zobrazuje ju pri správe, kým Nessie správu uchováva. Vaše zásady ochrany súkromia musia toto tiež spomínať.",
       "Ak nastavenie vypnete, nové správy nebudú mať polohu. Polohy, ktoré sa už uložili, zostanú, kým správu nevymažete alebo kým sa po roku nevymaže.",
       "<dbip>IP geolokácia od DB-IP</dbip>"
     ]

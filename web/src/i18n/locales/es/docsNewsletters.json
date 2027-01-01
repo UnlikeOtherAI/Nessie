@@ -184,7 +184,7 @@
     "after": [
       "Cada suscripción se confirma por correo antes de contar, así que nadie puede añadir a otra persona escribiendo su dirección. La pestaña <strong>Suscripciones</strong> muestra cada una, marca las desechables o sospechosas y puede volver a enviar la confirmación. Si el enlace de confirmación caduca, los visitantes pueden seleccionar el título del formulario para volver a abrirlo mientras siga aceptando respuestas.",
       "Despliega una suscripción bloqueada para ver el motivo.",
-      "Para ver más o menos desde dónde se registra la gente, activa <strong>Guardar la ubicación aproximada</strong> en <strong>Ubicación</strong>, en la pestaña <strong>Formulario</strong>. Está desactivado de forma predeterminada, y cada ubicación se elimina un año después del registro. <strong>Guardar la dirección IP</strong>, en el mismo lugar, conserva la propia dirección durante 30 días. <recordLocations>Guardar de dónde llegan los mensajes</recordLocations> explica qué se guarda y qué decir a tus visitantes."
+      "Para ver más o menos desde dónde se registra la gente, activa <strong>Guardar la ubicación aproximada</strong> en <strong>Ubicación</strong>, en la pestaña <strong>Formulario</strong>. Está desactivado de forma predeterminada, y cada ubicación se elimina un año después del registro. <strong>Guardar la dirección IP</strong>, en el mismo lugar, conserva la propia dirección mientras exista el registro. <recordLocations>Guardar de dónde llegan los mensajes</recordLocations> explica qué se guarda y qué decir a tus visitantes."
     ]
   },
   "subscriberAlerts": {

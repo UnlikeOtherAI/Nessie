@@ -26,7 +26,7 @@ Signup chapter of [newsletter.md](newsletter.md).
 - Team members edit all forms (other team → `NEWSLETTER_FORM_NOT_FOUND`; cap `NEWSLETTER_FORM_LIMIT` = 50).
 - **CRM fields:** `GET …/forms/properties` reads writable `text`/`personal_name`/`email`/`phone`/`enum` via `properties()` + `requireCustomerImportAuthority` (≤50 choices). Saves run `checkNewsletterSignupFields` (`newsletterSignupFieldKindFor`: exists, writable, kind match, unique email identity, valid options, no dupes except `personal_name` given+family joined; else `NEWSLETTER_FORM_FIELD_INVALID`).
 - Inherits last campaign mailbox if usable (`newsletterLastFrom`, `requireNewsletterSender`); list must be team's (`NEWSLETTER_LIST_NOT_FOUND`). `listId: null` creates list named after form (` (2)`…) in same tx (counts toward 200 cap).
-- `recordLocation` (off by default) keeps [roughly where each signup came from](public-form-location.md); the sweep clears it after 365 days. `recordIpAddress` (also off) keeps the IP address 30 days.
+- `recordLocation` (off by default) keeps [roughly where each signup came from](public-form-location.md); the sweep clears it after 365 days. `recordIpAddress` (also off) keeps the IP address as long as the signup.
 - `blocked`: `noList` | `noSender` (reconnect-needed still counts). Blocked → `accepting: false`, submits return `words.errors.notAccepting`.
 
 ### A submit

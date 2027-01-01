@@ -1610,7 +1610,7 @@
         "record": "Ukládat přibližnou polohu",
         "recordHelp": "Uchovává město, kraj a zemi, kde se osoba pravděpodobně nacházela, zjištěné z její IP adresy. Poloha se smaže po roce.",
         "ipAddress": "Ukládat IP adresu",
-        "ipAddressHelp": "Uchovává adresu, ze které byl formulář odeslán. Po 30 dnech se smaže."
+        "ipAddressHelp": "Uchovává adresu, ze které byl formulář odeslán. Zůstává tak dlouho jako zpráva nebo přihlášení."
       }
     },
     "fields": {

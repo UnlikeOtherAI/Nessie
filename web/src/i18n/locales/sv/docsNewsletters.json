@@ -184,7 +184,7 @@
     "after": [
       "Varje anmälan bekräftas via e-post innan den räknas, så ingen läggs till för att någon annan skrivit in deras adress. Fliken <strong>Anmälningar</strong> visar varje anmälan, flaggar tillfälliga eller misstänkta, och kan skicka bekräftelsen igen. Om bekräftelselänken går ut kan besökare välja formulärets rubrik för att öppna det igen så länge det tar emot svar.",
       "Fäll ut en blockerad anmälan för att se orsaken.",
-      "För att se ungefär varifrån folk registrerar sig slår du på <strong>Spara ungefärlig plats</strong> under <strong>Plats</strong> på fliken <strong>Formulär</strong>. Det är avstängt som standard, och varje plats tas bort ett år efter registreringen. <strong>Spara IP-adress</strong>, på samma ställe, sparar själva adressen i 30 dagar. <recordLocations>Spara varifrån meddelanden kommer</recordLocations> förklarar vad som sparas och vad du ska berätta för dina besökare."
+      "För att se ungefär varifrån folk registrerar sig slår du på <strong>Spara ungefärlig plats</strong> under <strong>Plats</strong> på fliken <strong>Formulär</strong>. Det är avstängt som standard, och varje plats tas bort ett år efter registreringen. <strong>Spara IP-adress</strong>, på samma ställe, sparar själva adressen så länge registreringen gäller. <recordLocations>Spara varifrån meddelanden kommer</recordLocations> förklarar vad som sparas och vad du ska berätta för dina besökare."
     ]
   },
   "subscriberAlerts": {

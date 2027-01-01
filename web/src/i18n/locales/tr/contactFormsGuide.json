@@ -99,7 +99,7 @@
     "after": [
       "Konum bir tahmindir. Bir VPN, mobil ağ veya şirket ağı onu yanlış gösterebilir. Nessie bir mesajın nereden geldiğini anlayamazsa konum bilinmiyor olarak görünür.",
       "Nessie adresi kendi sunucularında arar. Adresi başka bir hizmete göndermez. Ne konum ne de adres CRM'inize ya da posta kutunuza gelen e-postaya kopyalanmaz.",
-      "<strong>IP adresini kaydet</strong> ayrı bir ayardır, o da siz açana kadar kapalıdır. Her mesajın gönderildiği adresi tutar ve bu adresi mesajla birlikte 30 gün gösterir. Sonra Nessie onu siler. Gizlilik bildiriminizde bunu da belirtmeniz gerekir.",
+      "<strong>IP adresini kaydet</strong> ayrı bir ayardır, o da siz açana kadar kapalıdır. Her mesajın gönderildiği adresi tutar ve bu adresi, Nessie mesajı sakladığı sürece mesajla birlikte gösterir. Gizlilik bildiriminizde bunu da belirtmeniz gerekir.",
       "Ayarı kapatırsanız yeni mesajların konumu olmaz. Daha önce kaydedilmiş konumlar, mesajı silene veya bir yıl sonra silinene kadar kalır.",
       "<dbip>DB-IP tarafından IP coğrafi konumu</dbip>"
     ]

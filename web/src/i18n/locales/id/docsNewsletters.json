@@ -184,7 +184,7 @@
     "after": [
       "Setiap pendaftaran dikonfirmasi lewat email sebelum dihitung, sehingga tidak ada yang ditambahkan karena orang lain mengetikkan alamatnya. Tab <strong>Pendaftaran</strong> menampilkan setiap pendaftaran, menandai yang berasal dari email sekali pakai atau mencurigakan, dan dapat mengirim ulang email konfirmasi. Jika tautan konfirmasi kedaluwarsa, pengunjung dapat memilih judul formulir untuk membukanya kembali selama formulir masih menerima tanggapan.",
       "Perluas pendaftaran yang diblokir untuk melihat alasannya.",
-      "Untuk melihat perkiraan asal orang mendaftar, aktifkan <strong>Catat perkiraan lokasi</strong> di bawah <strong>Lokasi</strong> pada tab <strong>Formulir</strong>. Fitur ini nonaktif secara default, dan setiap lokasi dihapus satu tahun setelah pendaftaran. <strong>Catat alamat IP</strong>, di tempat yang sama, menyimpan alamat itu sendiri selama 30 hari. <recordLocations>Catat asal pesan</recordLocations> menjelaskan apa yang disimpan dan apa yang perlu disampaikan kepada pengunjung Anda."
+      "Untuk melihat perkiraan asal orang mendaftar, aktifkan <strong>Catat perkiraan lokasi</strong> di bawah <strong>Lokasi</strong> pada tab <strong>Formulir</strong>. Fitur ini nonaktif secara default, dan setiap lokasi dihapus satu tahun setelah pendaftaran. <strong>Catat alamat IP</strong>, di tempat yang sama, menyimpan alamat itu sendiri selama pendaftaran masih ada. <recordLocations>Catat asal pesan</recordLocations> menjelaskan apa yang disimpan dan apa yang perlu disampaikan kepada pengunjung Anda."
     ]
   },
   "subscriberAlerts": {

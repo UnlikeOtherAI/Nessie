@@ -184,7 +184,7 @@
     "after": [
       "Hver påmelding bekreftes med e-post før den teller, så ingen legges til fordi noen andre skrev inn adressen. Fanen <strong>Påmeldinger</strong> viser hver enkelt, flagger engangs- eller mistenkelige påmeldinger, og kan sende bekreftelsen på nytt. Hvis bekreftelseslenken utløper, kan besøkende velge tittelen på skjemaet for å åpne det på nytt så lenge det tar imot svar.",
       "Utvid en blokkert påmelding for å se årsaken.",
-      "For å se omtrent hvor folk melder seg på fra, slå på <strong>Lagre omtrentlig sted</strong> under <strong>Sted</strong> på fanen <strong>Skjema</strong>. Den er av som standard, og hvert sted slettes ett år etter påmeldingen. <strong>Lagre IP-adresse</strong> på samme sted beholder selve IP-adressen i 30 dager. <recordLocations>Lagre hvor meldinger kommer fra</recordLocations> forklarer hva som lagres, og hva du skal si til besøkende."
+      "For å se omtrent hvor folk melder seg på fra, slå på <strong>Lagre omtrentlig sted</strong> under <strong>Sted</strong> på fanen <strong>Skjema</strong>. Den er av som standard, og hvert sted slettes ett år etter påmeldingen. <strong>Lagre IP-adresse</strong> på samme sted beholder selve IP-adressen så lenge påmeldingen varer. <recordLocations>Lagre hvor meldinger kommer fra</recordLocations> forklarer hva som lagres, og hva du skal si til besøkende."
     ]
   },
   "subscriberAlerts": {

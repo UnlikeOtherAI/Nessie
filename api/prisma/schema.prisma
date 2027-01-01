@@ -18825,7 +18825,7 @@ model NewsletterSignup {
   flags              String[]  @default([])
   /// Roughly where it came from (`PublicFormLocation`), never finer than a city; null when not recorded.
   location           Json?
-  /// The sender's IP address, when the form records it; the sweep clears it after thirty days.
+  /// The sender's IP address, when the form records it; kept as long as the row.
   ipAddress          String?   @map("ip_address")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
@@ -19510,7 +19510,7 @@ model ContactFormSubmission {
   flags                String[]  @default([])
   /// Roughly where it came from (`PublicFormLocation`), never finer than a city; null when not recorded.
   location             Json?
-  /// The sender's IP address, when the form records it; the sweep clears it after thirty days.
+  /// The sender's IP address, when the form records it; kept as long as the row.
   ipAddress            String?   @map("ip_address")
   /// When somebody in the team first opened it, and who.
   readAt               DateTime? @map("read_at")

@@ -1,9 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import {
-  NEWSLETTER_SIGNUP_LIMITS,
-  PUBLIC_FORM_IP_ADDRESS_KEPT_DAYS,
-  PUBLIC_FORM_LOCATION_KEPT_DAYS,
-} from '@nessie/schemas'
+import { NEWSLETTER_SIGNUP_LIMITS, PUBLIC_FORM_LOCATION_KEPT_DAYS } from '@nessie/schemas'
 import { sweepPublicFormChallenges } from '@nessie/team-admin'
 
 import { SIGNUP_CONFIRMATION_STALE_CLAIM_MS, SIGNUP_EXPIRED_KEPT_DAYS, SIGNUP_SWEEP_BATCH } from './pacing.js'
@@ -20,9 +16,8 @@ import { SIGNUP_CONFIRMATION_STALE_CLAIM_MS, SIGNUP_EXPIRED_KEPT_DAYS, SIGNUP_SW
  * and the sweep leaves it as it was. Each statement takes a bounded batch
  * `FOR UPDATE SKIP LOCKED`, so replicas ticking together split the rows
  * between them (horizontal-scaling invariant 2). The same tick deletes the
- * public form challenges that expired unspent, clears where a signup came
- * from a year after it signed up, and clears the IP address a signup or a
- * contact form submission kept after thirty days
+ * public form challenges that expired unspent, and clears where a
+ * signup came from a year after it signed up
  * (docs/standards/public-form-location.md).
  */
 
@@ -74,29 +69,10 @@ export const forgetNewsletterSignupLocations = async (prisma: PrismaClient): Pro
     WHERE s.id = old.id
   `)
 
-/** The IP address a form was set to keep is cleared after its days; the row stays as it was. */
-export const forgetPublicFormIpAddresses = async (prisma: PrismaClient): Promise<void> => {
-  for (const table of [Prisma.sql`newsletter_signups`, Prisma.sql`contact_form_submissions`]) {
-    await prisma.$executeRaw(Prisma.sql`
-      UPDATE ${table} s SET ip_address = NULL
-      FROM (
-        SELECT id FROM ${table}
-        WHERE ip_address IS NOT NULL
-          AND created_at < now() - (${PUBLIC_FORM_IP_ADDRESS_KEPT_DAYS} * interval '1 day')
-        ORDER BY created_at
-        LIMIT ${SIGNUP_SWEEP_BATCH}
-        FOR UPDATE SKIP LOCKED
-      ) old
-      WHERE s.id = old.id
-    `)
-  }
-}
-
 export const sweepNewsletterSignups = async (prisma: PrismaClient): Promise<void> => {
   await expireNewsletterSignups(prisma)
   await forgetExpiredNewsletterSignups(prisma)
   await forgetNewsletterSignupLocations(prisma)
-  await forgetPublicFormIpAddresses(prisma)
   // The proofs of work pages fetched and never spent; deleting an expired row is safe on every replica at once.
   await sweepPublicFormChallenges(prisma)
 }

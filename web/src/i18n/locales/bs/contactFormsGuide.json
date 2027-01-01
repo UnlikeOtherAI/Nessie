@@ -99,7 +99,7 @@
     "after": [
       "Lokacija je procjena. VPN, mobilna mreža ili mreža kompanije može je učiniti netačnom. Ako Nessie ne može utvrditi odakle je poruka stigla, lokacija se prikazuje kao nepoznata.",
       "Nessie provjerava adresu na vlastitim serverima. Ne šalje adresu drugoj usluzi. Ni lokacija ni adresa se ne kopiraju u vaš CRM ni u e-poštu koju prima vaš sandučić.",
-      "<strong>Zabilježi IP adresu</strong> je zasebna postavka, takođe isključena dok je ne uključite. Čuva IP adresu sa koje je svaka poruka poslata i prikazuje je uz poruku 30 dana. Zatim je Nessie briše. Vaša politika privatnosti mora to također navesti.",
+      "<strong>Zabilježi IP adresu</strong> je zasebna postavka, takođe isključena dok je ne uključite. Čuva IP adresu sa koje je svaka poruka poslata i prikazuje je uz poruku dokle god Nessie čuva poruku. Vaša politika privatnosti mora to također navesti.",
       "Ako isključite postavku, nove poruke nemaju lokaciju. Lokacije koje su već zabilježene ostaju dok ne obrišete poruku ili dok se ona ne obriše nakon godinu dana.",
       "<dbip>IP geolokacija po DB-IP</dbip>"
     ]

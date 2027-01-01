@@ -184,7 +184,7 @@
     "after": [
       "Elke aanmelding wordt per e-mail bevestigd voordat ze telt, dus niemand wordt toegevoegd doordat iemand anders zijn adres intypt. Het tabblad <strong>Aanmeldingen</strong> toont elke aanmelding, markeert wegwerpadressen of verdachte aanmeldingen, en kan de bevestiging opnieuw sturen. Als de bevestigingslink verloopt, kunnen bezoekers het formulier via de titel opnieuw openen zolang het nog reacties accepteert.",
       "Klap een geblokkeerde aanmelding uit om de reden te zien.",
-      "Om ruwweg te zien waar mensen zich vandaan aanmelden, zet je <strong>Geschatte locatie opslaan</strong> aan onder <strong>Locatie</strong> op het tabblad <strong>Formulier</strong>. Standaard staat het uit, en elke locatie wordt een jaar na de aanmelding verwijderd. Op dezelfde plek bewaart <strong>IP-adres opslaan</strong> het IP-adres zelf 30 dagen. <recordLocations>Noteer waar berichten vandaan komen</recordLocations> legt uit wat wordt bewaard en wat je aan je bezoekers moet vertellen."
+      "Om ruwweg te zien waar mensen zich vandaan aanmelden, zet je <strong>Geschatte locatie opslaan</strong> aan onder <strong>Locatie</strong> op het tabblad <strong>Formulier</strong>. Standaard staat het uit, en elke locatie wordt een jaar na de aanmelding verwijderd. Op dezelfde plek bewaart <strong>IP-adres opslaan</strong> het IP-adres zelf zolang de aanmelding bestaat. <recordLocations>Noteer waar berichten vandaan komen</recordLocations> legt uit wat wordt bewaard en wat je aan je bezoekers moet vertellen."
     ]
   },
   "subscriberAlerts": {

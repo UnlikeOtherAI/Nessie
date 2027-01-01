@@ -99,7 +99,7 @@
     "after": [
       "Il luogo è una stima. Una VPN, una rete mobile o una rete aziendale possono renderlo sbagliato. Se Nessie non riesce a capire da dove arriva un messaggio, il luogo appare come sconosciuto.",
       "Nessie cerca l’indirizzo sui propri server. Non lo invia a un altro servizio. Né il luogo né l’indirizzo vengono copiati nel tuo CRM né nell’email che arriva alla casella del team.",
-      "<strong>Salva l’indirizzo IP</strong> è un’impostazione separata, anch’essa disattivata finché non la attivi. Conserva l’indirizzo da cui è stato inviato ogni messaggio e lo mostra insieme al messaggio per 30 giorni. Poi Nessie lo elimina. Anche la tua informativa sulla privacy deve menzionarlo.",
+      "<strong>Salva l’indirizzo IP</strong> è un’impostazione separata, anch’essa disattivata finché non la attivi. Conserva l’indirizzo da cui è stato inviato ogni messaggio e lo mostra insieme al messaggio per tutto il tempo in cui Nessie conserva il messaggio. Anche la tua informativa sulla privacy deve menzionarlo.",
       "Se disattivi l’impostazione, i nuovi messaggi non avranno un luogo. I luoghi già salvati restano finché non elimini il messaggio o finché non vengono eliminati dopo un anno.",
       "<dbip>Geolocalizzazione IP di DB-IP</dbip>"
     ]

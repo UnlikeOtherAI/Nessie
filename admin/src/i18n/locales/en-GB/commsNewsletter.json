@@ -1564,7 +1564,7 @@
         "record": "Record approximate location",
         "recordHelp": "Keeps the city, region and country a person was probably in, looked up from their IP address. A location is deleted after a year.",
         "ipAddress": "Record IP address",
-        "ipAddressHelp": "Keeps the address the form was sent from. It is deleted after 30 days."
+        "ipAddressHelp": "Keeps the address the form was sent from. It stays as long as the message or signup does."
       }
     },
     "fields": {

@@ -99,7 +99,7 @@
     "after": [
       "De locatie is een schatting. Een VPN, mobiel netwerk of bedrijfsnetwerk kan die onjuist maken. Als Nessie niet kan zien waar een bericht vandaan komt, staat de locatie op onbekend.",
       "Nessie zoekt het adres op via de eigen servers. Het stuurt het IP-adres niet naar een andere dienst. Noch de locatie, noch het IP-adres wordt gekopieerd naar je CRM of naar de e-mail die je postvak ontvangt.",
-      "<strong>IP-adres opslaan</strong> is een aparte instelling, ook uit totdat je die aanzet. Het bewaart het IP-adres waarmee elk bericht is verzonden en toont dat 30 dagen bij het bericht. Daarna verwijdert Nessie het. Je privacyverklaring moet dit ook vermelden.",
+      "<strong>IP-adres opslaan</strong> is een aparte instelling, ook uit totdat je die aanzet. Het bewaart het IP-adres waarmee elk bericht is verzonden en toont dat bij het bericht zolang Nessie het bericht bewaart. Je privacyverklaring moet dit ook vermelden.",
       "Als je de instelling uitzet, hebben nieuwe berichten geen locatie. Locaties die al zijn opgeslagen blijven staan tot je het bericht verwijdert, of tot het na een jaar wordt verwijderd.",
       "<dbip>IP-geolocatie door DB-IP</dbip>"
     ]

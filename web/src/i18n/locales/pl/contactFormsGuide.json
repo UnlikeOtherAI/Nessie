@@ -99,7 +99,7 @@
     "after": [
       "Miejsce jest szacunkowe. VPN, sieć komórkowa lub sieć firmowa mogą sprawić, że będzie błędne. Jeśli Nessie nie może ustalić, skąd przyszła wiadomość, miejsce pokazuje się jako nieznane.",
       "Nessie sprawdza adres na własnych serwerach. Nie wysyła adresu do innej usługi. Ani miejsce, ani adres IP nie są kopiowane do Twojego CRM ani do e-maila, który dostaje skrzynka.",
-      "<strong>Zapisuj adres IP</strong> to osobne ustawienie, także wyłączone, dopóki go nie włączysz. Zachowuje adres IP, z którego wysłano każdą wiadomość, i pokazuje go przy tej wiadomości przez 30 dni. Potem Nessie go usuwa. Twoja polityka prywatności też musi o tym wspominać.",
+      "<strong>Zapisuj adres IP</strong> to osobne ustawienie, także wyłączone, dopóki go nie włączysz. Zachowuje adres IP, z którego wysłano każdą wiadomość, i pokazuje go przy tej wiadomości tak długo, jak Nessie przechowuje wiadomość. Twoja polityka prywatności też musi o tym wspominać.",
       "Jeśli wyłączysz tę opcję, nowe wiadomości nie będą miały miejsca. Miejsca już zapisane pozostają, dopóki nie usuniesz wiadomości albo dopóki nie zostanie ona usunięta po roku.",
       "<dbip>Geolokalizacja IP od DB-IP</dbip>"
     ]

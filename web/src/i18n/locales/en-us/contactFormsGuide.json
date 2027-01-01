@@ -99,7 +99,7 @@
     "after": [
       "The location is an estimate. A VPN, mobile network or company network can make it wrong. If Nessie can’t tell where a message came from, the location shows as unknown.",
       "Nessie looks the address up on its own servers. It doesn’t send the address to another service. Neither the location nor the address is copied to your CRM or to the email your mailbox gets.",
-      "<strong>Record IP address</strong> is a separate setting, also off until you turn it on. It keeps the address each message was sent from and shows it with the message for 30 days. Then Nessie deletes it. Your privacy notice must mention this too.",
+      "<strong>Record IP address</strong> is a separate setting, also off until you turn it on. It keeps the address each message was sent from and shows it with the message for as long as Nessie keeps the message. Your privacy notice must mention this too.",
       "If you turn the setting off, new messages have no location. Locations already recorded stay until you delete the message, or until it is deleted after a year.",
       "<dbip>IP Geolocation by DB-IP</dbip>"
     ]

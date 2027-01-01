@@ -5,6 +5,6 @@
   "changes": [
     "Contact forms and newsletter signup forms have a new setting, Record approximate location. Turn it on under Location on the Form tab to see the city, region and country each message or signup probably came from.",
     "It is off by default. The location is estimated from the visitor's IP address and deleted after a year.",
-    "A second setting, Record IP address, keeps the address itself for 30 days. It is off by default too. Mention whichever you use in your website's privacy notice before you turn it on."
+    "A second setting, Record IP address, keeps the address itself for as long as the message or signup. It is off by default too. Mention whichever you use in your website's privacy notice before you turn it on."
   ]
 }

@@ -99,7 +99,7 @@
     "after": [
       "Vieta yra apytikslė. VPN, mobilusis ryšys ar įmonės tinklas gali ją padaryti klaidingą. Jei Nessie negali nustatyti, iš kur atėjo žinutė, vieta rodoma kaip nežinoma.",
       "Nessie adresą tikrina savo serveriuose. Jis nesiunčia IP adreso kitai paslaugai. Nei vieta, nei IP adresas nenukopijuojami į jūsų CRM ar į laišką, kurį gauna pašto dėžutė.",
-      "<strong>Įrašyti IP adresą</strong> yra atskiras nustatymas, taip pat išjungtas, kol jo neįjungiate. Jis saugo IP adresą, iš kurio buvo išsiųsta kiekviena žinutė, ir 30 dienų rodo jį kartu su žinute. Tada Nessie jį ištrina. Apie tai taip pat turi būti rašoma jūsų privatumo pranešime.",
+      "<strong>Įrašyti IP adresą</strong> yra atskiras nustatymas, taip pat išjungtas, kol jo neįjungiate. Jis saugo IP adresą, iš kurio buvo išsiųsta kiekviena žinutė, ir rodo jį kartu su žinute tol, kol Nessie saugo žinutę. Apie tai taip pat turi būti rašoma jūsų privatumo pranešime.",
       "Išjungus nustatymą, naujos žinutės neturi vietos. Jau įrašytos vietos išlieka, kol ištrinsite žinutę arba ji bus ištrinta po metų.",
       "<dbip>IP geolokaciją pateikia DB-IP</dbip>"
     ]
