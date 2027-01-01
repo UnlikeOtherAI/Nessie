@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Project scalar 1 from pg_advisory_xact_lock in lockRecallApply for Prisma raw-query compatibility",
+  "changes": [
+    "Follow-up to #2203: update lockRecallApply to execute SELECT 1 FROM pg_advisory_xact_lock(...) so Prisma $queryRawUnsafe callers (recordKeptMemories) do not fail deserialising a void column."
+  ]
+}
