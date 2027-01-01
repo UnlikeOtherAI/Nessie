@@ -74,6 +74,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     pullUrl: 'https://github.com/example/demo/pull/10',
     childOrigin: undefined as string | undefined, completedChild: false, priorChild: false,
     protectedType: 'secret_request' as 'secret_request' | 'approval_request',
+    beforeParentRead: undefined as undefined | (() => Promise<void>),
     beforeChildRead: undefined as undefined | (() => Promise<void>),
     beforeClassification: undefined as undefined | (() => Promise<void>),
     question: null as string | null, questionRunId: null as string | null,
@@ -168,6 +169,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       ? (older ? [[remote.carry.prior, 'checkpoint'], ['between', remote.carry.privateInput
         ? 'user_message' : 'notification'], ['between', 'command_execution']]
         : [[remote.latest, 'notification'], [remote.queued, 'user_message']]) : []
+    if (name === 't3_thread_read') await remote.beforeParentRead?.()
     if (name === 't3_thread_read' && remote.failRead) throw new Error('Read interrupted')
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,

@@ -48,7 +48,7 @@ See [choosing a T3 account](ticket-accounts.md) for eligible accounts, quota com
 - API ticket comments do not wake the CTO. Ask engineering questions via structured T3 input. If unavailable, finish checks and end with the question and revision. Background work delays completion wakes. Keep required watches.
 - Pending requests on any writer use `dev_thread_coordinate` status, question, then decide or escalate. Ordinary queues form on demand. Sends and disclosure receipts stay separate from specialist coordination.
 - `dev_thread_publish` (session ID, head SHA): verifies repo ID, branch, publisher, PR (refs, ticket, marker). Stock links a session-opened PR while working; opening waits for idle. Answer returns host state (`state`, `draft`, `base`, `conflicts`). 1 txn records head+claims POST; refusal→fix; post-dispatch reconciles on same host. Head change invalidates review. Withdrawal releases archived Computer if publisher removed (unresolved POST blocks 2nd POST). Never merges/deploys.
-- The first single open PR reported on the approved repository during a visible, active stock writer turn wakes the ticket agent once per writer. A queued turn, partial read or different branch defers the hint. Verify the reserved branch and current head, then pass `pullRequestUrl` and `head` to `dev_thread_publish` to link the existing PR. This machine-only hint carries no URL or permission. The ticket and Dev session remain the entry points for checks and review.
+- A visible active stock writer with one open PR on its registered repo and reserved branch prompts the agent once. Paused Goals, partial reads and queued turns defer it. Verify the head before linking via `dev_thread_publish` (`pullRequestUrl`, `head`). This machine-only hint grants no authority and contains no URL.
 - Stock sessions may open PRs with the marker line; publishing links without POST (missing line quotes it). If withdrawn/released before publish, best-effort withdrawal (`reconcilePublication`, never blocking release) and transfer (`verifiedTransfer`) discover an open, publisher-owned, marked PR on the branch via read-only GETs, atomically backfill `pr_number`, `pr_head` and active `pull_request_url`, and preserve the marker. Merged, closed or ineligible PRs stay fail-closed cross-Computer without blocking same-Computer replacement; without a verified PR, planning pins to the original Computer while keeping peer quota readings. Linked PRs get [repository feedback](../testing/repository-feedback-routing.md).
 - GitHub reads and webhooks use numeric repo IDs across renames and transfers. Tickets retain the original webhook name.
 - Forgejo 15.0.12 [routes](https://codeberg.org/forgejo/forgejo/src/tag/v15.0.12/routers/api/v1/api.go): wildcard `/branches/*`, `/pulls/{base}/*`; encode segments separately keeping `/` in `nessie/<ticket>/<work>`; check returned head repo ID+ref (no fork spoof).
@@ -195,40 +195,32 @@ Agent-only status and private approvals. No new controls.
   outstanding copy, even when busy. Fresh authorized inspection shows `previouslyLinked`.
   Links survive turn changes but cannot select a copy, prove settlement, reveal routes,
   replace a fresh `importRef` or establish identity or control.
-- The Computer can monitor up to 64 registered parent threads independently of the
-  personal feed. A new request sends the parent ID on a signed heartbeat. The API
-  verifies the pairing, epoch, endpoint, assignment, grant and repository, advances only a
-  matching status check and signals workers after commit. Claiming a signal starts a lease.
-  A failed parent or reviewer read, a newer signal or a missing private card receipt keeps
-  the check due. The reviewer scan reads up to four activity pages per child. At a limit,
-  normal polling continues without a rapid retry and open alerts stay. No scan proves absence.
-- Every check verifies the request and audience again in T3. Only a new eligible
-  question needs classification. Jev receives the permitted question and structural
-  status, never authority to grant a permission. The ticket agent resolves engineering
-  choices. The connection owner retains protected approvals and secrets.
+- A Computer can monitor 64 registered parents independently of the personal feed. Signed
+  heartbeats name the parent. The API checks pairing, epoch, endpoint, assignment, grant and
+  repository before signalling a matching check after commit. A lease protects retries after
+  failed reads, new signals or missing private receipts. Reviewer scans stop at four pages
+  per child. At the bound, retain alerts and resume normal polling. Absence stays unproven.
+- Recheck the T3 request and audience. Jev sees eligible questions and structural status.
+  Equivalent test routes are engineering. Business sign-off, bypasses and access stay human.
+  Reassess a legacy unknown once after its notice expires, only on the same pending turn
+  and digest. Only a confident engineering result can return it to the agent for review.
 
 ### Backfill an existing ticket inventory
 
-If T3 moves a writer before Nessie receives a send result, the worker keeps the reservation.
-It can follow the exact recorded move once both Computers confirm the handoff, the destination
-is idle, and current access and ticket controls allow it. A branch match alone cannot resolve a send.
-The old request key remains closed with delivery unknown. The new turn inherits no audience.
-The assigned agent checks the ticket, PR and permitted evidence before continuing any missing
-work, never replaying the old instruction.
+On a move before send confirmation, keep the reservation. Follow the recorded handoff only
+after both Computers confirm it, the destination is idle and ticket access still allows it.
+A branch match is insufficient. The old key stays closed with delivery unknown. The new
+turn inherits no audience. Check ticket, PR and permitted evidence before continuing missing
+work. Never replay the original instruction.
 
-The poll indexes direct children, including completed reviews, from a visible delegation and a
-matching local T3 row. It stores scoped hashes without reading the review. A missing row proves nothing.
-For active writers whose request cursor has advanced, ordinary checks also walk the project's
-T3 directory one page at a time, looking up at most four missing delegation items on the parent
-per check. Only a recorded project-visible turn can establish the link. This pass leaves the
-request cursor, approval queue and settlement receipts alone. The verified links and next directory
-position commit together. A worker restart resumes at that position. A different parent starts
-at the first page. A completed pass becomes eligible again after an hour.
-If a later turn lacks a project audience, check earlier reviews once the session
-is idle or the turn has completed with only background monitors left. A pending
-request, thread wait or other background work blocks this exception. Monitors
-still prevent a completion wake or settlement. Each review needs its own
-visible delegation. The later turn and any reviews it started stay private.
+Index direct children (including completed reviews) by scoped hash from a project-visible
+delegation and matching local T3 row. Never read reviews or infer absence. After the request
+cursor advances, scan one project directory page and up to four parent delegation items per
+check. Commit links and directory position together, independently of requests, approvals
+and settlement. Resume after restart, reset on parent change and repeat hourly.
+After a private turn, check earlier visible reviews only when idle or completed with just
+monitors remaining. Requests, waits and other background work prevent this exception.
+Monitors still block completion wakes and settlement. Keep the private turn and its reviews hidden.
 
 After a rule change, an archived writer without a PR needs its original delivery,
 unchanged grant and a replacement on the same Computer. For a transferred PR,

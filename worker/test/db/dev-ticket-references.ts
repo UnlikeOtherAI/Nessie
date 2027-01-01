@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomUUID, sign } from 'node:crypto'
 import { it } from 'node:test'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
+import { withPausedGoal } from './dev-ticket-move-guards.js'
 import type { Prisma } from '@prisma/client'
 import { advanceInterruptedWriterChecks } from '../../src/control/ticket-writer-recheck.js'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
@@ -242,6 +244,20 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     }
   })
 
+  it('queues just one real pull-only kickoff without a progress cursor', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    f.remote.openPr = f.remote.background = true
+    f.remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
+    const real = () => f.check(localFixtureAdmission(f.prisma), true)
+    await Promise.all([real(), real()])
+    await real()
+    const rows = await f.prisma.runThreadPendingMessage.findMany({ where: { threadId: f.work.threadId },
+      select: { message: { select: { content: true } } } })
+    assert.equal(rows.length, 1)
+    assert.match(rows[0]!.message.content, /dev_thread_publish with pullRequestUrl and head/)
+  })
+
   it('wakes once for an unlinked pull on the active stock writer, including during a human question', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')
@@ -258,12 +274,21 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     await f.check()
     remote.hasMore = false
     const where = { id: sessionId }
-    await prisma.devTicketWriter.update({ where, data: { prNumber: 10 } })
+    remote.beforeParentRead = async () => {
+      remote.beforeParentRead = undefined
+      await prisma.devTicketWriter.update({ where, data: { prNumber: 10 } })
+    }
     await f.check()
+    assert.equal(remote.beforeParentRead, undefined)
     await prisma.devTicketWriter.update({ where, data: { prNumber: null } })
     assert.equal(await f.wakes(), before, 'queued, partial and already linked observations')
     remote.question = 'co s tim pls?'
     remote.classification = 'unknown'
+    await withPausedGoal(prisma, f.work.id, async () => {
+      await f.check(localFixtureAdmission(prisma), true)
+      assert.equal(await f.wakes(), before)
+      assert.ok((await f.query()).some(item => item.status === 'human' && item.approvalId))
+    })
     await f.check()
     await f.check()
     assert.equal(await f.wakes(), before + 1)

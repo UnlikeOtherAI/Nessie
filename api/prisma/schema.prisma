@@ -22240,6 +22240,8 @@ model DevTicketCoordination {
   leaseUntil         DateTime? @map("lease_until")
   sealed             Json?
   createdAt          DateTime @default(now()) @map("created_at")
+  /// Null on legacy questions. Never infer answer authority from this version.
+  questionPolicy   Int? @map("question_policy")
   questionDigest     String? @map("question_digest")
   lineage            Json?
   readAt             DateTime? @map("read_at")

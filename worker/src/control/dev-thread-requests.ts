@@ -30,7 +30,8 @@ import {
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
 import type { WorkerSweepDeps } from '../worker-runtime-types.js'
-import { lockTicketDeliveryTrigger } from './ticket-wake-lock.js'
+import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
+import { lockTicketDeliveryTrigger, lockTicketWake } from './ticket-wake-lock.js'
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
 
@@ -322,9 +323,14 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     : undefined
   if (unresolved) requestIds.splice(0, requestIds.length, 'import:' + unresolved)
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
+  const pullCandidate = !unresolved && writer && route && coordinated?.kind !== 'session'
+    && hasUnlinkedPull(writer, route, page)
   let observedSignal = false
   await db.$transaction(async tx => {
-    if (approvalKeys.size || requestIds.length || coordinated || progress || children.size) {
+    if (pullCandidate) {
+      await lockTicketDeliveryTrigger(tx, triggerId)
+      await lockTicketWake(tx, workId, taskId)
+    } else if (approvalKeys.size || requestIds.length || coordinated || progress || children.size) {
       await lockTicketDeliveryTrigger(tx, triggerId)
       await lockTicketForWork(tx, taskId)
     }
@@ -357,9 +363,11 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     // recordThreadEvidence has locked the writer. Recheck publication in case
     // the ticket agent linked it while the remote read was in flight.
     const pullKey = 'writer:unlinked-pull'
-    if (!unresolved && writer && route && active?.kind !== 'session' && hasUnlinkedPull(writer, route, page)
+    if (pullCandidate && active?.kind !== 'session'
       && await tx.devTicketWriter.count({ where: { id, prNumber: null, pendingTurn: null } })) {
-      observed.push(pullKey)
+      const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: workId },
+        select: { status: true, goalMetadata: true } })
+      if (goalAllowsTicketWake(workId, work.status, work.goalMetadata)) observed.push(pullKey)
     }
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
     observedSignal = true
@@ -387,7 +395,12 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
           moved: !!writer && writer.intent.unconfirmedMoveRun === writer.lastRunId, active: !!active,
           pull, onlyPull: pull && deliveries.length === 1 }) },
     })
-    if (outcome.outcome === 'refused') throw new Error('Ticket work changed during T3 notification')
+    if (outcome.outcome === 'refused') {
+      if (!pull || deliveries.length !== 1) throw new Error('Ticket work changed during T3 notification')
+      // A hint alone cannot roll back private routing. Leave its key available on resume.
+      await tx.agentTriggerDelivery.delete({ where: { id: delivery.id } })
+      return
+    }
     const deliveredAt = new Date()
     await tx.agentTriggerDelivery.updateMany({ where: { id: { in: deliveries.map(d => d.id) } },
       data: { status: 'delivered', deliveredAt } })

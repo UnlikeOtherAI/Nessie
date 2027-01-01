@@ -106,3 +106,13 @@ test('assessTicketQuestion handles high confidence, low confidence, and initialA
   assert.equal(evaluated, false)
   assert.deepEqual(skipped, { verdict: 'unknown', questionDigest: digest(prefilled) })
 })
+
+test('a changed request is never sent to Jev for legacy reassessment', async () => {
+  let evaluated = false
+  const result = await assessTicketQuestion(makeInput({
+    expectedDigest: digest({ ...sampleCard, questions: [] }),
+    classifier: { evaluate: async () => { evaluated = true; throw new Error('unexpected inference') } },
+  }))
+  assert.equal(result?.verdict, 'unknown')
+  assert.equal(evaluated, false)
+})
