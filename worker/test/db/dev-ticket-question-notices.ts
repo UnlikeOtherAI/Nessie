@@ -175,7 +175,12 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     remote.position = 6
     remote.openPr = true
     remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
+    remote.closedPulls = 1
     remote.pullSummary = 'fail'
+    await withPausedGoal(f.prisma, f.work.id, async () => {
+      await f.check()
+      assert.equal(remote.summaryReads, 0)
+    })
     await f.check()
     assert.equal(remote.summaryReads, 1)
     const cursor = async () => (await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).pollPosition
@@ -193,6 +198,36 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     assert.match(f.wakeNotices.at(-1)!, /dev_thread_publish with pullRequestUrl and head/)
     assert.ok(!f.wakeNotices.at(-1)!.includes(remote.pullUrl))
     assert.equal((await f.prisma.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId } })).prNumber, null)
+  })
+
+  it('requires one open link for an unlinked pull even with older closed links', async t => {
+    const { ctx, seed } = fixture()
+    const f = await noticeFixture(t, ctx, seed)
+    const { remote } = f
+    const before = await f.wakes()
+    remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
+    remote.background = true
+    remote.position = 5
+    await f.check()
+    remote.closedPulls = 1
+    remote.pullSummary = 'ok'
+    await f.check()
+    await f.check()
+    assert.equal(remote.summaryReads, 1, 'closed history is checked once')
+    remote.openPr = remote.secondOpen = true
+    await f.check()
+    await f.check()
+    assert.equal(remote.summaryReads, 2, 'two open links do not warrant a fresh read every poll')
+    remote.pullSummary = null
+    remote.secondOpen = false
+    remote.closedPulls = 1
+    remote.reportedOpen = 2
+    await f.check()
+    assert.equal(await f.wakes(), before, 'a partial list cannot establish one open PR')
+    remote.reportedOpen = 1
+    await f.check()
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
   })
 
   it('preserves private routing when a pull-only kickoff throws after writing', async t => {

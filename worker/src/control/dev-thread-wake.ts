@@ -5,45 +5,72 @@ import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
 import type { TicketWriter } from '../run/dev-ticket-writer.js'
 import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
 
-// The caller holds the ticket wake locks for both result and PR notices.
+// Check before probing, then recheck under the ticket wake locks before delivery.
 export async function allowsAdvisoryWake(tx: Prisma.TransactionClient, workId: string) {
   const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: workId },
     select: { status: true, goalMetadata: true } })
   return goalAllowsTicketWake(workId, work.status, work.goalMetadata)
 }
 
-// T3 reports links for the entire thread. Only prompt a lookup on a visible,
-// current writer. The publisher still has to verify the PR and pushed head.
-export async function hasUnlinkedPull(writer: TicketWriter, route: TicketWorkspace,
-  page: Awaited<ReturnType<typeof ticketTimeline>>, client: DevT3Client, alreadySent: () => Promise<boolean>) {
+type PullPage = Awaited<ReturnType<typeof ticketTimeline>>
+type PullStatus = 'clear' | 'possible' | 'notify'
+
+// T3 counts all links but lists only open PRs (up to five). Only an explicit
+// zero rules out open PRs when a positive total comes without details.
+export function pullStatus(t: PullPage['thread']): 'clear' | 'possible' {
+  return t.pullRequests?.length || (t.openPullRequestCount ?? t.pullRequestCount) ? 'possible' : 'clear'
+}
+
+// Throttle only conclusive non-actions. Never cache a URL or a positive
+// decision. Recheck after a minute even if a PR reopened at the same count.
+const recentPullChecks = new Map<string, { key: string; until: number; status: 'clear' | 'possible' }>()
+
+export async function inspectTicketPull(writer: TicketWriter, route: TicketWorkspace,
+  page: PullPage, client: DevT3Client, canProbe: () => Promise<boolean>): Promise<PullStatus> {
   const { thread } = page
   if (route.isolation !== 'stock' || writer.workUnitId || writer.pendingTurn || writer.prNumber
     || page.hasMore || thread.latestRunId !== writer.lastRunId || !activeTicketTurn(page, writer.lastRunId)
     || thread.readOnly || !thread.worktreePath || thread.branch !== writer.branch
-    || thread.model !== writer.intent.choice.model || thread.providerInstanceId !== writer.intent.provider) return false
-  let pulls = thread.pullRequests
-  // T3 cursor reads can omit all PR details. Only refresh the header for an
-  // eligible writer. Never replace the activity page, cursor or authority.
-  if (thread.pullRequestCount && !pulls?.length) {
-    if (await alreadySent()) return false
-    const fresh = await client.read(thread.threadId, { limit: 1 }, 50, 4000).catch(() => null)
-    if (!fresh || fresh.hasMore) return false
-    const next = fresh.thread
-    if (next.threadId !== thread.threadId || next.projectId !== thread.projectId
-      || next.latestRunId !== writer.lastRunId || next.activeRunId !== writer.lastRunId
-      || next.archived || next.settled || next.movedTo || next.readOnly
-      || next.worktreePath !== thread.worktreePath || next.branch !== thread.branch
-      || next.providerInstanceId !== thread.providerInstanceId || next.model !== thread.model
-      || next.pullRequestCount !== thread.pullRequestCount) return false
-    pulls = next.pullRequests
+    || thread.model !== writer.intent.choice.model || thread.providerInstanceId !== writer.intent.provider) {
+    return pullStatus(thread)
   }
-  if (thread.pullRequestCount != null && pulls?.length !== thread.pullRequestCount) return false
-  const open = pulls?.filter(pull => pull.state === 'open')
-  if (open?.length !== 1) return false
+  const key = JSON.stringify([writer.generation, writer.lastRunId, thread.projectId, thread.threadId,
+    thread.pullRequestCount, thread.openPullRequestCount])
+  if (thread.pullRequests?.length || pullStatus(thread) === 'clear') {
+    recentPullChecks.delete(writer.id)
+    return classifyPull(thread, route)
+  }
+  const recent = recentPullChecks.get(writer.id)
+  if (recent?.key === key && recent.until > Date.now()) return recent.status
+  recentPullChecks.delete(writer.id)
+  if (!await canProbe()) return 'possible'
+  // Never replace the activity page, cursor or authority with this read.
+  const fresh = await client.read(thread.threadId, { limit: 1 }, 50, 4000).catch(() => null)
+  if (!fresh || fresh.hasMore) return 'possible'
+  const next = fresh.thread
+  if (next.threadId !== thread.threadId || next.projectId !== thread.projectId
+    || next.latestRunId !== writer.lastRunId || next.activeRunId !== writer.lastRunId
+    || next.archived || next.settled || next.movedTo || next.readOnly
+    || next.worktreePath !== thread.worktreePath || next.branch !== thread.branch
+    || next.providerInstanceId !== thread.providerInstanceId || next.model !== thread.model
+    || next.pullRequestCount !== thread.pullRequestCount
+    || (thread.openPullRequestCount != null && next.openPullRequestCount !== thread.openPullRequestCount)) return 'possible'
+  const status = classifyPull(next, route)
+  if (status !== 'notify' && (next.openPullRequestCount === 0 || next.pullRequests?.length)) {
+    if (recentPullChecks.size >= 1024) recentPullChecks.delete(recentPullChecks.keys().next().value!)
+    recentPullChecks.set(writer.id, { key, status, until: Date.now() + 60_000 })
+  }
+  return status
+}
+
+function classifyPull(thread: PullPage['thread'], route: TicketWorkspace): PullStatus {
+  const open = thread.pullRequests?.filter(pull => pull.state === 'open')
+  if (open?.length !== 1 || thread.pullRequestCount === 0
+    || (thread.openPullRequestCount != null && thread.openPullRequestCount !== 1)) return pullStatus(thread)
   const { host, repository, provider } = route.repository
   const prefix = ('https://' + host + '/' + repository + (provider === 'github' ? '/pull/' : '/pulls/')).toLowerCase()
   const url = open[0]!.url.toLowerCase()
-  return url.startsWith(prefix) && /^[1-9][0-9]*$/.test(url.slice(prefix.length))
+  return url.startsWith(prefix) && /^[1-9][0-9]*$/.test(url.slice(prefix.length)) ? 'notify' : 'possible'
 }
 
 // A result can be ready before T3 removes its requests. This is only a prompt

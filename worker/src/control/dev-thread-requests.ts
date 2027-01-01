@@ -1,4 +1,4 @@
-import { allowsAdvisoryWake, describeThreadWake, dispatchThreadWake, hasUnlinkedPull, pendingResultKey } from './dev-thread-wake.js'
+import { allowsAdvisoryWake, describeThreadWake, dispatchThreadWake, inspectTicketPull, pendingResultKey, pullStatus } from './dev-thread-wake.js'
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
 import { areProvenStaleQuestions, readProvenStalePendingIds } from '../run/dev-ticket-stale-pending.js'
@@ -195,8 +195,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const completedPrior = writer && !unresolved && finishedBehindQueue(writer, page)
   // A queued follow-up can hide a wait on the active run. Even a snapshot
   // that we cannot adopt must disqualify the last healthy check.
-  if (writer?.lastRunId && (queued || thread.latestRunId !== writer.lastRunId || unresolved
-    || thread.pullRequestCount || thread.pullRequests?.length)) {
+  if (writer?.lastRunId && (queued || thread.latestRunId !== writer.lastRunId || unresolved)) {
     await db.$executeRaw`UPDATE workflow_progress_cursors p SET activity_at = NULL FROM dev_thread_links l
       WHERE l.id = ${id}::uuid AND p.writer_id = l.id AND p.turn = ${writer.lastRunId}
         AND l.request_check_at IS NOT DISTINCT FROM ${link.requestCheckAt} AND p.activity_at IS NOT NULL`
@@ -324,9 +323,11 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
   const pullKey = 'writer:unlinked-pull'
   const dedupe = (key: string) => 't3:' + createHash('sha256').update(JSON.stringify([id, key])).digest('hex')
-  const pullCandidate = !unresolved && writer && route && coordinated?.kind !== 'session'
-    && thread.projectId === link.remoteProjectId && await hasUnlinkedPull(writer, route, page, client, async () =>
-      !!await db.agentTriggerDelivery.count({ where: { triggerId, dedupeKey: dedupe(pullKey) } }))
+  const pullState = !unresolved && writer && route && coordinated?.kind !== 'session' && thread.projectId === link.remoteProjectId
+    ? await inspectTicketPull(writer, route, page, client, async () => await allowsAdvisoryWake(db, workId)
+      && !await db.agentTriggerDelivery.count({ where: { triggerId, dedupeKey: dedupe(pullKey) } }))
+    : pullStatus(thread)
+  const pullCandidate = pullState === 'notify'
   const resultCandidate = !unresolved && coordinated?.kind === 'questions'
     && effectiveThread.status === 'completed' && effectiveThread.pendingRequestCount
   let observedSignal = false
@@ -364,7 +365,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       ? await pendingResultKey(tx, writer, effectivePage) : undefined
     observed.push(...approvalKeys, ...protectedKeys)
     const quiet = !unresolved && !queued && !completedPrior && writer
-      && await persistProgress(tx, writer, effectivePage, progress)
+      && await persistProgress(tx, writer, effectivePage, progress, pullState !== 'clear')
     if (quiet) observed.push(quiet)
     // Recheck publication under the writer lock after the remote read.
     const checkPull = pullCandidate && active?.kind !== 'session'

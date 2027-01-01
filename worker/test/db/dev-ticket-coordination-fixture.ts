@@ -76,7 +76,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     position: null as number | null, monitor: false,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
     failWake: false, activity: false, failRead: false, failChild: false, noCard: false, openPr: false,
-    pullUrl: 'https://github.com/example/demo/pull/10',
+    pullUrl: 'https://github.com/example/demo/pull/10', closedPulls: 0, secondOpen: false,
+    reportedOpen: undefined as number | undefined,
     pullSummary: null as 'fail' | 'changed' | 'ok' | null, summaryReads: 0,
     childOrigin: undefined as string | undefined, completedChild: false, priorChild: false,
     protectedType: 'secret_request' as 'secret_request' | 'approval_request',
@@ -183,12 +184,15 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       remote.summaryReads++
       if (remote.pullSummary === 'fail') throw new Error('PR header unavailable')
     }
+    const header = !remote.pullSummary || args.afterPosition === undefined
+    const open = remote.openPr ? [{ url: remote.pullUrl, state: 'open' }] : []
+    if (remote.secondOpen) open.push({ url: 'https://forge.example/demo/app/pulls/11', state: 'open' })
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
         blockedOnThreadWait: remote.blocked, link: remote.link,
-        ...(remote.pullSummary ? { pullRequestCount: Number(remote.openPr) } : {}),
-        pullRequests: remote.pullSummary && args.afterPosition !== undefined ? undefined
-          : remote.openPr ? [{ url: remote.pullUrl, state: 'open' }] : [],
+        pullRequestCount: remote.closedPulls + open.length,
+        openPullRequestCount: header ? remote.reportedOpen ?? open.length : undefined,
+        pullRequests: header ? open : undefined,
         // A background command interrupts the quiet interval without proving a reviewer exists.
         pendingBackgroundTasks: [
           ...(remote.monitor ? [{ kind: 'monitor', taskId: 'background-monitor' }] : []),

@@ -86,19 +86,21 @@ export async function readProgress(db: PrismaClient, client: DevT3Client, writer
 /** The link update, quiet clock and wake commit together. A losing poller
  * cannot replace a newer observation or deliver a stale warning. */
 export async function persistProgress(tx: Prisma.TransactionClient, writer: TicketWriter,
-  page: Page, n: Notice | null) {
+  page: Page, n: Notice | null, possiblePull: boolean) {
   if (!writer.lastRunId) return
   if (!activeWriter(page, writer.lastRunId) || page.hasMore) {
     await tx.$executeRaw`DELETE FROM workflow_progress_cursors
       WHERE writer_id = ${writer.id}::uuid AND turn = ${writer.lastRunId}`
     return
   }
+  if (possiblePull) await tx.$executeRaw`UPDATE workflow_progress_cursors SET activity_at = NULL
+    WHERE writer_id = ${writer.id}::uuid AND turn = ${writer.lastRunId} AND activity_at IS NOT NULL`
   if (!n) return
   const activity = page.items.filter(item => item.runId === n.turn && item.visibility === 'local'
     && item.sourceThreadId === page.thread.threadId && item.status === 'completed'
     && ['assistant_message', 'dynamic_tool', 'command_execution'].includes(item.type))
     .reduce((latest, item) => Math.max(latest, Date.parse(item.updatedAt)), 0)
-  const activityAt = !page.thread.pullRequestCount && !page.thread.pullRequests?.length
+  const activityAt = !possiblePull
     && activity && activity <= Date.now() ? new Date(activity) : null
   const changed = await tx.$executeRaw`
     INSERT INTO workflow_progress_cursors (writer_id, monitor_id, turn, after_position, concern, activity_at)

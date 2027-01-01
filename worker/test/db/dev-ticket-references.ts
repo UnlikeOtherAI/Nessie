@@ -341,6 +341,8 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     assert.equal(await rearmProgressingSession(prisma, scope, check.id, now), false, 'unlinked open PR')
     assert.equal((await activity()).some(row => row.recent), false)
     f.remote.openPr = false
+    f.remote.closedPulls = 1
+    f.remote.pullSummary = 'ok'
     f.remote.position = 8
     await f.check()
     await Promise.all([1, 2].map(() => fireTicketWorkReminder(prisma, check.id, { now })))
