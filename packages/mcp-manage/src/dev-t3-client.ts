@@ -459,7 +459,7 @@ export class DevT3Client {
     const listed = await this.listedThreadIds(projectId, 'unsettled', strict)
     const unique = new Set(listed)
     if (strict && unique.size !== listed.length) throw new DevT3Error('invalid_response')
-    const pages: DevT3ReadPage[] = []
+    const pages: Awaited<ReturnType<DevT3Client['read']>>[] = []
     for (const threadId of unique) {
       const read = await this.read(threadId, { limit: 1 }, 50).catch(error => {
         if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
