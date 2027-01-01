@@ -255,11 +255,13 @@ export const loadRunStageFacts = async (
   prisma: PrismaClient,
   input: { runId: string; local: boolean },
 ): Promise<{
-  run: { decideClaimedAt: Date | null; decidedAt: Date | null } | null
+  run: { firstClaimedAt: Date | null; decideClaimedAt: Date | null; decidedAt: Date | null } | null
   localAttempts: LocalAttemptTiming[]
 }> => {
   const [run, attempts] = await Promise.all([
-    prisma.run.findUnique({ where: { id: input.runId }, select: { decideClaimedAt: true, decidedAt: true } }),
+    prisma.run.findUnique({
+      where: { id: input.runId }, select: { firstClaimedAt: true, decideClaimedAt: true, decidedAt: true },
+    }),
     input.local
       ? prisma.localInferenceAttempt.findMany({
         where: { runId: input.runId },

@@ -82,6 +82,11 @@ export const claimRunExecution = async (
     ), claimed AS (
       UPDATE runs
       SET status = 'running',
+          -- Keep the attempt boundary for card previews. An older worker may have
+          -- already taken this run before the first-claim column was deployed.
+          first_claimed_at = COALESCE(runs.first_claimed_at,
+            CASE WHEN runs.status = 'running' THEN runs.started_at END,
+            clock_timestamp() AT TIME ZONE 'UTC'),
           started_at = now(),
           executor_token = ${token}::uuid,
           executor_heartbeat_at = now(),

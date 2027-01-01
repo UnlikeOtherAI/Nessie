@@ -218,6 +218,22 @@ test('a cloud run reads no attempt rows and times its calls from their latency',
   assert.equal((call?.resultMs as number) - (call?.dispatchedMs as number), 1500)
 })
 
+test('a takeover keeps the first pickup in the queue, wall time and stage measurements', async () => {
+  const { created, prisma: events } = captureTaskEvents()
+  const prisma = {
+    ...events,
+    run: { findUnique: async () => ({ firstClaimedAt: at(3100), decideClaimedAt: null, decidedAt: null }) },
+  } as unknown as PrismaClient
+  await recordRunTimingEvents(prisma, {
+    claimedAt: at(197_600), clock: createRunStageClock(), context: runContext('cloud'),
+    finishedAt: at(270_600), outcome: 'completed', toolCount: 9, toolMs: 1200, triggerMessageAt: at(0),
+  })
+  const payload = (index: number) => (created[index] as { data: { payload: Record<string, unknown> } }).data.payload
+  assert.equal(payload(0).queueWaitMs, 500)
+  assert.equal(payload(0).totalMs, 267_500)
+  assert.equal(payload(1).runClaimedMs, 3100)
+})
+
 test('a timing failure is logged and never escapes', async () => {
   const { created, prisma: events } = captureTaskEvents()
   const prisma = {

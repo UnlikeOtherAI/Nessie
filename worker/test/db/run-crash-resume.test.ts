@@ -333,7 +333,7 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
     )
 
     const drained = await pipeline.prisma.run.findUniqueOrThrow({
-      select: { executorHeartbeatAt: true, executorToken: true, status: true },
+      select: { executorHeartbeatAt: true, executorToken: true, status: true, firstClaimedAt: true },
       where: { id: seeded.runId },
     })
     assert.equal(drained.status, 'running', 'a drain never fails the run')
@@ -350,13 +350,19 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
 
     await resumeAfterReceipt(harnessed, seeded, response)
 
-    assert.equal(
-      (await pipeline.prisma.run.findUniqueOrThrow({
-        select: { status: true },
-        where: { id: seeded.runId },
-      })).status,
-      'completed',
-    )
+    const resumed = await pipeline.prisma.run.findUniqueOrThrow({
+      select: { status: true, firstClaimedAt: true, startedAt: true, createdAt: true },
+      where: { id: seeded.runId },
+    })
+    assert.equal(resumed.status, 'completed')
+    assert.ok(drained.firstClaimedAt)
+    assert.deepEqual(resumed.firstClaimedAt, drained.firstClaimedAt)
+    assert.ok(resumed.startedAt && resumed.startedAt > drained.firstClaimedAt)
+    const timing = await pipeline.prisma.taskEvent.findFirstOrThrow({
+      where: { task: { runId: seeded.runId }, eventType: 'run.timing' }, select: { payload: true },
+    })
+    assert.equal((timing.payload as { queueWaitMs: number }).queueWaitMs,
+      Math.max(0, drained.firstClaimedAt.getTime() - resumed.createdAt.getTime()))
     assert.equal(turnRequests(harnessed, 0) - turnZeroBefore, 1)
     assert.equal(await childAgentCount(harnessed, scope.agentId), 1)
   } finally {
