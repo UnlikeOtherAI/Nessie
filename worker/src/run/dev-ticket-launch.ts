@@ -12,7 +12,8 @@ import { devT3Connection, linkedDevInterrupt, publicThreadUrl, t3State } from '@
 import { authorizeDevThread } from './dev-thread-authority.js'
 import { monitorProvider, planTicketLaunch } from './dev-ticket-placement.js'
 import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
-import { currentWriter, launchGrant, pullRequestMarker, readWriter, type LaunchIntent } from './dev-ticket-writer.js'
+import { currentWriter, launchGrant, pullRequestMarker, readWriter, ticketCompletionRule,
+  type LaunchIntent } from './dev-ticket-writer.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
 import { coordinationScope, registerCoordination, retireCoordination, readTicketSpecialistSources } from './dev-ticket-coordination.js'
 import {
@@ -159,16 +160,17 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (previous) await previous.guard()
   const stopped = await stoppedCheckout(prisma, { taskId, branch,
     generation: fence.generation, machineId: route.machineId, t3ProjectId: input.t3ProjectId, id: prior?.id })
-  const launchSuffix = '\n\nNessie made the branch ' + branch + ' for publication. Commit and push only there. '
-    + 'Never create or switch branches. Merge prerequisite branches into it.' + (route.isolation === 'stock'
+  const launchSuffix = '\n\nNessie made the branch ' + branch + '. Commit and push only there. '
+    + 'Never create or switch branches. Merge prerequisite branches.' + (route.isolation === 'stock'
       ? ' Sync with origin/' + route.repository.base + '. Resolve conflicts, push, retest and get independent '
-        + 'review of the new head (one Neon high unless specified). After three rounds the CTO decides on further '
+        + 'review of the new head (default Neon high). After three rounds the CTO decides on further '
         + 'focused reviews. Never escalate on count alone. An API ticket comment cannot wake the CTO. '
-        + 'For engineering decisions, use a structured T3 question with the revision and options. If unavailable, '
+        + 'For engineering, ask a structured T3 question with the revision and options. If unavailable, '
         + 'finish checks and end your turn with the question and revision. Avoid optional PR watches and monitors. '
-        + 'Keep required watches even though they delay the wake. Honor holds, budgets and hard limits. '
-        + 'Batch edits and targeted tests before full runs. When authorized by ticket and repo, merge your '
-        + 'own PR once checks, Evals and review pass. Report PR, reviewed and merge SHAs.' : '') + (stopped
+        + 'Keep required watches despite delays. Honor holds, budgets and hard limits. '
+        + 'Batch edits and tests before full runs. If ticket and repo allow, merge your '
+        + 'own PR once checks, Evals and review pass. Report PR, reviewed and merge SHAs. '
+        + ticketCompletionRule : '') + (stopped
     ? '\n\nAn earlier session of this ticket was stopped. You work in '
       + 'its worktree, on its branch. Read git status and the log first: unfinished work may be uncommitted. '
       + 'If the branch was pushed, fetch it and catch up. Keep what is usable.' : '')

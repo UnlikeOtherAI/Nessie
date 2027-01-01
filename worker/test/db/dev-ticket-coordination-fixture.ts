@@ -112,8 +112,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         assert.match(String(args.message), /structured T3 question with the revision and options/)
         assert.match(String(args.message), /If unavailable, finish checks and end your turn with the question/)
         assert.match(String(args.message), /Avoid optional PR watches and monitors/)
-        assert.match(String(args.message), /Keep required watches even though they delay the wake/)
+        assert.match(String(args.message), /Keep required watches despite delays/)
         assert.match(String(args.message), /merge your own PR once checks, Evals and review pass/)
+        assert.match(String(args.message), /Do not mark the ticket Done\. The ticket agent checks settlement receipts/)
         assert.doesNotMatch(String(args.message), /Escalate remaining blockers after three/)
         remote.latest = randomUUID()
         remote.active = true

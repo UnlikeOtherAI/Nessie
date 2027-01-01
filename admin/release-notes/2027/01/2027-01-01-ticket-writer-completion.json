@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Leave ticket completion to the ticket agent",
+  "changes": [
+    "Nessie now tells T3 writers to report the merge and leave the ticket open for the ticket agent to verify settlement. Writers that continue on another Computer get the same instruction."
+  ]
+}
