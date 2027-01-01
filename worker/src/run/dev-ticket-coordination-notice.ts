@@ -138,7 +138,9 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
         const machine = await prisma.executor.findFirst({ where: {
           id: writer.machineId, organizationId: writer.organizationId, pairingOwnerUserId: userId, removedAt: null,
         }, select: { pairingUoaIdentity: true } })
-        return admit(HumanAuthorizationOriginSchema.safeParse({ ...recipient, uoaIdentity: machine?.pairingUoaIdentity }).data)
+        return admit(HumanAuthorizationOriginSchema.safeParse({
+          ...recipient, uoaIdentity: machine?.pairingUoaIdentity
+        }).data)
       }
       const proofs = await listOpenUoaSignIns(prisma, recipient)
       if (!proofs.length) return admit(undefined) // Only an unbound installation accepts this.
