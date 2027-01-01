@@ -111,6 +111,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         assert.match(String(args.message), /API ticket comment cannot wake the CTO/)
         assert.match(String(args.message), /structured T3 question with the revision and options/)
         assert.match(String(args.message), /end your turn with the question/)
+        assert.match(String(args.message), /Avoid optional PR watches and monitors/)
+        assert.match(String(args.message), /Keep required watches even though they delay the wake/)
         assert.match(String(args.message), /once checks, Evals and review pass/)
         assert.doesNotMatch(String(args.message), /Escalate remaining blockers after three/)
         remote.latest = randomUUID()
