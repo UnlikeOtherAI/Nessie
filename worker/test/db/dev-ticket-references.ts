@@ -196,6 +196,17 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
       assert.deepEqual(await pending(), before, 'do not wake while the session is still running')
       await reconcileWithdrawnWriter(prisma, sessionId, ctx.mcpSecrets!.resolver, f.connect, f.routes)
       assert.ok(f.remote.archived)
+      // Another ticket fires the same rule before the next sweep. Its timestamp is not the edit.
+      await prisma.agentTrigger.update({ where, data: { lastFiredAt: now, updatedAt: now } })
+      const retired = await prisma.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId } })
+      const intent = retired.intent as Prisma.InputJsonObject
+      assert.equal(intent.pickupChange, sessionId)
+      await prisma.devTicketWriter.update({ where: { id: sessionId }, data: {
+        intent: { ...intent, pickupChange: null },
+      } })
+      await check()
+      assert.deepEqual(await pending(), before, 'an ordinary archive is not proof of a changed rule')
+      await prisma.devTicketWriter.update({ where: { id: sessionId }, data: { intent } })
       const update = (automaticCheck: boolean) => prisma.agentReminder.update({
         where: { id: before.id }, data: { automaticCheck },
       })
@@ -207,6 +218,13 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
       await check()
       assert.deepEqual(await pending(), before, 'an outstanding question still blocks recovery')
       await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
+      const stopped = await prisma.run.create({ data: {
+        agentId: seed.agentId, ticketWorkId: work.id, threadId: f.ctx.run.threadId, status: 'cancelled',
+        createdAt: before.createdAt, finishedAt: before.createdAt,
+      } })
+      await check()
+      assert.deepEqual(await pending(), before, 'a later cancellation keeps the original schedule')
+      await prisma.run.delete({ where: { id: stopped.id } })
       const counts = await Promise.all([check(), check()])
       assert.deepEqual(counts.sort(), [0, 1])
       const advanced = await pending()
@@ -220,7 +238,7 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
       assert.equal(await check(), 0)
       assert.deepEqual(await pending(), later)
     } finally {
-      await prisma.agentTrigger.update({ where, data: { config } })
+      await prisma.agentTrigger.update({ where, data: { config, lastFiredAt: trigger.lastFiredAt } })
     }
   })
 

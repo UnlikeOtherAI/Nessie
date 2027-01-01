@@ -1,11 +1,11 @@
-import { CLOSED_DEPENDENCY_STATUSES } from '@nessie/schemas'
+import { CLOSED_DEPENDENCY_STATUSES, GoalMetadataSchema } from '@nessie/schemas'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { TICKET_WORK_HOURLY_CHECK_NOTE } from '@nessie/team-admin'
 import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
 
 /**
  * Changing pickup permissions can interrupt a session without ending its assignment.
- * Advance only the automatic check that predates the change. A later reminder cannot
+ * Advance only the automatic check that predates the withdrawal. A later reminder cannot
  * match the same change, even after a restart. No session, grant or reply is reused.
  */
 export async function advanceInterruptedWriterChecks(db: PrismaClient, now: Date) {
@@ -36,8 +36,10 @@ export async function advanceInterruptedWriterChecks(db: PrismaClient, now: Date
         AND t.status = 'in_progress' AND t.archived_at IS NULL AND t.assignee_agent_id = w.agent_id
         AND t.assignee_user_id IS NULL AND g.type = 'ticket_changed' AND g.enabled
         AND g.status = 'active' AND g.retired_at IS NULL
-        AND q.launch_revision <> '' AND q.launch_revision <> g.launch_revision
-        AND g.updated_at > m.created_at AND g.updated_at <= d.withdrawn_at AND d.created_at < g.updated_at
+        AND d.intent->>'pickupChange' = d.id::text AND m.created_at <= d.withdrawn_at
+        AND q.launch_revision <> '' AND q.launch_revision <> d.intent->>'pickupRevision'
+        AND (SELECT x.status <> 'cancelled' AND x.cancel_requested_at IS NULL
+          FROM runs x WHERE x.ticket_work_id = w.id ORDER BY x.created_at DESC, x.id DESC LIMIT 1)
         AND l.role = 'implementer' AND d.source = 't3' AND d.work_unit_id IS NULL AND d.last_run_id IS NOT NULL
         AND d.released_at <= ${now} AND d.released_at >= d.withdrawn_at
         AND d.shutdown->>'archived' = 'true' AND d.shutdown->>'missing' IS NULL
@@ -50,7 +52,8 @@ export async function advanceInterruptedWriterChecks(db: PrismaClient, now: Date
         AND NOT EXISTS (SELECT 1 FROM runs x WHERE x.ticket_work_id = w.id
           AND (x.created_at >= d.withdrawn_at OR x.status IN ('pending','running','waiting_input','waiting_approval')))
       ORDER BY m.due_at, m.id FOR UPDATE OF w,m SKIP LOCKED`
-    const ids = rows.filter(row => goalAllowsTicketWake(row.workId, 'active', row.goal)).map(row => row.id)
+    const ids = rows.filter(row => (!row.goal || GoalMetadataSchema.safeParse(row.goal).success)
+      && goalAllowsTicketWake(row.workId, 'active', row.goal)).map(row => row.id)
     if (!ids.length) return 0
     const result = await tx.agentReminder.updateMany({
       where: { id: { in: ids }, status: 'pending', automaticCheck: true, dueAt: { gt: now } },
