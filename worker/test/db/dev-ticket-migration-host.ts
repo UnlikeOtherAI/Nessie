@@ -56,7 +56,8 @@ export type MockThread = {
   relationshipToParent?: string | null
   recentRuns?: Array<{ runId: string; status: string; startedAt: string | null }>
   threadId: string; projectId: string; branch: string; worktreePath: string; providerInstanceId: string; model: string
-  options: { id: string; value: string | boolean }[]; status: 'running' | 'completed' | 'idle' | 'cancelled'
+  options: { id: string; value: string | boolean }[]
+  status: 'running' | 'waiting' | 'completed' | 'idle' | 'cancelled'
   activeRunId: string | null; latestRunId: string | null; archived: boolean; settled: boolean; readOnly?: true
   items: Array<{ runId: string | null; type: string; text: string; itemId?: string; messageId?: string
     createdBy?: string; creationSource?: string; updatedAt?: string }>

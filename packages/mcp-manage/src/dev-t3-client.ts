@@ -456,16 +456,18 @@ export class DevT3Client {
   }
   /** Never interpret a partial or ambiguous scan as permission to launch. */
   async branchThreads(projectId: string, branch: string, strict = true, observe?: (writers: string[]) => void) {
-    const listed = new Set(await this.listedThreadIds(projectId, 'unsettled', strict))
+    const listed = await this.listedThreadIds(projectId, 'unsettled', strict)
+    const unique = new Set(listed)
+    if (strict && unique.size !== listed.length) throw new DevT3Error('invalid_response')
     const pages: DevT3ReadPage[] = []
-    for (const threadId of listed) {
+    for (const threadId of unique) {
       const read = await this.read(threadId, { limit: 1 }, 50).catch(error => {
         if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
         throw error
       })
       if (read) pages.push(read)
     }
-    const { matches, sharedWorktreeConflict } = filterBranchThreadPages(pages, projectId, branch)
+    const { matches, sharedWorktreeConflict } = filterBranchThreadPages(pages, projectId, branch, t3TurnBusy)
     observe?.(matches.flatMap(p => p.thread.readOnly ? [] : [p.thread.threadId]))
     if (strict && sharedWorktreeConflict) throw new DevT3Error('invalid_response')
     return matches

@@ -166,7 +166,7 @@ async function isSameTicketSiblingWriter(
     where: { id: siblingLink.id },
     select: {
       organizationId: true, teamId: true, projectId: true, taskId: true, workId: true,
-      generation: true, workUnitId: true, machineId: true, sessionId: true, branch: true,
+      generation: true, workUnitId: true, machineId: true, sessionId: true, branch: true, releasedAt: true,
     },
   })
   return Boolean(sibling
@@ -177,6 +177,7 @@ async function isSameTicketSiblingWriter(
     && sibling.workId === writer.workId
     && sibling.generation === writer.generation
     && sibling.workUnitId === null
+    && sibling.releasedAt === null
     && sibling.machineId === env.machineId
     && sibling.sessionId === thread.threadId
     && sibling.branch === writer.branch)

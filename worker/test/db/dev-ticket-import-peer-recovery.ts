@@ -178,6 +178,19 @@ export async function checkImportPeerRecoveryRecording(
       assert.equal(siblingWithSubs.status, 'none')
       assert.equal(siblingWithSubs.incomplete, false)
 
+      // A busy subagent under an idle replacement root still fails closed with t3_invalid_response.
+      replacement.status = 'completed'
+      try {
+        const busyUnderIdle = await inspect()
+        assert.equal(busyUnderIdle.status, 'unavailable')
+        assert.equal(busyUnderIdle.incomplete, true)
+        assert.deepEqual(busyUnderIdle.unavailableSources, [
+          { environmentId, machineId, reason: 't3_invalid_response' },
+        ])
+      } finally {
+        replacement.status = 'waiting'
+      }
+
       // A fork sharing the replacement's worktree still triggers t3_invalid_response.
       host.threads.set(forkId, {
         ...replacement, threadId: forkId, parentThreadId: replacementThreadId, relationshipToParent: 'fork',
@@ -204,6 +217,21 @@ export async function checkImportPeerRecoveryRecording(
         ])
       } finally {
         source.movedTo = undefined
+      }
+
+      // A released sibling reopened in T3 must NOT be skipped (blocks duplicate launch).
+      await db.devTicketWriter.update({
+        where: { id: replacementId }, data: { releasedAt: endedAt },
+      })
+      try {
+        const reopenedSibling = await inspect()
+        assert.equal(reopenedSibling.status, 'unavailable')
+        assert.equal(reopenedSibling.incomplete, true)
+        assert.deepEqual(reopenedSibling.unavailableSources, [
+          { environmentId, machineId, reason: 'candidate_unverified' },
+        ])
+      } finally {
+        await db.devTicketWriter.update({ where: { id: replacementId }, data: { releasedAt: null } })
       }
 
       // A sibling on a different generation is NOT skipped (fails closed as candidate_unverified).

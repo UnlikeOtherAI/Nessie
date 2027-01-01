@@ -275,8 +275,13 @@ function approvalKeys(thread: Child & { activeRunId?: string | null }, items: Ap
 type BranchThreadHeader = {
   threadId: string
   projectId: string
+  status: string
   archived: boolean
   settled: boolean
+  pendingRequestCount: number
+  activeRunId?: string | null
+  blockedOnThreadWait?: boolean | null
+  pendingBackgroundTasks?: boolean | null
   readOnly?: true | null
   branch?: string | null
   worktreePath?: string | null
@@ -290,14 +295,16 @@ type BranchThreadHeader = {
  * Delegated subagents (`relationshipToParent === 'subagent'`) running with shared
  * worktree isolation inherit their live parent root's `worktreePath` and `branch`.
  * Exclude only subagents whose full ancestor chain resolves to a live, non-read-only
- * root thread in the same project, worktree, and branch. Orphan subagents (parent
- * settled/archived/missing), forks, worktree-isolated subagents, and distinct roots
- * sharing a worktree stay fail-closed.
+ * root thread in the same project, worktree, and branch — and when the subagent is
+ * busy, only if that root is also busy. Orphan subagents (parent settled/archived/
+ * missing), forks, worktree-isolated subagents, busy subagents under idle roots, and
+ * distinct roots sharing a worktree stay fail-closed.
  */
 export function filterBranchThreadPages<T extends { thread: BranchThreadHeader }>(
   pages: readonly T[],
   projectId: string,
   branch: string,
+  isBusy: (thread: BranchThreadHeader) => boolean,
 ): { matches: T[]; sharedWorktreeConflict: boolean } {
   const liveById = new Map<string, T>()
   for (const page of pages) {
@@ -318,6 +325,7 @@ export function filterBranchThreadPages<T extends { thread: BranchThreadHeader }
       if ((parent.branch ?? null) !== (item.branch ?? null)) return false
       current = parent
     }
+    if (isBusy(item) && !isBusy(current)) return false
     return true
   }
   const matches: T[] = []
