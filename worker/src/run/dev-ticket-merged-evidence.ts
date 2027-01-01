@@ -53,9 +53,14 @@ export async function mergedTicketEvidence(writer: TicketWriter, request: Reques
 export async function verifyReleasedMerge(writer: TicketWriter, request: Request,
   expected?: { head: string; pullRequestUrl?: string }) {
   const url = writerPullRequestUrl(writer)
-  if (!writer.releasedAt || !writer.withdrawnAt || writer.pendingTurn || writer.publication || !writer.prHead
-    || !writer.prNumber) {
+  if (!writer.releasedAt || !writer.withdrawnAt || writer.pendingTurn || writer.publication) {
     throw new Error('No released ticket PR to verify.')
+  }
+  if (!writer.prHead || !writer.prNumber) {
+    throw new Error(writer.prAttemptAt
+      ? 'No released ticket PR to verify.'
+      : 'No released ticket PR to verify. For an open unlinked PR from an ended session, '
+        + 'call dev_thread_start to launch a replacement session and reconcile the ticket branch.')
   }
   const supplied = expected?.pullRequestUrl?.toLowerCase()
   if (supplied && supplied !== url.toLowerCase()) {

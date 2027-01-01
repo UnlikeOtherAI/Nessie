@@ -29,7 +29,9 @@ export const DEV_THREAD_TOOLS = [
     + 'It does the whole ticket: code, tests, fixes and having the change reviewed. Steer with dev_thread_send. Use dev_thread_coordinate for pending questions. '
     + 'Use an advertised effort or the exact offered option ID. Retry a lost reply with the identical arguments and key. '
     + 'Never ask it to install tools, use personal credentials or open another PR. It merges its own PR only when the '
-    + 'ticket and repository permit it and required checks, Evals and review passed. Resolve conflicts on the PR branch. A readOnly merged result means no writer launched. '
+    + 'ticket and repository permit it and required checks, Evals and review passed. Resolve conflicts on the PR branch. '
+    + 'A readOnly merged result means no writer launched. After a session ends with an unlinked marker-bearing open PR '
+    + 'on the ticket’s branch, dev_thread_start reconciles and links it automatically and carries the branch forward. '
     + 'The session joins the T3 Code group of its project. projectGroup in the result says whether it did.',
     { taskId: { type: 'string', format: 'uuid' }, environmentId: { type: 'string', format: 'uuid' },
       workUnitId: { type: 'string', format: 'uuid', description: 'An admitted work unit of this ticket.' },
@@ -78,7 +80,10 @@ export const DEV_THREAD_TOOLS = [
     ['sessionId', 'head'], false),
   tool('dev_thread_publish', 'Publish ticket pull request',
     'Open or recover the ticket’s pull request for the pushed revision.',
-    'For a released session, the final merged head returns read-only evidence without publishing or carrying reviews. After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover this ticket’s one PR. '
+    'For a released session, this only verifies an already-linked merged PR without publishing or carrying reviews; '
+    + 'to reconcile an open unlinked PR from an ended session and continue its branch, call dev_thread_start. '
+    + 'After the writer pushes its assigned branch, verify the full head SHA with the host and open or recover '
+    + 'this ticket’s one PR. '
     + 'If the session opened the pull request itself, this links it to the ticket, also while the session works. Then Nessie '
     + 'follows its state, conflicts and comments, and tells the session. The answer has the state on the host right now: '
     + 'head, base, draft and conflicts. Call it again with the current head to check, or to retry after a lost reply. '
