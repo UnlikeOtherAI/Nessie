@@ -81,6 +81,11 @@ export const handleRunExecutionFailure = async (
   },
 ): Promise<'cancelled' | 'failed'> => {
   const failureReason = classifyError(input.error)
+  // Keep the specific local/CLI notice (e.g. local_cli_incomplete vs local_cli_stopped)
+  // for model health and ticket-stall classification without changing failover routing.
+  const recordedReason = failureReason === 'local_inference' && input.error instanceof LocalInferenceDispatchError
+    ? input.error.notice
+    : failureReason
   const mayAnswer = failureReason !== 'private_agent_placement' && failureReason !== 'global_agent_placement'
   if (!await commitRunFailure(deps, payload, context, undefined, mayAnswer, input)) return 'cancelled'
   await input.onFailureCommitted?.()
@@ -97,7 +102,7 @@ export const handleRunExecutionFailure = async (
   // subscription's visible health, so a repeatedly broken provider/model choice
   // is visible on Your settings › Connected accounts › AI plans instead of only in the worker log.
   const modelRefused = await noteSubscriptionFailure(deps, context, { error: input.error, messageText })
-  await noteModelFailure(deps, payload, context, failureReason)
+  await noteModelFailure(deps, payload, context, recordedReason)
 
   // Every run failure is logged, not only the unattended ones.
   //
@@ -296,7 +301,7 @@ export const handleRunExecutionFailure = async (
       payload: {
         message: messageText,
         // The class, so a reader never has to parse the message (docs/standards/ticket-stalls.md).
-        reason: failureReason,
+        reason: recordedReason,
       },
       taskId: context.task.id,
     },

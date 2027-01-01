@@ -24,21 +24,22 @@ export const runLocalCliEngine = (host: { role: string; cliEngine: string | null
  */
 export const localCliEngineRefusal = (cli: RunLocalCliEngine, state: {
   withdrawnReason: string | null; signedOut: boolean
-}): { reason: string; ownerStep: string } | null => {
+}): { reason: string; ownerStep: string; modelFailureReason: AgentFailureNoticeKey } | null => {
   const { label, signInCommand } = LOCAL_CLI_ENGINES[cli.engine]
   const computer = cli.computerLabel
   const withdrawn = LocalCliWithdrawReasonSchema.safeParse(state.withdrawnReason)
   const reason = withdrawn.success ? withdrawn.data : state.signedOut ? 'signed_out' : null
   if (reason === 'switched_off') {
     return { reason: `${label} is turned off on ${computer}`, ownerStep: `Turn on Make available for ${label} in `
-      + 'Nessie Computer there' }
+      + 'Nessie Computer there', modelFailureReason: 'local_configuration' }
   }
   if (reason === 'signed_out') {
     return { reason: `${label} on ${computer} is signed out`,
-      ownerStep: `Run \`${signInCommand}\` on that computer to sign in` }
+      ownerStep: `Run \`${signInCommand}\` on that computer to sign in`, modelFailureReason: 'local_cli_signed_out' }
   }
   if (reason === 'not_installed') {
-    return { reason: `${label} is not on ${computer}`, ownerStep: `Install ${label} there and sign in` }
+    return { reason: `${label} is not on ${computer}`, ownerStep: `Install ${label} there and sign in`,
+      modelFailureReason: 'local_cli_not_installed' }
   }
   return null
 }

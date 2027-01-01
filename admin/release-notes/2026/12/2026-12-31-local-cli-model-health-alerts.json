@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Alert agent owners and classify stalls when a local or CLI model stops answering",
+  "changes": [
+    "Include non-retryable local/CLI model failures (local_cli_signed_out, local_cli_not_installed, local_cli_unsupported, local_cli_incomplete, local_configuration, local_endpoint_protocol) in RUN_FAILURES_WITHOUT_A_MODEL, persist the specific local notice key on run.failed task events, and allow noteAgentModelFailure to record model_health_reason and raise agent_model_health alerts for local-bound agents while guarding private built-in overrides and pinned cloud runs (outcomeModelProvider).",
+    "Record the same model-health alert and run.failed reason on permanent local-model admission refusals (signed-out, uninstalled, switched-off CLI, revoked host, broken/missing binding, or permanent binding/host unavailability) without alerting on host pauses, transient disconnects, UOA outages, stopped turns, or timeouts."
+  ]
+}

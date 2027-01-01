@@ -120,7 +120,8 @@ runDatabaseTest('the actual queued private return stays generic and dispatch rec
 
 runDatabaseTest('an unstarted return announces its committed interruption without a push', async t => {
   const { prisma, runId, root, events, replies, pushes, deps, payload, context } = await pending(t)
-  await withRunExecutorFence(runId, () => terminalizeUnstartedRun(deps, payload, context, 'fixture', {}))
+  await withRunExecutorFence(runId, () => terminalizeUnstartedRun(deps, payload, context,
+    'Codex on dictator.lan is signed out', { modelFailureReason: 'local_cli_signed_out' }))
   const messages = await replies()
   assert.deepEqual(messages.map(row => row.id), [root.id])
   assert.match(messages[0]!.content, /couldn’t finish/)
@@ -129,6 +130,10 @@ runDatabaseTest('an unstarted return announces its committed interruption withou
   const run = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
   assert.equal(run.status, 'failed')
   assert.equal(run.executorToken, null)
+  const failedEvent = await prisma.taskEvent.findFirst({
+    where: { taskId: context.task.id, eventType: 'run.failed' },
+  })
+  assert.deepEqual(failedEvent?.payload, { message: 'local_cli_signed_out', reason: 'local_cli_signed_out' })
 })
 
 runDatabaseTest('a committed Stop beats later successful research settlement', async t => {

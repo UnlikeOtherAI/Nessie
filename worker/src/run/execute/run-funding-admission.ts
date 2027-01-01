@@ -43,6 +43,7 @@ export const admitRunFunding = async (
         ...(localLane.ownerStep ? { ownerStep: localLane.ownerStep } : {}),
       }),
       {
+        ...(localLane.modelFailureReason ? { modelFailureReason: localLane.modelFailureReason } : {}),
         terminalMessageMetadata: {
           runRestart: { restartable: true, runId: context.run.id },
         },
