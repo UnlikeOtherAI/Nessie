@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import { createApprovalRequestOnce, mayReviewTicketDecision } from '@nessie/team-admin'
 import { APPROVAL_ACTIONS, HumanAuthorizationOriginSchema, redactDetectedSecrets, UiLanguageSchema } from '@nessie/schemas'
-import { createApprovalUserAlerts, preparePrivateTicketOwnerGrant,
+import { createApprovalUserAlerts, listOpenUoaSignIns, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission, type PgRealtimeTransport } from '@nessie/runtime'
 import { openApprovalCard } from './approval-card.js'
 import { ticketDecisionActor } from './dev-ticket-specialists.js'
@@ -107,23 +107,31 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
   } })
   const work = await validateCoordinator(prisma, session, link)
   const target = await cardTarget(prisma, link, writer, client)
-  for (const item of items) {
+  const original = HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data
+  const notify = async (item: CoordinationRow) => {
     const scopeDecision = item.verdict === 'scope'
-    const connection = await prisma.mcpServerInstance.findFirstOrThrow({ where: {
+    const connection = scopeDecision ? null : await prisma.mcpServerInstance.findFirstOrThrow({ where: {
       id: writer.intent.instanceId, organizationId: writer.organizationId, scopeType: 'user',
     }, select: { installedBy: true } })
-    const userId = scopeDecision ? work.task.ownerUserId ?? work.startedByUserId : connection.installedBy
-    if (!userId) continue
+    const userId = scopeDecision ? work.task.ownerUserId ?? work.startedByUserId : connection?.installedBy
+    if (!userId) return
     if (item.approvalId && await prisma.userAlert.count({ where: { organizationId: writer.organizationId,
-      approvalRequestId: item.approvalId, userId, messageId: { not: null } } })) continue
-    const machine = !scopeDecision ? await prisma.executor.findFirst({ where: {
-      id: writer.machineId, organizationId: writer.organizationId, pairingOwnerUserId: userId, removedAt: null,
-    }, select: { pairingUoaIdentity: true } }) : null
-    const pairedOrigin = HumanAuthorizationOriginSchema.safeParse({
-      organizationId: writer.organizationId, teamId: writer.teamId, userId, uoaIdentity: machine?.pairingUoaIdentity,
-    }).data
+      approvalRequestId: item.approvalId, userId, messageId: { not: null } } })) return
+    const recipient = { organizationId: writer.organizationId, teamId: writer.teamId, userId }
+    // A different product owner needs their own open sign-in on this team.
+    // This selects a candidate only. Live admission and board access still decide.
+    const originForRecipient = async () => {
+      if (original?.userId === userId) return original
+      const uoaIdentity = scopeDecision
+        ? (await listOpenUoaSignIns(prisma, recipient))[0]
+        : (await prisma.executor.findFirst({ where: {
+          id: writer.machineId, organizationId: writer.organizationId, pairingOwnerUserId: userId, removedAt: null,
+        }, select: { pairingUoaIdentity: true } }))?.pairingUoaIdentity
+      return HumanAuthorizationOriginSchema.safeParse({ ...recipient, uoaIdentity }).data
+    }
+    const origin = await originForRecipient()
     const actor = await ticketDecisionActor(prisma, session, work, userId, deps.humanAuthority, {
-      projectDecision: scopeDecision, pairedOrigin,
+      projectDecision: scopeDecision, recipientOrigin: origin,
     })
     const person = await prisma.user.findUniqueOrThrow({ where: { id: userId },
       select: { uoaSub: true, preferences: true } })
@@ -149,6 +157,10 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
       matches: () => false,
       prepare: async tx => {
         await lockedCoordination(tx, writer, link, routes)
+        if (scopeDecision) {
+          const current = await validateCoordinator(tx, session, link)
+          if ((current.task.ownerUserId ?? current.startedByUserId) !== userId) throw new Error('Ticket owner changed.')
+        }
         if (!await mayReviewTicketDecision(tx, actor, writer.projectId, scopeDecision)) {
           throw new Error('The named person is no longer eligible for this decision.')
         }
@@ -157,12 +169,10 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
         await tx.devTicketCoordination.update({ where: { id: item.id }, data: { approvalId } })
       },
     })
-    if (approval.status !== 'pending') continue
+    if (approval.status !== 'pending') return
     await createApprovalUserAlerts(prisma, { approvalId: approval.id, requiredApproverUserId: userId,
       actorAgentId: link.agentId, organizationId: writer.organizationId })
-    if (!deps.realtimeTransport || !target && item.key.startsWith(childNoticePrefix)) continue
-    const original = HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data
-    const origin = original?.userId === userId ? original : pairedOrigin
+    if (!deps.realtimeTransport || !target && item.key.startsWith(childNoticePrefix)) return
     const ownerGrant = deps.humanAuthority && origin?.userId === userId && origin.uoaIdentity
       ? (await preparePrivateTicketOwnerGrant(deps.humanAuthority, { ownerUserId: userId, origin })).grant : undefined
     // Keep question text off the approval record, ticket, alerts and logs. Only the private card
@@ -187,5 +197,14 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
       approverUserIds: [userId], content, privateCopyOnly: true, ownerGrant,
       gate: { action: APPROVAL_ACTIONS.toolInvoke, approvalId: approval.id, status: 'pending' },
     })
+  }
+  for (const item of items) {
+    try {
+      await notify(item)
+    } catch {
+      // No receipt means privateCardDelivered stays false and the hint stays due.
+      // One unavailable recipient must not suppress the next person's notice.
+      console.warn('[worker.dev-thread] private notice pending', { linkId: link.id, itemId: item.id })
+    }
   }
 }

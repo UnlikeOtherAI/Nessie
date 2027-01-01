@@ -26,10 +26,10 @@ const roleBrief: Record<SpecialistRole, string> = {
 
 export async function ticketDecisionActor(prisma: PrismaClient, session: CoordinationRow, work: Work,
   userId: string, humanAuthorityAdmission?: HumanAuthorityAdmission,
-  options: { projectDecision?: boolean; pairedOrigin?: HumanAuthorizationOrigin } = {},
+  options: { projectDecision?: boolean; recipientOrigin?: HumanAuthorizationOrigin } = {},
 ): Promise<AuthorizedActionContext> {
   const captured = HumanAuthorizationOriginSchema.safeParse(work.ownerOrigin).data
-  const origin = captured?.userId === userId ? captured : options.pairedOrigin
+  const origin = captured?.userId === userId ? captured : options.recipientOrigin
   if (origin && (origin.teamId !== session.teamId || origin.organizationId !== session.organizationId)) {
     throw new DelegationReadDenied('The original team authority changed.')
   }

@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { it } from 'node:test'
+import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
+import type { TicketWorkSeed } from './ticket-work-fixture.js'
+
+export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('rechecks an unchanged legacy unknown once after expiry and wakes the assigned agent', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const before = await f.wakes()
+    f.remote.question = 'Win čeká, pustíme stejný testy na Linuxu pls?'
+    f.remote.classification = 'unknown'
+    await f.check()
+    const item = (await f.query()).find(row => row.kind === 'question')
+    assert.ok(item?.approvalId && item.questionDigest)
+    const where = { id: item.id }
+    await f.prisma.devTicketCoordination.update({ where, data: { questionPolicy: null } })
+    f.remote.classification = 'engineering'
+    await f.check()
+    assert.equal(f.classificationInputs.length, 1, 'the existing owner still has a pending notice')
+    await f.prisma.approvalRequest.update({ where: { id: item.approvalId }, data: { status: 'expired' } })
+    await Promise.all([f.check(), f.check()])
+    await f.check()
+    const current = await f.prisma.devTicketCoordination.findUniqueOrThrow({ where })
+    assert.equal(current.status, 'open')
+    assert.equal(current.verdict, 'engineering')
+    assert.equal(current.approvalId, null)
+    assert.equal(current.questionDigest, item.questionDigest)
+    assert.equal(f.classificationInputs.length, 2)
+    assert.equal(await f.wakes(), before + 1)
+    assert.equal(f.sentAnswers.size, 0)
+    await f.tool({ action: 'question', itemId: item.id })
+    await f.tool({ action: 'escalate', itemId: item.id })
+    await f.check()
+    const escalated = await f.prisma.devTicketCoordination.findUniqueOrThrow({ where })
+    assert.ok(escalated.approvalId && escalated.approvalId !== item.approvalId)
+    assert.equal(escalated.verdict, 'scope')
+    assert.equal(f.classificationInputs.length, 2)
+  })
+
+  for (const verdict of ['scope', 'spend', 'engineering'] as const) {
+    it('keeps an expired unknown private on a ' + verdict + ' recheck of a protected decision', async () => {
+      const { ctx, seed } = fixture()
+      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      await f.prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: seed.outsiderId } })
+      const before = await f.wakes()
+      f.remote.question = verdict === 'scope' ? 'Planner approval needed. Which deadline wins?'
+        : 'Máme koupit další licenci?'
+      f.remote.classification = 'unknown'
+      await f.check()
+      const item = (await f.query()).find(row => row.kind === 'question')
+      assert.ok(item?.approvalId)
+      const where = { id: item.id }
+      await f.prisma.approvalRequest.update({ where: { id: item.approvalId }, data: { status: 'expired' } })
+      await f.check()
+      assert.equal(f.classificationInputs.length, 1, 'current policy questions are never reclassified')
+      await f.prisma.devTicketCoordination.update({ where, data: { questionPolicy: verdict === 'spend' ? null : 1 } })
+      f.remote.classification = verdict
+      await f.check()
+      await f.check()
+      const current = await f.prisma.devTicketCoordination.findUniqueOrThrow({ where })
+      assert.equal(current.status, 'human')
+      assert.equal(current.questionPolicy, 2)
+      assert.equal(f.classificationInputs.length, 2)
+      assert.equal(await f.wakes(), before)
+      assert.equal(f.sentAnswers.size, 0)
+      await assert.rejects(f.tool({ action: 'question', itemId: item.id }), /not an eligible/)
+      if (verdict === 'engineering') {
+        assert.equal(current.verdict, 'unknown')
+        assert.equal(current.approvalId, item.approvalId)
+        return
+      }
+      assert.equal(current.verdict, verdict)
+      assert.ok(current.approvalId && current.approvalId !== item.approvalId)
+      const cards = await f.prisma.approvalRequest.findMany({ where: { taskId: f.task.id,
+        context: { path: ['itemId'], equals: item.id } } })
+      assert.equal(cards.length, 2)
+      const card = cards.find(row => row.id === current.approvalId)
+      assert.equal(card?.status, 'pending')
+      assert.equal(card?.requiredApproverUserId, verdict === 'scope' ? seed.outsiderId : seed.editorId)
+    })
+  }
+
+  it('preserves private routing when a pull-only kickoff throws after writing', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const before = await f.wakes()
+    f.remote.openPr = f.remote.failWake = true
+    f.remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
+    f.remote.question = 'potřebuju schválení změny rozsahu'
+    f.remote.classification = 'scope'
+    await f.check()
+    assert.equal(f.wakeNotices.length, 1)
+    assert.equal(await f.wakes(), before)
+    assert.ok((await f.query()).some(item => item.status === 'human' && item.approvalId))
+    f.remote.failWake = false
+    await f.check()
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
+    assert.equal(f.classificationInputs.length, 1)
+  })
+
+  it('delivers a later secret independently and retries scope with the ticket owner’s own UOA sign-in', async () => {
+    const { ctx, seed } = fixture()
+    const { organizationId, teamId, editorId, outsiderId } = seed
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const { prisma } = f
+    const externalOrgId = randomUUID()
+    const externalTeamId = randomUUID()
+    const org = { id: organizationId }
+    const team = { id: teamId }
+    const users = await prisma.$transaction([editorId, outsiderId].map(id =>
+      prisma.user.update({ where: { id }, data: { uoaSub: randomUUID() }, select: { id: true, uoaSub: true } })))
+    const { createUoaWorkerAuthorityFixture } = await import('./uoa-worker-authority-fixture.js')
+    const authority = await createUoaWorkerAuthorityFixture(prisma, {
+      organizationId, teamId, externalOrganizationId: externalOrgId, externalTeamId, users,
+    })
+    try {
+      await prisma.organization.update({ where: org, data: { externalOrgId } })
+      await prisma.team.update({ where: team, data: { externalOrgId, externalTeamId } })
+      await prisma.agentTicketWork.update({ where: { id: f.work.id }, data: { ownerOrigin: {
+        organizationId, teamId, userId: editorId, uoaIdentity: authority.identity(editorId),
+      } } })
+      await prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: outsiderId } })
+      const check = () => f.check(authority.admission)
+      const receipts = async (verdict: string) => {
+        const item = (await f.query()).find(row => row.verdict === verdict)
+        assert.ok(item?.approvalId)
+        return (await prisma.userAlert.findMany({ where: { approvalRequestId: item.approvalId,
+          messageId: { not: null } }, select: { userId: true } })).map(alert => alert.userId)
+      }
+      f.remote.question = 'Which scheduling rule takes priority?'
+      f.remote.classification = 'scope'
+      await check()
+      const link = { id: f.sessionId }
+      await prisma.devThreadLink.update({ where: link, data: { requestHintAt: new Date() } })
+      f.remote.protectedItem = randomUUID()
+      await check()
+      assert.deepEqual(await receipts('secret'), [editorId])
+      const pending = (await f.query()).find(row => row.verdict === 'scope')
+      assert.equal(pending?.status, 'human')
+      assert.equal(pending?.approvalId, null)
+      assert.ok((await prisma.devThreadLink.findUniqueOrThrow({ where: link })).requestHintAt)
+      await authority.openSignIn(outsiderId)
+      await check()
+      await check()
+      assert.deepEqual(await receipts('scope'), [outsiderId])
+      assert.deepEqual(await receipts('secret'), [editorId])
+      assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: link })).requestHintAt, null)
+      assert.equal(f.sentAnswers.size, 0)
+    } finally {
+      await authority.cleanup()
+      await prisma.team.update({ where: team, data: { externalOrgId: null, externalTeamId: null } })
+      await prisma.organization.update({ where: org, data: { externalOrgId: null } })
+      await prisma.user.updateMany({ where: { id: { in: [editorId, outsiderId] } }, data: { uoaSub: null } })
+    }
+  })
+}

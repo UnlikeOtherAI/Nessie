@@ -208,6 +208,9 @@ Agent-only status and private approvals. No new controls.
   connection owner. An unchanged unknown triggers no new card. A failed PR hint retries
   independently of private delivery. For expired unknowns already screened by policy 1,
   the correction can only redirect to a person, never give the agent access.
+  In UOA teams a different ticket owner needs their own open sign-in for that team
+  and live board access. A missing proof leaves delivery pending while other
+  recipients still receive their private notices.
 
 ### Backfill an existing ticket inventory
 
