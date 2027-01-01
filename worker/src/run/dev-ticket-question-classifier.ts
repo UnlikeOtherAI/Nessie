@@ -9,7 +9,8 @@ import { coordinationScope, lockedCoordination, validateCoordinator, type Coordi
 import { digest, type WorkspaceReader } from './dev-ticket-workspace.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 
-const questionPolicy = 1
+// Policy 1 recovered engineering decisions but discarded confident scope and spending results.
+const questionPolicy = 2
 const criteria = {
   engineering: 'The ticket agent can decide HOW to do the approved work. Includes implementation, architecture, '
     + 'merging the base into the ticket branch, independent review, and where or how to run equivalent tests. '
@@ -87,7 +88,7 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
   // Older uncertain questions went straight to the connection owner. Never compete
   // with a pending or acknowledged card, or undo a deliberate escalation.
   const legacy = prior.filter(row => classifier && row.status === 'human' && row.verdict === 'unknown'
-    && row.questionPolicy === null && (!row.leaseUntil || row.leaseUntil <= new Date())
+    && (row.questionPolicy === null || row.questionPolicy === 1) && (!row.leaseUntil || row.leaseUntil <= new Date())
     && row.questionDigest && row.approvalId && row.requestId)
   const expired = legacy.length ? await db.approvalRequest.findMany({ where: {
     id: { in: legacy.map(row => row.approvalId!) }, action: APPROVAL_ACTIONS.ticketCodingDecision,
@@ -125,9 +126,9 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
     const older = recheck.slice(0, 8 - fresh.length)
     if (!older.length) return fresh
     const reclaimed = await tx.devTicketCoordination.updateManyAndReturn({ where: {
-      ...scope, runId, kind: 'question', status: 'human', verdict: 'unknown', questionPolicy: null,
-      OR: older.map(({ id, approvalId, questionDigest, leaseUntil: priorLease }) =>
-        ({ id, approvalId, questionDigest, leaseUntil: priorLease })),
+      ...scope, runId, kind: 'question', status: 'human', verdict: 'unknown',
+      OR: older.map(row => ({ id: row.id, approvalId: row.approvalId, questionDigest: row.questionDigest,
+        questionPolicy: row.questionPolicy, leaseUntil: row.leaseUntil })),
     }, data: { leaseUntil }, select: { requestId: true, questionDigest: true, status: true } })
     return [...fresh, ...reclaimed]
   })
@@ -153,10 +154,14 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
     })
     if (!decision) return
     if (status === 'human') {
+      const previous = seen.get(requestId)!
+      // Policy 1 already evaluated engineering. A replay of that policy can only
+      // route to a person, never loosen a prior human-only disposition.
       const reroute = decision.verdict !== 'unknown' && decision.questionDigest === questionDigest
+        && (previous.questionPolicy === null || decision.verdict !== 'engineering')
       await db.devTicketCoordination.updateMany({ where: {
         ...scope, runId, kind: 'question', requestId, status: 'human', verdict: 'unknown', questionDigest,
-        questionPolicy: null, approvalId: seen.get(requestId)!.approvalId, leaseUntil,
+        questionPolicy: previous.questionPolicy, approvalId: previous.approvalId, leaseUntil,
       }, data: { questionPolicy, leaseUntil: null,
         ...(reroute ? { status: 'classified', verdict: decision.verdict, approvalId: null } : {}) } })
       return

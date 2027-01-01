@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Send reclassified questions to the right owner",
+  "changes": [
+    "When Nessie identifies a product or spending decision after an earlier notice expires, it sends the responsible person a fresh private notice. An unavailable PR notification no longer blocks that delivery."
+  ]
+}

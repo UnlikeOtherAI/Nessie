@@ -206,7 +206,8 @@ Agent-only status and private approvals. No new controls.
   and digest. A confident engineering result lets the assigned agent review it. A new scope
   verdict requests a private decision from the ticket owner or starter, spending from the
   connection owner. An unchanged unknown triggers no new card. A failed PR hint retries
-  independently of private delivery.
+  independently of private delivery. For expired unknowns already screened by policy 1,
+  the correction can only redirect to a person, never give the agent access.
 
 ### Backfill an existing ticket inventory
 

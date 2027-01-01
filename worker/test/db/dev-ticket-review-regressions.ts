@@ -196,8 +196,8 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal(f.classificationInputs.length, 2)
   })
 
-  for (const verdict of ['scope', 'spend'] as const) {
-    it('sends exactly one private ' + verdict + ' notice after rechecking an expired unknown', async () => {
+  for (const verdict of ['scope', 'spend', 'engineering'] as const) {
+    it('keeps an expired unknown private on a ' + verdict + ' recheck of a protected decision', async () => {
       const { ctx, seed } = fixture()
       const f = await coordinationFixture(ctx, seed, 'ordinary')
       await f.prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: seed.outsiderId } })
@@ -212,12 +212,22 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
       await f.prisma.approvalRequest.update({ where: { id: item.approvalId }, data: { status: 'expired' } })
       await f.check()
       assert.equal(f.classificationInputs.length, 1, 'current policy questions are never reclassified')
-      await f.prisma.devTicketCoordination.update({ where, data: { questionPolicy: null } })
+      await f.prisma.devTicketCoordination.update({ where, data: { questionPolicy: verdict === 'spend' ? null : 1 } })
       f.remote.classification = verdict
       await f.check()
       await f.check()
       const current = await f.prisma.devTicketCoordination.findUniqueOrThrow({ where })
       assert.equal(current.status, 'human')
+      assert.equal(current.questionPolicy, 2)
+      assert.equal(f.classificationInputs.length, 2)
+      assert.equal(await f.wakes(), before)
+      assert.equal(f.sentAnswers.size, 0)
+      await assert.rejects(f.tool({ action: 'question', itemId: item.id }), /not an eligible/)
+      if (verdict === 'engineering') {
+        assert.equal(current.verdict, 'unknown')
+        assert.equal(current.approvalId, item.approvalId)
+        return
+      }
       assert.equal(current.verdict, verdict)
       assert.ok(current.approvalId && current.approvalId !== item.approvalId)
       const cards = await f.prisma.approvalRequest.findMany({ where: { taskId: f.task.id,
@@ -226,10 +236,6 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
       const card = cards.find(row => row.id === current.approvalId)
       assert.equal(card?.status, 'pending')
       assert.equal(card?.requiredApproverUserId, verdict === 'scope' ? seed.outsiderId : seed.editorId)
-      assert.equal(f.classificationInputs.length, 2)
-      assert.equal(await f.wakes(), before)
-      assert.equal(f.sentAnswers.size, 0)
-      await assert.rejects(f.tool({ action: 'question', itemId: item.id }), /not an eligible/)
     })
   }
 
