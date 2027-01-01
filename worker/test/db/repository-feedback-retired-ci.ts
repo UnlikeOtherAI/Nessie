@@ -8,7 +8,7 @@ import { runTicketWorkSweep } from '../../src/control/ticket-work-sweep.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
 import { OTHER_HEAD } from './repository-feedback-host-fixture.js'
 import { feedbackRoutingFixture } from './repository-feedback-routing-fixture.js'
-import { newTask } from './ticket-work-fixture.js'
+import { finishRuns, newTask } from './ticket-work-fixture.js'
 
 /** End-to-end sweep proof: retired open-PR writers keep snapshot + lastChecks current
  * without modifying notified or queuing outbox turns, so new failures/reruns, new heads,
@@ -26,9 +26,15 @@ export async function testRetiredOpenPrFeedbackTightensBlockedBackoff(t: TestCon
   host.state.check = 'failure'
   await sweep()
   assert.equal(notices.length, 1)
+  await finishRuns(db, work.threadId)
 
-  // Release/archive the writer cleanly (mimicking IE-47).
+  // Release/archive the writer cleanly (mimicking IE-47), and mark the fixture's historical
+  // predecessor writer archived so pendingSettlement does not mask this retired-writer path.
   const relAt = new Date()
+  await db.devTicketWriter.updateMany({
+    where: { workId: work.id, id: { not: writer.id }, releasedAt: { not: null } },
+    data: { shutdown: { archived: true } },
+  })
   await db.devTicketWriter.update({
     where: { id: writer.id },
     data: {

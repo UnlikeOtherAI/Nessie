@@ -434,9 +434,10 @@ export const isIdleWaitingTicketWork = async (
           AND NOT (${prFeedbackTightensSql})
         ), false) AS clean,
         COALESCE((
-          d.pr_head IS NOT NULL
+          COALESCE(NULLIF(d.feedback_state#>>'{notified,head}', ''), d.pr_head) IS NOT NULL
           AND COALESCE(d.feedback_state#>>'{snapshot,head}', '') <> ''
-          AND d.feedback_state#>>'{snapshot,head}' <> d.pr_head
+          AND d.feedback_state#>>'{snapshot,head}'
+            <> COALESCE(NULLIF(d.feedback_state#>>'{notified,head}', ''), d.pr_head)
         ), false) AS "headChanged",
         COALESCE(d.feedback_state->>'status' = 'unverified', false) AS unverified,
         CASE

@@ -213,7 +213,12 @@ async function reconcileRetiredFeedback(deps: FeedbackDeps, claim: FeedbackClaim
       })
       state.snapshot = snapshot
     }
-    if (snapshot && trackOpenCi && activeWork && snapshot.state !== 'merged') state.status = 'confirmed'
+    // Always persist the refreshed snapshot on retired open-PR tracking so check run IDs
+    // (excluded from observationDigest) stay current for already-notified CI comparisons.
+    if (snapshot && trackOpenCi && activeWork) {
+      state.snapshot = snapshot
+      if (snapshot.state !== 'merged') state.status = 'confirmed'
+    }
     await save(tx, claim, state)
     if (snapshot) {
       await settleRepositoryHints(tx, claim, { ...fresh, writer }, snapshot.head,
