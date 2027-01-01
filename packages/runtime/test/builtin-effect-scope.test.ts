@@ -6,6 +6,7 @@ import { EFFECTFUL_TOOL_CATEGORY_IDS } from '@nessie/schemas'
 import {
   BUILTIN_TOOL_DEFINITIONS,
   EFFECTFUL_BUILTIN_TOOL_IDS,
+  READ_ONLY_BUILTIN_TOOL_IDS,
   STRUCTURALLY_APPROVAL_GATED_TOOL_IDS,
 } from '../src/index.js'
 
@@ -85,4 +86,11 @@ test('nothing is claimed by name: every member earns it through its declaration'
     [],
     'a hand-kept id list is the thing this set exists not to be — membership follows the category a tool already had to choose',
   )
+})
+
+test('only a declared read may be made again when a restart lost its answer', () => {
+  assert.equal(READ_ONLY_BUILTIN_TOOL_IDS.has('dev_machines'), true)
+  for (const id of ['send_message', 'delegate', 'spawn_subtask', 'dev_thread_start', 'remember']) {
+    assert.equal(READ_ONLY_BUILTIN_TOOL_IDS.has(id), false, id)
+  }
 })

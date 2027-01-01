@@ -15,6 +15,18 @@ export function createApiPage<T extends { meta: PaginationMeta }>(view: T) {
   return createApiResponse(data, meta)
 }
 
+const answeredReplies = new WeakSet<FastifyReply>()
+
+/**
+ * Whether this reply already has its answer. Fastify's own `reply.sent` stays
+ * false until the bytes are written, and the async `onSend` hooks run before
+ * that, so right after a helper refused the request it still reads "not sent".
+ * A second answer sent on that word replaces the first one's status and then
+ * fails on the headers. Ask this after a helper that may have refused.
+ */
+export const isReplyAnswered = (reply: FastifyReply): boolean =>
+  reply.sent || answeredReplies.has(reply)
+
 export const sendApiError = (
   reply: FastifyReply,
   statusCode: number,
@@ -22,8 +34,9 @@ export const sendApiError = (
   message: string,
   field?: string,
   details?: unknown,
-) =>
-  reply.code(statusCode).send({
+) => {
+  answeredReplies.add(reply)
+  return reply.code(statusCode).send({
     error: {
       code,
       message,
@@ -31,6 +44,7 @@ export const sendApiError = (
       details,
     },
   })
+}
 
 export const parseInput = <T>(
   schema: ZodType<T, ZodTypeDef, unknown>,

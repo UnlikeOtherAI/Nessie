@@ -4,7 +4,7 @@ import { selectedTeamIdOf } from '@nessie/db'
 import type { ResolveLiveEntitlementsDeps } from '@nessie/runtime'
 import { KelpieError, resolveKelpieOwner, pendingKelpiePresentations, completeKelpiePresentation } from '@nessie/runtime/kelpie'
 import { KelpiePresentationResultSchema } from '@nessie/schemas'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, isReplyAnswered, parseInput, sendApiError } from '../lib/api.js'
 import { findThreadForUser } from '../services/message-read-state.js'
 import type { RouteDeps } from './types.js'
 
@@ -34,7 +34,7 @@ export const registerKelpiePresentationRoutes = (app: FastifyInstance, deps: Rou
     reply.header('Cache-Control', 'private, no-store')
     try {
       const value = await action()
-      return reply.sent ? reply : reply.send(createApiResponse(value))
+      return isReplyAnswered(reply) ? reply : reply.send(createApiResponse(value))
     } catch (error) {
       if (!(error instanceof KelpieError)) throw error
       sendApiError(reply, error.statusCode, error.code, error.message); return reply

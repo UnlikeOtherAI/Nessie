@@ -211,7 +211,8 @@ runDatabaseTest('a tool the stopped worker entered is answered unknown and never
   const started = await h.startRun(room, 'Do not repeat the effect the old worker may have made.')
   const { withRunExecutorFence, claimRunForExecution, handBackRunExecution } =
     await import('../../src/run/execute/lifecycle.js')
-  const { runRootBudgetedTool, RootToolOutcomeUnknownError } = await import('../../src/run/execute/root-tool-admission.js')
+  const { runRootBudgetedTool } = await import('../../src/run/execute/root-tool-admission.js')
+  const { RootToolOutcomeUnknownError } = await import('../../src/run/tool-execution-errors.js')
   await h.prisma.run.update({ where: { id: started.runId }, data: {
     goalBudgetRootRunId: started.runId, goalBudgetState: initialGoalBudget(),
   } })
@@ -251,6 +252,31 @@ runDatabaseTest('a tool the stopped worker entered is answered unknown and never
     .goalBudgetState as unknown as ReturnType<typeof initialGoalBudget>
   assert.equal(budget.reservations.find(row => row.invocationId === `tool:${started.runId}:sent`)?.state, 'unknown',
     'a late result from the stopped worker cannot settle the adopted call')
+})
+
+runDatabaseTest('a read the stopped worker entered is made again, and its first reservation keeps its state', async t => {
+  const h = await useHarness(), room = await h.seedRoom(t)
+  const started = await h.startRun(room, 'Read the machines again if the answer was lost.')
+  const { withRunExecutorFence, claimRunForExecution } = await import('../../src/run/execute/lifecycle.js')
+  const { runRootBudgetedTool } = await import('../../src/run/execute/root-tool-admission.js')
+  const { rootToolCallRules } = await import('../../src/run/execute/tool-effect-ledger.js')
+  await h.prisma.run.update({ where: { id: started.runId }, data: {
+    goalBudgetRootRunId: started.runId, goalBudgetState: initialGoalBudget(),
+  } })
+  const call = { rootRunId: started.runId, runId: started.runId, toolCallId: 'read', toolName: 'dev_machines',
+    ...rootToolCallRules('dev_machines', () => false) }
+  const reservation = async () => ((await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } }))
+    .goalBudgetState as unknown as ReturnType<typeof initialGoalBudget>).reservations
+    .filter(row => row.invocationId === `tool:${started.runId}:read`)
+  await withRunExecutorFence(started.runId, async () => {
+    const claim = await claimRunForExecution(h.prisma, started.runId)
+    assert(claim.claimed)
+    assert.equal(await runRootBudgetedTool(h.prisma, call, async () => 'lost answer'), 'lost answer')
+    const before = await reservation()
+    assert.equal(await runRootBudgetedTool(h.prisma, call, async () => 'read again'), 'read again')
+    assert.deepEqual(await reservation(), before)
+    assert.equal(before.length, 1)
+  })
 })
 
 runDatabaseTest('takeover re-reads a concurrent lease renewal before classifying an invocation', async t => {

@@ -4,9 +4,46 @@ import test from 'node:test'
 import { fixture } from '../../../packages/dashboard/test/dashboard-authority-fixture.js'
 import { canAccessAttachment, createDashboardSource, setSourceCredential } from '@nessie/dashboard'
 import type { FileService } from '@nessie/runtime'
-import { refreshDashboardDataSource } from '../../src/control/dashboard-refresh.js'
+import { refreshDashboardDataSource, sweepDueDashboardSources } from '../../src/control/dashboard-refresh.js'
 
 const databaseTest = process.env.DATABASE_URL ? test : test.skip
+
+const metricsSource = { name: 'Metrics', origin: 'https://metrics.test',
+  transform: 'items' as const, outputColumns: [{ key: 'value', label: 'Value', type: 'number' as const, nullable: false }],
+  refreshMode: 'interval' as const, intervalMinutes: 15 }
+
+databaseTest('a source whose saved access is gone backs off instead of failing its job', async t => {
+  const f = await fixture(); t.after(f.cleanup)
+  const source = await createDashboardSource(f.context, metricsSource, { deniedOrigins: [] })
+  const deps = { prisma: f.prisma, humanAuthorityAdmission: f.admission, egressPolicy: { deniedOrigins: [] },
+    fetchDeps: { fetchImpl: async () => { throw new Error('refused access must not fetch') } },
+    fileService: {} as FileService,
+    resolveCredential: async () => { throw new Error('refused access must not read a credential') } }
+  const claimAt = async (now: Date) => (await sweepDueDashboardSources(f.prisma, { limit: 1000, now }))
+    .find(claim => claim.sourceId === source.id)
+  const read = () => f.prisma.dashboardDataSource.findUniqueOrThrow({ where: { id: source.id } })
+  await f.prisma.uoaAssuranceCredential.delete({ where: { id: f.proofId } })
+
+  const first = await claimAt(new Date())
+  assert.ok(first)
+  assert.equal(await refreshDashboardDataSource(deps, first), 'failed')
+  const refused = await read()
+  assert.equal(refused.lastErrorCode, 'SOURCE_AUTHORITY_UNAVAILABLE')
+  assert.equal(refused.consecutiveFailures, 1)
+  assert.equal(refused.claimedAt, null)
+  assert.ok(refused.nextRunAt! > new Date(), 'the next run waits')
+  assert.equal(await claimAt(new Date()), undefined, 'the sweep leaves it alone until then')
+  assert.equal(await refreshDashboardDataSource(deps, first), 'skipped', 'a repeated delivery changes nothing')
+
+  const second = await claimAt(new Date(refused.nextRunAt!.getTime() + 1))
+  assert.ok(second)
+  assert.equal(await refreshDashboardDataSource(deps, second), 'failed')
+  const again = await read()
+  assert.equal(again.consecutiveFailures, 2)
+  assert.ok(again.nextRunAt!.getTime() - again.lastAttemptAt!.getTime()
+    > refused.nextRunAt!.getTime() - refused.lastAttemptAt!.getTime(), 'each refusal waits longer')
+})
+
 for (const outcome of ['reconnect', 'endpoint', 'archive', 'expired', 'revoked', 'not_modified', 'refreshed'] as const) {
   databaseTest(`HTTP ${outcome} uses exact original claim and fences late data/304/health`, async t => {
     const f = await fixture(); t.after(f.cleanup)

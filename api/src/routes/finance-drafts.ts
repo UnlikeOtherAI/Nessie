@@ -5,7 +5,7 @@ import { FinanceDraftWriteSchema, FinanceDraftDeleteSchema, FinanceDraftInventor
   FinanceDraftMutationResultSchema, FinanceDraftRecordSchema, FinanceDraftInventorySchema,
   FinanceDraftReceiptReadbackSchema, FinanceDraftCapabilitiesSchema,
   FinanceDraftEvidenceQuerySchema, FinanceDraftEvidencePageSchema, FinanceDraftEvidenceSourceSchema } from '@nessie/schemas'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, isReplyAnswered, parseInput, sendApiError } from '../lib/api.js'
 import { createFinanceDraftService } from '../services/finance-drafts/service.js'
 import { FinanceMoneyError } from '../services/finance-money/index.js'
 import { FinanceDraftError } from '../services/finance-drafts/errors.js'
@@ -45,7 +45,7 @@ export const registerFinanceDraftRoutes = (app: FastifyInstance, deps: RouteDeps
   const answer = async (reply: FastifyReply, action: () => Promise<unknown>) => {
     try {
       const result = await action()
-      return reply.sent ? reply : createApiResponse(result)
+      return isReplyAnswered(reply) ? reply : createApiResponse(result)
     }
     catch (error) {
       if (error instanceof FinanceDraftError || error instanceof FinanceClientError)
