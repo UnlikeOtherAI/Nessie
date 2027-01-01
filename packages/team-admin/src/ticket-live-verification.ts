@@ -138,7 +138,11 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
   if (deployedSha && (deployedSha === basis.mergedSha || (!basis.mergeAttestationId && (previouslyObserved
     || await input.includesMerge?.(deployedSha, basis.mergedSha))))) {
     if (input.probeOnly) return prior?.state ?? 'awaiting_deployment'
-    if (previouslyObserved && prior && !prior.deploymentIssue && !observations.size
+    // A busy scratch board leaves its Eval absent, so the next automatic check can retry on this revision.
+    const pendingSandbox = prior?.state === 'awaiting_verification' && plan.some(row =>
+      LiveVerificationEvalSchema.safeParse(row.liveVerification).data?.method === 'sandbox_ticket'
+      && !prior.flows.some(flow => flow.evalId === row.id))
+    if (!pendingSandbox && previouslyObserved && prior && !prior.deploymentIssue && !observations.size
       && (prior.state === 'verified' || !tester && !input.assertAuthorized
         && (prior.state === 'blocked' || prior.state === 'failed' || prior.state === 'awaiting_verification'))) return prior.state
     proof.deployedSha = deployedSha
@@ -152,7 +156,12 @@ export async function checkTicketLiveVerification(prisma: PrismaClient, input: {
         const outcome = await executeSandboxTicketEval(prisma, {
           target, taskId: ticket.id, projectId: ticket.projectId, teamId, evalId: evalRow.id,
           evalRevision: proof.evalRevision, targetRevision: proof.targetRevision, deployedSha,
-        })
+        }, request)
+        if (!outcome) {
+          if (observations.size) return 'changed'
+          complete = false
+          continue
+        }
         proof.flows.push({ evalId: evalRow.id, title: evalRow.title, ...outcome })
         continue
       }

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep sandbox checks from blocking ticket moves",
+  "changes": [
+    "Verification locks the ticket project before its sandbox, matching board moves and shared edits. Scratch checks retry after releasing their locks. A busy sandbox leaves verification pending without sending the ticket back to In progress."
+  ]
+}
