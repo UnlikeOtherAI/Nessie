@@ -37,7 +37,9 @@ export const tregCard = (language: UiLanguage, request: {
     schemaVersion: 1,
     title: request.label,
     message: request.reason,
-    subtitle: request.query.length > 200 ? request.query.slice(0, 199) + '…' : request.query,
+    ...(request.query ? {
+      subtitle: request.query.length > 200 ? request.query.slice(0, 199) + '…' : request.query,
+    } : {}),
     blocks: [{ type: 'text', markdown: question.replace('{max}', String(request.maxCredits)) }],
     actions: [
       { key: 'session', label: session, style: 'primary', submits: true },

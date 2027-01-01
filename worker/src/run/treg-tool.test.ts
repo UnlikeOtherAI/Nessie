@@ -50,7 +50,8 @@ test('each language shows the marked-up limit and three explicit choices', () =>
 test('only a matching stored grant can dispatch. No, pending and forged arguments never do', async () => {
   let calls = 0
   let cards = 0
-  const rows: unknown[] = [null, null, null, { status: 'open' }, null, { status: 'resolved' }, { id: 'granted' }]
+  const rows: unknown[] = [null, null, null, { status: 'open' }, null, { status: 'resolved' },
+    { id: 'granted' }, { id: 'granted' }]
   const catalog = new ToolCatalog([])
   const context = {
     researchCatalog: catalog,
@@ -107,6 +108,9 @@ test('only a matching stored grant can dispatch. No, pending and forged argument
     ...context, researchCatalog: new ToolCatalog([]), researchPrepared: true,
   }, { ...selection, ...args }, services)
   assert.equal(calls, 1)
+  await run()
+  assert.equal(calls, 2)
+  assert.equal(cards, 1)
   assert.equal(rows.length, 0)
 })
 

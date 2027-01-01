@@ -6,7 +6,7 @@ import {
 import type { Prisma } from '@prisma/client'
 import { postAgentCard } from './pa-tools/agent-card-post.js'
 import { personUiLanguage } from './person-ui-language.js'
-import { registerResearchTools, researchLabel, selectedResearchCall } from './treg-catalog.js'
+import { registerResearchTools, researchLabel, researchSubject, selectedResearchCall } from './treg-catalog.js'
 import { tregCard } from './treg-card.js'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from './tool-types.js'
 import { truncateToolResult } from './tool-util.js'
@@ -93,7 +93,7 @@ export const runTregTool = async (
       context.signal?.throwIfAborted()
       await services.postAgentCard(context, runContext, {
         card: tregCard(language, {
-          reason: input.reason, label, query: JSON.stringify(input.parameters),
+          reason: input.reason, label, query: researchSubject(input.parameters),
           maxCredits: researchCredits(input.ceilingMicro),
         }),
         expiresAt: new Date(Date.now() + 15 * 60_000),

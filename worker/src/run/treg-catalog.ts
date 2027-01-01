@@ -1,28 +1,33 @@
 import { createHash } from 'node:crypto'
 import {
-  RESEARCH_SEARCH, ResearchCall, ResearchMatches, researchCredits, type ResearchMatch, type ToolCatalog,
+  RESEARCH_SEARCH, ResearchCall, ResearchMatches, researchCredits, type ToolCatalog,
 } from '@nessie/runtime'
 import { WEB_GATHERING_BRIEF } from './web-gathering-catalog.js'
 
 // Model aliases only have meaning in the specific catalogue that performed discovery.
 // A new loop can search again. A card carries its own server-bound prepared call.
-const matches = new WeakMap<ToolCatalog, Map<string, ResearchMatch>>()
-
 export const researchMatch = (catalog: ToolCatalog | undefined, name: string) =>
-  catalog ? matches.get(catalog)?.get(name) : undefined
+  catalog?.researchMatch(name)
 
-export const researchLabel = (id: string) =>
-  id.replace(/^treg\./, '').replace(/[._-]+/g, ' ').slice(0, 110)
+const plainName = (id: string) => id.replace(/^treg\./, '').replace(/[._-]+/g, ' ')
+
+export const researchLabel = (id: string) => {
+  const name = plainName(id)
+  return (name.charAt(0).toUpperCase() + name.slice(1)).slice(0, 110)
+}
+
+export const researchSubject = (parameters: Record<string, unknown>) =>
+  Object.entries(parameters).map(([key, value]) =>
+    plainName(key) + ' · ' + (typeof value === 'string' ? value : JSON.stringify(value))).join('   ')
 
 export const researchCanonical = (catalog: ToolCatalog, name: string, args: Record<string, unknown>) =>
   researchMatch(catalog, name) ? { name: RESEARCH_SEARCH, args } : undefined
 
 export const registerResearchTools = (catalog: ToolCatalog, response: unknown) => {
   const { tools, nextOffset } = ResearchMatches.parse(response)
-  const known = matches.get(catalog) ?? new Map<string, ResearchMatch>()
   const results = tools.map(tool => {
     const digest = createHash('sha256').update(JSON.stringify(tool)).digest('hex').slice(0, 20)
-    const slug = researchLabel(tool.id).replaceAll(' ', '_').slice(0, 32)
+    const slug = plainName(tool.id).replaceAll(' ', '_').slice(0, 32)
     const name = 'web_data_' + slug + '_' + digest
     const maxCredits = researchCredits(tool.ceilingMicro)
     const description = 'Public data only. Costs up to ' + maxCredits + ' prepaid Nessie credits. '
@@ -31,7 +36,7 @@ export const registerResearchTools = (catalog: ToolCatalog, response: unknown) =
   })
   catalog.addOperations(results.map(({ name, description, tool }) => ({
     capabilityId: 'web', capabilityLabel: 'Web & research', capabilityBrief: WEB_GATHERING_BRIEF,
-    groupId: 'gathering', groupLabel: 'Public web gathering', summary: tool.summary,
+    groupId: 'gathering', groupLabel: 'Public web gathering', summary: tool.summary, publicResearch: tool,
     descriptor: { toolName: name, description, inputSchema: {
       type: 'object', additionalProperties: false, required: ['reason', 'parameters'],
       properties: {
@@ -41,8 +46,6 @@ export const registerResearchTools = (catalog: ToolCatalog, response: unknown) =
       },
     } },
   })))
-  for (const { tool, name } of results) known.set(name, tool)
-  matches.set(catalog, known)
   // Give the most relevant match priority when there is little room for schemas.
   for (const { name } of [...results].reverse()) catalog.execute({ action: 'load', operationIds: [name] })
   return {
