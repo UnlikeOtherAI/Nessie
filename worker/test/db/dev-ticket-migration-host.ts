@@ -52,6 +52,8 @@ export type MockThread = {
   beforeOrganize?: () => Promise<void>
   pinned?: boolean
   movedTo?: { environmentId: string; threadId: string }
+  parentThreadId?: string | null
+  relationshipToParent?: string | null
   recentRuns?: Array<{ runId: string; status: string; startedAt: string | null }>
   threadId: string; projectId: string; branch: string; worktreePath: string; providerInstanceId: string; model: string
   options: { id: string; value: string | boolean }[]; status: 'running' | 'completed' | 'idle' | 'cancelled'
@@ -96,7 +98,10 @@ export function createMockHost(spec: {
     if (tool === 't3_thread_list') {
       return ok({ projectId: spec.projectId, nextCursor: null, threads: [...threads.values()]
         .filter(t => !t.archived && (args.settled !== false || !t.settled))
-        .map(t => ({ threadId: t.threadId, title: 'Ticket', projectId: t.projectId })) })
+        .map(t => ({
+          threadId: t.threadId, title: 'Ticket', projectId: t.projectId,
+          parentThreadId: t.parentThreadId ?? null, relationshipToParent: t.relationshipToParent ?? null,
+        })) })
     }
     if (tool === 't3_thread_launch') {
       const ws = args.workspaceStrategy as { type: string; baseRef?: string; branch: string; startFromOrigin?: boolean }
@@ -137,6 +142,7 @@ export function createMockHost(spec: {
           pinned: t.pinned, ...(labs.groups && t.group ? { group: t.group } : {}),
           ...(t.readOnly ? { readOnly: true } : {}),
           branch: t.branch, worktreePath: t.worktreePath, latestRunId: t.latestRunId, activeRunId: t.activeRunId,
+          parentThreadId: t.parentThreadId ?? null, relationshipToParent: t.relationshipToParent ?? null,
           providerInstanceId: t.providerInstanceId, model: t.model, updatedAt: t.observedUpdate ?? at,
           link: `t3-thread://v2/env/${t.threadId}` },
         recentRuns: t.omitRuns ? undefined : t.recentRuns

@@ -141,6 +141,47 @@ async function importAuthority(tx: Prisma.TransactionClient, deps: Discovery, en
   return access.ok && access.admissible ? access.grant : undefined
 }
 
+async function isSameTicketSiblingWriter(
+  db: PrismaClient,
+  writer: TicketWriter,
+  env: Env,
+  remoteProjectId: string,
+  thread: Page['thread'],
+): Promise<boolean> {
+  if (!writer.withdrawnAt || !writer.releasedAt || thread.parentThreadId
+    || thread.branch !== writer.branch || thread.threadId.startsWith('thread:import:')) return false
+  const attempt = writer.intent.importAttempt
+  if (attempt?.environmentId === env.id && attempt.threadId === thread.threadId) return false
+  const siblingLink = await db.devThreadLink.findUnique({
+    where: { environmentId_threadId: { environmentId: env.id, threadId: thread.threadId } },
+    select: { id: true, organizationId: true, teamId: true, projectId: true, taskId: true, remoteProjectId: true },
+  })
+  if (!siblingLink || siblingLink.id === writer.id
+    || siblingLink.organizationId !== writer.organizationId
+    || siblingLink.teamId !== writer.teamId
+    || siblingLink.projectId !== writer.projectId
+    || siblingLink.taskId !== writer.taskId
+    || siblingLink.remoteProjectId !== remoteProjectId) return false
+  const sibling = await db.devTicketWriter.findUnique({
+    where: { id: siblingLink.id },
+    select: {
+      organizationId: true, teamId: true, projectId: true, taskId: true, workId: true,
+      generation: true, workUnitId: true, machineId: true, sessionId: true, branch: true,
+    },
+  })
+  return Boolean(sibling
+    && sibling.organizationId === writer.organizationId
+    && sibling.teamId === writer.teamId
+    && sibling.projectId === writer.projectId
+    && sibling.taskId === writer.taskId
+    && sibling.workId === writer.workId
+    && sibling.generation === writer.generation
+    && sibling.workUnitId === null
+    && sibling.machineId === env.machineId
+    && sibling.sessionId === thread.threadId
+    && sibling.branch === writer.branch)
+}
+
 export async function discoverImports(deps: Discovery, pendingMove?: { environmentId: string; threadId: string }) {
   const { db, writer, link, route, readRoutes, resolver, connect, triggerId } = deps
   const candidates: Candidate[] = []
@@ -255,6 +296,7 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
         for (const page of pages) {
           const t = page.thread
           if (t.readOnly || (movedTo && t.threadId !== movedTo.threadId)) continue
+          if (!movedTo && await isSameTicketSiblingWriter(db, writer, env, project.t3ProjectId, t)) continue
           if (!access.admissible || !canAdoptThreadModel(writer, project, t)) {
             envIncomplete = true
             envUnavailable.push({ environmentId: id, machineId, reason: 'candidate_unverified' })

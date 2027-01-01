@@ -68,7 +68,12 @@ When scanning sibling Computers for matching T3 projects (`dev_thread_read({ imp
 client, while falling back to `t3_project_read` for matching, missing, or unfamiliar keys under
 bounded concurrency so full `t3RemoteMatches` verification still applies). Peer import scans run
 with bounded concurrency and stay fail-closed when any eligible sibling Computer cannot be fully
-verified; `dev_thread_read({ imports: true })` surfaces scoped `unavailableSources`
+verified; `DevT3Client.branchThreads` ignores live delegated subagents (`relationshipToParent: 'subagent'`)
+whose ancestor chain resolves to a live non-read-only root in the same project, worktree, and branch
+(keeping orphan subagents, forks, worktree-isolated subagents, and distinct roots sharing a worktree
+fail-closed), and released/withdrawn import scans skip the same ticket work and generation's own linked
+non-import sibling writer (`DevTicketWriter`/`DevThreadLink`) on that branch when no move receipt or
+import attempt targets it. `dev_thread_read({ imports: true })` surfaces scoped `unavailableSources`
 (`{ environmentId, machineId, reason }`, omitting IDs as `null` for `access_unavailable` peers the
 agent cannot access) and names the blocking environment(s) in `notice` without leaking raw upstream
 errors, secrets, or foreign repository metadata. On released PR-carrying writers,

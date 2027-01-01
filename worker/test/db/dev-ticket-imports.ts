@@ -159,7 +159,7 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
   } finally {
     host.threads.delete(stray.threadId)
   }
-  await checkImportPeerRecoveryRecording(ctx, original, environmentId, () => inspect())
+  await checkImportPeerRecoveryRecording(ctx, original, environmentId, () => inspect(), host, source)
   // An archived source whose latest queued turn was cancelled before starting is terminal for
   // import scanning (empty -> none; a peer copy still requires full importProof, and withdrawn
   // writers with an empty peer pass both dev_thread_read imports:true and inspectPreviousLaunch),

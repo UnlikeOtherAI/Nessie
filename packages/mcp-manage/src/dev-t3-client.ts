@@ -4,7 +4,9 @@ import { canonicalRepositoryMismatch, type ExpectedT3Repository, type GitHubRepo
 import { isT3GroupAction, t3OrganizeCall, T3ThreadGroupSchema, T3ThreadOrganizeSchema, t3RemoteMatches,
   type T3ThreadGroup, type T3ThreadOrganize } from '@nessie/schemas'
 import { randomUUID } from 'node:crypto'
-import { backgroundActivity, reviewerActivity, reviewerList, ticketReviewers } from './dev-t3-subagents.js'
+import {
+  backgroundActivity, filterBranchThreadPages, reviewerActivity, reviewerList, ticketReviewers,
+} from './dev-t3-subagents.js'
 import { pullWatchEvidence } from './dev-t3-pull-watch.js'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { isRejectedMcpCredential } from './mcp-credential-health.js'
@@ -454,26 +456,18 @@ export class DevT3Client {
   }
   /** Never interpret a partial or ambiguous scan as permission to launch. */
   async branchThreads(projectId: string, branch: string, strict = true, observe?: (writers: string[]) => void) {
-    const listed = await this.listedThreadIds(projectId, 'unsettled', strict)
-    const matches: Awaited<ReturnType<DevT3Client['read']>>[] = []
-    const worktrees = new Set<string>()
-    const shared = new Set<string>()
+    const listed = new Set(await this.listedThreadIds(projectId, 'unsettled', strict))
+    const pages: DevT3ReadPage[] = []
     for (const threadId of listed) {
       const read = await this.read(threadId, { limit: 1 }, 50).catch(error => {
         if (error instanceof DevT3Refusal && error.code === 'thread_not_found') return null
         throw error
       })
-      if (!read) continue
-      const { thread: item } = read
-      if (item.archived || item.settled || item.projectId !== projectId) continue
-      if (!item.readOnly && item.worktreePath) {
-        if (worktrees.has(item.worktreePath)) shared.add(item.worktreePath)
-        worktrees.add(item.worktreePath)
-      }
-      if (item.branch === branch) matches.push(read)
+      if (read) pages.push(read)
     }
+    const { matches, sharedWorktreeConflict } = filterBranchThreadPages(pages, projectId, branch)
     observe?.(matches.flatMap(p => p.thread.readOnly ? [] : [p.thread.threadId]))
-    if (strict && matches.some(p => shared.has(p.thread.worktreePath ?? ''))) throw new DevT3Error('invalid_response')
+    if (strict && sharedWorktreeConflict) throw new DevT3Error('invalid_response')
     return matches
   }
   async findBranch(projectId: string, branch: string, excludeThreadId?: string) {

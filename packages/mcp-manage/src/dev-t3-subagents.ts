@@ -271,3 +271,67 @@ function approvalKeys(thread: Child & { activeRunId?: string | null }, items: Ap
     && i.sourceThreadId === thread.threadId && i.visibility === 'local' && ['pending', 'waiting'].includes(i.status))
     .map(i => fingerprint([thread.threadId, thread.activeRunId, i.itemId]))
 }
+
+type BranchThreadHeader = {
+  threadId: string
+  projectId: string
+  archived: boolean
+  settled: boolean
+  readOnly?: true | null
+  branch?: string | null
+  worktreePath?: string | null
+  parentThreadId?: string | null
+  relationshipToParent?: string | null
+}
+
+/**
+ * Filter live unsettled threads for a branch scan.
+ *
+ * Delegated subagents (`relationshipToParent === 'subagent'`) running with shared
+ * worktree isolation inherit their live parent root's `worktreePath` and `branch`.
+ * Exclude only subagents whose full ancestor chain resolves to a live, non-read-only
+ * root thread in the same project, worktree, and branch. Orphan subagents (parent
+ * settled/archived/missing), forks, worktree-isolated subagents, and distinct roots
+ * sharing a worktree stay fail-closed.
+ */
+export function filterBranchThreadPages<T extends { thread: BranchThreadHeader }>(
+  pages: readonly T[],
+  projectId: string,
+  branch: string,
+): { matches: T[]; sharedWorktreeConflict: boolean } {
+  const liveById = new Map<string, T>()
+  for (const page of pages) {
+    const item = page.thread
+    if (item.archived || item.settled || item.projectId !== projectId) continue
+    if (!liveById.has(item.threadId)) liveById.set(item.threadId, page)
+  }
+  const isOwnedSubagent = (item: BranchThreadHeader): boolean => {
+    if (item.relationshipToParent !== 'subagent' || !item.parentThreadId) return false
+    const seen = new Set<string>([item.threadId])
+    let current = item
+    while (current.parentThreadId) {
+      if (current.relationshipToParent !== 'subagent' || seen.has(current.parentThreadId)) return false
+      seen.add(current.parentThreadId)
+      const parent = liveById.get(current.parentThreadId)?.thread
+      if (!parent || parent.readOnly) return false
+      if ((parent.worktreePath ?? null) !== (item.worktreePath ?? null)) return false
+      if ((parent.branch ?? null) !== (item.branch ?? null)) return false
+      current = parent
+    }
+    return true
+  }
+  const matches: T[] = []
+  const worktrees = new Set<string>()
+  const shared = new Set<string>()
+  for (const page of liveById.values()) {
+    const item = page.thread
+    if (isOwnedSubagent(item)) continue
+    if (!item.readOnly && item.worktreePath) {
+      if (worktrees.has(item.worktreePath)) shared.add(item.worktreePath)
+      worktrees.add(item.worktreePath)
+    }
+    if (item.branch === branch) matches.push(page)
+  }
+  const sharedWorktreeConflict = matches.some(p => shared.has(p.thread.worktreePath ?? ''))
+  return { matches, sharedWorktreeConflict }
+}
