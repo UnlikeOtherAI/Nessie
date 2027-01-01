@@ -91,7 +91,7 @@ dbTest('a contact form switched on keeps the place, reads it back, and keeps no 
 
   // A submission taken out takes its location with it.
   const [first] = await f.contact.submissions(form.id)
-  assert.equal((await f.send('DELETE', CONTACT_FORM_ROUTES.submission(form.id, first!.id))).statusCode, 200)
+  assert.equal((await f.send('DELETE', CONTACT_FORM_ROUTES.submission(form.id, first!.id), { delete: true })).statusCode, 200)
   assert.equal(await f.prisma.contactFormSubmission.count({ where: { id: first!.id } }), 0)
 })
 

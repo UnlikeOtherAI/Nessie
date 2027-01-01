@@ -7,6 +7,8 @@ import { Reader, type CityResponse } from 'mmdb-lib'
 import { safeFetch } from '@nessie/runtime'
 import { PUBLIC_FORM_LOCATION_UNKNOWN, PublicFormLocationSchema, type PublicFormLocation } from '@nessie/schemas'
 
+import { publicFormAddress } from './protection.js'
+
 /**
  * Roughly where a public form's submit comes from
  * (docs/standards/public-form-location.md): the sender's address, looked up
@@ -126,7 +128,7 @@ export const createCityDatabase = (deps: {
   return {
     locate: (ip) => {
       try {
-        return cityLocation(held?.reader.get(ip) ?? null)
+        return cityLocation(held?.reader.get(publicFormAddress(ip)) ?? null)
       } catch {
         return PUBLIC_FORM_LOCATION_UNKNOWN
       }
