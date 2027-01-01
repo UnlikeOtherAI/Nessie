@@ -30,8 +30,7 @@ const nextMeeting = (w: HomeWidgetStarterWords): HomeWidgetDesign => {
   const head = row([icon('calendar', 13), label('{{now | weekday}} {{now | day}}')], { spacing: 6 })
   const coming = (max: number): HomeWidgetNode => ({ type: 'list', source: 'next', max, spacing: 9,
     row: row([text('{{row.start | time}}', { size: 13, weight: 'semibold', font: 'rounded', width: 50 }),
-      text('{{row.title}}', { size: 14 })], { link: '{{row.path}}' }),
-    empty: text(w.noMeetings, { size: 14, opacity: 0.8 }) })
+      text('{{row.title}}', { size: 14 })], { link: '{{row.path}}' }) })
   return {
     version: 1, name: w.nextMeeting, description: w.nextMeetingAbout, link: '/calendar', ink: '#FFFFFF',
     background: {

@@ -94,6 +94,21 @@ struct HomeWidgetStore {
     }
   }
 
+  // MARK: The widgets nobody chose a design for
+
+  private var standing: URL { folder.appendingPathComponent("stand-in") }
+
+  /// The design worked on last, so a widget just added is never an empty box. Once one is on the Home Screen it keeps
+  /// its design when another is saved.
+  func standIn() -> HomeWidgetRecord? {
+    let kept = (try? String(contentsOf: standing, encoding: .utf8)).flatMap(record)
+    return kept?.design == nil ? all().first { $0.design != nil } : kept
+  }
+
+  func keepStandIn(_ id: String) { try? write(Data(id.utf8), to: standing) }
+
+  func forgetStandIn() { try? FileManager.default.removeItem(at: standing) }
+
   // MARK: What a widget last showed
 
   private func content(_ id: String) -> URL { contents.appendingPathComponent(id).appendingPathExtension("json") }

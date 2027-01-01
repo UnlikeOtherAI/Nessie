@@ -124,6 +124,10 @@ try {
     if (!existsSync(actions) || !readFileSync(actions, 'utf8').includes('ChooseHomeWidget')) {
       throw new Error('Xcode could not read the App Intents of the widget extension; the app would not build.')
     }
+    // Built with Xcode 27, a widget gets the default whatever entity its owner chose (Apple's FB23176939).
+    if (Object.keys(JSON.parse(readFileSync(actions, 'utf8')).entities ?? {}).length) {
+      throw new Error('A widget setting cannot be an AppEntity: iOS ignores what the person chooses.')
+    }
   }
 
   emit('NessieUI', swiftIn(here('../../../packages/mobile-ui/ios/Sources/NessieUI/')))

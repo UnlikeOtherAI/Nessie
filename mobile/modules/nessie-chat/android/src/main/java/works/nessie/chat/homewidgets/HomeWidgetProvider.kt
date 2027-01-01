@@ -118,10 +118,12 @@ internal object HomeWidgetUpdates {
     private fun widgets(context: Context): IntArray =
         AppWidgetManager.getInstance(context)?.getAppWidgetIds(component(context)) ?: IntArray(0)
 
-    /** A widget just added shows the design worked on last, so it is never an empty box. */
+    /** A widget just added shows the design worked on last, so it is never an empty box, and keeps that one. */
     fun shown(context: Context, store: HomeWidgetStore, widget: Int): HomeWidgetRecord? {
-        val chosen = HomeWidgetPlaces(context).chosen(widget) ?: return store.all().firstOrNull()
-        return store.record(chosen)
+        val places = HomeWidgetPlaces(context)
+        places.chosen(widget)?.let { return store.record(it) }
+        return places.standIn(widget)?.let(store::record)
+            ?: store.all().firstOrNull()?.also { places.keepStandIn(widget, it.id) }
     }
 
     /** Blocks. One at a time, so that an older picture never replaces a newer one. */
