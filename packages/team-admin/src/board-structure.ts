@@ -326,19 +326,13 @@ export const updateBoard = async (
   if (input.isDefault && existing.managedSourceId) return { error: 'BOARD_TARGET_INVALID' }
 
   const board = await prisma.$transaction(async (tx) => {
-    // One default per project is a partial unique index, so the demotion has
-    // to happen before the promotion rather than beside it.
+    // Even a rename takes the project lock in the archive trigger. Lock it before the board,
+    // in the same order as sharing and discussion writes. Switching defaults also excludes
+    // task creation until ownership of the former default's tickets has been materialised.
+    await tx.$queryRaw(Prisma.sql`
+      SELECT id FROM projects WHERE id = ${projectId}::uuid
+      ${input.isDefault ? Prisma.sql`FOR UPDATE` : Prisma.sql`FOR SHARE`}`)
     if (input.isDefault) {
-      // The task-table trigger takes the same project-row lock for every
-      // project task written without an explicit board. Whichever transaction
-      // gets this lock first defines whether the task belongs to the old or
-      // new default; neither can slip through the materialization window.
-      await tx.$queryRaw(Prisma.sql`
-        SELECT "id"
-        FROM "projects"
-        WHERE "id" = ${projectId}::uuid
-        FOR UPDATE
-      `)
       const target = await tx.board.findUnique({ where: { id: boardId }, select: { managedSourceId: true } })
       if (!target || target.managedSourceId) return { error: 'BOARD_TARGET_INVALID' as const }
       const currentDefault = await tx.board.findFirst({

@@ -30,7 +30,7 @@ import {
   taskAttachmentSelect,
 } from './task-attachments.js'
 
-export { withCommentScope } from './task-comment-transaction.js'
+export { withCommentScope, withTicketTransaction } from './task-comment-transaction.js'
 
 // Only the author can edit or soft-delete. Removed files remain downloadable on the ticket.
 /** Only for read_write sources. Null means no mirror. Without a provider method, new posts

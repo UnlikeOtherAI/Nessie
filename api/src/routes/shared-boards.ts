@@ -12,6 +12,7 @@ import {
 } from '@nessie/schemas'
 import {
   repaintProjectBoards,
+  withTicketTransaction,
   isProjectTaskTransitionValid,
   resolveBoardPlacement,
 } from '@nessie/team-admin'
@@ -70,8 +71,9 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
           return reply.sent ? reply : sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
         const edit = method === 'POST' ? parseInput(editSchema, request.body, reply) : null
         if (method === 'POST' && !edit) return reply
-        const result = await prisma.$transaction(async (tx) => {
-          const grant = await lockSharedBoard(tx, params.shareId, viewer.where.recipientTeamId, viewer.where)
+        const result = await withTicketTransaction(prisma, async (tx, lockTicket) => {
+          const grant = await lockSharedBoard(tx, params.shareId, viewer.where.recipientTeamId, viewer.where,
+            edit ? 'write' : 'read')
           if (!grant) return { status: 404 } as const
           const { board, access, pool } = grant
           const actorId = viewer.actor.actor.actorId
@@ -175,7 +177,7 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
           if (edit.ticket) {
             const where = { ...writable, id: edit.ticket.id, updatedAt: new Date(edit.ticket.updatedAt) }
             const task = await tx.task.findFirst({ where, select: { id: true, status: true } })
-            if (!task) return { status: 409 } as const
+            if (!task || !await lockTicket(task.id, board, 'write')) return { status: 409 } as const
             const status =
               statusToCategory(task.status) === column.category
                 ? task.status

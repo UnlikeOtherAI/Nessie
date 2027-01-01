@@ -9,8 +9,8 @@ import {
   type HumanAuthorityScope,
 } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext, type ProjectRecord } from '@nessie/schemas'
-import { duringMove } from '../../packages/team-admin/test/blocked-comment.js'
-import { revokeResourceShare } from '@nessie/team-admin'
+import { beforeBoardLock, duringMove } from '../../packages/team-admin/test/blocked-comment.js'
+import { revokeResourceShare, updateBoard } from '@nessie/team-admin'
 import {
   cleanupResourceShare,
   loadResourceShareActors,
@@ -158,7 +158,9 @@ dbTest(
     assert.equal((await setAccess('write', 'read')).statusCode, 200)
     actor = recipient
     assert.equal((await setAccess('read', 'write')).statusCode, 404)
-    const created = await write(ticket)
+    const competing = <T>(blocker: 'sharing' | 'writer', start: () => Promise<T>) =>
+      beforeBoardLock(prisma, s.sourceProjectId, s.boardId, blocker, start)
+    const created = await competing('sharing', async () => write(ticket))
     assert.equal(created.statusCode, 200, created.body)
     const opened = await app.inject({ url })
     assert.equal(opened.statusCode, 200, opened.body)
@@ -171,7 +173,7 @@ dbTest(
       title: 'Approved',
       ticket: { id: card.id, updatedAt: card.updatedAt },
     }
-    assert.equal((await write(edit)).statusCode, 200)
+    assert.equal((await competing('sharing', async () => write(edit))).statusCode, 200)
     assert.equal((await write(edit)).statusCode, 409)
     const stored = await prisma.task.findUniqueOrThrow({ where: { id: card.id } })
     assert.equal(stored.title, 'Approved')
@@ -189,7 +191,7 @@ dbTest(
     const comments = `${url}/tickets/${ownId}/comments`
     const comment = () => app.inject({ method: 'POST', url: comments, payload: { body: 'Handoff note' } })
     assert.equal((await getOwn()).viewerCanEdit, true)
-    assert.equal((await editOwn()).statusCode, 200)
+    assert.equal((await duringMove(prisma, ownId, s.sourceProjectId, editOwn)).statusCode, 200)
     const unrelated = { ...edit, ticket: { id: card.id, updatedAt: stored.updatedAt.toISOString() } }
     assert.equal((await write(unrelated)).statusCode, 409)
     for (const assigneeUserId of [s.sourceUserId, null]) {
@@ -199,7 +201,11 @@ dbTest(
       assert.equal((await comment()).statusCode, 200)
     }
     actor = source
-    assert.equal((await setAccess('comment', 'contribute')).statusCode, 200)
+    const renamed = await competing('writer', () => updateBoard(prisma, s.sourceProjectId, s.boardId,
+      { name: 'Launch board' }))
+    assert.ok(!('error' in renamed))
+    const changed = await competing('writer', async () => setAccess('comment', 'contribute'))
+    assert.equal(changed.statusCode, 200)
     actor = recipient
     assert.equal((await write(ticket)).statusCode, 403)
     assert.equal((await editOwn()).statusCode, 403)
@@ -211,8 +217,10 @@ dbTest(
       await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${ownId}::uuid FOR SHARE`
       assert.equal((await app.inject({ url: comments })).statusCode, 200, 'readers can overlap')
     })
-    const discussion = read.json().data
-    assert.equal(discussion.total, 3)
+    assert.equal((await competing('writer', async () => app.inject({ url: comments }))).statusCode, 200)
+    assert.equal((await competing('sharing', async () => comment())).statusCode, 200)
+    const discussion = (await app.inject({ url: comments })).json().data
+    assert.equal(discussion.total, 4)
     assert.equal(discussion.comments[0].body, 'Handoff note')
     const outside = await prisma.task.create({
       data: { organizationId: s.recipientOrganizationId, teamId: s.recipientTeamId },

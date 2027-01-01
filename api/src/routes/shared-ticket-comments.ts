@@ -33,7 +33,7 @@ export const registerSharedTicketComments = (app: FastifyInstance, deps: RouteDe
         const taskId = params.taskId
         const result = await withCommentScope(deps.prisma, taskId, input ? 'write' : 'read', async tx => {
           const grant = await lockSharedBoard(tx, params.shareId, viewer.where.recipientTeamId, viewer.where,
-            input ? 'comment' : undefined)
+            input ? 'write' : 'read')
           if (!grant) return null
           // Do not wait on a ticket outside the recipient's pool. Recheck membership under the ticket lock.
           if (!await tx.task.count({ where: { ...grant.pool, id: taskId } })) return null
