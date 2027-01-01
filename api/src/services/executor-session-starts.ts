@@ -78,7 +78,7 @@ export const readExecutorSessionStart = async (
   await readExecutorSessionStartFacts(deps.prisma, actor, executorId)
   const start = await findStart(deps.prisma, actor, executorId, id)
   if (!start) throw startNotFound()
-  const outcome = await readExecutorSessionStartOutcome(deps.prisma, deps.encryption, id)
+  const outcome = await readExecutorSessionStartOutcome(deps.prisma, deps.encryption, id, actor)
   return { ...outcome, channelId: start.channelId, id }
 }
 

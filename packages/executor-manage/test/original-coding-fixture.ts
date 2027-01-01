@@ -16,11 +16,11 @@ import { createExecutorCommand } from '../src/executor-commands.js'
 import { pollAuthorizedExecutorCommand, recordAuthorizedExecutorCommandReceipt } from '../src/executor-daemon-control.js'
 import { executorCommandDigest, decryptExecutorCommandJson } from '../src/executor-command-codec.js'
 import { ExecutorCodingSessionAuthoritySchema, executorCodingSessionResultScope,
-  executorManagedSessionEvidenceInput } from '@nessie/schemas'
+  executorManagedSessionEvidenceInput, personalAssistantHomeKey } from '@nessie/schemas'
 import { exchangeExecutorSessionViews } from '../src/executor-session-views.js'
 
 /** A new real pairing and control-plane start; all external responses are signed synthetic fixture messages. */
-export const originalCodingFixture = async (options: { maxSessions?: number } = {}) => {
+export const originalCodingFixture = async (options: { maxSessions?: number; devStart?: boolean } = {}) => {
   const f = await privateAssignmentFixture()
   const { privateKey, publicKey } = generateKeyPairSync('ed25519')
   const machinePublicKey = publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64url')
@@ -42,7 +42,13 @@ export const originalCodingFixture = async (options: { maxSessions?: number } = 
     })
   }
   const channel = await f.raw.channel.create({ data: { label: 'Original coding fixture',
-    slug: `custody-${randomUUID()}`, organizationId: f.organizationId, projectId: f.projectId, teamId: f.teamId } })
+    organizationId: f.organizationId, projectId: f.projectId, teamId: f.teamId,
+    ...(options.devStart ? {
+      type: 'dm', visibility: 'private', systemChannelType: 'personal_assistant',
+      dmKey: personalAssistantHomeKey({ organizationId: f.organizationId, userId: f.ownerId, teamId: f.teamId }),
+      members: { create: { userId: f.ownerId } },
+    } : { slug: `custody-${randomUUID()}` }),
+  } })
   const tools = await ensureExecutorLogicalTools(f.prisma, f.organizationId)
   const agent = await f.raw.agent.create({ data: { name: 'Original coding fixture', organizationId: f.organizationId,
     toolPolicy: Object.fromEntries(LOCAL_APPS.map(key => [tools.get(key as never)!, true])) } })
@@ -67,7 +73,11 @@ export const originalCodingFixture = async (options: { maxSessions?: number } = 
   const ownerKey = executorCodingSessionOwnerKey(f.executorId, { actorUserId: f.ownerId, agentId: agent.id })
   const bind = async (actor = f.owner, admit = true) => {
     const message = await f.raw.message.create({ data: { threadId: thread.id, role: 'user',
-      userId: actor.actor.actorId, content: 'Run synthetic coding fixture' } })
+      userId: actor.actor.actorId, content: 'Run synthetic coding fixture',
+      ...(options.devStart ? {
+        metadata: { devSessionStart: { executorId: f.executorId, fingerprint: 'fixture' } },
+      } : {}),
+    } })
     const run = await f.prisma.$transaction(async tx => {
       const origin = admit ? await recordManualStartDelivery(tx, actor, { agentId: agent.id },
         { kind: 'computer_launch', subjectId: thread.id, actionKey: message.id }) : null
@@ -90,7 +100,8 @@ export const originalCodingFixture = async (options: { maxSessions?: number } = 
   const command = async (binding: Awaited<ReturnType<typeof bind>>, actor = f.owner, tool = 'session_start',
     args?: Record<string, unknown>) => {
     const toolCall = await f.raw.toolCall.create({ data: { agentId: agent.id, runId: binding.runId,
-      executorBindingId: binding.bindingId, inputSummary: 'Synthetic coding control', toolName: 'executor_mcp_call',
+      executorBindingId: binding.bindingId, inputSummary: 'Synthetic coding control',
+      toolName: options.devStart && tool === 'session_start' ? 'coding_session_start' : 'executor_mcp_call',
       startedAt: new Date() } })
     const queue = await f.raw.queueJob.create({ data: { topic: 'executor.command', status: 'processing', payload: {},
       idempotencyKey: `original-custody:${f.executorId}:${randomUUID()}` } })

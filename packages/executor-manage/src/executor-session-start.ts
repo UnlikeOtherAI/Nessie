@@ -14,6 +14,7 @@ import { resolveExecutorAvailabilityCandidates } from './executor-availability-r
 import { parseCodingBridgeDocument } from './executor-coding-bridge-answer.js'
 import { reportedCodingModelCatalog } from './executor-coding-model-catalog.js'
 import { readExecutorCommandResult } from './executor-command-results.js'
+import { WITHHELD_EXECUTOR_SESSION_RESULT } from './executor-session-result-authority.js'
 import { EXECUTOR_LOCAL_APPS_OPERATION_KEYS } from './executor-conversation-lease.js'
 import { EXECUTOR_ERROR_CODES, ExecutorError } from './executor-errors.js'
 import { executorInSelectedTeamWhere } from './executor-team-scope.js'
@@ -120,7 +121,7 @@ const refusedWith = (code: unknown): ExecutorSessionStartOutcome =>
  * the assistant's own reply in the conversation says why.
  */
 export const readExecutorSessionStartOutcome = async (
-  prisma: PrismaClient, encryption: EncryptionKeyRingInput, triggerMessageId: string,
+  prisma: PrismaClient, encryption: EncryptionKeyRingInput, triggerMessageId: string, reader: AuthorizedActionContext,
 ): Promise<ExecutorSessionStartOutcome> => {
   const runs: Array<{ id: string; status: string }> = []
   let next = await prisma.run.findFirst({
@@ -144,7 +145,9 @@ export const readExecutorSessionStartOutcome = async (
   })
   const command = call?.executorCommand
   if (command?.state === 'unknown_outcome') return { code: 'outcome_unknown', state: 'refused' }
-  const document = command ? await readExecutorCommandResult(prisma, encryption, command.id) : null
+  const document = command ? await readExecutorCommandResult(prisma, encryption, command.id, reader) : null
+  // The Computer may already have launched the session. Keep retries on the original request.
+  if (document?.code === WITHHELD_EXECUTOR_SESSION_RESULT.code) return { code: 'outcome_unknown', state: 'refused' }
   if (document) {
     const answer = parseCodingBridgeDocument(document)
     if (answer.kind === 'answer') {
