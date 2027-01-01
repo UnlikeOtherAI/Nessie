@@ -145,7 +145,7 @@ export const PublicFormProtectionGroup = ({ challenge, disabled, onSave }: {
   )
 }
 
-/** What the form records from the sender's address: roughly where it is, and the address itself. Each is off until turned on. */
+/** What the form records: roughly where the sender was, and the IP address itself. Each is off until turned on. */
 export const PublicFormLocationGroup = ({ disabled, onSave, recordIpAddress, recordLocation }: {
   disabled: boolean
   onSave: (patch: { recordIpAddress?: boolean; recordLocation?: boolean }) => Promise<unknown>
@@ -243,7 +243,7 @@ export type PublicFormSetupWords = {
   }
 }
 
-/** Shared two-column Setup layout (Where, Words, Fields, Look, Protection, Location, After + sticky Preview) for public forms. */
+/** Public forms' two-column Setup (Where, Words, Fields, Look, Protection, Location, After + sticky Preview). */
 export const PublicFormSetupLayout = ({
   afterFooter,
   defaults,

@@ -26,7 +26,7 @@ export type PublicFormProtectionDeps = {
   authSecret: string
   /** Tests answer for Turnstile and hCaptcha here. */
   fetchImpl?: ManagedChallengeFetch
-  /** Roughly where an address is, at once and without failing (`city-database.ts`); asked only by a form that records it. */
+  /** Roughly where an address is, at once and without failing (`city-database.ts`). */
   locate: (ip: string) => PublicFormLocation
   prisma: PrismaClient
   rateLimiter: RateLimiter

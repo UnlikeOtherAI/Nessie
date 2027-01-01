@@ -160,7 +160,7 @@ export const ContactFormSchema = z.object({
    * kept, and nobody is emailed.
    */
   notify: NewsletterSenderSchema.nullable(),
-  /** Whether each submission keeps the sender's IP address itself, for `PUBLIC_FORM_IP_ADDRESS_KEPT_DAYS`. Off by default. */
+  /** Whether each submission keeps the sender's IP address, for `PUBLIC_FORM_IP_ADDRESS_KEPT_DAYS`. Off by default. */
   recordIpAddress: z.boolean(),
   /** Whether each submission records roughly where it came from, from the sender's address. Off by default. */
   recordLocation: z.boolean(),

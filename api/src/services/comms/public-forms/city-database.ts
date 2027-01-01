@@ -81,7 +81,8 @@ const openEdition = async (edition: string, fetchImpl: typeof safeFetch): Promis
     await response.body?.cancel()
     throw new Error(`The city database answered ${response.status}.`)
   }
-  const reader = new Reader<CityResponse>(await unpack(await readBody(response), { maxOutputLength: UNPACKED_BYTES_MAX }))
+  const unpacked = await unpack(await readBody(response), { maxOutputLength: UNPACKED_BYTES_MAX })
+  const reader = new Reader<CityResponse>(unpacked)
   if (!/city/i.test(reader.metadata.databaseType)) throw new Error('The download is not a city database.')
   return reader
 }

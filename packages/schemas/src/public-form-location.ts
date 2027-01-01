@@ -25,7 +25,8 @@ export const PublicFormLocationSchema = z.object({
 }).strict()
 export type PublicFormLocation = z.infer<typeof PublicFormLocationSchema>
 
-export const PUBLIC_FORM_LOCATION_UNKNOWN: PublicFormLocation = Object.freeze({ city: null, country: null, region: null })
+export const PUBLIC_FORM_LOCATION_UNKNOWN: PublicFormLocation =
+  Object.freeze({ city: null, country: null, region: null })
 
 /** Whom a page that shows a location credits, as the database's licence (CC BY 4.0) asks. */
 export const PUBLIC_FORM_LOCATION_CREDIT = { label: 'IP Geolocation by DB-IP', url: 'https://db-ip.com' } as const

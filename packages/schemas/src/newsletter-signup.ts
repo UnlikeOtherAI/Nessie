@@ -169,7 +169,7 @@ export const NewsletterSignupFormSchema = z.object({
   listId: z.string().uuid().nullable(),
   /** The team's name for it; people see the title. */
   name: z.string(),
-  /** Whether each signup keeps the sender's IP address itself, for `PUBLIC_FORM_IP_ADDRESS_KEPT_DAYS`. Off by default. */
+  /** Whether each signup keeps the sender's IP address, for `PUBLIC_FORM_IP_ADDRESS_KEPT_DAYS`. Off by default. */
   recordIpAddress: z.boolean(),
   /** Whether each signup records roughly where it came from, from the sender's address. Off by default. */
   recordLocation: z.boolean(),

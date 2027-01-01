@@ -88,7 +88,7 @@ export const SignupsTable = ({ loading = false, onOpenRecord, onRemove, onResend
             <div className="min-w-0">
               <div className="truncate font-medium">{signupName(row)}</div>
               {row.name ? <div className="truncate text-xs text-[color:var(--tx2)]">{row.email}</div> : null}
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)] @3xl:hidden">
+              <div className="mt-1 flex w-0 min-w-full flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)] @3xl:hidden">
                 {state(row)}
                 <span>{detail(row)}</span>
                 <PublicFormLocationText row={row} />

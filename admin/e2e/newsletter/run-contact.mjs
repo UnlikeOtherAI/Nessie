@@ -41,7 +41,7 @@ const SCREENS = [
   { headline: 'Unread', name: 'form-messages', query: page(`${WEBSITE}?tab=messages`) },
   { headline: 'Asked for marketing', name: 'form-messages-marketing', query: page(`${WEBSITE}?tab=messages&show=marketing`) },
   { headline: 'Nobody has written in yet', name: 'form-messages-nobody', query: page(`${WHOLESALE}?tab=messages`) },
-  { headline: 'Loading the form', name: 'form-loading', query: page(WEBSITE, 'state=loading') },
+  { loading: 'Loading the form', name: 'form-loading', query: page(WEBSITE, 'state=loading') },
   { headline: 'does not exist any more', name: 'form-gone', query: page(form(999)) },
   { dialog: 'Delete Website contact?', name: 'dialog-delete-form', open: 'Delete', query: page(WEBSITE) },
   { headline: 'Write to Acme Coffee', name: 'public-form', query: page(HOSTED) },
@@ -99,6 +99,9 @@ try {
         await tab.waitForTimeout(600)
         await press(tab, screen.open)
         await inDialog(tab, screen.dialog)
+      } else if (screen.loading) {
+        // A skeleton names itself to assistive technology only.
+        await tab.locator('main').getByRole('status', { name: screen.loading }).first().waitFor({ timeout: 120_000 })
       } else {
         await see(tab, screen.headline, 120_000)
       }
