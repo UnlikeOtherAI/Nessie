@@ -14,6 +14,7 @@ export const releasedPublication = publication.extend({ merged: z.literal(true).
 type Publication = z.infer<typeof publication>
 export class PublicationRejected extends Error {}
 export class PublicationMissing extends Error {}
+export class PublicationMarkerMissing extends Error {}
 export type Request = (path: string, post?: Record<string, unknown>, policy?: {
   signal?: AbortSignal; onHeaders?: (headers: Headers) => void
 }) => Promise<unknown>
@@ -158,8 +159,9 @@ export async function reconcilePull(writer: TicketWriter, route: TicketWorkspace
   if (!value.body?.split(/\r?\n/).includes(marker)) {
     // An isolated session cannot open or edit a pull request. A stock one can, so tell it what is missing.
     if (route.isolation !== 'stock') throw mismatch()
-    throw new Error('Pull request ' + selected + ' is on this ticket’s branch, but its description lacks the line that '
-      + 'ties it to the ticket. Have the session add this line on its own, then publish again: ' + marker)
+    throw new PublicationMarkerMissing('Pull request ' + selected + ' is on this ticket’s branch, but its description '
+      + 'lacks the line that ties it to the ticket. Have the session add this line on its own, then publish again: '
+      + marker)
   }
   if (!withdrawing) await checkBranch()
   // The state goes back too, so the agent does not have to look the pull request up elsewhere.
@@ -237,20 +239,117 @@ export async function publishVerifiedBranch(db: PrismaClient, writer: TicketWrit
 }
 
 
-/** Only an acknowledged, released writer can hand off a branch. The new Computer must
- * already have this exact commit. T3 checks the base object before it starts work. */
-export async function verifiedTransfer(db: PrismaClient, route: TicketWorkspace, taskId: string,
-  workId: string, generation: number, target: string, host = publisher) {
-  const [previous] = await db.$queryRaw<{ id: string; machineId: string }[]>`
-    SELECT id, machine_id AS "machineId" FROM dev_ticket_writers
+export async function latestTicketWriter(db: Prisma.TransactionClient, taskId: string,
+  generation: number, target: string) {
+  const [previous] = await db.$queryRaw<{ id: string }[]>`
+    SELECT id FROM dev_ticket_writers
     WHERE task_id = ${taskId}::uuid AND generation = ${generation} AND session_id IS NOT NULL AND NOT no_work
       AND (work_unit_id IS NULL OR branch = ${target})
     ORDER BY created_at DESC, id LIMIT 1`
-  if (!previous) return undefined
-  const writer = await readWriter(db, previous.id)
+  return previous ? readWriter(db, previous.id) : undefined
+}
+
+async function discoverStockPull(writer: TicketWriter, route: TicketWorkspace, host = publisher) {
+  if (route.isolation !== 'stock' || writer.prNumber || writer.prHead || writer.prAttemptAt || writer.publication) {
+    return null
+  }
+  const published = host === publisher ? await withPublisher(route) : route
+  if (host === publisher && (!published.publisherTokenFile || !published.ticketOrigin)) return null
+  const request = await host(published)
+  const repo = published.repository
+  const github = repo.provider === 'github'
+  const root = repositoryRoot(repo)
+  const headPath = github
+    ? encodeURIComponent(writer.branch) : writer.branch.split('/').map(encodeURIComponent).join('/')
+  const found = await request(root + '/branches/' + headPath)
+  if (found === null) return null
+  const tip = branch.parse(found)
+  const pushed = github ? tip.commit.sha : tip.commit.id
+  if (tip.name !== writer.branch || !pushed) throw mismatch()
+  return reconcilePull(writer, published, { sessionId: writer.id, head: pushed }, request, async () => false)
+    .catch(error => {
+      if (error instanceof PublicationMissing) return null
+      throw error
+    })
+}
+
+async function recordDiscoveredStockPull(tx: Prisma.TransactionClient, writer: TicketWriter,
+  receipt: { number: number; head: string; pullRequestUrl: string }) {
+  const select = { pullRequestUrl: true, deliveryReceipt: true } as const
+  const work = writer.workUnitId
+    ? await tx.workUnit.findFirst({ where: { id: writer.workUnitId, generation: writer.generation }, select })
+    : await tx.agentTicketWork.findFirst({
+      where: {
+        id: writer.workId, taskId: writer.taskId, organizationId: writer.organizationId,
+        teamId: writer.teamId, status: 'active', endedAt: null,
+        task: { startGeneration: writer.generation },
+      },
+      select,
+    })
+  if (work?.pullRequestUrl && work.pullRequestUrl !== receipt.pullRequestUrl) return false
+  const updated = await tx.$executeRaw`UPDATE dev_ticket_writers
+    SET pr_number = ${receipt.number}, pr_head = ${receipt.head}
+    WHERE id = ${writer.id}::uuid AND withdrawn_at IS NOT NULL AND pr_number IS NULL
+      AND pr_attempt_at IS NULL AND publication IS NULL`
+  if (updated !== 1) {
+    const live = await readWriter(tx, writer.id)
+    if (!live || live.prNumber !== receipt.number || live.prHead !== receipt.head) return false
+  }
+  if (work && !work.pullRequestUrl) {
+    const parsed = deliveryReceipt.parse(work.deliveryReceipt ?? {})
+    invalidateReview(parsed)
+    const data = { pullRequestUrl: receipt.pullRequestUrl, lastPrState: 'OPEN', prSeenAt: new Date(),
+      lastChecks: Prisma.DbNull, deliveryReceipt: parsed }
+    if (writer.workUnitId) {
+      await tx.workUnit.updateMany({
+        where: { id: writer.workUnitId, generation: writer.generation, pullRequestUrl: null }, data,
+      })
+    } else {
+      await tx.agentTicketWork.updateMany({
+        where: { id: writer.workId, status: 'active', endedAt: null, pullRequestUrl: null }, data,
+      })
+    }
+  }
+  return true
+}
+
+/** A stock session opens its PR itself and may archive before dev_thread_publish runs.
+ * Discover and record that verified, marker-bearing open PR via read-only GETs so
+ * replacement launches preserve the marker and can transfer across Computers. */
+export async function discoverAndRecordStockPull(db: PrismaClient, route: TicketWorkspace,
+  writer: TicketWriter, workId: string, target: string, host = publisher) {
+  const sameMachine = writer.machineId === route.machineId
+  const sameScope = !!writer.releasedAt && !!writer.withdrawnAt && writer.workId === workId
+    && writer.teamId === route.teamId && writer.organizationId === route.organizationId
+    && writer.projectId === route.projectId && writer.branch === target
+    && digest(writer.intent.repository) === digest(route.repository)
+  if (!sameScope || writer.prNumber || writer.prHead || writer.prAttemptAt || writer.publication
+    || route.isolation !== 'stock') return null
+  const discovered = await discoverStockPull(writer, route, host).catch(error => {
+    if (sameMachine && error instanceof PublicationMarkerMissing) return null
+    throw error
+  })
+  if (!discovered) return null
+  const saved = await db.$transaction(tx => recordDiscoveredStockPull(tx, writer, discovered))
+  if (!saved) throw mismatch()
+  return { from: writer.id, marker: writer.intent.transfer?.marker ?? writer.id,
+    head: discovered.head, number: discovered.number }
+}
+
+/** Only an acknowledged, released writer can hand off a branch. The new Computer must
+ * already have this exact commit. T3 checks the base object before it starts work. */
+export async function verifiedTransfer(db: PrismaClient, route: TicketWorkspace, taskId: string,
+  workId: string, generation: number, target: string, host = publisher,
+  options?: { skipStockDiscovery?: boolean }) {
+  const writer = await latestTicketWriter(db, taskId, generation, target)
+  if (!writer) return undefined
+  if (!options?.skipStockDiscovery && !writer.prNumber) {
+    const discovered = await discoverAndRecordStockPull(db, route, writer, workId, target, host)
+    if (discovered) return discovered
+  }
   // On the same Computer there is only something to hand over once a pull request exists.
-  if (previous.machineId === route.machineId && !(writer?.releasedAt && writer.prNumber)) return undefined
-  if (!writer?.releasedAt || writer.workId !== workId || writer.teamId !== route.teamId
+  if (writer.machineId === route.machineId && !(writer.releasedAt && writer.prNumber)) return undefined
+  if (!writer.releasedAt || writer.workId !== workId || writer.teamId !== route.teamId
     || writer.organizationId !== route.organizationId || writer.projectId !== route.projectId
     || writer.branch !== target || !writer.prNumber || !writer.prHead
     || digest(writer.intent.repository) !== digest(route.repository)) throw mismatch()
@@ -263,12 +362,20 @@ export async function verifiedTransfer(db: PrismaClient, route: TicketWorkspace,
 /** Withdrawal never issues a POST. A missing response after dispatch is not proof of refusal. */
 export async function reconcilePublication(db: Prisma.TransactionClient, writer: TicketWriter, routes: WorkspaceReader,
   host = publisher) {
-  if (writer.prNumber || !writer.prAttemptAt) return true
+  if (writer.prNumber) return true
   const expected = writer.intent.repository
   const matching = (await routes(writer)).filter(({ repository: r }) => r.provider === expected.provider
     && r.host === expected.host && r.repositoryId === expected.repositoryId
     && r.repository.toLowerCase() === expected.repository.toLowerCase())
-  const route = (await Promise.all(matching.map(withPublisher))).find(r => r.publisherTokenFile)
+  const published = await Promise.all(matching.map(withPublisher))
+  if (!writer.prAttemptAt) {
+    const stock = published.find(r => r.isolation === 'stock' && r.publisherTokenFile)
+    if (!stock || writer.publication) return true
+    const discovered = await discoverStockPull(writer, { ...stock, repository: expected }, host).catch(() => null)
+    if (discovered) await recordDiscoveredStockPull(db, writer, discovered)
+    return true
+  }
+  const route = published.find(r => r.publisherTokenFile)
   // Keep an unresolved POST as a durable publication barrier if this project
   // has lost its publisher. It cannot keep an archived Computer reserved.
   if (!route || !writer.publication) return true

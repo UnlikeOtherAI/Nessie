@@ -1,7 +1,7 @@
 import { isWorkflowBranch, t3SessionTitle, ticketKey } from '@nessie/schemas'
 import { DevT3Refusal, isTicketAudienceLineage, t3RunObservation } from '@nessie/mcp-manage'
 import { inspectPreviousLaunch } from './dev-ticket-restart.js'
-import { verifiedTransfer } from './dev-ticket-pull-request.js'
+import { discoverAndRecordStockPull, latestTicketWriter, verifiedTransfer } from './dev-ticket-pull-request.js'
 import { AT_REST_SECRET_PURPOSE, encryptWithKeyRing, toEncryptionKeyRing } from '@nessie/runtime'
 import { isDeepStrictEqual } from 'node:util'
 import { allowsExternalTicketLaunch, interruptPausedDevThreads, reserveDevThread, reserveTicketWriter, sameWriterFence,
@@ -92,9 +92,21 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (prior?.threadId && original) return { sessionId: prior.id, state: prior.state, choice: original.intent.choice,
     ...launchEvidence(original) }
   const grant = await launchGrant(prisma, fence, env.instanceId)
+  const defaultBranch = 'nessie/' + taskId + '/' + workId
+  const priorWriter = !prior && !input.workUnitId
+    ? await latestTicketWriter(prisma, taskId, fence.generation, defaultBranch) : undefined
+  let precheckedStock: 'none' | 'found' | undefined
+  if (priorWriter && priorWriter.machineId === route.machineId && !priorWriter.prNumber) {
+    const found = await discoverAndRecordStockPull(prisma, route, priorWriter, workId, defaultBranch)
+    precheckedStock = found ? 'found' : 'none'
+  }
+  // A local-only prior writer with no verified PR can only be continued on its original Computer.
+  const pinnedToMachine = !!priorWriter && priorWriter.machineId === route.machineId
+    && !priorWriter.prNumber && precheckedStock !== 'found'
   const plan = await planTicketLaunch(ctx, original ? { ...input, modelSelection: original.intent.choice,
     alternatives: [] } : input, route,
-      [route, ...routes.filter(r => r.environmentId !== environmentId)], connect, !!prior)
+      [route, ...routes.filter(r => r.environmentId !== environmentId
+        && (!pinnedToMachine || r.machineId === route.machineId))], connect, !!prior)
   if (prior && prior.credentialDigest !== plan.credentialDigest) throw new Error('The unresolved launch belongs to an earlier sign-in.')
   const sealedStart = encryptWithKeyRing(toEncryptionKeyRing(ring),
     AT_REST_SECRET_PURPOSE.executorCommand, JSON.stringify(input))
@@ -134,7 +146,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   }
   const previous = !prior && !input.workUnitId && route.isolation === 'stock'
     ? await inspectPreviousLaunch(ctx, { taskId, workId, branch, route, readRoutes, connect }) : null
-  const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch)
+  const transfer = await verifiedTransfer(prisma, route, taskId, workId, fence.generation, branch,
+    undefined, { skipStockDiscovery: precheckedStock === 'none' })
     .catch(async error => {
       if (!previous?.verify) throw error
       return previous.verify().catch(() => { throw error })
