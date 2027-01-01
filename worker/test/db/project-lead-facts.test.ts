@@ -34,7 +34,8 @@ runDatabaseTest('only a lead agent, on a person’s own turn, hears what its pro
 
   const context = {
     admittedSkillIds: [skill.id], agent: { id: s.agentId },
-    channel: { organizationId: s.organizationId, owningTeamId: s.teamId, projectId: s.projectId, systemChannelType: null, teamId: s.teamId },
+    channel: { organizationId: s.organizationId, owningTeamId: s.teamId, projectId: s.projectId,
+      systemChannelType: null, teamId: s.teamId },
   } as unknown as RunContext
   const turn = { requesterId: s.editorId, confined: false, holds: (_tool: string) => true, liveRequester: true }
   const facts = (over: Partial<typeof turn> = {}, ctx = context) => projectLeadFacts(prisma, ctx, { ...turn, ...over })
@@ -76,7 +77,9 @@ runDatabaseTest('only a lead agent, on a person’s own turn, hears what its pro
     checkedAt: index === 2 ? new Date() : null,
   })) })
   const summary = await readProjectAutonomousDrive(prisma, scope)
-  assert.deepEqual(ProjectAutonomousDriveSummarySchema.parse(summary).followUp, { reviewQuestionTaskIds: [], doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 2, inProgressWithoutWork: 1 })
+  assert.deepEqual(ProjectAutonomousDriveSummarySchema.parse(summary).followUp, {
+    reviewQuestionTaskIds: [], doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 2, inProgressWithoutWork: 1
+  })
   const held = await facts() ?? ''
   assert.match(held, /In progress without live ticket work: 1/)
   assert.match(held, /Done tickets with unchecked Evals: 1. Unchecked Evals: 2/)
@@ -192,7 +195,11 @@ runDatabaseTest('a verified live criterion on Done never creates a checkbox foll
   }), 'verified')
   await prisma.task.update({ where: { id: ticket.id }, data: { status: 'done' } })
   assert.equal((await prisma.taskEval.findUniqueOrThrow({ where: { id: live.id } })).checkedAt, null)
-  assert.deepEqual(await counts(), { reviewQuestionTaskIds: [], doneWithUncheckedEvals: 0, uncheckedEvalsOnDone: 0, inProgressWithoutWork: 0 })
+  assert.deepEqual(await counts(), {
+    reviewQuestionTaskIds: [], doneWithUncheckedEvals: 0, uncheckedEvalsOnDone: 0, inProgressWithoutWork: 0
+  })
   await prisma.taskEval.create({ data: { ...criterion, sequence: 1, title: 'Ordinary check' } })
-  assert.deepEqual(await counts(), { reviewQuestionTaskIds: [], doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 1, inProgressWithoutWork: 0 })
+  assert.deepEqual(await counts(), {
+    reviewQuestionTaskIds: [], doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 1, inProgressWithoutWork: 0
+  })
 })
