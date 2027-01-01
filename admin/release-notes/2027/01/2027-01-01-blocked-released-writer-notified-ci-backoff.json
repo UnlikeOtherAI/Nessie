@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Allow 12-hour blocked backoff when a retired PR writer already notified failed checks",
+  "changes": [
+    "In isIdleWaitingTicketWork, when a blocked ticket has an open PR with failing lastChecks and no unreleased matching writer, accept the newest cleanly archived released writer on that PR if its confirmed feedback matches pr_head with no pending outbox, no merged/incomplete/pending/unknown/unnotified checks, and all failed checks already notified.",
+    "Stops formally blocked tickets with retired writers and already-reported CI failures (such as ImagePrint ERP IE-47) from waking the CTO every hour while preserving immediate wakeups on dependency_unblocked or any new CI failure."
+  ]
+}
