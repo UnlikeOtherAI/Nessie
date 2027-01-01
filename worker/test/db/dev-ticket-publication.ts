@@ -334,7 +334,6 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
       await resetUnlinked()
       await db.agentTicketWork.update({ where: { id: writer.workId },
         data: { pullRequestUrl: url.replace('/7', '/99') } })
-      const stockSame: TicketWorkspace = { ...route, isolation: 'stock' }
       assert.ok(await reconcilePublication(db, (await readWriter(db, writer.id))!, async () => [stockSame],
         async () => request))
       assert.equal((await readWriter(db, writer.id))!.prNumber, null)

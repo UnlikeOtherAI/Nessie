@@ -300,12 +300,11 @@ async function discoverStockPull(writer: TicketWriter, route: TicketWorkspace,
 
 async function recordDiscoveredStockPull(tx: Prisma.TransactionClient, writer: TicketWriter,
   receipt: { number: number; head: string; pullRequestUrl: string }): Promise<void> {
-  // Lock task + work row before checking pullRequestUrl, matching lockWriterFence lock order.
+  // Lock task -> agent_ticket_work (-> workflow_work_units), matching lockWriterFence order.
   await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${writer.taskId}::uuid FOR SHARE`
+  await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${writer.workId}::uuid FOR NO KEY UPDATE`
   if (writer.workUnitId) {
-    await tx.$queryRaw`SELECT id FROM work_units WHERE id = ${writer.workUnitId}::uuid FOR NO KEY UPDATE`
-  } else {
-    await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${writer.workId}::uuid FOR NO KEY UPDATE`
+    await tx.$queryRaw`SELECT id FROM workflow_work_units WHERE id = ${writer.workUnitId}::uuid FOR NO KEY UPDATE`
   }
   const select = { pullRequestUrl: true, deliveryReceipt: true } as const
   const work = writer.workUnitId

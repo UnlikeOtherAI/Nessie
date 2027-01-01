@@ -368,6 +368,7 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     if (added.count) await db.teamMember.deleteMany({ where: member })
   }
   await checkGrantRotationRestart(base, seed, a, b, connect, routes, first, choiceId)
+  await checkStockLaunchRecovery(base, seed, a, b, connect, routes, first, next, choiceId)
 }
 
 async function checkGrantRotationRestart(base: Ctx, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
@@ -469,5 +470,4 @@ async function checkGrantRotationRestart(base: Ctx, seed: Seed, a: Host, b: Host
     await db.agentTrigger.update({ where: { id: triggerId }, data: { config: savedConfig as Prisma.InputJsonValue,
       enabled: true } })
   }
-  await checkStockLaunchRecovery(base, seed, a, b, connect, routes, first, next, choiceId)
 }

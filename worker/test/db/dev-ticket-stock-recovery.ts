@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import type { devT3Connection } from '@nessie/mcp-manage'
+import { workflowStarter } from '@nessie/schemas'
 import { encryptExecutorCommandJson } from '../../../packages/executor-manage/src/executor-command-codec.js'
 import { launchTicketThread } from '../../src/run/dev-ticket-launch.js'
-import type { Request } from '../../src/run/dev-ticket-pull-request.js'
+import { reconcilePublication, type Request } from '../../src/run/dev-ticket-pull-request.js'
 import type { WorkspaceReader } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { accountSample } from './dev-verified-host.js'
@@ -182,6 +183,37 @@ export async function checkStockLaunchRecovery(base: Ctx, seed: Seed, a: Host, b
     assert.ok('sessionId' in retried && typeof retried.sessionId === 'string')
     createdLinks.push({ id: retried.sessionId, host: a })
     assert.equal((await readWriter(db, retried.sessionId))!.intent.transfer, undefined)
+
+    // 4. Work-unit writer backfill locks tasks -> agent_ticket_work -> workflow_work_units and backfills work_unit.
+    const unitCase = await makeTicket()
+    const unitPr = makeHost(unitCase.writer.branch, pullRequestMarker(unitCase.writer), () => true)
+    const rollback = new Error('rollback work-unit stock recovery')
+    await assert.rejects(db.$transaction(async tx => {
+      const graph = JSON.parse(JSON.stringify(workflowStarter('Blank')))
+      const def = await tx.workflowDefinition.create({
+        data: { name: 'Stock PR unit recovery', organizationId: seed.organizationId, teamId: seed.teamId, graph },
+      })
+      const rev = await tx.workflowRevision.create({ data: { definitionId: def.id, version: 1, graph } })
+      const inst = await tx.workflowInstallationV2.create({ data: { revisionId: rev.id } })
+      const wfRun = await tx.workflowRunV2.create({
+        data: { delegatedActorId: seed.editorId, taskId: unitCase.task.id, installationId: inst.id,
+          revisionId: rev.id, event: 'manual', cursor: {}, status: 'running' },
+      })
+      const unit = await tx.workUnit.create({
+        data: { workflowRunId: wfRun.id, repository: 'github.com/4201', workspace: 'proj-a',
+          branch: unitCase.writer.branch, generation: unitCase.writer.generation },
+      })
+      await tx.devTicketWriter.update({ where: { id: unitCase.writer.id }, data: { workUnitId: unit.id } })
+      const unitWriter = (await readWriter(tx, unitCase.writer.id))!
+      assert.equal(unitWriter.workUnitId, unit.id)
+      const stockRoutes: WorkspaceReader = async scope => (await routes(scope)).map(r => ({
+        ...r, publisherTokenFile: '/dev/null', ticketOrigin: 'https://nessie.test',
+      }))
+      assert.ok(await reconcilePublication(tx, unitWriter, stockRoutes, unitPr.host))
+      assert.equal((await readWriter(tx, unitCase.writer.id))!.prNumber, 43)
+      assert.equal((await tx.workUnit.findUniqueOrThrow({ where: { id: unit.id } })).pullRequestUrl, unitPr.url)
+      throw rollback
+    }), error => error === rollback)
   } finally {
     for (const { id, host } of createdLinks) {
       const w = await readWriter(db, id)
