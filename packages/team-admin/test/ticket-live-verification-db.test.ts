@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { beforeBoardLock } from './blocked-comment.js'
+import { beforeBoardLock, waitForBlock } from './blocked-comment.js'
+import { runSandboxTicketChallenge } from '../src/live-verification-sandbox.js'
 import { Prisma, PrismaClient } from '@prisma/client'
 import { LiveVerificationEvalSchema } from '@nessie/schemas'
 import {
@@ -206,3 +207,70 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     await db.$disconnect()
   }
 })
+
+for (const prefix of ['1', 'f']) {
+  dbTest(`a sandbox starting with ${prefix} waits behind the ticket project starting with 8`, async () => {
+    const db = new PrismaClient()
+    const org = await db.organization.create({ data: { name: 'Sandbox ordering' } })
+    const organizationId = org.id
+    const projectId = '8' + randomUUID().slice(1)
+    const peer = prefix + randomUUID().slice(1)
+    const key = randomBytes(32).toString('base64url')
+    const keyHash = createHash('sha256').update(key).digest('hex')
+    const scratchId = randomUUID()
+    const revision = 'd'.repeat(40)
+    let pending: Promise<boolean> | undefined
+    try {
+      await db.project.create({ data: { id: projectId, organizationId, name: 'Ticket project' } })
+      const team = await db.team.create({ data: { projectId, name: 'Team' } })
+      await db.project.create({ data: { id: peer, organizationId, teamId: team.id, name: 'Sandbox' } })
+      const board = await db.board.create({ data: { organizationId, projectId: peer, name: 'Scratch', position: 0 } })
+      const policy = await db.project.update({ where: { id: projectId }, data: {
+        liveVerificationTarget: { url: 'https://staging.example.test', sandbox: { projectId: peer, boardId: board.id } },
+        liveVerificationTargetRevision: 1,
+      } })
+      const data = { organizationId, projectId, status: 'review' as const }
+      const moving = await db.task.create({ data })
+      const checking = await db.task.create({ data: { ...data, liveVerificationRequired: true } })
+      const flow = await db.taskEval.create({ data: { taskId: checking.id, organizationId, title: 'Scratch',
+        sequence: 0, liveVerification: { method: 'sandbox_ticket' } } })
+      const current = await db.task.findUniqueOrThrow({ where: { id: checking.id } })
+      await db.liveVerificationChallenge.create({ data: {
+        keyHash, taskId: checking.id, evalId: flow.id, projectId, teamId: team.id, scratchId,
+        expiresAt: new Date(Date.now() + 60_000), deployedSha: revision,
+        targetRevision: policy.liveVerificationTargetRevision, evalRevision: current.liveVerificationRevision,
+      } })
+      if (peer < projectId) {
+        const back = await db.board.create({ data: { projectId, organizationId, name: 'Reciprocal', position: 0 } })
+        await db.project.update({ where: { id: peer }, data: { liveVerificationTarget: {
+          url: 'https://staging.example.test', sandbox: { projectId, boardId: back.id },
+        } } })
+        await db.$transaction(async tx => {
+          await tx.$queryRaw`SELECT id FROM projects WHERE id = ${peer}::uuid FOR UPDATE`
+          assert.equal(await runSandboxTicketChallenge(db, key, revision), false)
+        })
+        assert.equal(await db.task.count({ where: { id: scratchId } }), 0)
+      }
+      await db.$transaction(async tx => {
+        // Reproduce the move's held rows, then run the real Done trigger and a different ticket's challenge.
+        await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${moving.id}::uuid FOR NO KEY UPDATE`
+        const [holder] = await tx.$queryRaw<{ pid: number }[]>`
+          SELECT pg_backend_pid() AS pid FROM projects WHERE id = ${projectId}::uuid FOR UPDATE`
+        pending = runSandboxTicketChallenge(db, key, revision)
+        pending.catch(() => undefined)
+        await waitForBlock(tx, holder!.pid)
+        await tx.$queryRaw`SELECT id FROM projects WHERE id = ${peer}::uuid FOR UPDATE NOWAIT`
+        await tx.task.update({ where: { id: moving.id }, data: { status: 'done' } })
+      }, { timeout: 20_000 })
+      assert.equal(await pending, true)
+      assert.ok((await db.task.findUniqueOrThrow({ where: { id: scratchId } })).archivedAt)
+    } finally {
+      await pending?.catch(() => undefined)
+      await db.liveVerificationChallenge.deleteMany({ where: { keyHash } })
+      await db.task.deleteMany({ where: { id: scratchId, organizationId } })
+      await db.project.deleteMany({ where: { id: peer, organizationId } })
+      await db.organization.delete({ where: { id: organizationId } })
+      await db.$disconnect()
+    }
+  })
+}

@@ -17,7 +17,7 @@ export async function duringMove<T>(db: PrismaClient, taskId: string, projectId:
   return pending
 }
 
-async function waitForBlock(tx: Prisma.TransactionClient, pid: number) {
+export async function waitForBlock(tx: Prisma.TransactionClient, pid: number) {
   const deadline = Date.now() + 10_000
   while (true) {
     await tx.$executeRaw`SELECT pg_stat_clear_snapshot()`
