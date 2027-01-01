@@ -9,6 +9,7 @@ import {
   PROJECT_CREATOR_TOOL_IDS,
   PROJECT_OPERATOR_CAPABILITY_ID,
   PROJECT_OPERATOR_TOOL_IDS,
+  RESEARCH_SEARCH,
   SYSTEM_TOOL_DEFINITIONS,
 } from '@nessie/runtime'
 import { RETAINED_IMPORT_TOOL_OPERATIONS, TICKET_WORK_PURPOSE } from '@nessie/schemas'
@@ -258,7 +259,7 @@ test('the gate admits an operator verb to a shared agent on the operator arm alo
 })
 
 test('standing work and account discovery run only on a live person\'s turn, on every arm', () => {
-  const retained: string[] = RETAINED_IMPORT_TOOL_OPERATIONS.map(operation => operation.name)
+  const explicitGrantTools: string[] = [RESEARCH_SEARCH, ...RETAINED_IMPORT_TOOL_OPERATIONS.map(op => op.name)]
   const sharedOnly = ['clients_identity_lookup', 'clients_identity_crm_search', 'clients_identity_assign',
     'clients_affiliation_prepare', 'clients_affiliation_create', 'clients_affiliation_confirm',
     'clients_crm_suggestions', 'clients_crm_suggestion_decide', 'clients_crm_suggestion_confirm', 'clients_tasks',
@@ -281,7 +282,7 @@ test('standing work and account discovery run only on a live person\'s turn, on 
       'email_trigger_reply_permission_read', 'email_trigger_reply_permission_request', 'email_trigger_reply_permission_revoke']
   assert.deepEqual(
     BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.requiresLiveRequester).map((tool) => tool.id).sort(),
-    [...live, ...sharedOnly, ...retained, 'agent_design_discover', 'project_setup_read', 'app_connect_request',
+    [...live, ...sharedOnly, ...explicitGrantTools, 'agent_design_discover', 'project_setup_read', 'app_connect_request',
       'nessie_help', 'nessie_open_page', 'nessie_report_offer',
       'create_goal', 'outcome_job_open', 'outcome_job_save_team', 'outcome_job_start', 'outcome_job_stop'].sort(),
   )
@@ -296,10 +297,10 @@ test('standing work and account discovery run only on a live person\'s turn, on 
   // Designer discovery also needs a live requester, but never opens the PA arm.
   assert.equal(allowed('agent_design_discover', { liveRequester: true }, null, 'personal_assistant'), false)
   assert.equal(allowed('clients_tasks', { liveRequester: true }), false, 'client tasks need their explicit grant')
-  for (const toolId of [...live, ...sharedOnly, ...retained]) {
-    const policy = ['clients_tasks', 'clients_support_report', ...retained].includes(toolId)
+  for (const toolId of [...live, ...sharedOnly, ...explicitGrantTools]) {
+    const policy = ['clients_tasks', 'clients_support_report', ...explicitGrantTools].includes(toolId)
       ? { [toolId]: true } : null
-    if (retained.includes(toolId)) {
+    if (explicitGrantTools.includes(toolId)) {
       assert.equal(allowed(toolId, { liveRequester: true }, null, 'personal_assistant'), false,
         `${toolId} still needs its explicit grant on a live turn`)
     }
