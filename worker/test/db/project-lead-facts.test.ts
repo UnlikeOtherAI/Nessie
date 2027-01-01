@@ -75,7 +75,7 @@ runDatabaseTest('only a lead agent, on a person’s own turn, hears what its pro
     checkedAt: index === 2 ? new Date() : null,
   })) })
   const summary = await readProjectAutonomousDrive(prisma, scope)
-  assert.deepEqual(ProjectAutonomousDriveSummarySchema.parse(summary).followUp, { doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 2, inProgressWithoutWork: 1 })
+  assert.deepEqual(ProjectAutonomousDriveSummarySchema.parse(summary).followUp, { reviewQuestionTaskIds: [], doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 2, inProgressWithoutWork: 1 })
   const held = await facts() ?? ''
   assert.match(held, /In progress without live ticket work: 1/)
   assert.match(held, /Done tickets with unchecked Evals: 1. Unchecked Evals: 2/)
@@ -100,6 +100,57 @@ runDatabaseTest('only a lead agent, on a person’s own turn, hears what its pro
   assert.doesNotMatch(await facts() ?? '', /Done tickets with unchecked/)
   await prisma.task.update({ where: { id: task.id }, data: { archivedAt: new Date() } })
   assert.doesNotMatch(await facts() ?? '', /outside backlog pickup/)
+})
+
+runDatabaseTest('active Review questions reach only the authorized project view and clear with the answer', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  await prisma.agent.update({ where: { id: s.agentId }, data: { recruitKey: 'cto' } })
+  const { organizationId, projectId, agentId, teamId } = s
+  const context = {
+    admittedSkillIds: [], agent: { id: agentId },
+    channel: { organizationId, owningTeamId: teamId, projectId, systemChannelType: null, teamId },
+  } as unknown as RunContext
+  const turn = { requesterId: s.editorId, confined: false, holds: (_tool: string) => true, liveRequester: true }
+  const facts = async (over: Partial<typeof turn> = {}) => await projectLeadFacts(prisma, context, { ...turn, ...over }) ?? ''
+  const ids = async () => {
+    const summary = await readProjectAutonomousDrive(prisma, { organizationId, projectId, agentId })
+    return ProjectAutonomousDriveSummarySchema.parse(summary).followUp.reviewQuestionTaskIds
+  }
+  const ask = async (minute: number) => {
+    const task = await newTask(prisma, s, { title: 'Do not copy the ticket title' })
+    await prisma.task.update({ where: { id: task.id }, data: { status: 'review', assigneeAgentId: agentId } })
+    const thread = await prisma.thread.create({ data: { channelId: s.channelId, agentId } })
+    return prisma.agentTicketWork.create({ data: {
+      organizationId, projectId, agentId, taskId: task.id, threadId: thread.id, status: 'active',
+      startedByUserId: s.editorId, awaitingAnswerAt: new Date(Date.UTC(2026, 0, 1, 0, minute)),
+    } })
+  }
+  const first = await ask(0)
+  assert.deepEqual(await ids(), [first.taskId])
+  const hint = await facts()
+  assert.ok(hint.includes(first.taskId))
+  assert.match(hint, /ticket_comment_list/)
+  assert.doesNotMatch(hint, /Do not copy the ticket title/)
+  for (const over of [{ requesterId: s.outsiderId }, { liveRequester: false }, { confined: true },
+    { holds: (tool: string) => tool !== 'ticket_comment_list' }]) {
+    assert.ok(!(await facts(over)).includes(first.taskId))
+  }
+  const where = { id: first.taskId }
+  await prisma.task.update({ where, data: { assigneeAgentId: null, assigneeUserId: s.editorId } })
+  assert.deepEqual(await ids(), [])
+  await prisma.task.update({ where, data: { assigneeAgentId: agentId, assigneeUserId: null, archivedAt: new Date() } })
+  assert.deepEqual(await ids(), [])
+  await prisma.task.update({ where, data: { archivedAt: null } })
+  await prisma.agentTicketWork.update({ where: { id: first.id }, data: { status: 'parked' } })
+  assert.deepEqual(await ids(), [])
+  await prisma.agentTicketWork.update({ where: { id: first.id }, data: { status: 'active', awaitingAnswerAt: null } })
+  assert.deepEqual(await ids(), [])
+  assert.ok(!(await facts()).includes(first.taskId))
+  const ordered: string[] = []
+  for (let minute = 6; minute > 0; minute--) ordered.unshift((await ask(minute)).taskId)
+  assert.deepEqual(await ids(), ordered.slice(0, 5))
 })
 
 runDatabaseTest('a verified live criterion on Done never creates a checkbox follow-up', async (t) => {
@@ -132,7 +183,7 @@ runDatabaseTest('a verified live criterion on Done never creates a checkbox foll
   }), 'verified')
   await prisma.task.update({ where: { id: ticket.id }, data: { status: 'done' } })
   assert.equal((await prisma.taskEval.findUniqueOrThrow({ where: { id: live.id } })).checkedAt, null)
-  assert.deepEqual(await counts(), { doneWithUncheckedEvals: 0, uncheckedEvalsOnDone: 0, inProgressWithoutWork: 0 })
+  assert.deepEqual(await counts(), { reviewQuestionTaskIds: [], doneWithUncheckedEvals: 0, uncheckedEvalsOnDone: 0, inProgressWithoutWork: 0 })
   await prisma.taskEval.create({ data: { ...criterion, sequence: 1, title: 'Ordinary check' } })
-  assert.deepEqual(await counts(), { doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 1, inProgressWithoutWork: 0 })
+  assert.deepEqual(await counts(), { reviewQuestionTaskIds: [], doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 1, inProgressWithoutWork: 0 })
 })

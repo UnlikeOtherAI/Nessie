@@ -16,12 +16,19 @@ const stalledFact = (count: number) => `Nessie checked this project’s tickets 
   + 'ticket_list with needsAttention: true, read those tickets, decide which are really stuck, and resolve what you '
   + 'can or name who has to act. Otherwise leave it out of your reply.'
 
-const followUpFact = (counts: Awaited<ReturnType<typeof readProjectDriveFollowUp>> | null) => {
+const followUpFact = (counts: Awaited<ReturnType<typeof readProjectDriveFollowUp>> | null, canReadComments: boolean) => {
   if (!counts) return null
   const { inProgressWithoutWork, doneWithUncheckedEvals, uncheckedEvalsOnDone } = counts
-  if (!inProgressWithoutWork && !doneWithUncheckedEvals) return null
+  const questions = canReadComments ? counts.reviewQuestionTaskIds : []
+  if (!inProgressWithoutWork && !doneWithUncheckedEvals && !questions.length) return null
   return [
     'When discussing project progress or capacity, check your assignments outside backlog pickup.',
+    ...(questions.length ? [
+      'Review tickets waiting for an answer (oldest first, up to 5 ticketIds): ' + questions.join(', ') + '.',
+      'Check ticket_read and ticket_comment_list for the current question and any answer before acting.',
+      'For a separate fix, look for existing work first. Create or link work only when the person has authorized it '
+        + 'and your tools permit it. Otherwise identify the decision and who can make it. Do not repeat open requests.',
+    ] : []),
     ...(inProgressWithoutWork ? [
       `In progress without live ticket work: ${inProgressWithoutWork}.`,
       'Check ticket_list (status=in_progress) and why work has not started.',
@@ -67,6 +74,6 @@ export const projectLeadFacts = async (
     && await projectOwesKickoff(prisma, { organizationId, projectId, teamId: owningTeamId ?? teamId })
   // A ticket a run opened is read under that run's own rule, so it is counted only by the tool.
   const stalled = stalls.filter((stall) => stall.runId === null).length
-  return [owesKickoff ? KICKOFF_FACT : null, stalled > 0 ? stalledFact(stalled) : null, followUpFact(followUp)]
+  return [owesKickoff ? KICKOFF_FACT : null, stalled > 0 ? stalledFact(stalled) : null, followUpFact(followUp, turn.holds('ticket_comment_list'))]
     .filter(Boolean).join('\n') || null
 }

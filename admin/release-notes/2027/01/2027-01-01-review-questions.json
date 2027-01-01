@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Surface unanswered Review tickets in project conversations",
+  "changes": [
+    "Project leads and paired agents can find up to five assigned Review tickets waiting for an answer, oldest first. The project drive returns ticket references without copying the questions or granting permission to start work."
+  ]
+}

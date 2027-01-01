@@ -31,7 +31,7 @@ const SetSchema = z.object({
 }).strict()
 
 const formatSummary = (row: ProjectAutonomousDriveSummary, projectView = false): string => {
-  const { inProgressWithoutWork, doneWithUncheckedEvals, uncheckedEvalsOnDone } = row.followUp
+  const { inProgressWithoutWork, doneWithUncheckedEvals, uncheckedEvalsOnDone, reviewQuestionTaskIds } = row.followUp
   const cap = row.mode === 'off'
     ? 'off (0 autonomous pulls)'
     : `${row.mode} (cap=${row.effectiveMaxParallel}${row.maxParallel !== null ? ' custom' : ' default'})`
@@ -43,6 +43,8 @@ const formatSummary = (row: ProjectAutonomousDriveSummary, projectView = false):
     + `unblocked_backlog=${row.unblockedBacklog}, ${trigger}`
     + (projectView ? ` | assigned outside pickup: in_progress_without_work=${inProgressWithoutWork}, `
       + `done_with_unchecked_evals=${doneWithUncheckedEvals}, unchecked_evals_on_done=${uncheckedEvalsOnDone}` : '')
+    + (projectView && reviewQuestionTaskIds.length ? ' | Review awaiting an answer (oldest first, up to 5): '
+      + reviewQuestionTaskIds.join(', ') : '')
     + (row.note ? ` | note: ${row.note}` : '')
 }
 

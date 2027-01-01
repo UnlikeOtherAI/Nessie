@@ -43,6 +43,13 @@ tickets without queued, active, parked or machine-waiting work. These counts exc
 archived, human-assigned and run-derived tickets and security projects. A zero count
 does not certify completion. The ticket-scoped chat read omits these project counts.
 
+For Review tickets, `followUp.reviewQuestionTaskIds` lists up to five of the
+agent's active assignments awaiting an answer, oldest question first. The same
+assignment and disclosure exclusions apply. No question text is copied. Review
+does not use a pickup slot and the In progress stall scan skips these tickets.
+Check the current ticket and its comments before deciding whether to act.
+Ticket-scoped chat receives no project follow-up references.
+
 On an authorized project conversation, the lead gets a reminder to inspect these
 gaps, reconcile existing evidence and parallelize independent checks within its
 permissions. The reminder is agent context only. It uses the existing conversation

@@ -71,7 +71,8 @@ export const projectAutonomousDriveTools = (): McpToolDefinition[] => [
     description: 'Read autonomous backlog pickup drive settings, effective parallel ticket cap, '
       + 'active ticket counts, unblocked backlog and followUp counts for each agent. These flag In progress '
       + 'without live ticket work and Done with unchecked ordinary Evals. Live criteria use separate proof. '
-      + 'The counts do not establish test failure.',
+      + 'followUp.reviewQuestionTaskIds gives up to five active Review tickets waiting for an answer, oldest first. '
+      + 'Read current comments before acting. The counts do not establish test failure.',
     effect: 'read',
     requiredScope: 'boards_read',
     inputSchema: {
