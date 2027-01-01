@@ -85,6 +85,10 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
     const priorCalls = calls
     await assert.rejects(planTicketLaunch(ctx, restricted, local, await routes(), offline, false), /exhausted/)
     assert.equal(calls, priorCalls, 'the peer can report exhaustion without being a placement candidate')
+    // Machine pinning (unpublished local-only prior writer) also retains peer shared-quota exhaustion.
+    await assert.rejects(planTicketLaunch(ctx, { ...restricted, requireEnvironment: undefined }, local,
+      await routes(), offline, false, undefined, false, true), /exhausted/)
+    assert.equal(calls, priorCalls, 'pinMachine reads shared peer quota without probing peer T3')
     await assert.rejects(planTicketLaunch(ctx, input, local, await routes(), offline, false), /exhausted/)
     await assert.rejects(planTicketLaunch(ctx, input, local, await routes(), offline, false, undefined, true),
       /exhausted/)
@@ -119,6 +123,9 @@ export async function checkSharedAllowance(ctx: BuiltinToolRuntimeContext, conne
       await routes(), connect, false), /prefer_available_computer/)
     const onSource = await planTicketLaunch(fresh, proposal, local, await routes(), connect, false)
     assert.equal(onSource.choice.choiceId, claude(source).choiceId)
+    const pinnedOnSource = await planTicketLaunch(fresh, { ...proposal, requireEnvironment: undefined }, local,
+      await routes(), connect, false, undefined, false, true)
+    assert.equal(pinnedOnSource.choice.choiceId, claude(source).choiceId)
     await prisma.devTicketPlacement.create({ data: {
       taskId, setByUserId: peer.pairingOwnerUserId!, pinnedMachineId: destination.machineId,
     } })

@@ -12,6 +12,7 @@ import {
   currentWorkspace, endedWriter, pullRequestMarker, readableEndedSession, readWriter,
 } from '../../src/run/dev-ticket-writer.js'
 import { writerPullRequestUrl } from '../../src/run/repository-feedback-changes.js'
+import { checkStockLaunchRecovery } from './dev-ticket-stock-recovery.js'
 import { replay } from './dev-ticket-imports.js'
 import { withPausedGoal } from './dev-ticket-move-guards.js'
 import type { createMockHost } from './dev-ticket-migration-host.js'
@@ -367,6 +368,7 @@ export async function checkTransferSources(base: Ctx, seed: Seed, a: Host, b: Ho
     if (added.count) await db.teamMember.deleteMany({ where: member })
   }
   await checkGrantRotationRestart(base, seed, a, b, connect, routes, first, choiceId)
+  await checkStockLaunchRecovery(base, seed, a, b, connect, routes, first, next, choiceId)
 }
 
 async function checkGrantRotationRestart(base: Ctx, seed: Seed, a: Host, b: Host, connect: typeof devT3Connection,
