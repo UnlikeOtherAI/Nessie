@@ -1,4 +1,4 @@
-import { allowsAdvisoryWake, describeThreadWake, dispatchThreadWake, inspectTicketPull, pendingResultKey, pullStatus } from './dev-thread-wake.js'
+import { allowsAdvisoryWake, describeThreadWake, dispatchThreadWake, createTicketPullInspector, pendingResultKey, pullStatus } from './dev-thread-wake.js'
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
 import { areProvenStaleQuestions, readProvenStalePendingIds } from '../run/dev-ticket-stale-pending.js'
@@ -107,7 +107,7 @@ type CoordinationSweep = {
 
 export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: Candidate, resolver: SecretResolver,
   seam: TicketWorkSeam, connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces(db),
-  coordination?: CoordinationSweep) {
+  coordination?: CoordinationSweep, inspectTicketPull = createTicketPullInspector()) {
   let candidate = initialCandidate
   const { id, workId, triggerId } = candidate
   const initialLink = await db.devThreadLink.findUnique({ where: { id } })
@@ -324,8 +324,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const pullKey = 'writer:unlinked-pull'
   const dedupe = (key: string) => 't3:' + createHash('sha256').update(JSON.stringify([id, key])).digest('hex')
   const pullState = !unresolved && writer && route && coordinated?.kind !== 'session' && thread.projectId === link.remoteProjectId
-    ? await inspectTicketPull(writer, route, page, client, async () => await allowsAdvisoryWake(db, workId)
-      && !await db.agentTriggerDelivery.count({ where: { triggerId, dedupeKey: dedupe(pullKey) } }))
+    ? await inspectTicketPull(writer, route, page, client, () => allowsAdvisoryWake(db, workId),
+      async () => !!await db.agentTriggerDelivery.count({ where: { triggerId, dedupeKey: dedupe(pullKey) } }))
     : pullStatus(thread)
   const pullCandidate = pullState === 'notify'
   const resultCandidate = !unresolved && coordinated?.kind === 'questions'
@@ -437,11 +437,12 @@ export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
   const imports = maintenance(() => reconcileTicketImports(prisma, resolver, deps.encryptionKeyRing), 'imports')
   const writers = maintenance(() => reconcileTicketWriters(prisma, resolver, deps.encryptionKeyRing), 'writers')
   const cards = maintenance(() => retrySetupCards(deps), 'setup cards')
+  const inspectTicketPull = createTicketPullInspector()
   const check = async (row: Candidate) => {
     try { await checkDevThreadRequest(prisma, row, resolver, seam, devT3Connection, ticketWorkspaces(prisma), {
       ring: deps.encryptionKeyRing, classifier: deps.modelClient.decisionModel,
       humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport,
-    }) }
+    }, inspectTicketPull) }
     catch (error) {
       console.warn('[worker.dev-thread] request check failed', { linkId: row.id,
         reason: error instanceof DevT3Error ? error.state : error instanceof Error ? error.name : 'unknown' })

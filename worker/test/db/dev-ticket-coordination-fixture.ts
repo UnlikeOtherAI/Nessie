@@ -4,6 +4,7 @@ import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { DecisionModelClient, HumanAuthorityAdmission } from '@nessie/runtime'
+import { createTicketPullInspector } from '../../src/control/dev-thread-wake.js'
 import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
 import { captureScheduledLaunchOrigin } from '@nessie/team-admin'
 import { createTicketWorkSeam } from '../../src/control/ticket-work.js'
@@ -77,7 +78,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
     failWake: false, activity: false, failRead: false, failChild: false, noCard: false, openPr: false,
     pullUrl: 'https://github.com/example/demo/pull/10', closedPulls: 0, secondOpen: false,
-    reportedOpen: undefined as number | undefined,
+    reportedOpen: undefined as number | undefined, pullTime: 0,
     pullSummary: null as 'fail' | 'changed' | 'ok' | null, summaryReads: 0,
     childOrigin: undefined as string | undefined, completedChild: false, priorChild: false,
     protectedType: 'secret_request' as 'secret_request' | 'approval_request',
@@ -187,12 +188,14 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     const header = !remote.pullSummary || args.afterPosition === undefined
     const open = remote.openPr ? [{ url: remote.pullUrl, state: 'open' }] : []
     if (remote.secondOpen) open.push({ url: 'https://forge.example/demo/app/pulls/11', state: 'open' })
+    const total = remote.closedPulls + open.length
+    const details = header && (open.length > 0 || remote.reportedOpen !== undefined)
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
         blockedOnThreadWait: remote.blocked, link: remote.link,
-        pullRequestCount: remote.closedPulls + open.length,
-        openPullRequestCount: header ? remote.reportedOpen ?? open.length : undefined,
-        pullRequests: header ? open : undefined,
+        pullRequestCount: total || undefined,
+        openPullRequestCount: details ? remote.reportedOpen ?? open.length : undefined,
+        pullRequests: details ? open : undefined,
         // A background command interrupts the quiet interval without proving a reviewer exists.
         pendingBackgroundTasks: [
           ...(remote.monitor ? [{ kind: 'monitor', taskId: 'background-monitor' }] : []),
@@ -323,10 +326,11 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     if (remote.failWake) throw new Error('Channel unavailable after wake write')
     return { outcome: 'woken', workId: work.id }
   }, startTicketWork: async () => assert.fail('The request path must not launch a writer') }) satisfies TicketWorkSeam
+  const inspectPull = createTicketPullInspector(() => remote.pullTime)
   const check = (humanAuthority?: HumanAuthorityAdmission, real = false) => checkDevThreadRequest(prisma,
     { id: sessionId, workId: work.id, instanceId: env.instanceId!, triggerId },
     parent.mcpSecrets!.resolver, real ? createTicketWorkSeam(prisma, humanAuthority) : update(), connect, routes,
-    { ring, humanAuthority, classifier, realtimeTransport: remote.noCard ? undefined : ctx.realtimeTransport })
+    { ring, humanAuthority, classifier, realtimeTransport: remote.noCard ? undefined : ctx.realtimeTransport }, inspectPull)
   const tool = (args: Record<string, unknown>) => runDevThread('dev_thread_coordinate', { ...args, sessionId }, ctx, connect, routes)
   const assign = async (role: string, model = role === 'design' ? 'claude-fable-5' : 'fixture-model',
     sourceDelegationIds?: string[]) => {

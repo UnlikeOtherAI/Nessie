@@ -187,12 +187,23 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     assert.equal(await cursor(), 6)
     remote.pullSummary = 'changed'
     await f.check()
+    assert.equal(remote.summaryReads, 1, 'a failed probe backs off')
+    remote.pullTime += 20_000
+    await f.check()
+    assert.equal(remote.summaryReads, 2)
     assert.equal(await f.wakes(), before)
     remote.pullSummary = 'ok'
+    remote.pullTime += 20_000
     await f.check()
     const reads = remote.summaryReads
     await f.check()
-    assert.equal(remote.summaryReads, reads, 'a delivered hint needs no further summary reads')
+    assert.equal(remote.summaryReads, reads, 'a delivered hint throttles further reads')
+    remote.openPr = false
+    remote.closedPulls = 2
+    remote.pullTime += 60_000
+    await f.check()
+    await f.check()
+    assert.equal(remote.summaryReads, reads + 1, 'recheck even after delivery, then reuse closed history')
     assert.equal(await cursor(), 6)
     assert.equal(await f.wakes(), before + 1)
     assert.match(f.wakeNotices.at(-1)!, /dev_thread_publish with pullRequestUrl and head/)
@@ -208,16 +219,23 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
     remote.background = true
     remote.position = 5
-    await f.check()
     remote.closedPulls = 1
     remote.pullSummary = 'ok'
     await f.check()
+    assert.equal(remote.summaryReads, 0, 'the initial header already establishes closed history')
+    await f.check()
     await f.check()
     assert.equal(remote.summaryReads, 1, 'closed history is checked once')
+    remote.pullTime += 60_000
+    remote.reportedOpen = 0
+    await f.check()
+    await f.check()
+    assert.equal(remote.summaryReads, 2, 'older explicit zero is also cached')
+    remote.reportedOpen = undefined
     remote.openPr = remote.secondOpen = true
     await f.check()
     await f.check()
-    assert.equal(remote.summaryReads, 2, 'two open links do not warrant a fresh read every poll')
+    assert.equal(remote.summaryReads, 3, 'two open links do not warrant a fresh read every poll')
     remote.pullSummary = null
     remote.secondOpen = false
     remote.closedPulls = 1

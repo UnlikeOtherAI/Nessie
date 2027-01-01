@@ -21,46 +21,55 @@ export function pullStatus(t: PullPage['thread']): 'clear' | 'possible' {
   return t.pullRequests?.length || (t.openPullRequestCount ?? t.pullRequestCount) ? 'possible' : 'clear'
 }
 
-// Throttle only conclusive non-actions. Never cache a URL or a positive
-// decision. Recheck after a minute even if a PR reopened at the same count.
-const recentPullChecks = new Map<string, { key: string; until: number; status: 'clear' | 'possible' }>()
+// Per-sweep read-through cache. A restart or a different replica can only
+// cause an extra read. Only fresh evidence may notify, and only Postgres
+// knows whether the previous attempt actually committed. No URLs or text.
+export function createTicketPullInspector(now = Date.now) {
+  type Entry = { key: string; until: number; result: 'clear' | 'possible' | 'checkReceipt' }
+  const cache = new Map<string, Entry>()
+  return async (writer: TicketWriter, route: TicketWorkspace, page: PullPage, client: DevT3Client,
+    canProbe: () => Promise<boolean>, delivered: () => Promise<boolean>): Promise<PullStatus> => {
+    const { thread } = page
+    if (route.isolation !== 'stock' || writer.workUnitId || writer.pendingTurn || writer.prNumber
+      || page.hasMore || thread.latestRunId !== writer.lastRunId || !activeTicketTurn(page, writer.lastRunId)
+      || thread.readOnly || !thread.worktreePath || thread.branch !== writer.branch
+      || thread.model !== writer.intent.choice.model || thread.providerInstanceId !== writer.intent.provider) {
+      return pullStatus(thread)
+    }
+    const key = JSON.stringify([writer.generation, writer.lastRunId, thread.projectId, thread.threadId,
+      thread.pullRequestCount, thread.openPullRequestCount])
+    if (thread.pullRequests?.length || pullStatus(thread) === 'clear') {
+      cache.delete(writer.id)
+      return classifyPull(thread, route)
+    }
+    const recent = cache.get(writer.id)
+    if (recent?.key === key && recent.until > now()) {
+      if (recent.result !== 'checkReceipt') return recent.result
+      if (await delivered()) return 'possible'
+    }
+    if (!await canProbe()) return 'possible'
+    const status = await probePull(thread, route, client)
+    cache.delete(writer.id)
+    if (cache.size >= 1024) cache.delete(cache.keys().next().value!)
+    cache.set(writer.id, { key, until: now() + (status ? 60_000 : 20_000),
+      result: status === 'notify' ? 'checkReceipt' : status ?? 'possible' })
+    return status ?? 'possible'
+  }
+}
 
-export async function inspectTicketPull(writer: TicketWriter, route: TicketWorkspace,
-  page: PullPage, client: DevT3Client, canProbe: () => Promise<boolean>): Promise<PullStatus> {
-  const { thread } = page
-  if (route.isolation !== 'stock' || writer.workUnitId || writer.pendingTurn || writer.prNumber
-    || page.hasMore || thread.latestRunId !== writer.lastRunId || !activeTicketTurn(page, writer.lastRunId)
-    || thread.readOnly || !thread.worktreePath || thread.branch !== writer.branch
-    || thread.model !== writer.intent.choice.model || thread.providerInstanceId !== writer.intent.provider) {
-    return pullStatus(thread)
-  }
-  const key = JSON.stringify([writer.generation, writer.lastRunId, thread.projectId, thread.threadId,
-    thread.pullRequestCount, thread.openPullRequestCount])
-  if (thread.pullRequests?.length || pullStatus(thread) === 'clear') {
-    recentPullChecks.delete(writer.id)
-    return classifyPull(thread, route)
-  }
-  const recent = recentPullChecks.get(writer.id)
-  if (recent?.key === key && recent.until > Date.now()) return recent.status
-  recentPullChecks.delete(writer.id)
-  if (!await canProbe()) return 'possible'
-  // Never replace the activity page, cursor or authority with this read.
+// Never replace the activity page, cursor or authority with this read.
+async function probePull(thread: PullPage['thread'], route: TicketWorkspace, client: DevT3Client) {
   const fresh = await client.read(thread.threadId, { limit: 1 }, 50, 4000).catch(() => null)
-  if (!fresh || fresh.hasMore) return 'possible'
+  if (!fresh || fresh.hasMore) return
   const next = fresh.thread
   if (next.threadId !== thread.threadId || next.projectId !== thread.projectId
-    || next.latestRunId !== writer.lastRunId || next.activeRunId !== writer.lastRunId
+    || next.latestRunId !== thread.latestRunId || next.activeRunId !== thread.activeRunId
     || next.archived || next.settled || next.movedTo || next.readOnly
     || next.worktreePath !== thread.worktreePath || next.branch !== thread.branch
     || next.providerInstanceId !== thread.providerInstanceId || next.model !== thread.model
     || next.pullRequestCount !== thread.pullRequestCount
-    || (thread.openPullRequestCount != null && next.openPullRequestCount !== thread.openPullRequestCount)) return 'possible'
-  const status = classifyPull(next, route)
-  if (status !== 'notify' && (next.openPullRequestCount === 0 || next.pullRequests?.length)) {
-    if (recentPullChecks.size >= 1024) recentPullChecks.delete(recentPullChecks.keys().next().value!)
-    recentPullChecks.set(writer.id, { key, status, until: Date.now() + 60_000 })
-  }
-  return status
+    || (thread.openPullRequestCount != null && next.openPullRequestCount !== thread.openPullRequestCount)) return
+  return classifyPull(next, route)
 }
 
 function classifyPull(thread: PullPage['thread'], route: TicketWorkspace): PullStatus {
