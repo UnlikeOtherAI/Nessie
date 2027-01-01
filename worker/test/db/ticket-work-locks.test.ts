@@ -1,15 +1,13 @@
 import assert from 'node:assert/strict'
 
-import { Prisma, PrismaClient } from '@prisma/client'
+import { PrismaClient } from '@prisma/client'
 
 import { lockThreadRunSlot } from '../../src/run/thread-serialization.js'
 import { runDatabaseTest } from './support.js'
 import { drainTicketJobs, finishRuns, move, newTask, seedTicketWork } from './ticket-work-fixture.js'
 
-// Ticket work takes its locks in one order — the ticket, then the thread's
-// run slot, then the work record, then a reminder (docs/standards/ticket-work.md
-// → "Reminders, the quiet wake and the sweep") — so a wake and a reminder's
-// claim on the same record can never wait on each other.
+// The thread slot must precede the work row in both paths. Observe a real
+// waiter before testing the order, even when the worker is slow to start.
 
 runDatabaseTest('a person\'s wake waits for the run slot before it writes the record, so a reminder claim holding the slot finishes', async (t) => {
   const prisma = new PrismaClient()
@@ -21,7 +19,7 @@ runDatabaseTest('a person\'s wake waits for the run slot before it writes the re
   await drainTicketJobs(prisma, s, seen)
   const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
   await finishRuns(prisma, work.threadId)
-  // Parked in review, then a person moves it back: that wake resumes the record.
+  // Review keeps the same work record. Moving back wakes it again.
   await move(prisma, s, task.id, s.columns.review)
   await drainTicketJobs(prisma, s, seen)
   await finishRuns(prisma, work.threadId)
@@ -36,13 +34,31 @@ runDatabaseTest('a person\'s wake waits for the run slot before it writes the re
   const claim = prisma.$transaction(async (tx) => {
     await lockThreadRunSlot(tx, { agentId: s.agentId, threadId: work.threadId })
     slotHeld()
-    // Long enough for the wake below to reach whatever it waits on.
-    await new Promise((resolve) => setTimeout(resolve, 2_000))
-    await tx.$queryRaw(Prisma.sql`SELECT id FROM agent_ticket_work WHERE id = ${work.id}::uuid FOR UPDATE`)
+    // This transaction holds only the slot. Wait just until PostgreSQL sees
+    // another session blocked on it, leaving the wake its normal query budget.
+    const deadline = Date.now() + 10_000
+    for (;;) {
+      const [row] = await tx.$queryRaw<{ waiting: boolean }[]>`
+        SELECT EXISTS (
+          SELECT 1 FROM pg_locks
+          WHERE locktype = 'advisory' AND NOT granted
+            AND pg_backend_pid() = ANY(pg_blocking_pids(pid))
+        ) AS waiting`
+      if (row?.waiting) break
+      assert.ok(Date.now() < deadline, 'the wake never waited on the reminder run slot')
+      await new Promise(resolve => setTimeout(resolve, 25))
+    }
+    // If the wake already locked the work, fail here instead of deadlocking.
+    const rows = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM agent_ticket_work WHERE id = ${work.id}::uuid FOR UPDATE NOWAIT`
+    assert.equal(rows[0]?.id, work.id)
   }, { timeout: 30_000 })
-  await holding
+  await Promise.race([holding, claim])
   const wake = drainTicketJobs(prisma, s, seen)
-  await Promise.all([claim, wake])
+  // Release both connections before fixture cleanup, including on a failed assertion.
+  for (const result of await Promise.allSettled([claim, wake])) {
+    if (result.status === 'rejected') throw result.reason
+  }
 
   const delivery = await prisma.agentTriggerDelivery.findUniqueOrThrow({
     where: { triggerId_dedupeKey: { triggerId: s.triggerId, dedupeKey: `ticket:${s.triggerId}:${back.id}` } },
