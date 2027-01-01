@@ -33,7 +33,10 @@ if (cacheRoot) {
   // cache to a job in another folder, so a cache that moved starts again.
   const placeFile = join(cacheRoot, 'place')
   if (!existsSync(placeFile) || readFileSync(placeFile, 'utf8') !== cacheRoot) {
-    for (const dir of [moduleDir, stampDir, clangCacheDir]) rmSync(dir, { recursive: true, force: true })
+    // macOS may still be writing in there, for its index for one.
+    for (const dir of [moduleDir, stampDir, clangCacheDir]) {
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
+    }
     mkdirSync(cacheRoot, { recursive: true })
     writeFileSync(placeFile, cacheRoot)
   }
