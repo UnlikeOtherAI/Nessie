@@ -1,13 +1,29 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { it } from 'node:test'
+import { it, type TestContext } from 'node:test'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
+async function noticeFixture(t: TestContext, ctx: Parent, seed: TicketWorkSeed) {
+  const f = await coordinationFixture(ctx, seed, 'ordinary')
+  const { organizationId } = seed
+  if (!await f.prisma.agent.count({ where: { organizationId, agentKind: 'personal_assistant' } })) {
+    await f.prisma.agent.create({ data: { organizationId, name: 'Personal Assistant',
+      agentKind: 'personal_assistant', systemManaged: true, surfacePolicy: 'dm_only',
+      delegationMode: 'act_as_requesting_user' } })
+  }
+  // Keep these cases from exhausting the shared agent’s pending-card allowance.
+  t.after(async () => {
+    await f.prisma.approvalRequest.updateMany({ where: { taskId: f.task.id, status: 'pending' },
+      data: { status: 'expired' } })
+  })
+  return f
+}
+
 export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
-  it('rechecks an unchanged legacy unknown once after expiry and wakes the assigned agent', async () => {
+  it('rechecks an unchanged legacy unknown once after expiry and wakes the assigned agent', async t => {
     const { ctx, seed } = fixture()
-    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const f = await noticeFixture(t, ctx, seed)
     const before = await f.wakes()
     f.remote.question = 'Win čeká, pustíme stejný testy na Linuxu pls?'
     f.remote.classification = 'unknown'
@@ -40,9 +56,9 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
   })
 
   for (const verdict of ['scope', 'spend', 'engineering'] as const) {
-    it('keeps an expired unknown private on a ' + verdict + ' recheck of a protected decision', async () => {
+    it('keeps an expired unknown private on a ' + verdict + ' recheck of a protected decision', async t => {
       const { ctx, seed } = fixture()
-      const f = await coordinationFixture(ctx, seed, 'ordinary')
+      const f = await noticeFixture(t, ctx, seed)
       await f.prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: seed.outsiderId } })
       const before = await f.wakes()
       f.remote.question = verdict === 'scope' ? 'Planner approval needed. Which deadline wins?'
@@ -82,9 +98,9 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     })
   }
 
-  it('preserves private routing when a pull-only kickoff throws after writing', async () => {
+  it('preserves private routing when a pull-only kickoff throws after writing', async t => {
     const { ctx, seed } = fixture()
-    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const f = await noticeFixture(t, ctx, seed)
     const before = await f.wakes()
     f.remote.openPr = f.remote.failWake = true
     f.remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
@@ -101,10 +117,10 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     assert.equal(f.classificationInputs.length, 1)
   })
 
-  it('delivers a later secret independently and retries scope with the ticket owner’s own UOA sign-in', async () => {
+  it('delivers a later secret independently and retries scope with the ticket owner’s own UOA sign-in', async t => {
     const { ctx, seed } = fixture()
     const { organizationId, teamId, editorId, outsiderId } = seed
-    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const f = await noticeFixture(t, ctx, seed)
     const { prisma } = f
     const externalOrgId = randomUUID()
     const externalTeamId = randomUUID()
@@ -122,7 +138,13 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
       await prisma.agentTicketWork.update({ where: { id: f.work.id }, data: { ownerOrigin: {
         organizationId, teamId, userId: editorId, uoaIdentity: authority.identity(editorId),
       } } })
-      await prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: outsiderId } })
+      // Expire the authorizer's original proof before the first observation.
+      await prisma.uoaAssuranceCredential.update({ where: { id: authority.identity(editorId).assuranceCredentialId },
+        data: { expiresAt: new Date(0) } })
+      await authority.issueSuccessor(editorId)
+      await authority.openSignIn(editorId)
+      const setOwner = (ownerUserId: string) => prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId } })
+      await setOwner(editorId)
       const check = () => f.check(authority.admission)
       const receipts = async (verdict: string) => {
         const item = (await f.query()).find(row => row.verdict === verdict)
@@ -133,6 +155,10 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
       f.remote.question = 'Which scheduling rule takes priority?'
       f.remote.classification = 'scope'
       await check()
+      assert.deepEqual(await receipts('scope'), [editorId])
+      const original = (await f.query()).find(row => row.verdict === 'scope')
+      assert.ok(original?.approvalId)
+      await setOwner(outsiderId)
       const link = { id: f.sessionId }
       await prisma.devThreadLink.update({ where: link, data: { requestHintAt: new Date() } })
       f.remote.protectedItem = randomUUID()
@@ -140,7 +166,7 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
       assert.deepEqual(await receipts('secret'), [editorId])
       const pending = (await f.query()).find(row => row.verdict === 'scope')
       assert.equal(pending?.status, 'human')
-      assert.equal(pending?.approvalId, null)
+      assert.equal(pending?.approvalId, original.approvalId)
       assert.ok((await prisma.devThreadLink.findUniqueOrThrow({ where: link })).requestHintAt)
       await authority.openSignIn(outsiderId)
       await check()
@@ -148,6 +174,11 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
       assert.deepEqual(await receipts('scope'), [outsiderId])
       assert.deepEqual(await receipts('secret'), [editorId])
       assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: link })).requestHintAt, null)
+      await setOwner(editorId)
+      await check()
+      assert.equal((await f.query()).find(row => row.verdict === 'scope')?.approvalId, original.approvalId)
+      assert.deepEqual(await receipts('scope'), [editorId])
+      assert.equal(await prisma.approvalRequest.count({ where: { taskId: f.task.id } }), 3)
       assert.equal(f.sentAnswers.size, 0)
     } finally {
       await authority.cleanup()

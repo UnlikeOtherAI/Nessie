@@ -38,12 +38,18 @@ export async function ticketDecisionActor(prisma: PrismaClient, session: Coordin
   if (organization.externalOrgId && (origin?.userId !== userId || !origin.uoaIdentity)) {
     throw new DelegationReadDenied('The eligible person has no current authority for this team.')
   }
+  // A saved notice recipient may have renewed their own sign-in. The runtime
+  // restricts a replacement to that person, team and token epoch.
+  const uoaIdentity = origin?.uoaIdentity && options.recipientOrigin && humanAuthorityAdmission?.personStandIn
+    ? await humanAuthorityAdmission.personStandIn({ organizationId: session.organizationId,
+      teamId: session.teamId, userId, uoaIdentity: origin.uoaIdentity })
+    : origin?.uoaIdentity
   const actorContext = AuthorizedActionContextSchema.parse({
     actor: { actorType: 'user', actorId: userId, roles: [] },
     tenant: { organizationId: session.organizationId, teamId: session.teamId, projectId: session.projectId,
       channelId: work.thread.channelId },
     actionContext: { requestId: session.id, teamId: session.teamId, threadId: work.threadId,
-      ...(origin?.userId === userId && origin.uoaIdentity ? { uoaIdentity: origin.uoaIdentity } : {}) },
+      ...(origin?.userId === userId && uoaIdentity ? { uoaIdentity } : {}) },
   })
   const authority = await prepareDelegationViewer({ actorContext, humanAuthorityAdmission })
   if (!await mayReviewTicketDecision(prisma, authority, session.projectId, options.projectDecision ?? true)) {

@@ -2,22 +2,24 @@ import { publicThreadUrl, type DevT3Client } from '@nessie/mcp-manage'
 import { digest } from './dev-ticket-workspace.js'
 import { z } from 'zod'
 import { randomUUID } from 'node:crypto'
-import type { DevThreadLink, PrismaClient } from '@prisma/client'
+import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import { createApprovalRequestOnce, mayReviewTicketDecision } from '@nessie/team-admin'
 import { APPROVAL_ACTIONS, HumanAuthorizationOriginSchema, redactDetectedSecrets, UiLanguageSchema } from '@nessie/schemas'
 import { createApprovalUserAlerts, listOpenUoaSignIns, preparePrivateTicketOwnerGrant,
   type HumanAuthorityAdmission, type PgRealtimeTransport } from '@nessie/runtime'
 import { openApprovalCard } from './approval-card.js'
+import { DelegationReadDenied } from './delegation/records.js'
 import { ticketDecisionActor } from './dev-ticket-specialists.js'
 import { childNoticePrefix, coordinationScope, lockedCoordination, validateCoordinator,
   type CoordinationRow } from './dev-ticket-coordination.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 import type { WorkspaceReader } from './dev-ticket-workspace.js'
 
+type CardItem = Pick<CoordinationRow, 'id' | 'approvalId' | 'verdict' | 'status' | 'runId'>
 export type DecisionCardState = { delivered: boolean; approvalStatus: string }
 
 export async function decisionCardStates(prisma: PrismaClient, writer: TicketWriter,
-  items: { id: string; approvalId: string | null }[]): Promise<Map<string, DecisionCardState>> {
+  items: CardItem[]): Promise<Map<string, DecisionCardState>> {
   const scope = coordinationScope(writer)
   const approvalIds = items.flatMap(i => i.approvalId ? [i.approvalId] : [])
   const cards = approvalIds.length ? await prisma.approvalRequest.findMany({ where: {
@@ -27,10 +29,20 @@ export async function decisionCardStates(prisma: PrismaClient, writer: TicketWri
   }, select: { id: true, status: true, context: true, requiredApproverUserId: true, userAlerts: { where: {
     organizationId: scope.organizationId, messageId: { not: null },
   }, select: { userId: true } } } }) : []
+  // A previous owner's receipt is historical evidence only. It cannot clear
+  // the pending signal for the person who now owns this product decision.
+  const liveScope = new Set(items.filter(i => i.verdict === 'scope' && i.status === 'human'
+    && i.runId === writer.lastRunId).map(i => i.id))
+  const work = liveScope.size ? await prisma.agentTicketWork.findFirst({ where: {
+    id: writer.workId, organizationId: writer.organizationId, projectId: writer.projectId, taskId: writer.taskId,
+    status: 'active', endedAt: null,
+  }, select: { startedByUserId: true, task: { select: { ownerUserId: true } } } }) : null
+  const owner = work?.task.ownerUserId ?? work?.startedByUserId
   const states = new Map<string, DecisionCardState>()
   for (const card of cards) {
     const id = z.object({ itemId: z.string() }).safeParse(card.context).data?.itemId
     if (!id || !items.some(i => i.id === id && i.approvalId === card.id)) continue
+    if (liveScope.has(id) && (!owner || card.requiredApproverUserId !== owner)) continue
     states.set(id, {
       delivered: card.userAlerts.some(a => a.userId === card.requiredApproverUserId),
       approvalStatus: card.status,
@@ -39,17 +51,12 @@ export async function decisionCardStates(prisma: PrismaClient, writer: TicketWri
   return states
 }
 
-export async function deliveredDecisionCards(prisma: PrismaClient, writer: TicketWriter,
-  pending: { id: string; approvalId: string | null }[]) {
-  const states = await decisionCardStates(prisma, writer, pending)
-  return new Set([...states].filter(([, state]) => state.delivered).map(([id]) => id))
-}
-
 export async function missingPrivateNotice(prisma: PrismaClient, writer: TicketWriter) {
   const pending = await prisma.devTicketCoordination.findMany({ where: {
     ...coordinationScope(writer), kind: 'question', status: 'human', runId: writer.lastRunId,
-  }, select: { id: true, approvalId: true } })
-  return (await deliveredDecisionCards(prisma, writer, pending)).size !== pending.length
+  }, select: { id: true, approvalId: true, verdict: true, status: true, runId: true } })
+  const states = await decisionCardStates(prisma, writer, pending)
+  return pending.some(item => !states.get(item.id)?.delivered)
 }
 
 const decisionNotice = {
@@ -120,24 +127,49 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
     const recipient = { organizationId: writer.organizationId, teamId: writer.teamId, userId }
     // A different product owner needs their own open sign-in on this team.
     // This selects a candidate only. Live admission and board access still decide.
-    const originForRecipient = async () => {
-      if (original?.userId === userId) return original
-      const uoaIdentity = scopeDecision
-        ? (await listOpenUoaSignIns(prisma, recipient))[0]
-        : (await prisma.executor.findFirst({ where: {
-          id: writer.machineId, organizationId: writer.organizationId, pairingOwnerUserId: userId, removedAt: null,
-        }, select: { pairingUoaIdentity: true } }))?.pairingUoaIdentity
-      return HumanAuthorizationOriginSchema.safeParse({ ...recipient, uoaIdentity }).data
-    }
-    const origin = await originForRecipient()
-    const actor = await ticketDecisionActor(prisma, session, work, userId, deps.humanAuthority, {
-      projectDecision: scopeDecision, recipientOrigin: origin,
+    const admit = async (origin: typeof original) => ({
+      origin, actor: await ticketDecisionActor(prisma, session, work, userId, deps.humanAuthority, {
+        projectDecision: scopeDecision, recipientOrigin: origin,
+      }),
     })
+    const admitRecipient = async () => {
+      if (original?.userId === userId) return admit(original)
+      if (!scopeDecision) {
+        const machine = await prisma.executor.findFirst({ where: {
+          id: writer.machineId, organizationId: writer.organizationId, pairingOwnerUserId: userId, removedAt: null,
+        }, select: { pairingUoaIdentity: true } })
+        return admit(HumanAuthorizationOriginSchema.safeParse({ ...recipient, uoaIdentity: machine?.pairingUoaIdentity }).data)
+      }
+      const proofs = await listOpenUoaSignIns(prisma, recipient)
+      if (!proofs.length) return admit(undefined) // Only an unbound installation accepts this.
+      for (const uoaIdentity of proofs) {
+        try {
+          return await admit(HumanAuthorizationOriginSchema.parse({ ...recipient, uoaIdentity }))
+        } catch (error) {
+          if (!(error instanceof DelegationReadDenied)) throw error
+        }
+      }
+      throw new DelegationReadDenied('No eligible ticket owner sign-in.')
+    }
+    const { actor, origin } = await admitRecipient()
     const person = await prisma.user.findUniqueOrThrow({ where: { id: userId },
       select: { uoaSub: true, preferences: true } })
     const prefs = person.preferences
     const locale = !person.uoaSub && prefs && typeof prefs === 'object' && !Array.isArray(prefs)
       ? UiLanguageSchema.safeParse(prefs['language']).data : undefined
+    const attach = async (tx: Prisma.TransactionClient, approvalId: string) => {
+      await lockedCoordination(tx, writer, link, routes)
+      if (scopeDecision) {
+        const current = await validateCoordinator(tx, session, link)
+        if ((current.task.ownerUserId ?? current.startedByUserId) !== userId) throw new Error('Ticket owner changed.')
+      }
+      if (!await mayReviewTicketDecision(tx, actor, writer.projectId, scopeDecision)) {
+        throw new Error('The named person is no longer eligible for this decision.')
+      }
+      const pinned = await tx.devTicketCoordination.updateMany({ where: { ...scope, id: item.id,
+        status: 'human', verdict: item.verdict, runId: writer.lastRunId }, data: { approvalId } })
+      if (!pinned.count) throw new Error('The protected request is no longer pending.')
+    }
     const approvalId = randomUUID()
     const { approval } = await createApprovalRequestOnce(prisma, {
       id: approvalId, lockKey: 'ticket-coding-decisions:' + writer.teamId + ':' + link.agentId,
@@ -147,27 +179,20 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
       taskId: writer.taskId, projectId: writer.projectId, teamId: writer.teamId, channelId: null,
       context: { sessionId: link.id, itemId: item.id, kind: item.verdict,
         ...(target ? { openUrl: target } : {}) },
-      findExisting: tx => tx.approvalRequest.findFirst({ where: { teamId: writer.teamId,
-        action: APPROVAL_ACTIONS.ticketCodingDecision,
-        organizationId: writer.organizationId, requiredApproverUserId: userId,
-        // A new verdict needs its own notice even when the recipient is unchanged.
-        context: { path: ['itemId'], equals: item.id },
-        AND: [{ context: { path: ['kind'], equals: item.verdict ?? 'unknown' } }],
-      } }),
-      matches: () => false,
-      prepare: async tx => {
-        await lockedCoordination(tx, writer, link, routes)
-        if (scopeDecision) {
-          const current = await validateCoordinator(tx, session, link)
-          if ((current.task.ownerUserId ?? current.startedByUserId) !== userId) throw new Error('Ticket owner changed.')
-        }
-        if (!await mayReviewTicketDecision(tx, actor, writer.projectId, scopeDecision)) {
-          throw new Error('The named person is no longer eligible for this decision.')
-        }
-        if (!await tx.devTicketCoordination.count({ where: { ...scope, id: item.id, status: 'human',
-          verdict: item.verdict, runId: writer.lastRunId } })) throw new Error('The protected request is no longer pending.')
-        await tx.devTicketCoordination.update({ where: { id: item.id }, data: { approvalId } })
+      findExisting: async tx => {
+        const priorCard = await tx.approvalRequest.findFirst({ where: {
+          teamId: writer.teamId, taskId: writer.taskId, projectId: writer.projectId,
+          action: APPROVAL_ACTIONS.ticketCodingDecision,
+          organizationId: writer.organizationId, requiredApproverUserId: userId,
+          // A new verdict needs its own notice even when the recipient is unchanged.
+          context: { path: ['itemId'], equals: item.id },
+          AND: [{ context: { path: ['kind'], equals: item.verdict ?? 'unknown' } }],
+        } })
+        if (priorCard?.status === 'pending') await attach(tx, priorCard.id)
+        return priorCard
       },
+      matches: () => false,
+      prepare: tx => attach(tx, approvalId),
     })
     if (approval.status !== 'pending') return
     await createApprovalUserAlerts(prisma, { approvalId: approval.id, requiredApproverUserId: userId,
@@ -201,10 +226,11 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
   for (const item of items) {
     try {
       await notify(item)
-    } catch {
+    } catch (error) {
       // No receipt means privateCardDelivered stays false and the hint stays due.
       // One unavailable recipient must not suppress the next person's notice.
-      console.warn('[worker.dev-thread] private notice pending', { linkId: link.id, itemId: item.id })
+      console.warn('[worker.dev-thread] private notice pending', { linkId: link.id, itemId: item.id,
+        errorName: error instanceof Error ? error.name : 'unknown' })
     }
   }
 }
