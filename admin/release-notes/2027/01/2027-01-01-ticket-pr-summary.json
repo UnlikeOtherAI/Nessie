@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Find unlinked pull requests during ticket checks",
+  "changes": [
+    "When T3 returns a count without links, Nessie checks the same active session for a single open pull request in the approved repository. The ticket agent still verifies the branch and commit before linking it."
+  ]
+}

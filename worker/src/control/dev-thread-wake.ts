@@ -1,32 +1,90 @@
 import type { Prisma } from '@prisma/client'
 import type { TicketWorkSeamOutcome } from './ticket-work-seam.js'
-import { activeTicketTurn, t3WorkInFlight, type ticketTimeline } from '@nessie/mcp-manage'
+import { activeTicketTurn, t3WorkInFlight, type DevT3Client, type ticketTimeline } from '@nessie/mcp-manage'
 import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
 import type { TicketWriter } from '../run/dev-ticket-writer.js'
 import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
 
-// The caller holds the ticket wake locks for both result and PR notices.
+// Check before probing, then recheck under the ticket wake locks before delivery.
 export async function allowsAdvisoryWake(tx: Prisma.TransactionClient, workId: string) {
   const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: workId },
     select: { status: true, goalMetadata: true } })
   return goalAllowsTicketWake(workId, work.status, work.goalMetadata)
 }
 
-// T3 reports links for the entire thread. Only prompt a lookup on a visible,
-// current writer. The publisher still has to verify the PR and pushed head.
-export function hasUnlinkedPull(writer: TicketWriter, route: TicketWorkspace,
-  page: Awaited<ReturnType<typeof ticketTimeline>>) {
-  const { thread } = page
-  if (route.isolation !== 'stock' || writer.workUnitId || writer.pendingTurn || writer.prNumber
-    || page.hasMore || thread.latestRunId !== writer.lastRunId || !activeTicketTurn(page, writer.lastRunId)
-    || thread.readOnly || !thread.worktreePath || thread.branch !== writer.branch
-    || thread.model !== writer.intent.choice.model || thread.providerInstanceId !== writer.intent.provider) return false
+type PullPage = Awaited<ReturnType<typeof ticketTimeline>>
+type PullStatus = 'clear' | 'possible' | 'notify'
+
+// T3 counts all links but lists only open PRs (up to five). Only an explicit
+// zero rules out open PRs when a positive total comes without details.
+export function pullStatus(t: PullPage['thread']): 'clear' | 'possible' {
+  if (t.pullRequestCount === -1) return 'possible'
+  return t.pullRequests?.length || (t.openPullRequestCount ?? t.pullRequestCount) ? 'possible' : 'clear'
+}
+
+// Per-sweep read-through cache. A restart or a different replica can only
+// cause an extra read. Only fresh evidence may notify, and only Postgres
+// knows whether the previous attempt actually committed. No URLs or text.
+export function createTicketPullInspector(now = Date.now) {
+  type Entry = { key: string; checkedAt: number; result: 'clear' | 'possible' | 'checkReceipt' | 'retry' }
+  const cache = new Map<string, Entry>()
+  return async (writer: TicketWriter, route: TicketWorkspace, page: PullPage, client: DevT3Client,
+    canProbe: () => Promise<boolean>, delivered: () => Promise<boolean>): Promise<PullStatus> => {
+    const { thread } = page
+    if (thread.pullRequestCount === -1 || thread.openPullRequestCount === -1) return 'possible'
+    if (route.isolation !== 'stock' || writer.workUnitId || writer.pendingTurn || writer.prNumber
+      || page.hasMore || thread.latestRunId !== writer.lastRunId || !activeTicketTurn(page, writer.lastRunId)
+      || thread.readOnly || !thread.worktreePath || thread.branch !== writer.branch
+      || thread.model !== writer.intent.choice.model || thread.providerInstanceId !== writer.intent.provider) {
+      return pullStatus(thread)
+    }
+    const key = JSON.stringify([writer.generation, writer.lastRunId, thread.projectId, thread.threadId,
+      thread.pullRequestCount, thread.openPullRequestCount])
+    if (thread.pullRequests?.length || pullStatus(thread) === 'clear') {
+      cache.delete(writer.id)
+      return classifyPull(thread, route)
+    }
+    const recent = cache.get(writer.id)
+    if (recent?.key === key) {
+      const age = now() - recent.checkedAt
+      if (age >= 0 && age < 60_000) {
+        if (recent.result === 'clear' || recent.result === 'possible') return recent.result
+        // A rejected wake needs fresh evidence for retry, just like a failed read.
+        if (age < 20_000 || (recent.result === 'checkReceipt' && await delivered())) return 'possible'
+      }
+    }
+    if (!await canProbe()) return 'possible'
+    const status = await probePull(thread, route, client)
+    cache.delete(writer.id)
+    if (cache.size >= 1024) cache.delete(cache.keys().next().value!)
+    cache.set(writer.id, { key, checkedAt: now(), result: status === 'notify' ? 'checkReceipt' : status ?? 'retry' })
+    return status ?? 'possible'
+  }
+}
+
+// Never replace the activity page, cursor or authority with this read.
+async function probePull(thread: PullPage['thread'], route: TicketWorkspace, client: DevT3Client) {
+  const fresh = await client.read(thread.threadId, { limit: 1 }, 50, 4000).catch(() => null)
+  if (!fresh || fresh.hasMore || fresh.thread.openPullRequestCount === -1) return
+  const next = fresh.thread
+  if (next.threadId !== thread.threadId || next.projectId !== thread.projectId
+    || next.latestRunId !== thread.latestRunId || next.activeRunId !== thread.activeRunId
+    || next.archived || next.settled || next.movedTo || next.readOnly
+    || next.worktreePath !== thread.worktreePath || next.branch !== thread.branch
+    || next.providerInstanceId !== thread.providerInstanceId || next.model !== thread.model
+    || next.pullRequestCount !== thread.pullRequestCount
+    || (thread.openPullRequestCount != null && next.openPullRequestCount !== thread.openPullRequestCount)) return
+  return classifyPull(next, route)
+}
+
+function classifyPull(thread: PullPage['thread'], route: TicketWorkspace): PullStatus {
   const open = thread.pullRequests?.filter(pull => pull.state === 'open')
-  if (open?.length !== 1) return false
+  if (open?.length !== 1 || thread.pullRequestCount === 0
+    || (thread.openPullRequestCount != null && thread.openPullRequestCount !== 1)) return pullStatus(thread)
   const { host, repository, provider } = route.repository
   const prefix = ('https://' + host + '/' + repository + (provider === 'github' ? '/pull/' : '/pulls/')).toLowerCase()
   const url = open[0]!.url.toLowerCase()
-  return url.startsWith(prefix) && /^[1-9][0-9]*$/.test(url.slice(prefix.length))
+  return url.startsWith(prefix) && /^[1-9][0-9]*$/.test(url.slice(prefix.length)) ? 'notify' : 'possible'
 }
 
 // A result can be ready before T3 removes its requests. This is only a prompt
