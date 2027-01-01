@@ -3,7 +3,7 @@
   "audience": "internal",
   "title": "Ignore lingering prior-run background shell commands on idle terminal T3 threads",
   "changes": [
-    "Filter lingering kind='command' entries in pendingBackgroundTasks whose runId precedes the latest started run when a T3 thread is idle and terminal (activeRunId === null and not waiting/running), while keeping current-turn commands, subagents, monitors, unknown task shapes, and ambiguous or unstarted cancelled histories fail-closed.",
+    "Filter non-awaited kind='command' entries in pendingBackgroundTasks whose runId appears strictly after the latest started run in validated recentRuns with a terminal status when a T3 thread is idle and terminal (activeRunId === null and not waiting/running), while keeping awaited commands, commands without a runId, current-turn commands, subagents, monitors, unknown task shapes, unknown/active prior runs, and omitted or ambiguous histories fail-closed.",
     "Unblocks dev_thread_move, dev_thread_send, dev_thread_configure, dev_thread_publish, dev_thread_organize, and completion state reconciliation when an earlier turn left a background dev server running."
   ]
 }

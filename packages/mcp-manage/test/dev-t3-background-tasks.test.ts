@@ -38,38 +38,58 @@ const readWith = async (
   return (await client.read(BASE_THREAD.threadId, { limit: 1 })).thread
 }
 
-test('a lingering prior-run command task does not keep an idle terminal thread busy', async () => {
+test('a non-awaited prior-run command in validated recentRuns does not keep an idle terminal thread busy', async () => {
   const staleCmd = { kind: 'command', taskId: 'exec-dev-server', runId: 'run:ordinal:2', description: 'dev server' }
-  for (const status of ['failed', 'completed', 'interrupted', 'rolled_back'] as const) {
-    const thread = await readWith(
-      { status, activeRunId: null, latestRunId: 'run:ordinal:7', pendingBackgroundTasks: [staleCmd] },
-      [
-        { runId: 'run:ordinal:7', status, startedAt: AT },
-        { runId: 'run:ordinal:2', status: 'completed', startedAt: AT },
-      ],
-    )
-    assert.equal(thread.pendingBackgroundTasks, false, status)
-    assert.equal(t3WorkInFlight(thread), false, status)
-    assert.equal(t3TurnBusy(thread), false, status)
+  const explicitNotAwaited = { ...staleCmd, awaited: false }
+  for (const status of ['failed', 'completed', 'cancelled', 'interrupted', 'rolled_back', 'idle'] as const) {
+    for (const cmd of [staleCmd, explicitNotAwaited]) {
+      const thread = await readWith(
+        { status, activeRunId: null, latestRunId: 'run:ordinal:7', pendingBackgroundTasks: [cmd] },
+        [
+          { runId: 'run:ordinal:7', status: status === 'idle' ? 'completed' : status, startedAt: AT },
+          { runId: 'run:ordinal:2', status: 'completed', startedAt: AT },
+        ],
+      )
+      assert.equal(thread.pendingBackgroundTasks, false, status)
+      assert.equal(t3WorkInFlight(thread), false, status)
+      assert.equal(t3TurnBusy(thread), false, status)
+    }
   }
 
-  // Also works for started terminal statuses when recentRuns is omitted.
+  // Omitting recentRuns cannot prove the command's run strictly preceded a started latest run -> fail closed.
   const withoutRuns = await readWith({
     status: 'failed', activeRunId: null, latestRunId: 'run:ordinal:7', pendingBackgroundTasks: [staleCmd],
   })
-  assert.equal(withoutRuns.pendingBackgroundTasks, false)
-  assert.equal(t3TurnBusy(withoutRuns), false)
+  assert.equal(withoutRuns.pendingBackgroundTasks, true)
+  assert.equal(t3TurnBusy(withoutRuns), true)
+
+  // Idle with no latestRunId stays fail-closed.
+  const idleNoLatest = await readWith(
+    { status: 'idle', activeRunId: null, latestRunId: null, pendingBackgroundTasks: [staleCmd] },
+    [],
+  )
+  assert.equal(idleNoLatest.pendingBackgroundTasks, true)
 })
 
-test('current-turn commands, waiting/active turns, subagents, monitors, and unknown tasks remain busy', async () => {
+test('awaited commands, current-turn commands, subagents, monitors, and unknown tasks remain busy', async () => {
   const currentCmd = { kind: 'command', taskId: 'exec-current', runId: 'run:ordinal:7' }
   const staleCmd = { kind: 'command', taskId: 'exec-old', runId: 'run:ordinal:2' }
+  const awaitedStaleCmd = { kind: 'command', taskId: 'exec-awaited', runId: 'run:ordinal:2', awaited: true }
   const priorSubagent = { kind: 'subagent', childThreadId: 'child-1', runId: 'run:ordinal:2' }
+  const backgroundTask = { kind: 'background_task', taskId: 'bg-1', runId: 'run:ordinal:2' }
   const monitor = { kind: 'monitor', taskId: 'mon-1' }
   const runs = [
     { runId: 'run:ordinal:7', status: 'failed', startedAt: AT },
     { runId: 'run:ordinal:2', status: 'completed', startedAt: AT },
   ]
+
+  // T3 threadStatus returns 'failed' before checking awaited tasks, so awaited: true must stay busy.
+  const awaitedThread = await readWith(
+    { status: 'failed', activeRunId: null, latestRunId: 'run:ordinal:7', pendingBackgroundTasks: [awaitedStaleCmd] },
+    runs,
+  )
+  assert.equal(awaitedThread.pendingBackgroundTasks, true)
+  assert.equal(t3TurnBusy(awaitedThread), true)
 
   const sameTurn = await readWith(
     { status: 'completed', activeRunId: null, latestRunId: 'run:ordinal:7', pendingBackgroundTasks: [currentCmd] },
@@ -99,10 +119,20 @@ test('current-turn commands, waiting/active turns, subagents, monitors, and unkn
   assert.equal(subagentThread.pendingBackgroundTasks, true)
   assert.equal(t3TurnBusy(subagentThread), true)
 
+  const bgThread = await readWith(
+    { status: 'failed', activeRunId: null, latestRunId: 'run:ordinal:7', pendingBackgroundTasks: [backgroundTask] },
+    runs,
+  )
+  assert.equal(bgThread.pendingBackgroundTasks, true)
+  assert.equal(t3TurnBusy(bgThread), true)
+
   const monitorPlusStale = await readWith({
     status: 'completed', activeRunId: null, latestRunId: 'run:ordinal:7',
     pendingBackgroundTasks: [monitor, staleCmd],
-  }, [{ runId: 'run:ordinal:7', status: 'completed', startedAt: AT }])
+  }, [
+    { runId: 'run:ordinal:7', status: 'completed', startedAt: AT },
+    { runId: 'run:ordinal:2', status: 'completed', startedAt: AT },
+  ])
   assert.equal(monitorPlusStale.pendingBackgroundTasks, true)
   assert.equal(monitorPlusStale.monitorsOnly, true)
 
@@ -113,13 +143,32 @@ test('current-turn commands, waiting/active turns, subagents, monitors, and unkn
     )
     assert.equal(thread.pendingBackgroundTasks, true)
   }
+
+  // Null, undefined, and empty pendingBackgroundTasks preserve their normalized values.
+  const emptyList = await readWith(
+    { status: 'completed', activeRunId: null, latestRunId: 'run:ordinal:7', pendingBackgroundTasks: [] },
+    runs,
+  )
+  assert.equal(emptyList.pendingBackgroundTasks, false)
+  const nullList = await readWith(
+    { status: 'completed', activeRunId: null, latestRunId: 'run:ordinal:7', pendingBackgroundTasks: null },
+    runs,
+  )
+  assert.equal(nullList.pendingBackgroundTasks, null)
+  const omittedList = await readWith(
+    { status: 'completed', activeRunId: null, latestRunId: 'run:ordinal:7' },
+    runs,
+  )
+  assert.equal(omittedList.pendingBackgroundTasks, undefined)
 })
 
-test('cancelled queue entries and ambiguous run histories fail closed for prior-run commands', async () => {
+test('unknown, active, skipped-cancelled, unstarted-failed, and ambiguous run histories fail closed', async () => {
+  const cmdRun3 = { kind: 'command', taskId: 'exec-3', runId: 'run:ordinal:3' }
   const cmdRun2 = { kind: 'command', taskId: 'exec-2', runId: 'run:ordinal:2' }
   const cmdRun1 = { kind: 'command', taskId: 'exec-1', runId: 'run:ordinal:1' }
+  const cmdUnknown = { kind: 'command', taskId: 'exec-unknown', runId: 'run:ordinal:99' }
 
-  // Unstarted cancelled queue entry after run 2 keeps run 2's command busy, while dropping run 1's stale command.
+  // Unstarted cancelled queue entry after run 2 keeps run 2 and skipped run 3 busy, while dropping run 1.
   const cancelledRuns = [
     { runId: 'run:ordinal:3', status: 'cancelled', startedAt: null },
     { runId: 'run:ordinal:2', status: 'completed', startedAt: AT },
@@ -131,17 +180,49 @@ test('cancelled queue entries and ambiguous run histories fail closed for prior-
   )
   assert.equal(keepsRun2.pendingBackgroundTasks, true)
 
+  const keepsSkippedRun3 = await readWith(
+    { status: 'cancelled', activeRunId: null, latestRunId: 'run:ordinal:3', pendingBackgroundTasks: [cmdRun3] },
+    cancelledRuns,
+  )
+  assert.equal(keepsSkippedRun3.pendingBackgroundTasks, true)
+
   const dropsRun1 = await readWith(
     { status: 'cancelled', activeRunId: null, latestRunId: 'run:ordinal:3', pendingBackgroundTasks: [cmdRun1] },
     cancelledRuns,
   )
   assert.equal(dropsRun1.pendingBackgroundTasks, false)
 
-  // Cancelled without recentRuns cannot prove whether latestRunId started -> fail closed.
-  const cancelledNoRuns = await readWith({
-    status: 'cancelled', activeRunId: null, latestRunId: 'run:ordinal:3', pendingBackgroundTasks: [cmdRun1],
-  })
-  assert.equal(cancelledNoRuns.pendingBackgroundTasks, true)
+  // Unknown runId (not in recentRuns) stays busy.
+  const unknownRun = await readWith(
+    { status: 'failed', activeRunId: null, latestRunId: 'run:ordinal:3', pendingBackgroundTasks: [cmdUnknown] },
+    [
+      { runId: 'run:ordinal:3', status: 'failed', startedAt: AT },
+      { runId: 'run:ordinal:2', status: 'completed', startedAt: AT },
+    ],
+  )
+  assert.equal(unknownRun.pendingBackgroundTasks, true)
+
+  // Prior run still non-terminal in recentRuns stays busy.
+  for (const activeStatus of ['running', 'waiting', 'queued'] as const) {
+    const activePrior = await readWith(
+      { status: 'failed', activeRunId: null, latestRunId: 'run:ordinal:3', pendingBackgroundTasks: [cmdRun2] },
+      [
+        { runId: 'run:ordinal:3', status: 'failed', startedAt: AT },
+        { runId: 'run:ordinal:2', status: activeStatus, startedAt: AT },
+      ],
+    )
+    assert.equal(activePrior.pendingBackgroundTasks, true, activeStatus)
+  }
+
+  // Head that failed before starting (startedAt: null) stays fail-closed.
+  const unstartedFailed = await readWith(
+    { status: 'failed', activeRunId: null, latestRunId: 'run:ordinal:3', pendingBackgroundTasks: [cmdRun1] },
+    [
+      { runId: 'run:ordinal:3', status: 'failed', startedAt: null },
+      { runId: 'run:ordinal:1', status: 'completed', startedAt: AT },
+    ],
+  )
+  assert.equal(unstartedFailed.pendingBackgroundTasks, true)
 
   // Ambiguous recentRuns (head mismatch or duplicate IDs) -> fail closed.
   const mismatchedHead = await readWith(
@@ -149,4 +230,14 @@ test('cancelled queue entries and ambiguous run histories fail closed for prior-
     [{ runId: 'run:ordinal:6', status: 'failed', startedAt: AT }],
   )
   assert.equal(mismatchedHead.pendingBackgroundTasks, true)
+
+  const duplicateIds = await readWith(
+    { status: 'failed', activeRunId: null, latestRunId: 'run:ordinal:3', pendingBackgroundTasks: [cmdRun1] },
+    [
+      { runId: 'run:ordinal:3', status: 'failed', startedAt: AT },
+      { runId: 'run:ordinal:1', status: 'completed', startedAt: AT },
+      { runId: 'run:ordinal:1', status: 'completed', startedAt: AT },
+    ],
+  )
+  assert.equal(duplicateIds.pendingBackgroundTasks, true)
 })
