@@ -60,16 +60,16 @@ def summarize(root, name):
         assert observer["dedupeKey"].split(":")[-1] == row["key"]
         assert row["jobAttempt"] == observer["attempt"] == row["handler"]["attempt"]
         retries += row["deliveryRetries"] + observer["attempt"] - 1
-        assert row["handler"]["mainCalls"] == 1
         message = row["message"]
         assert message["id"] == observer["messageId"]
         assert message["content"] == observer["reply"] == "I have received your task."
         stages = observer["stages"]
+        purposes = [call.get("purpose") for call in stages["attempts"]]
+        if (row["handler"]["mainCalls"] != 1 or stages.get("deliveryUnmeasured")
+                or purposes != ["main", "follow_up_review"]):
+            raise ValueError(f"{name}: expected one timed main call and one timed review in the final attempt")
         origin = epoch_ms(stages["triggerMessageAt"])
-        if stages.get("deliveryUnmeasured") or len(stages["attempts"]) != 2:
-            raise ValueError(f"{name}: cannot score this trial without timed main and review calls in the final attempt")
         main, review = stages["attempts"]
-        assert (main["purpose"], review["purpose"]) == ("main", "follow_up_review")
         handler = row["handler"]
         intervals["handler"].append((handler["start"], handler["end"]))
         intervals["queueToHandler"].append((epoch_ms(row["enqueued"]), handler["start"]))
