@@ -165,7 +165,7 @@ try {
       await tab.getByRole('combobox', { name: 'Add a field…' }).selectOption({ label: 'Name' })
       await tab.getByRole('textbox', { name: 'Label' }).nth(3).waitFor({ timeout: 60_000 })
       await tab.locator('iframe').first().contentFrame().getByText('Name', { exact: true }).waitFor({ timeout: 60_000 })
-      await tab.getByText('Horizontal', { exact: true }).click()
+      await tab.getByRole('radio', { name: /^Horizontal/ }).check()
       await tab.locator('iframe').first().contentFrame().locator('.nessie-signup--horizontal').waitFor({ timeout: 60_000 })
       await shoot(tab, `flow-field-added-${width}.png`, { fullPage: true })
 
