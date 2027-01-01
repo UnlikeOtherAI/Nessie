@@ -164,6 +164,46 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     })
   }
 
+  it('verifies a transferred GitHub repository by ID before an unlinked pull wake', async () => {
+    const { ctx, seed } = fixture()
+    const paths: string[] = []
+    let id = 988
+    const f = await coordinationFixture(ctx, seed, 'ordinary', undefined, async () => async (path, post) => {
+      paths.push(path)
+      assert.equal(post, undefined)
+      return { id, full_name: 'new-org/app' }
+    })
+    const { remote } = f
+    remote.position = 5
+    remote.background = true
+    await f.check()
+    const before = await f.wakes()
+    remote.position++
+    remote.openPr = true
+    remote.pullUrl = 'https://github.com/new-org/app/pull/10'
+    await withPausedGoal(f.prisma, f.work.id, async () => { await f.check() })
+    assert.deepEqual(paths, [])
+    await f.check()
+    assert.equal(await f.wakes(), before, 'matching name with a different ID')
+    assert.deepEqual(paths, ['/repositories/987'])
+    id = 987
+    remote.pullTime += 20_000
+    remote.pullUrl = 'https://github.com/unrelated/app/pull/10'
+    await f.check()
+    assert.equal(await f.wakes(), before, 'same number on another repository')
+    remote.pullUrl = 'https://github.com/new-org/app/pull/10'
+    remote.pullSummary = 'ok'
+    remote.position++
+    await f.check()
+    assert.equal(remote.summaryReads, 1)
+    assert.equal(await f.wakes(), before + 1)
+    assert.ok(!f.wakeNotices.at(-1)!.includes(remote.pullUrl))
+    remote.pullTime += 60_000
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
+    assert.deepEqual(paths, Array(3).fill('/repositories/987'))
+  })
+
   it('verifies a count-only PR hint on the same turn without advancing the activity cursor', async t => {
     const { ctx, seed } = fixture()
     const f = await noticeFixture(t, ctx, seed)
