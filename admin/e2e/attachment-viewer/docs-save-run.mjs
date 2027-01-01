@@ -54,8 +54,10 @@ try {
     page.setDefaultTimeout(30_000)
     page.on('pageerror', (error) => errors.push(String(error)))
     const chatUrl = `${ADMIN_URL}/e2e/attachment-viewer/docs-save.html`
-    await page.goto(chatUrl)
+    // Let a cold Vite instance build the fixture before timing user interactions.
+    await page.goto(chatUrl, { waitUntil: 'domcontentloaded', timeout: 120_000 })
     const chatFile = page.getByRole('button', { name: 'View pasted-text.txt', exact: true })
+    await chatFile.waitFor({ timeout: 120_000 })
     if (width === 1280) await chatFile.click(); else await chatFile.tap()
     const viewer = page.getByTestId('attachment-viewer')
     const action = viewer.getByRole('button', { name: 'Save to Docs', exact: true })
