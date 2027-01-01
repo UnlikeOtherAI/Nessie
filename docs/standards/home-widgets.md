@@ -83,7 +83,7 @@ at midnight.
 
 - What the person picks under Edit Widget is a **text, never an `AppEntity`**: built with Xcode 27, iOS hands a widget
   the default whatever entity was picked (Apple's FB23176939). The iOS module check refuses one.
-- A widget nobody picked a design for shows the one worked on last, and keeps it when another is saved
+- A widget nobody picked a design for, or whose design was deleted, shows the one worked on last, and keeps it when another is saved
   (`HomeWidgetStore.standIn`; on Android `HomeWidgetPlaces.standIn`, for each widget).
 
 Its App Store profile needs the **App Groups** capability with `group.<bundle id>.dictation`

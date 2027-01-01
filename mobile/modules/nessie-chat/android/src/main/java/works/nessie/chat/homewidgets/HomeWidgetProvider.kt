@@ -118,10 +118,13 @@ internal object HomeWidgetUpdates {
     private fun widgets(context: Context): IntArray =
         AppWidgetManager.getInstance(context)?.getAppWidgetIds(component(context)) ?: IntArray(0)
 
-    /** A widget just added shows the design worked on last, so it is never an empty box, and keeps that one. */
+    /**
+     * A widget just added shows the design worked on last, so it is never an empty box, and keeps that one. So does a
+     * widget whose design is gone: deleted, or left with its person.
+     */
     fun shown(context: Context, store: HomeWidgetStore, widget: Int): HomeWidgetRecord? {
         val places = HomeWidgetPlaces(context)
-        places.chosen(widget)?.let { return store.record(it) }
+        places.chosen(widget)?.let(store::record)?.let { return it }
         return places.standIn(widget)?.let(store::record)
             ?: store.all().firstOrNull()?.also { places.keepStandIn(widget, it.id) }
     }

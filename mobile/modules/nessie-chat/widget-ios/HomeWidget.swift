@@ -69,7 +69,7 @@ struct HomeWidgetTimeline: AppIntentTimelineProvider {
     guard let store = HomeWidgetStore.shared, let record = chosen(intent), let design = record.design else {
       return Timeline(entries: [HomeWidgetEntry(date: now, record: nil, content: nil)], policy: .never)
     }
-    if intent.widget == nil, !context.isPreview { store.keepStandIn(record.id) }
+    if intent.widget != record.id, !context.isPreview { store.keepStandIn(record.id) }
     var content: HomeWidgetContent?
     var needsApp = false
     if design.readsData {
@@ -95,7 +95,8 @@ struct HomeWidgetTimeline: AppIntentTimelineProvider {
   }
 
   private func chosen(_ intent: ChooseHomeWidget) -> HomeWidgetRecord? {
-    guard let id = intent.widget else { return HomeWidgetStore.shared?.standIn() }
-    return HomeWidgetStore.shared?.record(id)
+    let store = HomeWidgetStore.shared
+    if let record = intent.widget.flatMap({ store?.record($0) }), record.design != nil { return record }
+    return store?.standIn()
   }
 }
