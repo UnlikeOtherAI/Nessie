@@ -257,8 +257,10 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + `reaches the next by itself. ${TICKET_RULE_HINT}`,
       ...(work.wakeNumber > 1
         ? ['On follow-up wakes, read only what changed: pass order="newest" with a small limit on ticket_comment_list '
-          + 'and read a short tail on dev_thread_read. Skip re-reading unchanged docs or posting status-only comments '
-          + 'when nothing changed.']
+          + 'and read a short tail on dev_thread_read. API ticket comments cannot wake you. If the writer left '
+          + 'an engineering question in a visible final reply, verify the current revision and answer in the same session '
+          + 'within scope. For a pending T3 question use dev_thread_coordinate. Skip unchanged docs. '
+          + 'Do not post status-only comments when nothing changed.']
         : []),
       `While the work is live Nessie checks progress at least every ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes `
         + '(settled Review tickets with no active writer, and cleanly idle tickets blocked on open prerequisites or '
