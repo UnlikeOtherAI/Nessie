@@ -275,13 +275,8 @@ function approvalKeys(thread: Child & { activeRunId?: string | null }, items: Ap
 type BranchThreadHeader = {
   threadId: string
   projectId: string
-  status: string
   archived: boolean
   settled: boolean
-  pendingRequestCount: number
-  activeRunId?: string | null
-  blockedOnThreadWait?: boolean | null
-  pendingBackgroundTasks?: boolean | null
   readOnly?: true | null
   branch?: string | null
   worktreePath?: string | null
@@ -304,7 +299,7 @@ export function filterBranchThreadPages<T extends { thread: BranchThreadHeader }
   pages: readonly T[],
   projectId: string,
   branch: string,
-  isBusy: (thread: BranchThreadHeader) => boolean,
+  isBusy: (thread: T['thread']) => boolean,
 ): { matches: T[]; sharedWorktreeConflict: boolean } {
   const liveById = new Map<string, T>()
   for (const page of pages) {
@@ -312,10 +307,10 @@ export function filterBranchThreadPages<T extends { thread: BranchThreadHeader }
     if (item.archived || item.settled || item.projectId !== projectId) continue
     if (!liveById.has(item.threadId)) liveById.set(item.threadId, page)
   }
-  const isOwnedSubagent = (item: BranchThreadHeader): boolean => {
+  const isOwnedSubagent = (item: T['thread']): boolean => {
     if (item.relationshipToParent !== 'subagent' || !item.parentThreadId) return false
     const seen = new Set<string>([item.threadId])
-    let current = item
+    let current: T['thread'] = item
     while (current.parentThreadId) {
       if (current.relationshipToParent !== 'subagent' || seen.has(current.parentThreadId)) return false
       seen.add(current.parentThreadId)
