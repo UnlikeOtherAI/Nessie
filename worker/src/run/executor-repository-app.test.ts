@@ -1,28 +1,49 @@
 import assert from 'node:assert/strict'
 import { publicEncrypt, randomUUID } from 'node:crypto'
-import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import test from 'node:test'
+import test, { type TestContext } from 'node:test'
 import { fjKeysPath, githubRequest, hostRequest, repositoryRefusal, type HostRequest } from '../repository-hooks/host.js'
 import { openRepositorySession } from '../repository-hooks/session.js'
 
+// Simulate other platforms without depending on the test host's path separator.
+const keysPath = (...args: Parameters<typeof fjKeysPath>) => fjKeysPath(...args).replaceAll('\\', '/')
+
 test('fj keys use platform data directories or the explicit file override', () => {
-  assert.equal(fjKeysPath('linux', '/home/u', {}), '/home/u/.local/share/forgejo-cli/keys.json')
-  assert.equal(fjKeysPath('linux', '/home/u', { XDG_DATA_HOME: '/data' }), '/data/forgejo-cli/keys.json')
-  assert.equal(fjKeysPath('win32', 'C:/Users/u', { APPDATA: 'C:/Roaming' }).replaceAll('\\', '/'),
+  assert.equal(keysPath('linux', '/home/u', {}), '/home/u/.local/share/forgejo-cli/keys.json')
+  assert.equal(keysPath('linux', '/home/u', { XDG_DATA_HOME: '/data' }), '/data/forgejo-cli/keys.json')
+  assert.equal(keysPath('win32', 'C:/Users/u', { APPDATA: 'C:/Roaming' }),
     'C:/Roaming/forgejo-cli/forgejo-cli/data/keys.json')
-  assert.equal(fjKeysPath('darwin', '/Users/u', {}), '/Users/u/Library/Application Support/forgejo-cli.forgejo-cli/keys.json')
-  assert.equal(fjKeysPath('linux', '/home/u', { FJ_KEYS_FILE: '/custom' }), '/custom')
+  assert.equal(keysPath('darwin', '/Users/u', {}), '/Users/u/Library/Application Support/forgejo-cli.forgejo-cli/keys.json')
+  assert.equal(keysPath('linux', '/home/u', { FJ_KEYS_FILE: '/custom' }), '/custom')
 })
 
-test('missing gh and an HTTP status split across stderr writes yield distinct repair actions', async t => {
+// Keep the real spawn, pipes and exit handling. Only the child gets the preload.
+async function ghFixture(t: TestContext, rejectInput: boolean) {
   const dir = await mkdtemp(join(tmpdir(), 'nessie-gh-'))
-  t.after(() => rm(dir, { recursive: true, force: true }))
-  const request = githubRequest({ PATH: dir })
-  assert.deepEqual(await request('/user').catch(repositoryRefusal), { kind: 'refused', reason: 'missingCli' })
-  await writeFile(join(dir, 'gh'), '#!/bin/sh\nprintf "(HT" >&2\n/bin/sleep 0.05\nprintf "TP 403)" >&2\nexit 1\n',
-    { mode: 0o700 })
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }))
+  const script = join(dir, 'fixture.cjs')
+  await writeFile(script, `
+    const { closeSync, writeSync } = require('node:fs')
+    // Windows keeps standard descriptors open. Exit with the large request unread there.
+    if (${rejectInput} && process.platform !== 'win32') closeSync(0)
+    writeSync(2, '(HT')
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50)
+    writeSync(2, 'TP 403)')
+    process.exit(1)
+  `)
+  if (process.platform === 'win32') await copyFile(process.execPath, join(dir, 'gh.exe'))
+  else await symlink(process.execPath, join(dir, 'gh'))
+  return githubRequest({ PATH: dir, NODE_OPTIONS: '--require=' + JSON.stringify(script.replaceAll('\\', '/')) })
+}
+
+test('missing gh and an HTTP status split across stderr writes yield distinct repair actions', async t => {
+  const empty = await mkdtemp(join(tmpdir(), 'nessie-no-gh-'))
+  t.after(() => rm(empty, { recursive: true, force: true }))
+  assert.deepEqual(await githubRequest({ PATH: empty })('/user').catch(repositoryRefusal),
+    { kind: 'refused', reason: 'missingCli' })
+  const request = await ghFixture(t, false)
   assert.deepEqual(await request('/user').catch(repositoryRefusal), { kind: 'refused', reason: 'rights' })
 })
 
@@ -65,12 +86,10 @@ test('case-insensitive repository approval, interleaved one-use keys, replay and
   assert.equal(hooks.length, 2)
 })
 
-test('closed gh stdin does not obscure the HTTP refusal', async t => {
-  const dir = await mkdtemp(join(tmpdir(), 'nessie-gh-'))
-  t.after(() => rm(dir, { recursive: true, force: true }))
-  await writeFile(join(dir, 'gh'), '#!/bin/sh\nexec 0<&-\n/bin/sleep 0.05\nprintf "(HTTP 403)" >&2\nexit 1\n',
-    { mode: 0o700 })
-  assert.deepEqual(await githubRequest({ PATH: dir })('/hooks', 'POST', { data: 'x'.repeat(2_000_000) })
+const refusal = process.platform === 'win32' ? 'exiting with unread input' : 'closing stdin early'
+test(`gh ${refusal} does not obscure the HTTP refusal`, async t => {
+  const request = await ghFixture(t, true)
+  assert.deepEqual(await request('/hooks', 'POST', { data: 'x'.repeat(2_000_000) })
     .catch(repositoryRefusal), { kind: 'refused', reason: 'rights' })
 })
 

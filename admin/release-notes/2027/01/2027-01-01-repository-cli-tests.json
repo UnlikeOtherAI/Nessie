@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Run repository setup tests on Windows",
+  "changes": [
+    "Repository tests check missing GitHub CLI installations and split error messages on both platforms. The test CLI exits with unread input on Windows and closes input early on Unix. Forgejo path checks accept the host directory separator."
+  ]
+}
