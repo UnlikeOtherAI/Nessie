@@ -108,7 +108,9 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
     assert.match(result.output, /No access/)
   })
   for (const scenario of isolationScenarios) {
-    it('checks project isolation at ' + scenario, { timeout: 5000 }, async () => {
+    // A node:test timeout advances to the next case without cancelling Prisma.
+    // Wait for the shared environment and grant to be restored before reusing them.
+    it('checks project isolation at ' + scenario, async () => {
       await grant(true)
       try { await checkTicketIsolation(seed, ctx, taskId, environmentId, scenario) }
       finally { await grant(false) }
