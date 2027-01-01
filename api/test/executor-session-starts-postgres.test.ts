@@ -122,6 +122,12 @@ runDatabaseTest('the owner’s start is one message and one run with the exact c
       where: { idempotencyKey: `run:${request.id}:${world.agentId}` },
     })
     const payload = RunExecuteJobPayloadSchema.parse(job.payload)
+    assert.equal(payload.actorContext.actionContext.effectiveUserId, world.ownerId)
+    for (const binding of bindings) {
+      const original = AuthorizedActionContextSchema.parse(binding.humanAuthority)
+      assert.equal(original.actor.actorId, world.ownerId)
+      assert.equal(original.actionContext.effectiveUserId, undefined, 'only the assistant job delegates the owner')
+    }
     assert.deepEqual(payload.preparedToolCalls, [{
       arguments: { agent: 'codex', path: 'apps/web', root: 'nessie', task: 'Fix the failing pricing test.' },
       toolCallId: `dev-start:${request.id}`, toolName: 'coding_session_start',
