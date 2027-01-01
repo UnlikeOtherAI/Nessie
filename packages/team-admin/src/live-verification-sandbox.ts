@@ -41,7 +41,7 @@ export async function executeSandboxTicketEval(prisma: PrismaClient, input: {
     const completed = await prisma.liveVerificationChallenge.findUnique({
       where: { keyHash: challenge.keyHash }, select: { finishedAt: true },
     })
-    if (response.status === 423 && response.headers.get('x-nessie-sandbox') === 'busy' && !completed?.finishedAt) {
+    if (response.status === 423 && response.headers.get('x-nessie-sandbox') === 'busy') {
       return null
     }
     if (response.status === 204 && response.headers.get('x-nessie-source-revision') === input.deployedSha
@@ -69,7 +69,10 @@ export async function runSandboxTicketChallenge(prisma: PrismaClient, key: strin
     } catch (error) {
       if (!error || typeof error !== 'object') throw error
       const { code, meta } = error as { code?: string; meta?: { code?: string } }
-      if (code !== 'P2034' && !(code === 'P2010' && (meta?.code === '55P03' || meta?.code === '40P01'))) throw error
+      // A pool wait or transaction deadline can expire before the lock timeout.
+      // Replaying the same key reads finishedAt first if a commit did get through.
+      const lockConflict = code === 'P2010' && (meta?.code === '55P03' || meta?.code === '40P01')
+      if (code !== 'P2028' && code !== 'P2034' && !lockConflict) throw error
     }
   }
   return 'busy' as const
