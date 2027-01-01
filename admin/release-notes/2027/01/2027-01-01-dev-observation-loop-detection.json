@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Treat read-only Dev/T3 session tools as observation calls in loop detection",
+  "changes": [
+    "Register dev_thread_read, dev_thread_wait, dev_machines, dev_builds, dev_t3_readiness, and read-only dev_thread_coordinate actions (status, question, result) as observation calls in worker/src/run/tool-loop-detection.ts so state-changing actions reset their streak instead of hitting the cumulative 3-call limit.",
+    "Prevent post-settlement verification reads (for example dev_thread_read after dev_thread_organize settle) from being refused as duplicate loops while preserving consecutive-streak refusal (4 in a row) and cumulative limits on all mutating Dev/T3 tools."
+  ]
+}

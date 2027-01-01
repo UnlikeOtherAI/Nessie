@@ -12,6 +12,7 @@ import {
   CODING_WAIT_END_TURN_NUDGE,
   CODING_WAIT_NEEDS_YOU_NUDGE,
   countToolCall,
+  DEV_OBSERVATION_TOOL_NAMES,
   noteWatchProgress,
   OBSERVATION_LOOP_THRESHOLD,
   OBSERVATION_TOOL_NAMES,
@@ -381,4 +382,48 @@ test('common snapshots reset after gestures while repeated common mutations reta
     countToolCall(counts, toolName, snapshot)
     assert.equal(countToolCall(counts, toolName, click)?.nudge, REPEATED_CALL_NUDGE)
   }
+})
+
+test('dev observation tools reset after actions while dev mutations retain cumulative limits', () => {
+  for (const name of DEV_OBSERVATION_TOOL_NAMES) {
+    assert.ok(OBSERVATION_TOOL_NAMES.has(name), `${name} is an observation tool`)
+    assert.equal(CODING_OBSERVATION_TOOL_NAMES.has(name), false, `${name} is not a native coding-session tool`)
+  }
+  for (const acting of [
+    'dev_thread_start', 'dev_thread_recover', 'dev_thread_provision', 'dev_thread_review',
+    'dev_thread_publish', 'dev_thread_send', 'dev_thread_configure', 'dev_thread_move',
+    'dev_thread_organize', 'dev_thread_group', 'dev_thread_interrupt', 'dev_thread_coordinate',
+  ]) {
+    assert.equal(OBSERVATION_TOOL_NAMES.has(acting), false, `${acting} mutates rather than only observing`)
+  }
+  // Reproduces post-settlement re-verification: read -> organize -> read -> organize -> read succeeds.
+  let counts = new Map<string, number>()
+  const readRefs = { references: true }
+  for (let step = 0; step < 4; step += 1) {
+    assert.equal(countToolCall(counts, 'dev_thread_read', readRefs), null)
+    assert.equal(countToolCall(counts, 'dev_thread_organize', {
+      sessionId: `s-${step}`, action: 'settle', retire: true,
+    }), null)
+    counts = restoreLoopCounts(Object.fromEntries(counts))
+  }
+  assert.equal(countToolCall(counts, 'dev_thread_read', readRefs), null)
+  for (let call = 2; call < OBSERVATION_LOOP_THRESHOLD; call += 1) {
+    assert.equal(countToolCall(counts, 'dev_thread_read', readRefs), null)
+  }
+  assert.equal(countToolCall(counts, 'dev_thread_read', readRefs)?.nudge, REPEATED_OBSERVATION_NUDGE)
+
+  const coord = new Map<string, number>()
+  for (const action of ['status', 'question', 'result']) {
+    const readArgs = { sessionId: 's1', action }
+    for (let step = 0; step < 3; step += 1) {
+      assert.equal(countToolCall(coord, 'dev_thread_coordinate', readArgs), null)
+      assert.equal(countToolCall(coord, 'dev_thread_send', { sessionId: 's1', message: `m-${action}-${step}` }), null)
+    }
+  }
+  const decide = { sessionId: 's1', action: 'decide', itemId: 'i1', answers: { q1: 'yes' } }
+  assert.equal(countToolCall(coord, 'dev_thread_coordinate', decide), null)
+  assert.equal(countToolCall(coord, 'dev_thread_coordinate', { sessionId: 's1', action: 'status' }), null)
+  assert.equal(countToolCall(coord, 'dev_thread_coordinate', decide), null)
+  assert.equal(countToolCall(coord, 'dev_thread_coordinate', { sessionId: 's1', action: 'status' }), null)
+  assert.equal(countToolCall(coord, 'dev_thread_coordinate', decide)?.nudge, REPEATED_CALL_NUDGE)
 })

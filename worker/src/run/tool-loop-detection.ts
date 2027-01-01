@@ -54,6 +54,21 @@ export type WatchReport = {
   state: WatchState
 }
 
+/** T3 / Dev tools that only observe live session, build or machine state. */
+export const DEV_OBSERVATION_TOOL_NAMES: ReadonlySet<string> = new Set([
+  'dev_thread_read',
+  'dev_thread_wait',
+  'dev_machines',
+  'dev_builds',
+  'dev_t3_readiness',
+])
+
+const DEV_COORDINATE_OBSERVATION_ACTIONS: ReadonlySet<string> = new Set([
+  'status',
+  'question',
+  'result',
+])
+
 /** Tools that only look. Later tools that wait on or list work join here. */
 export const OBSERVATION_TOOL_NAMES: ReadonlySet<string> = new Set([
   'browser_observe', // Page-changing actions require a fresh observation.
@@ -61,6 +76,7 @@ export const OBSERVATION_TOOL_NAMES: ReadonlySet<string> = new Set([
   // `executorToolName('mcp.tools')`, spelled out so this module stays free of
   // the executor toolset's imports; a test pins that the two agree.
   ...CODING_OBSERVATION_TOOL_NAMES,
+  ...DEV_OBSERVATION_TOOL_NAMES,
 ])
 
 export const LOOP_DETECTION_THRESHOLD = 3
@@ -202,7 +218,10 @@ const isObservationCall = (toolName: string, args: Record<string, unknown>): boo
   const commonObservation = (toolName === 'browser_control' || toolName === 'executor_browser_control')
     && isRecord(args.request)
     && ['tab.snapshot', 'tab.screenshot', 'tabs.list'].includes(String(args.request.method))
-  return OBSERVATION_TOOL_NAMES.has(toolName) || commonObservation
+  const devCoordinateRead = toolName === 'dev_thread_coordinate'
+    && typeof args.action === 'string'
+    && DEV_COORDINATE_OBSERVATION_ACTIONS.has(args.action)
+  return OBSERVATION_TOOL_NAMES.has(toolName) || commonObservation || devCoordinateRead
 }
 
 const terminalSessionPrefixOf = (args: Record<string, unknown>): string =>
