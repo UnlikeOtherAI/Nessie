@@ -203,6 +203,8 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
     /Flag urgent risks immediately in a separate comment with awaitsAnswer=true if a person must act/,
   )
   assert.match(rendered, /repeat the question in the new comment and keep awaitsAnswer=true/)
+  assert.match(rendered, /leave the PR open and end the turn with the PR, head SHA and evidence/)
+  assert.match(rendered, /A structured T3 question cannot collect that confirmation/)
   assert.match(rendered, /Before asking a person, check the original instruction/)
   assert.match(rendered, /wait for your confirmation, decide within your existing authority/)
   assert.match(rendered, /verifying the exact head, checks and independent review/)
@@ -219,7 +221,9 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
   assert.doesNotMatch(sponsored, /Group new findings|ticket_list without status/)
   const parked = renderTicketWorkKickoff({ ...facts, work: { ...facts.work, status: 'parked' } }, [])
   assert.doesNotMatch(parked, /Group new findings|ticket_list without status/)
-  for (const text of [parked, sponsored]) assert.doesNotMatch(text, /wait for your confirmation/)
+  for (const text of [held, parked, sponsored]) {
+    assert.doesNotMatch(text, /wait for your confirmation|A structured T3 question cannot collect/)
+  }
   assert.match(rendered, /On follow-up wakes, read only what changed:/)
   assert.match(rendered, /Formal prerequisites \(dependency_unblocked\) and human replies/)
   assert.match(

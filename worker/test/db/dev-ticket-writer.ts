@@ -23,6 +23,14 @@ import { bindFixtureDevHost } from './dev-verified-host.js'
 
 type Seed = Awaited<ReturnType<typeof seedTicketWork>>
 type Ctx = ReturnType<typeof ticketWorkToolContext>
+
+export function assertCompletionBrief(message: unknown) {
+  assert.match(String(message), /CTO requires their own merge confirmation, leave the PR open/)
+  assert.match(String(message), /End your turn with the PR, head SHA and evidence/)
+  assert.match(String(message), /Do not open a T3 question for that confirmation\. Keep all human approval gates/)
+  assert.match(String(message), /Do not mark the ticket Done\. The ticket agent checks settlement receipts/)
+}
+
 export function fixtureRoute(seed: Seed, environmentId: string, machineId: string): TicketWorkspace {
   return { organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId, environmentId,
     machineId, t3ProjectId: 'demo', revision: randomUUID(), providers: ['codex'], installed: ['node'],

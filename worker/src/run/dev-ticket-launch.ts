@@ -12,7 +12,7 @@ import { devT3Connection, linkedDevInterrupt, publicThreadUrl, t3State } from '@
 import { authorizeDevThread } from './dev-thread-authority.js'
 import { monitorProvider, planTicketLaunch } from './dev-ticket-placement.js'
 import { digest, matchingProjects, startArgs, ticketWorkspaces, type WorkspaceReader } from './dev-ticket-workspace.js'
-import { currentWriter, launchGrant, pullRequestMarker, readWriter, ticketCompletionRule,
+import { currentWriter, launchGrant, pullRequestMarker, readWriter, ticketCompletionRule, withMergeHandoff,
   type LaunchIntent } from './dev-ticket-writer.js'
 import { outgoingTicketLineage } from './dev-ticket-audience.js'
 import { coordinationScope, registerCoordination, retireCoordination, readTicketSpecialistSources } from './dev-ticket-coordination.js'
@@ -174,7 +174,8 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     ? '\n\nAn earlier session of this ticket was stopped. Use '
       + 'its worktree and branch. Check git status and log first for unfinished work. '
       + 'Fetch pushed changes and catch up. Keep usable work.' : '')
-  const launchMessage = preparedLaunch.message + launchSuffix
+  const brief = preparedLaunch.message + launchSuffix
+  const launchMessage = route.isolation === 'stock' ? withMergeHandoff(brief, 19_700) : brief
   if (launchMessage.length > 19_700) {
     throw new Error(`Shorten the brief to ${Math.max(0, 19_700 - launchSuffix.length)} characters.`)
   }

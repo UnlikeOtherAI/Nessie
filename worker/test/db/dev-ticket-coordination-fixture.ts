@@ -11,7 +11,7 @@ import { createTicketWorkSeam } from '../../src/control/ticket-work.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { queueTicketWorkRun } from '../../src/control/ticket-work-run.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
-import { fixtureRead, fixtureRoute, fixtureStart } from './dev-ticket-writer.js'
+import { assertCompletionBrief, fixtureRead, fixtureRoute, fixtureStart } from './dev-ticket-writer.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, ticketWorkToolContext, type TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -126,7 +126,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         assert.match(String(args.message), /Avoid optional PR watches and monitors/)
         assert.match(String(args.message), /Keep required watches/)
         assert.match(String(args.message), /merge your own PR once checks, Evals and review pass/)
-        assert.match(String(args.message), /Do not mark the ticket Done\. The ticket agent checks settlement receipts/)
+        assertCompletionBrief(args.message)
         assert.doesNotMatch(String(args.message), /Escalate remaining blockers after three/)
         remote.latest = randomUUID()
         remote.active = true
