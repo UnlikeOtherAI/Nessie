@@ -61,12 +61,14 @@ export const runTicketListTool = async (
     .filter(({ readable }) => readable)
     .map(({ ticket }) => ticket)
   const lines = await ticketLinesFor(context, member, visibleTickets)
+  const scope = privateWork ? 'assigned ticket' : 'visible project tickets'
+  const filter = [args.status ?? 'all statuses', ...(stalls ? ['needs attention'] : [])].join(', ')
   const output = visibleTickets.length
-    ? `Tickets (${visibleTickets.length})\n${lines.map((line, index) => {
+    ? `Tickets (${visibleTickets.length}) — ${scope}, ${filter}\n${lines.map((line, index) => {
         const stall = stalls?.get(visibleTickets[index]!.id)
         return stall ? `${line} — not moving: ${ticketStallSentence(stall)}` : line
       }).join('\n')}`
-    : stalls ? 'Every ticket In progress in this project is moving.' : 'No tickets in this project.'
+    : `No matches (${scope}, ${filter}).`
   // Presenting is a second, visible act: the model reads the same list either
   // way, and a card appears only because it asked for one.
   const presented = args.present && visibleTickets.length

@@ -129,7 +129,12 @@ runDatabaseTest('ticket_list needsAttention gives an agent the stalled tickets w
   const context = await ticketWorkInteractiveTurn(prisma, s, ticketWorkToolContext(prisma, s, work))
 
   const none = await runTicketListTool(context, { needsAttention: true })
-  assert.match(none.outputPreview, /Every ticket In progress in this project is moving/)
+  assert.equal(none.outputPreview, 'No matches (visible project tickets, all statuses, needs attention).')
+  const filtered = await runTicketListTool(context, { status: 'cancelled' })
+  assert.equal(filtered.outputPreview, 'No matches (visible project tickets, cancelled).')
+  const all = await runTicketListTool(context, {})
+  assert.match(all.outputPreview, /visible project tickets, all statuses/)
+  for (const id of [task.id, busy.task.id]) assert.ok(all.outputPreview.includes(id))
 
   await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
   const listed = await runTicketListTool(context, { needsAttention: true })

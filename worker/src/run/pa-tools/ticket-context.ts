@@ -1,7 +1,7 @@
 import { readPublicationTeamAudience, publicationAudienceCanReadAgent, publicationTeamCanReadAgent,
   type PublicationReader } from './publication-audience.js'
 import { privateTicketAuthorityFor } from './private-ticket-authority.js'
-import { isAdminRole } from '@nessie/schemas'
+import { isAdminRole, TaskStatusSchema } from '@nessie/schemas'
 
 import { Prisma } from '@prisma/client'
 import { channelInTeamSql } from '@nessie/db'
@@ -29,16 +29,7 @@ import { resolveRunTeamId } from './access.js'
  * up answering a question another tool would refuse.
  */
 
-export const TicketStatusSchema = z.enum([
-  'inbox',
-  'assigned',
-  'in_progress',
-  'review',
-  'done',
-  'failed',
-  'cancelled',
-  'awaiting_approval',
-])
+export const TicketStatusSchema = TaskStatusSchema
 
 export const PrioritySchema = z.enum(['low', 'medium', 'high', 'urgent'])
 export const IdSchema = z.string().uuid()

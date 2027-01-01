@@ -192,6 +192,11 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
     rendered,
     /Load the current t3-mcp skill before T3 use unless its text is already in this run's context\./,
   )
+  assert.match(rendered, /cannot create tickets or change dependencies/)
+  assert.match(rendered, /ticket_list without status once/)
+  assert.match(rendered, /Group new findings in one comment here for a board editor/)
+  const parked = renderTicketWorkKickoff({ ...facts, work: { ...facts.work, status: 'parked' } }, [])
+  assert.doesNotMatch(parked, /Group new findings|ticket_list without status/)
   assert.match(rendered, /On follow-up wakes, read only what changed:/)
   assert.match(rendered, /Formal prerequisites \(dependency_unblocked\) and human replies/)
   assert.match(

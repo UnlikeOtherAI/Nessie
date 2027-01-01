@@ -1,5 +1,6 @@
 import {
   TICKET_PUBLICATION_FILE_MAX,
+  TaskStatusSchema,
   createTicketFieldsFor,
   updateTicketFieldsFor,
   updateTicketTargetIdField,
@@ -10,6 +11,10 @@ import {
 import { parametersOf } from './builtin-tool-parameters.js'
 import type { BuiltinToolDefinition } from './builtin-tools-types.js'
 
+const STATUS_FILTER = {
+  type: 'string', enum: TaskStatusSchema.options,
+  description: 'Omit to include all statuses. Use the status value, even when a board column has a different name.',
+} as const
 const UUID = { type: 'string', description: 'The UUID returned by a resolving tool.' } as const
 // Optional on every tool a shared agent can be lent: it is lent them only in
 // its own project channel, where the project is already known, and it holds no
@@ -70,14 +75,14 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_list', category: 'projects', label: 'List Tickets', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'List tickets in one project.', safe: true,
-    description: 'List tickets in one project: this channel’s project when projectId is omitted. needsAttention true returns only the tickets In progress that are not moving, longest standing first, each with the reason Nessie recorded: a person has to answer, a ticket it depends on is not finished, its pull request merged, its agent stopped or never started, nothing is running or planned, or nothing happened for days. The reason is a fact about the records, not a verdict: read the ticket and its comments, then decide whether it is really stuck and do what resolves it, or tell the person what only they can do.',
-    parameters: { type: 'object', properties: { projectId: PROJECT_ID, status: { type: 'string', description: 'Optional ticket status.' }, needsAttention: { type: 'boolean', description: 'Only tickets In progress that are not moving, with why. Use it to check on work under way.' }, present: PRESENT }, required: [] },
+    description: 'List up to 200 tickets in one project. Omit status to include all statuses. A partial list cannot rule out duplicates. needsAttention true returns only the tickets In progress that are not moving, longest standing first, each with the reason Nessie recorded: a person has to answer, a ticket it depends on is not finished, its pull request merged, its agent stopped or never started, nothing is running or planned, or nothing happened for days. The reason is a fact about the records, not a verdict: read the ticket and its comments, then decide whether it is really stuck and do what resolves it, or tell the person what only they can do.',
+    parameters: { type: 'object', properties: { projectId: PROJECT_ID, status: STATUS_FILTER, needsAttention: { type: 'boolean', description: 'Only tickets In progress that are not moving, with why. Use it to check on work under way.' }, present: PRESENT }, required: [] },
   },
   {
     id: 'ticket_search', category: 'projects', label: 'Search Tickets', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Find tickets by key or text. Shared agents search only the channel’s project.', safe: true,
     description: 'Search tickets by text and narrow by project, board, status, priority or assignee. Text finds every ticket whose title, purpose, detail, comments or custom field values match any of its words, each as the start of a word and in any language, or the ticket a pasted ticketId, a ticket number or key (42 or ERP-42) or a provider key names. Use assigneeUserId for a colleague; use unmappedAssignee for somebody who works in Jira, Linear, Trello or GitHub but has no Nessie account — resolve them with ticket_people_read. typeId, isEpic and parentTicketId narrow by what a ticket is: a typeId from ticket_board_read (none for untyped), isEpic true for epics or false for every other ticket, and parentTicketId for an epic’s own tickets (none for tickets in no epic). Shared agents search only this channel’s project. The Personal Assistant can search across accessible projects.',
-    parameters: { type: 'object', properties: { text: { type: 'string', description: 'Words, ticketId, ticket number or key such as ERP-42, or exact provider key. Omit to list by filter alone.' }, projectId: { type: 'string', description: 'An agent working in its own project channel omits it and searches only that project. The Personal Assistant may omit it to search all accessible projects.' }, boardId: UUID, status: { type: 'string', description: 'Optional ticket status.' }, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, assigneeUserId: UUID, unmappedAssignee: { type: 'string', description: 'A provider person with no Nessie account, by the externalUserId or displayName from ticket_people_read.' }, unassigned: { type: 'boolean', description: 'Only tickets nobody at all is on.' }, typeId: { type: 'string', description: 'A typeId from ticket_board_read, or none for tickets with no type.' }, isEpic: { type: 'boolean', description: 'true: epics only; false: every ticket that is not an epic.' }, parentTicketId: { type: 'string', description: 'An epic’s ticketId to list its tickets, or none for tickets in no epic.' }, includeArchived: { type: 'boolean' }, limit: { type: 'integer', description: 'Up to 200; 50 by default.' }, present: PRESENT }, required: [] },
+    parameters: { type: 'object', properties: { text: { type: 'string', description: 'Words, ticketId, ticket number or key such as ERP-42, or exact provider key. Omit to list by filter alone.' }, projectId: { type: 'string', description: 'An agent working in its own project channel omits it and searches only that project. The Personal Assistant may omit it to search all accessible projects.' }, boardId: UUID, status: STATUS_FILTER, priority: { type: 'string', enum: ['low', 'medium', 'high', 'urgent'] }, assigneeUserId: UUID, unmappedAssignee: { type: 'string', description: 'A provider person with no Nessie account, by the externalUserId or displayName from ticket_people_read.' }, unassigned: { type: 'boolean', description: 'Only tickets nobody at all is on.' }, typeId: { type: 'string', description: 'A typeId from ticket_board_read, or none for tickets with no type.' }, isEpic: { type: 'boolean', description: 'true: epics only; false: every ticket that is not an epic.' }, parentTicketId: { type: 'string', description: 'An epic’s ticketId to list its tickets, or none for tickets in no epic.' }, includeArchived: { type: 'boolean' }, limit: { type: 'integer', description: 'Up to 200; 50 by default.' }, present: PRESENT }, required: [] },
   },
   {
     id: 'ticket_search_remote', category: 'projects', label: 'Search Provider Tickets', personalAssistantOnly: true,
@@ -94,7 +99,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_read', category: 'projects', label: 'Read Ticket', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'Read one ticket after resolving its ID.', safe: true,
-    description: `Read a ticket found with ticket_list or ticket_search. Returns its key, full detail, type, the tickets it depends on and those that depend on it, its linked pull requests and whether each is open, merged or closed, assignment, labels, origin, linked document pageIds you can read, file and comment counts (ticket_attachment_list and ticket_comment_list) and Eval progress (ticket_evals_read). ${MARKDOWN}`,
+    description: `Read a ticket by ID from ticket_list or, when available, ticket_search. Returns its key, full detail, type, the tickets it depends on and those that depend on it, its linked pull requests and whether each is open, merged or closed, assignment, labels, origin, linked document pageIds you can read, file and comment counts (ticket_attachment_list and ticket_comment_list) and Eval progress (ticket_evals_read). ${MARKDOWN}`,
     parameters: { type: 'object', properties: { ticketId: UUID }, required: ['ticketId'] },
   },
   {
@@ -166,7 +171,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_board_read', category: 'projects', label: 'Read Ticket Board', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'List a project’s boards and their columns.', safe: true,
-    description: 'Read a project’s boards before ticket_create or ticket_move. Each board owns its own tickets, columns and ticket types; use a returned boardId, columnId or typeId, and do not guess UUIDs.',
+    description: 'Read a project’s boards before choosing a destination for a ticket. Each board has its own columns and ticket types. Use the returned boardId, columnId or typeId.',
     parameters: { type: 'object', properties: { projectId: PROJECT_ID }, required: [] },
   },
   {
@@ -189,7 +194,7 @@ export const TICKET_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   {
     id: 'ticket_labels_read', category: 'projects', label: 'Read Ticket Labels', personalAssistantOnly: true, projectDelegatedOnly: true,
     summary: 'List a board’s labels and their IDs.', safe: true,
-    description: 'Read a board’s labels before setting labelIds with ticket_create or ticket_update. A ticket’s labels are the labels of the board it is on (ticket_read names it). With boardId, that board’s labels; without, every board’s, grouped by board. Each line gives the labelId to use; do not guess them. A label an external source (Linear, Jira, GitHub, Trello) owns says so.',
+    description: 'Read a board’s labels before setting labelIds. A ticket’s labels are the labels of the board it is on (ticket_read names it). With boardId, that board’s labels; without, every board’s, grouped by board. Each line gives the labelId to use; do not guess them. A label an external source (Linear, Jira, GitHub, Trello) owns says so.',
     parameters: { type: 'object', properties: { projectId: PROJECT_ID, boardId: UUID }, required: [] },
   },
   {

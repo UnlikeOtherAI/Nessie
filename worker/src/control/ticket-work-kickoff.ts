@@ -223,6 +223,10 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
     ] : [
       'You own this ticket end to end until it is done: nobody else moves it forward. Get the work implemented, '
         + 'its pull request reviewed and merged, then comment with the result and check settlement before Done.',
+      'This run cannot create tickets or change dependencies. For a separate fix, reuse the ticket list you have '
+        + 'or call ticket_list without status once if available. Narrow only if needed. Group new findings in one '
+        + 'comment here for a board editor, with ticket keys, shareable evidence and requested links. '
+        + 'Flag urgent risks immediately. Skip repeated requests and continue independent checks.',
       'Use dev_thread_coordinate status on any waiting writer. Read each engineering question with question, '
         + 'then decide within the brief or escalate. Never work around an approval or secret request. '
         + 'Have the writer update its branch for conflicts and merge its PR when authorized and checks and review pass. '
