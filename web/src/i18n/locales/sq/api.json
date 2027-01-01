@@ -148,7 +148,7 @@
         "who": "Anëtarët, brenda asaj që mund të menaxhojnë."
       },
       "cost": {
-        "covers": "Llogaritja e shenjave dhe kostove, buxhetet dhe kohët e ekzekutimit; veçmas, planet, kreditet dhe mbushjet.",
+        "covers": "Llogaritja e shenjave dhe kostove, buxhetet dhe kohët e ekzekutimit; veçmas, planet, kreditet dhe mbushjet. Kur ekzekutimi rifillon, koha e pritjes llogaritet deri në nisjen e parë. Kohëzgjatjet që nuk u matën nuk shfaqen.",
         "family": "Kostoja dhe përdorimi",
         "who": "Libri: vetëm operatorët e platformës. Faturimi: personat e identifikuar, brenda asaj që shërbimi i faturimit u lejon."
       },

@@ -148,7 +148,7 @@
         "who": "Člani, znotraj tega, kar smejo upravljati."
       },
       "cost": {
-        "covers": "Obračun žetonov in stroškov, proračuni in trajanje zagonov; ločeno načrti, krediti in polnjenja.",
+        "covers": "Obračun žetonov in stroškov, proračuni in trajanje zagonov; ločeno načrti, krediti in polnjenja. Ob nadaljevanju se čakanje šteje do prvega zagona. Trajanja, ki jih ni bilo mogoče izmeriti, se ne prikažejo.",
         "family": "Strošek in uporaba",
         "who": "Knjiga: samo upravljavci platforme. Obračunavanje: prijavljene osebe, znotraj tega, kar storitev obračunavanja dovoli."
       },

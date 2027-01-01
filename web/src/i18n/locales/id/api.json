@@ -148,7 +148,7 @@
         "who": "Anggota, dalam batas yang dapat mereka kelola."
       },
       "cost": {
-        "covers": "Pencatatan token dan biaya, anggaran, dan waktu proses; terpisah, paket, kredit, dan isi ulang.",
+        "covers": "Pencatatan token dan biaya, anggaran, dan waktu proses; terpisah, paket, kredit, dan isi ulang. Saat proses dilanjutkan, waktu antre dihitung hingga proses pertama kali dimulai. Durasi yang tidak dapat diukur tidak ditampilkan.",
         "family": "Biaya dan penggunaan",
         "who": "Buku besar: hanya operator platform. Penagihan: orang yang sudah masuk, dalam batas yang diizinkan layanan penagihan."
       },

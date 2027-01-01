@@ -73,11 +73,18 @@ def summarize(root, name):
         intervals["queueToHandler"].append((epoch_ms(row["enqueued"]), handler["start"]))
         for span in row["provider"]:
             intervals["providerHttp"].append((span["start"], span["end"]))
-        intervals["handlerToRunClaim"].append((handler["start"], origin + stages["runClaimedMs"]))
+        # A resumed handler can start after the first pickup. Both setup
+        # boundaries belong to that earlier execution and cannot be inferred.
+        if "setupDoneMs" in stages:
+            intervals["handlerToRunClaim"].append((handler["start"], origin + stages["runClaimedMs"]))
+            intervals["runSetup"].append((origin + stages["runClaimedMs"], origin + stages["setupDoneMs"]))
+            intervals["setupToMain"].append((origin + stages["setupDoneMs"], origin + main["dispatchedMs"]))
         intervals["finishToHandlerEnd"].append((origin + stages["deliveredMs"], handler["end"]))
-        marks = [stages["runClaimedMs"], stages["setupDoneMs"], main["dispatchedMs"], main["resultMs"],
+        marks = [main["dispatchedMs"], main["resultMs"],
                  review["dispatchedMs"], review["resultMs"], stages["deliveredMs"]]
-        names = ["runSetup", "setupToMain", "mainCall", "mainToReview", "reviewCall", "reviewToFinish"]
+        names = ["mainCall", "mainToReview", "reviewCall"]
+        if not stages.get("deliveryUnmeasured"):
+            names.append("reviewToFinish")
         for stage, start, end in zip(names, marks, marks[1:]):
             intervals[stage].append((origin + start, origin + end))
     stage = {key: stage_stats(value) for key, value in intervals.items()}

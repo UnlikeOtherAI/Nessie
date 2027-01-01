@@ -148,7 +148,7 @@
         "who": "Nariai, kiek jie gali tvarkyti."
       },
       "cost": {
-        "covers": "Žetonų ir išlaidų apskaita, biudžetai ir vykdymo trukmės; atskirai – planai, kreditai ir papildymai.",
+        "covers": "Žetonų ir išlaidų apskaita, biudžetai ir vykdymo trukmės; atskirai – planai, kreditai ir papildymai. Atnaujinus vykdymą, laukimo laikas skaičiuojamas iki pirmojo paleidimo. Neišmatuotos trukmės nerodomos.",
         "family": "Išlaidos ir naudojimas",
         "who": "Apskaitos knyga: tik platformos operatoriai. Atsiskaitymas: prisijungę žmonės, kiek leidžia atsiskaitymo paslauga."
       },

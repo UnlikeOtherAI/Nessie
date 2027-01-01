@@ -148,7 +148,7 @@
         "who": "Meðlimir, innan þess sem þeir mega stýra."
       },
       "cost": {
-        "covers": "Bókhald fyrir tákn og kostnað, fjárhagsáætlanir og tímasetningar keyrslna; sérstaklega áætlanir, inneignir og áfyllingar.",
+        "covers": "Bókhald fyrir tákn og kostnað, fjárhagsáætlanir og tímasetningar keyrslna; sérstaklega áætlanir, inneignir og áfyllingar. Þegar keyrslu er haldið áfram telst biðtíminn aðeins fram að fyrstu ræsingu. Tímalengdum sem ekki tókst að mæla er sleppt.",
         "family": "Kostnaður og notkun",
         "who": "Bókhaldið: aðeins rekstraraðilar kerfisins. Reikningagerð: innskráðir einstaklingar, innan þess sem reikningaþjónustan leyfir þeim."
       },

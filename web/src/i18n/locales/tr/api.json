@@ -148,7 +148,7 @@
         "who": "Üyeler, yönetebildikleri çerçevede."
       },
       "cost": {
-        "covers": "Belirteç ve maliyet hesabı, bütçeler ve çalışma süreleri; ayrıca planlar, krediler ve yüklemeler.",
+        "covers": "Belirteç ve maliyet hesabı, bütçeler ve çalışma süreleri; ayrıca planlar, krediler ve yüklemeler. Çalışma sürdürüldüğünde kuyrukta bekleme süresi ilk başlangıca kadar hesaplanır. Ölçülemeyen süreler gösterilmez.",
         "family": "Maliyet ve kullanım",
         "who": "Defter: yalnızca platform operatörleri. Faturalandırma: oturum açmış kişiler, faturalandırma hizmetinin izin verdiği çerçevede."
       },

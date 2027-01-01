@@ -148,7 +148,7 @@
         "who": "Členové, v rámci toho, co mohou spravovat."
       },
       "cost": {
-        "covers": "Účtování tokenů a nákladů, rozpočty a časy běhů; odděleně plány, kredity a dobíjení.",
+        "covers": "Účtování tokenů a nákladů, rozpočty a časy běhů; odděleně plány, kredity a dobíjení. Po obnovení běhu se doba čekání počítá do prvního spuštění. Časy, které nelze změřit, se nezobrazují.",
         "family": "Náklady a využití",
         "who": "Účetní kniha: jen provozovatelé platformy. Fakturace: přihlášení lidé, v rámci toho, co jim dovolí fakturační služba."
       },

@@ -231,6 +231,7 @@ private struct AdminAgentRunTiming: View {
       lines.append(stage("setup", adminText("operations.runTiming.stage.setup"), claimed, ready))
     }
     for (index, attempt) in attempts.enumerated() { lines.append(call(attempt, index)) }
+    if stages["deliveryUnmeasured"] == .flag(true) { return lines }
     let last = ([claimed, ready ?? claimed] + attempts.map { $0["resultMs"].count }).max() ?? claimed
     lines.append(
       stage(

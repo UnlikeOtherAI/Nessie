@@ -148,7 +148,7 @@
         "who": "Jäsenet sen rajoissa, mitä he voivat hallita."
       },
       "cost": {
-        "covers": "Tokenien ja kustannusten kirjanpito, budjetit ja ajojen kestot; erikseen suunnitelmat, krediitit ja täydennykset.",
+        "covers": "Tokenien ja kustannusten kirjanpito, budjetit ja ajojen kestot; erikseen suunnitelmat, krediitit ja täydennykset. Kun ajoa jatketaan, jonotusaika lasketaan ensimmäiseen käynnistykseen asti. Mittaamatta jääneitä aikoja ei näytetä.",
         "family": "Kustannus ja käyttö",
         "who": "Pääkirja: vain alustan ylläpitäjät. Laskutus: kirjautuneet henkilöt, laskutuspalvelun sallimissa rajoissa."
       },

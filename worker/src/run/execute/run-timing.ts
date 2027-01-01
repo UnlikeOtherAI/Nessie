@@ -24,7 +24,7 @@ export type RunTimingSummary = {
   // Enqueue → claim: how long the job waited in the queue before a worker
   // picked it up. A large value points at worker saturation, not the model.
   queueWaitMs: number
-  // Claim → terminal: total wall-clock the worker spent on this run.
+  // First claim → terminal wall time, including any gap while recovering.
   totalMs: number
   // Model execution time (main loop + delegated sub-agents). A cloud call is
   // its own measured latency; a local call is its attempt's accepted→terminal
@@ -174,6 +174,7 @@ export const recordRunTimingEvents = async (
     context: Pick<RunContext, 'run' | 'task' | 'workerModelSnapshot' | 'memoryRecallLatencyMs'>
     outcome: RunTimingOutcome
     claimedAt: Date
+    resumed?: boolean
     finishedAt: Date
     triggerMessageAt: Date
     clock: RunStageClock
@@ -185,11 +186,14 @@ export const recordRunTimingEvents = async (
   try {
     const lane = context.workerModelSnapshot?.lane ?? null
     const facts = await loadRunStageFacts(prisma, { runId: context.run.id, local: lane === 'local' })
+    // A resumed attempt can start minutes after the first tool ran. Keep the
+    // attempt clock for execution limits, but measure both records from pickup.
+    const claimedAt = facts.run?.firstClaimedAt ?? input.claimedAt
     await recordRunTimingEvent(prisma, {
       outcome: input.outcome,
       runId: context.run.id,
       summary: summarizeRunTiming({
-        claimedAt: input.claimedAt,
+        claimedAt,
         enqueuedAt: context.run.createdAt,
         finishedAt: input.finishedAt,
         invocations: input.clock.invocations,
@@ -206,13 +210,14 @@ export const recordRunTimingEvents = async (
         origin: input.triggerMessageAt,
         runLane: lane,
       }),
-      claimedAt: input.claimedAt,
+      claimedAt,
       finishedAt: input.finishedAt,
       run: {
         createdAt: context.run.createdAt,
         decideClaimedAt: facts.run?.decideClaimedAt ?? null,
         decidedAt: facts.run?.decidedAt ?? null,
       },
+      ...(input.resumed ? { resumedAt: input.claimedAt } : {}),
       setupDoneAt: input.clock.setupDoneAt(),
       triggerMessageAt: input.triggerMessageAt,
     })

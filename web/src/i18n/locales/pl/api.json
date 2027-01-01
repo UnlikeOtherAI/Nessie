@@ -148,7 +148,7 @@
         "who": "Członkowie, w zakresie tego, czym mogą zarządzać."
       },
       "cost": {
-        "covers": "Rozliczanie tokenów i kosztów, budżetów i czasów uruchomień; osobno plany, kredyty i doładowania.",
+        "covers": "Rozliczanie tokenów i kosztów, budżetów i czasów uruchomień; osobno plany, kredyty i doładowania. Po wznowieniu czas oczekiwania liczy się do pierwszego uruchomienia. Czasy, których nie udało się zmierzyć, są pomijane.",
         "family": "Koszty i użycie",
         "who": "Ledger: tylko operatorzy platformy. Rozliczenia: zalogowane osoby, w zakresie, na jaki pozwala usługa rozliczeń."
       },

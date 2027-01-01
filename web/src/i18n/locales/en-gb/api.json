@@ -148,7 +148,7 @@
         "who": "Members, within what they can manage."
       },
       "cost": {
-        "covers": "Token and cost accounting, budgets and run timings; separately, plans, credits and top-ups.",
+        "covers": "Token and cost accounting, budgets and run timings; separately, plans, credits and top-ups. When a run resumes, queue time ends at the first start. The breakdown omits durations it cannot measure.",
         "family": "Cost and usage",
         "who": "The ledger: platform operators only. Billing: signed-in people, within what the billing service allows them."
       },

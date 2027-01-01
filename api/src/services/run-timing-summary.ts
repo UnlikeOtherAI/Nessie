@@ -35,6 +35,7 @@ export const RunStageTimingSchema = z.object({
   runCreatedMs: offsetMs.optional(),
   runClaimedMs: offsetMs,
   setupDoneMs: offsetMs.optional(),
+  deliveryUnmeasured: z.literal(true).optional(),
   attempts: z.array(RunStageAttemptSchema),
   deliveredMs: offsetMs,
 })

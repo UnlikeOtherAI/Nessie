@@ -286,7 +286,8 @@ const runJobUnderFence = async (
       ...(options.signal ? { signal: options.signal } : {}),
       invocations, streamStarted: state.streamStarted, documentStream, executionDeps, presence, thinkingRecorder,
       steeringRequesterUserId: claim.steeringRequesterUserId,
-      onLoopResult: (result) => { state.loopResult = result }, onSetupDone: stageClock.markSetupDone,
+      onLoopResult: (result) => { state.loopResult = result },
+      onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {
     if (caughtError instanceof TicketQuestionClaimBusy || caughtError instanceof TicketHostReconnecting) {

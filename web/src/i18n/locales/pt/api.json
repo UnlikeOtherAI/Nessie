@@ -148,7 +148,7 @@
         "who": "Membros, dentro do que podem gerir."
       },
       "cost": {
-        "covers": "Contabilidade de tokens e custos, orçamentos e tempos de execução; em separado, planos, créditos e recargas.",
+        "covers": "Contabilidade de tokens e custos, orçamentos e tempos de execução; em separado, planos, créditos e recargas. Quando a execução é retomada, a espera conta apenas até ao primeiro arranque. As durações que não foi possível medir são omitidas.",
         "family": "Custos e utilização",
         "who": "O livro-razão: apenas operadores da plataforma. Faturação: pessoas com sessão iniciada, dentro do que o serviço de faturação lhes permite."
       },

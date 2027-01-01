@@ -148,7 +148,7 @@
         "who": "Medlemmar, inom vad de får hantera."
       },
       "cost": {
-        "covers": "Redovisning av token och kostnad, budgetar och körtider; separat planer, poäng och påfyllningar.",
+        "covers": "Redovisning av token och kostnad, budgetar och körtider; separat planer, poäng och påfyllningar. När körningen återupptas räknas kötiden bara fram till första starten. Tider som inte kunde mätas visas inte.",
         "family": "Kostnad och användning",
         "who": "Huvudboken: bara plattformsoperatörer. Fakturering: inloggade personer, inom vad faktureringstjänsten tillåter dem."
       },

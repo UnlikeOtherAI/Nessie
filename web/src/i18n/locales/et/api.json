@@ -148,7 +148,7 @@
         "who": "Liikmed, selle piires, mida saavad hallata."
       },
       "cost": {
-        "covers": "Tokenite ja kulude arvestus, eelarved ja jooksude ajad; eraldi plaanid, krediidid ja täiendused.",
+        "covers": "Tokenite ja kulude arvestus, eelarved ja jooksude ajad; eraldi plaanid, krediidid ja täiendused. Jätkamisel arvestatakse ooteaega esimese käivituseni. Kestusi, mida ei saanud mõõta, ei kuvata.",
         "family": "Kulu ja kasutus",
         "who": "Pearaamat: ainult platvormi operaatorid. Arveldus: sisselogitud inimesed, selle piires, mida arveldusteenus lubab."
       },

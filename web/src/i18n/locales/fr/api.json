@@ -148,7 +148,7 @@
         "who": "Les membres, dans la limite de ce qu’ils peuvent gérer."
       },
       "cost": {
-        "covers": "Comptabilisation des jetons et des coûts, budgets et durées d’exécution ; séparément, forfaits, crédits et recharges.",
+        "covers": "Comptabilisation des jetons et des coûts, budgets et durées d’exécution ; séparément, forfaits, crédits et recharges. En cas de reprise, l’attente se termine au premier démarrage. Les durées qui n’ont pas pu être mesurées sont omises.",
         "family": "Coûts et utilisation",
         "who": "Le grand livre : opérateurs de la plateforme uniquement. Facturation : personnes connectées, dans la limite de ce que le service de facturation leur permet."
       },

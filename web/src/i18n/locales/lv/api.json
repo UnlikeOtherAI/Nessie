@@ -148,7 +148,7 @@
         "who": "Dalībnieki, ietvaros, ko viņi var pārvaldīt."
       },
       "cost": {
-        "covers": "Žetonu un izmaksu uzskaite, budžeti un palaidienu ilgumi; atsevišķi plāni, kredīti un papildinājumi.",
+        "covers": "Žetonu un izmaksu uzskaite, budžeti un palaidienu ilgumi; atsevišķi plāni, kredīti un papildinājumi. Atsākot izpildi, gaidīšanas laiku skaita līdz pirmajai palaišanai. Ilgumu, ko nevarēja izmērīt, nerāda.",
         "family": "Izmaksas un lietojums",
         "who": "Virsgrāmata: tikai platformas operatori. Norēķini: pieteikušies cilvēki, ciktāl to atļauj norēķinu pakalpojums."
       },

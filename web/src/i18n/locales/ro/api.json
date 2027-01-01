@@ -148,7 +148,7 @@
         "who": "Membrii, în limitele a ceea ce pot gestiona."
       },
       "cost": {
-        "covers": "Contabilizarea token-urilor și a costurilor, bugetele și duratele rulărilor; separat, planurile, creditele și reîncărcările.",
+        "covers": "Contabilizarea token-urilor și a costurilor, bugetele și duratele rulărilor; separat, planurile, creditele și reîncărcările. La reluarea execuției, așteptarea se calculează până la prima pornire. Duratele care nu au putut fi măsurate sunt omise.",
         "family": "Costuri și utilizare",
         "who": "Registrul contabil: doar operatorii platformei. Facturarea: persoanele autentificate, în limitele permise de serviciul de facturare."
       },

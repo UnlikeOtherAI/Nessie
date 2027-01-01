@@ -22,6 +22,20 @@ const readRun = async (prisma: ReturnType<typeof barrierClient>, runId: string):
     SELECT status::text AS status, executor_token::text AS executor_token FROM runs WHERE id = ${runId}::uuid
   `))[0]!
 
+runDatabaseTest('takeover keeps an older worker’s pickup and refreshes only the attempt clock', async (t) => {
+  const prisma = barrierClient()
+  const seed = await seedLiveness(prisma)
+  t.after(async () => { await seed.cleanup(); await prisma.$disconnect() })
+
+  const id = await createRun(prisma, seed, { status: 'running', heartbeatAgoSeconds: 180, executorToken: randomUUID() })
+  const original = new Date('2026-05-01T12:34:56.789Z')
+  await prisma.run.update({ where: { id }, data: { startedAt: original } })
+  assert.equal((await claimRunExecution(prisma, id, randomUUID())).claimed, true)
+  const run = await prisma.run.findUniqueOrThrow({ where: { id }, select: { firstClaimedAt: true, startedAt: true } })
+  assert.deepEqual(run.firstClaimedAt, original)
+  assert.notDeepEqual(run.startedAt, original)
+})
+
 runDatabaseTest('claims a pending run, takes a silent one over, and refuses every other state', async (t) => {
   const prisma = barrierClient()
   const seed = await seedLiveness(prisma)

@@ -119,6 +119,7 @@ private fun stageLines(session: AdminSession, stages: JSONObject): List<AdminAge
     lines += stage(session.adminText("operations.runTiming.stage.queued"), created ?: 0, claimed)
     if (ready != null) lines += stage(session.adminText("operations.runTiming.stage.setup"), claimed, ready)
     for (attempt in attempts) lines += modelCall(session, attempt)
+    if (stages.optBoolean("deliveryUnmeasured")) return lines
     val last = maxOf(claimed, ready ?: claimed, attempts.maxOfOrNull { it.agentWhole("resultMs") } ?: claimed)
     lines += stage(
         session.adminText("operations.runTiming.stage.delivering"), last, stages.agentWhole("deliveredMs"),

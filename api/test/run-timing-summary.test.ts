@@ -63,6 +63,14 @@ test('each timing row carries its run’s stage record, validated where it leave
   assert.deepEqual(queries[1]?.where['task'], { organizationId: 'org-1' })
 })
 
+test('an unmeasured delivery survives the timing read without a made-up setup stamp', async () => {
+  const recovered = { ...stages, attempts: [], setupDoneMs: undefined, deliveryUnmeasured: true }
+  const { prisma } = fakePrisma({ timing: [timingEvent(RUN_ID)], stages: [{ payload: recovered }] })
+  const [row] = await getRecentRunTimings(prisma, 'org-1', { limit: 1 })
+  assert.equal(row?.stages?.deliveryUnmeasured, true)
+  assert.equal(row?.stages?.setupDoneMs, undefined)
+})
+
 test('runId narrows both reads to that one run, inside the caller’s organisation', async () => {
   const { prisma, queries } = fakePrisma({ timing: [timingEvent(RUN_ID)], stages: [{ payload: stages }] })
   const rows = await getRecentRunTimings(prisma, 'org-1', { limit: 1, runId: RUN_ID })

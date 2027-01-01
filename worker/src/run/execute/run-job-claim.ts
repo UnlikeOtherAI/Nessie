@@ -81,6 +81,7 @@ export const claimAndStartRunJob = async (
   }
   await initializeRunTechnicalRoot(deps, context, claim.priorStatus, claim.token)
   state.claimedAt = new Date()
+  state.resumed = claim.priorStatus === 'running'
   // Keeps this executor's claim fresh for as long as it is really working, so
   // no other worker mistakes a slow run for a crashed one. Stopped on every
   // exit path by the job's dispositions.
