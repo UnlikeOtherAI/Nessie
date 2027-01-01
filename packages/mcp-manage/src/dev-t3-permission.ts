@@ -62,7 +62,8 @@ async function currentGrant(tx: Prisma.TransactionClient, scope: LaunchScope, in
 /** `revision` is how sessions started before the trigger's authority was compared recorded their grant. */
 export async function ticketLaunchGrants(tx: Prisma.TransactionClient, scope: LaunchScope, instanceId: string) {
   const grant = await currentGrant(tx, scope, instanceId)
-  return grant && { current: grant.current, revision: grant.atRevision(grant.launchRevision) }
+  return grant && { current: grant.current, revision: grant.atRevision(grant.launchRevision),
+    triggerId: grant.triggerId, launchRevision: grant.launchRevision, grantUpdatedAt: grant.grantUpdatedAt }
 }
 
 /** History only. Both receipts must bind the same live descriptor grant, including its update time.

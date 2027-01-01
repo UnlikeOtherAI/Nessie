@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check interrupted coding work after pickup rules change",
+  "changes": [
+    "When a rule change interrupts a coding session, the next sweep can bring forward the assigned agent's hourly check after Nessie confirms the archive. The agent checks current permissions and existing work before deciding how to continue."
+  ]
+}

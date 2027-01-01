@@ -10,7 +10,9 @@ import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.
 import { lockT3PhysicalThread, lockT3WriterRows, physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
 import { devT3Connection, DevT3Refusal, type SecretResolver } from '@nessie/mcp-manage'
-import { currentWorkspace, currentWriter, readWriter, WriterWithdrawn } from '../run/dev-ticket-writer.js'
+import {
+  currentWorkspace, currentWriter, readWriter, WriterGrantChanged, WriterWithdrawn,
+} from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
 
 /** An interruption is a cleanup operation, never permission to read the conversation,
@@ -39,6 +41,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     const parked = work && !work.endedAt && ['parked', 'waiting_machine', 'queued'].includes(work.status)
       && work.task.assignmentRevision === writer.assignmentRevision
       && work.task.startGeneration === writer.generation
+    let changed: WriterGrantChanged | undefined
     let observedMove = false
     try {
       const route = parked
@@ -118,8 +121,16 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
       }
     } catch (error) {
       if (observedMove || !(error instanceof WriterWithdrawn)) throw error
+      if (!parked && error instanceof WriterGrantChanged && error.triggerId === work?.triggerId) changed = error
     }
-    if (!await db.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = now()
+    // Mark only the withdrawal that won the race. A descriptor edit, manual retirement,
+    // workspace removal or ordinary archive must not look like a pickup rule change.
+    if (!await db.$executeRaw`UPDATE dev_ticket_writers SET withdrawn_at = now(),
+        intent = CASE WHEN ${changed?.grantUpdatedAt ?? null}::timestamp <= created_at
+          AND intent->>'grant' = ${writer.intent.grant}
+          THEN intent || jsonb_build_object('pickupChange', id::text, 'pickupRevision',
+            ${changed?.launchRevision ?? null}::text)
+          ELSE intent - 'pickupChange' - 'pickupRevision' END
       WHERE id = ${id}::uuid AND released_at IS NULL AND withdrawn_at IS NULL
         AND pending_turn IS NOT DISTINCT FROM ${writer.pendingTurn}::uuid
         AND last_run_id IS NOT DISTINCT FROM ${writer.lastRunId}

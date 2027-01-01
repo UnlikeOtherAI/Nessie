@@ -7,6 +7,13 @@ import { digest, type Choice, type TicketWorkspace, type WorkspaceReader } from 
 
 export class WriterWithdrawn extends Error {}
 
+/** The workspace and current grant still exist, but the launch fingerprint changed. */
+export class WriterGrantChanged extends WriterWithdrawn {
+  constructor(readonly triggerId: string, readonly launchRevision: string, readonly grantUpdatedAt: Date) {
+    super('Ticket workspace or grant changed.')
+  }
+}
+
 type Db = Prisma.TransactionClient
 export type LaunchIntent = {
   transferSettlements?: Record<string, {
@@ -165,8 +172,9 @@ export async function currentWorkspace(db: Db, writer: TicketWriter, link: DevTh
   if (!route || route.machineId !== writer.machineId || !await db.devEnvironment.count({ where: {
     id: link.environmentId, teamId: writer.teamId, organizationId: writer.organizationId,
     machineId: writer.machineId, instanceId: writer.intent.instanceId,
-  } }) || (!rotated && ![grants.current, grants.revision].includes(writer.intent.grant))) {
-    throw new WriterWithdrawn('Ticket workspace or grant changed.')
+  } })) throw new WriterWithdrawn('Ticket workspace or grant changed.')
+  if (!rotated && ![grants.current, grants.revision].includes(writer.intent.grant)) {
+    throw new WriterGrantChanged(grants.triggerId, grants.launchRevision, grants.grantUpdatedAt)
   }
   return route
 }
