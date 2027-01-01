@@ -158,11 +158,11 @@ omit the task list. Match the local delegation item to the visible active run an
 command ID to the item, node and child. Withhold unproven approvals. Link verified reviewers
 even behind a queue. A link alone never wakes the agent.
 
-A child's pending approval wakes the ticket agent once, even with no parent requests. Reveal
-only the parent; commands, titles and secrets stay in T3. Send one private card per writer turn
-to the eligible connection owner using the saved web link or T3's hosted parent link. Both
-writer modes work with the personal feed off; acknowledging executes nothing. Only the owner's
-message-linked alert proves delivery (`privateCardDelivered` and `approvalStatus` in `dev_thread_coordinate` status).
+Child approvals wake the agent once even without parent requests. Reveal only
+the parent. Send the eligible connection owner one private card per writer turn
+with the saved or hosted parent link. Both modes work without the personal feed.
+Acknowledgment executes nothing. Only the owner's message-linked alert proves
+delivery (`privateCardDelivered`, `approvalStatus` in `dev_thread_coordinate`).
 
 Close cards on completion or supersession, including coordinated turns; keep them open on
 inconclusive scans or unstarted follow-ups. Behind a cancelled queue, close and wake once on
@@ -200,21 +200,15 @@ Agent-only status and private approvals. No new controls.
   repository before signalling a matching check after commit. A lease protects retries after
   failed reads, new signals or missing private receipts. Reviewer scans stop at four pages
   per child. At the bound, retain alerts and resume normal polling. Absence stays unproven.
-- Recheck the T3 request and audience. Jev sees eligible questions and structural status.
-  Equivalent test routes and focused independent rechecks within the approved budget
-  are engineering. Business sign-off, bypasses and access stay human.
-  Reassess a legacy unknown once after its notice expires, only on the same pending turn
-  and digest. A confident engineering result lets the assigned agent review it. A new scope
-  verdict requests a private decision from the ticket owner or starter, spending from the
-  connection owner. An unchanged unknown triggers no new card. A failed PR hint retries
-  independently of private delivery. For expired unknowns already screened by policy 1,
-  the correction can only redirect to a person, never give the agent access.
-  In UOA teams a different ticket owner needs their own open sign-in for that team
-  and live board access. A missing proof leaves delivery pending while other
-  recipients still receive their private notices. An earlier owner’s receipt never
-  counts as delivery to the new owner. If the original owner returns, restore their
-  receipt without reopening a closed approval. A saved proof may renew only for
-  the same person, team and token epoch.
+- Recheck request and audience. Jev classifies equivalent tests and in-budget
+  reviews as engineering. People decide sign-offs, access and bypasses.
+  Reassess expired legacy unknowns once on the same pending turn and digest.
+  Only confident engineering may reach the agent, never after policy 1.
+  Route scope to the ticket owner or starter and spend to the connection owner.
+  Unchanged unknowns get no repeat. PR hints and notices retry independently.
+  A new UOA owner needs their own team sign-in and board access. Restore only
+  their receipts, keeping closed cards closed. Renew proof only for the same
+  person, team and token epoch.
 
 ### Backfill an existing ticket inventory
 

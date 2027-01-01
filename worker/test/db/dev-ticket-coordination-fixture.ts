@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { createHash, randomUUID } from 'node:crypto'
 import { DEV_T3_CATALOG_ID, DEV_T3_GRANT, DevT3Client, projectMcpToolDescriptors,
   setAgentToolPolicyForRegistryEntry } from '@nessie/mcp-manage'
+import type { UoaSessionIdentity } from '@nessie/schemas'
 import type { DecisionModelClient, HumanAuthorityAdmission } from '@nessie/runtime'
 import { checkDevThreadRequest } from '../../src/control/dev-thread-requests.js'
 import { captureScheduledLaunchOrigin } from '@nessie/team-admin'
@@ -18,7 +19,8 @@ type Calls = { name: string; args: Record<string, unknown> }[]
 const response = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
 export const ring = 'dev-fixture'
 
-export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend' | 'ordinary') {
+export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend' | 'ordinary',
+  ownerIdentity?: UoaSessionIdentity) {
   const { prisma } = parent
   const { organizationId, teamId, projectId, agentId, channelId, triggerId } = seed
   const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
@@ -39,7 +41,10 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     actorUserId: seed.editorId, actorTeamId: teamId, toolRegistryEntryId: entry.id, enabled: true })
   const task = await newTask(prisma, seed, { detail: 'Approved ticket requirements' })
   const thread = await prisma.thread.create({ data: { channelId, agentId } })
-  const owner = captureScheduledLaunchOrigin({ actorContext: seed.actorContext, ledgerSigningConfigured: false })
+  const actorContext = ownerIdentity ? { ...seed.actorContext, actionContext: {
+    ...seed.actorContext.actionContext, uoaIdentity: ownerIdentity,
+  } } : seed.actorContext
+  const owner = captureScheduledLaunchOrigin({ actorContext, ledgerSigningConfigured: Boolean(ownerIdentity) })
   if (owner.kind !== 'captured') throw new Error('Missing ticket owner')
   const work = await prisma.agentTicketWork.create({ data: {
     ownerOrigin: owner.launchOrigin, organizationId, projectId, agentId, taskId: task.id,
