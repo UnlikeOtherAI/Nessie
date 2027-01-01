@@ -101,6 +101,8 @@ Wire: [live-sessions](../executor-protocol/live-sessions.md), [terminal-sessions
 
 Owner on private computer (`/dev/computers/:executorId`, **New session**, `other_coding_sessions` on): `codingSessions.rootNames`, subfolder, CLI model/effort (digest-pinned, 5 min TTL), prompt. `POST …/coding-sessions/starts` routes via PA home (`launchExecutorRun`, `preparedToolCalls: [coding_session_start…]`, idempotent per id). `GET …/starts/:id` → `starting|waiting_approval|started|refused|not_started`. Agents use `dev_thread_start`.
 
+The status check passes the signed-in owner to the command result reader. A managed start requires the original reader and current connection. An accepted session stays in `starting` until the Computer reports it.
+
 Opening the form selects the initial folder and coding agent. Adding a
 coding agent to the list must not change an open draft, even if it becomes
 the first choice. If a refresh removes the chosen folder or coding agent,

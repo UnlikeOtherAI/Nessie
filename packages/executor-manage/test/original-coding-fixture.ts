@@ -20,7 +20,7 @@ import { ExecutorCodingSessionAuthoritySchema, executorCodingSessionResultScope,
 import { exchangeExecutorSessionViews } from '../src/executor-session-views.js'
 
 /** A new real pairing and control-plane start; all external responses are signed synthetic fixture messages. */
-export const originalCodingFixture = async (options: { maxSessions?: number } = {}) => {
+export const originalCodingFixture = async (options: { maxSessions?: number; devStart?: boolean } = {}) => {
   const f = await privateAssignmentFixture()
   const { privateKey, publicKey } = generateKeyPairSync('ed25519')
   const machinePublicKey = publicKey.export({ type: 'spki', format: 'der' }).subarray(-32).toString('base64url')
@@ -90,7 +90,8 @@ export const originalCodingFixture = async (options: { maxSessions?: number } = 
   const command = async (binding: Awaited<ReturnType<typeof bind>>, actor = f.owner, tool = 'session_start',
     args?: Record<string, unknown>) => {
     const toolCall = await f.raw.toolCall.create({ data: { agentId: agent.id, runId: binding.runId,
-      executorBindingId: binding.bindingId, inputSummary: 'Synthetic coding control', toolName: 'executor_mcp_call',
+      executorBindingId: binding.bindingId, inputSummary: 'Synthetic coding control',
+      toolName: options.devStart && tool === 'session_start' ? 'coding_session_start' : 'executor_mcp_call',
       startedAt: new Date() } })
     const queue = await f.raw.queueJob.create({ data: { topic: 'executor.command', status: 'processing', payload: {},
       idempotencyKey: `original-custody:${f.executorId}:${randomUUID()}` } })

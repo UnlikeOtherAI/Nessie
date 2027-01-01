@@ -123,7 +123,7 @@ dbTest('the launch binds the agent’s own choice on this computer, and nothing 
 dbTest('a start reads as starting, waiting, started or refused from its runs and the call’s own result', async () => {
   await withWorld(async (world) => {
     const { bindings, message, run } = await launchLocalApps(world)
-    const outcome = () => readExecutorSessionStartOutcome(world.prisma, secret, message.id)
+    const outcome = () => readExecutorSessionStartOutcome(world.prisma, secret, message.id, world.holderContext)
     await world.prisma.run.update({ where: { id: run.id }, data: { status: 'running' } })
     assert.deepEqual(await outcome(), { state: 'starting' })
     await world.prisma.run.update({ where: { id: run.id }, data: { status: 'waiting_approval' } })
@@ -162,7 +162,7 @@ dbTest('a start reads as starting, waiting, started or refused from its runs and
     } })
     assert.deepEqual(await outcome(), { sessionId, state: 'started' }, 'the latest call is the one that counts')
     const ended = await launchLocalApps(world)
-    assert.deepEqual(await readExecutorSessionStartOutcome(world.prisma, secret, ended.message.id),
+    assert.deepEqual(await readExecutorSessionStartOutcome(world.prisma, secret, ended.message.id, world.holderContext),
       { code: 'not_started', state: 'refused' }, 'a run that ended without the call started nothing')
   })
 })

@@ -4,6 +4,7 @@ import test from 'node:test'
 import { executorCodingSessionResultScope, type ExecutorCodingSessionAuthority } from '@nessie/schemas'
 import { originalCodingFixture } from './original-coding-fixture.js'
 import { mintPrivateAssignmentProof } from './private-assignment-fixture.js'
+import { readExecutorSessionStartOutcome } from '../src/executor-session-start.js'
 import { readExecutorSessionView } from '../src/executor-session-views.js'
 import { checkExecutorSessionAuthority } from '../src/executor-session-authority-check.js'
 import { executorCommandDigest } from '../src/executor-command-codec.js'
@@ -22,6 +23,21 @@ test('stored command results require the captured reader and current custody at 
     assert.equal((await readExecutorCommandResult(f.prisma, f.encryption, started.commandId))?.success, false)
     await f.connect()
     assert.equal((await read())?.code, 'EXECUTOR_CODING_SESSION_RESULT_WITHHELD')
+  } finally { await f.cleanup() }
+})
+
+test('a managed start outcome requires the original reader and current connection', async () => {
+  const f = await originalCodingFixture({ devStart: true })
+  try {
+    const { binding, sessionId } = await f.start()
+    const run = await f.raw.run.findUniqueOrThrow({ where: { id: binding.runId }, select: { triggerMessageId: true } })
+    assert.ok(run.triggerMessageId)
+    const read = (actor = f.owner) => readExecutorSessionStartOutcome(f.prisma, f.encryption, run.triggerMessageId!, actor)
+    const withheld = { state: 'refused', code: 'EXECUTOR_CODING_SESSION_RESULT_WITHHELD' }
+    assert.deepEqual(await read(), { state: 'started', sessionId })
+    assert.deepEqual(await read(await f.actorFor(f.adminId)), withheld)
+    await f.connect()
+    assert.deepEqual(await read(), withheld)
   } finally { await f.cleanup() }
 })
 
