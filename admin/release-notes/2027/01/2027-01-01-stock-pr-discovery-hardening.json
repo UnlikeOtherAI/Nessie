@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Reconcile self-opened stock pull requests on withdrawal and replacement launch",
+  "changes": [
+    "Discover and atomically persist open, publisher-owned, marker-bearing pull requests on stock ticket branches via read-only GETs during best-effort writer withdrawal (reconcilePublication, never blocking release) and replacement transfer (verifiedTransfer), backfilling pr_number, pr_head, and active pull_request_url under row locks.",
+    "Treat merged, closed, or otherwise ineligible PRs as no-transfer on same-Computer replacements while keeping cross-Computer transfer and transient host errors fail-closed, and keep unresolved launch retries on their original transfer receipt.",
+    "Pin replacement launch planning to the prior writer's Computer when no verified PR exists on the host while preserving peer shared-quota evidence, preventing doomed prefer_available_computer redirects."
+  ]
+}

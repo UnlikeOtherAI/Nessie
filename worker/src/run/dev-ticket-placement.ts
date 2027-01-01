@@ -66,13 +66,14 @@ export const verifyAccount = (route: TicketWorkspace, usage: AccountReadings & {
 // refusal tells the planner where to retry. Never silently reroute the request.
 export async function planTicketLaunch(ctx: BuiltinToolRuntimeContext, input: StartArgs, route: TicketWorkspace,
   routes: TicketWorkspace[], connect: typeof devT3Connection, recovering: boolean,
-  exclusions?: { families: readonly string[]; models: readonly string[] }, workflowReview = false) {
+  exclusions?: { families: readonly string[]; models: readonly string[] }, workflowReview = false,
+  pinMachine = false) {
   const { prisma, mcpSecrets, executorCommandEncryptionSecret: encryption } = ctx
   if (!mcpSecrets || !encryption) throw new Error('Ticket launch unavailable.')
   const placement = DevPlacementSchema.parse(await prisma.devTicketPlacement.findUnique({
     where: { taskId: input.taskId }, select: { platform: true, pinnedMachineId: true },
   }) ?? { platform: null, pinnedMachineId: null })
-  const focused = workflowReview || input.requireEnvironment || input.modelSelection.pinAccount
+  const focused = workflowReview || input.requireEnvironment || input.modelSelection.pinAccount || pinMachine
   const { candidates, machines, all: readings } = await ticketAccountCapacity(ctx, input.taskId, route,
     routes, placement, recovering ? 'recover' : focused ? 'focused' : 'choose')
   const places = []

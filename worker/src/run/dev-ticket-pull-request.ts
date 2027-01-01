@@ -15,6 +15,8 @@ type Publication = z.infer<typeof publication>
 export class PublicationRejected extends Error {}
 export class PublicationMissing extends Error {}
 export class PublicationMarkerMissing extends Error {}
+export class PublicationMismatch extends Error {}
+class DiscoveryConflict extends Error {}
 export type Request = (path: string, post?: Record<string, unknown>, policy?: {
   signal?: AbortSignal; onHeaders?: (headers: Headers) => void
 }) => Promise<unknown>
@@ -26,7 +28,9 @@ const pull = z.object({ number, html_url: z.string(), user: identity, body: z.st
   base: ref.extend({ sha: sha.optional() }), head: ref.extend({ sha }), merged: z.literal(false).optional(),
   draft: z.boolean().optional(), mergeable: z.boolean().nullish() })
 const branch = z.object({ name: z.string(), commit: z.object({ id: sha.optional(), sha: sha.optional() }) })
-const mismatch = () => new Error('Repository, ticket, writer, branch or PR head changed. Read the original outcome.')
+const mismatch = () => new PublicationMismatch(
+  'Repository, ticket, writer, branch or PR head changed. Read the original outcome.',
+)
 
 async function readPublisherJson(response: Response, limit: number) {
   const stream = response.body?.getReader()
@@ -249,12 +253,21 @@ export async function latestTicketWriter(db: Prisma.TransactionClient, taskId: s
   return previous ? readWriter(db, previous.id) : undefined
 }
 
-async function discoverStockPull(writer: TicketWriter, route: TicketWorkspace, host = publisher) {
+type StockPullDiscovery =
+  | { kind: 'found'; receipt: Awaited<ReturnType<typeof reconcilePull>> }
+  | { kind: 'none' }
+  | { kind: 'ineligible'; error: Error }
+
+const runAtomic = <T>(db: PrismaClient | Prisma.TransactionClient, fn: (tx: Prisma.TransactionClient) => Promise<T>) =>
+  '$transaction' in db && typeof db.$transaction === 'function' ? db.$transaction(fn) : fn(db)
+
+async function discoverStockPull(writer: TicketWriter, route: TicketWorkspace,
+  host = publisher): Promise<StockPullDiscovery> {
   if (route.isolation !== 'stock' || writer.prNumber || writer.prHead || writer.prAttemptAt || writer.publication) {
-    return null
+    return { kind: 'none' }
   }
   const published = host === publisher ? await withPublisher(route) : route
-  if (host === publisher && (!published.publisherTokenFile || !published.ticketOrigin)) return null
+  if (host === publisher && (!published.publisherTokenFile || !published.ticketOrigin)) return { kind: 'none' }
   const request = await host(published)
   const repo = published.repository
   const github = repo.provider === 'github'
@@ -262,19 +275,38 @@ async function discoverStockPull(writer: TicketWriter, route: TicketWorkspace, h
   const headPath = github
     ? encodeURIComponent(writer.branch) : writer.branch.split('/').map(encodeURIComponent).join('/')
   const found = await request(root + '/branches/' + headPath)
-  if (found === null) return null
-  const tip = branch.parse(found)
-  const pushed = github ? tip.commit.sha : tip.commit.id
-  if (tip.name !== writer.branch || !pushed) throw mismatch()
-  return reconcilePull(writer, published, { sessionId: writer.id, head: pushed }, request, async () => false)
-    .catch(error => {
-      if (error instanceof PublicationMissing) return null
-      throw error
-    })
+  if (found === null) return { kind: 'none' }
+  let pushed: string | undefined
+  try {
+    const tip = branch.parse(found)
+    pushed = github ? tip.commit.sha : tip.commit.id
+    if (tip.name !== writer.branch || !pushed) return { kind: 'ineligible', error: mismatch() }
+  } catch (error) {
+    return { kind: 'ineligible', error: error instanceof Error ? error : mismatch() }
+  }
+  try {
+    const receipt = await reconcilePull(writer, published, { sessionId: writer.id, head: pushed },
+      request, async () => false)
+    return { kind: 'found', receipt }
+  } catch (error) {
+    if (error instanceof PublicationMissing) return { kind: 'none' }
+    if (error instanceof PublicationMarkerMissing || error instanceof PublicationMismatch
+      || error instanceof z.ZodError) {
+      return { kind: 'ineligible', error }
+    }
+    throw error
+  }
 }
 
 async function recordDiscoveredStockPull(tx: Prisma.TransactionClient, writer: TicketWriter,
-  receipt: { number: number; head: string; pullRequestUrl: string }) {
+  receipt: { number: number; head: string; pullRequestUrl: string }): Promise<void> {
+  // Lock task + work row before checking pullRequestUrl, matching lockWriterFence lock order.
+  await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${writer.taskId}::uuid FOR SHARE`
+  if (writer.workUnitId) {
+    await tx.$queryRaw`SELECT id FROM work_units WHERE id = ${writer.workUnitId}::uuid FOR NO KEY UPDATE`
+  } else {
+    await tx.$queryRaw`SELECT id FROM agent_ticket_work WHERE id = ${writer.workId}::uuid FOR NO KEY UPDATE`
+  }
   const select = { pullRequestUrl: true, deliveryReceipt: true } as const
   const work = writer.workUnitId
     ? await tx.workUnit.findFirst({ where: { id: writer.workUnitId, generation: writer.generation }, select })
@@ -286,31 +318,34 @@ async function recordDiscoveredStockPull(tx: Prisma.TransactionClient, writer: T
       },
       select,
     })
-  if (work?.pullRequestUrl && work.pullRequestUrl !== receipt.pullRequestUrl) return false
+  if (work?.pullRequestUrl && work.pullRequestUrl !== receipt.pullRequestUrl) throw new DiscoveryConflict()
   const updated = await tx.$executeRaw`UPDATE dev_ticket_writers
     SET pr_number = ${receipt.number}, pr_head = ${receipt.head}
     WHERE id = ${writer.id}::uuid AND withdrawn_at IS NOT NULL AND pr_number IS NULL
       AND pr_attempt_at IS NULL AND publication IS NULL`
   if (updated !== 1) {
     const live = await readWriter(tx, writer.id)
-    if (!live || live.prNumber !== receipt.number || live.prHead !== receipt.head) return false
+    if (!live || live.prNumber !== receipt.number || live.prHead !== receipt.head) throw new DiscoveryConflict()
   }
   if (work && !work.pullRequestUrl) {
     const parsed = deliveryReceipt.parse(work.deliveryReceipt ?? {})
     invalidateReview(parsed)
     const data = { pullRequestUrl: receipt.pullRequestUrl, lastPrState: 'OPEN', prSeenAt: new Date(),
       lastChecks: Prisma.DbNull, deliveryReceipt: parsed }
-    if (writer.workUnitId) {
-      await tx.workUnit.updateMany({
+    const changed = writer.workUnitId
+      ? await tx.workUnit.updateMany({
         where: { id: writer.workUnitId, generation: writer.generation, pullRequestUrl: null }, data,
       })
-    } else {
-      await tx.agentTicketWork.updateMany({
-        where: { id: writer.workId, status: 'active', endedAt: null, pullRequestUrl: null }, data,
+      : await tx.agentTicketWork.updateMany({
+        where: {
+          id: writer.workId, taskId: writer.taskId, organizationId: writer.organizationId,
+          teamId: writer.teamId, status: 'active', endedAt: null, pullRequestUrl: null,
+          task: { startGeneration: writer.generation },
+        },
+        data,
       })
-    }
+    if (changed.count !== 1) throw new DiscoveryConflict()
   }
-  return true
 }
 
 /** A stock session opens its PR itself and may archive before dev_thread_publish runs.
@@ -325,15 +360,23 @@ export async function discoverAndRecordStockPull(db: PrismaClient, route: Ticket
     && digest(writer.intent.repository) === digest(route.repository)
   if (!sameScope || writer.prNumber || writer.prHead || writer.prAttemptAt || writer.publication
     || route.isolation !== 'stock') return null
-  const discovered = await discoverStockPull(writer, route, host).catch(error => {
-    if (sameMachine && error instanceof PublicationMarkerMissing) return null
+  const outcome = await discoverStockPull(writer, route, host)
+  if (outcome.kind === 'none') return null
+  if (outcome.kind === 'ineligible') {
+    if (sameMachine) return null
+    throw outcome.error
+  }
+  try {
+    await runAtomic(db, tx => recordDiscoveredStockPull(tx, writer, outcome.receipt))
+  } catch (error) {
+    if (error instanceof DiscoveryConflict) {
+      if (sameMachine) return null
+      throw mismatch()
+    }
     throw error
-  })
-  if (!discovered) return null
-  const saved = await db.$transaction(tx => recordDiscoveredStockPull(tx, writer, discovered))
-  if (!saved) throw mismatch()
+  }
   return { from: writer.id, marker: writer.intent.transfer?.marker ?? writer.id,
-    head: discovered.head, number: discovered.number }
+    head: outcome.receipt.head, number: outcome.receipt.number }
 }
 
 /** Only an acknowledged, released writer can hand off a branch. The new Computer must
@@ -360,22 +403,31 @@ export async function verifiedTransfer(db: PrismaClient, route: TicketWorkspace,
 }
 
 /** Withdrawal never issues a POST. A missing response after dispatch is not proof of refusal. */
-export async function reconcilePublication(db: Prisma.TransactionClient, writer: TicketWriter, routes: WorkspaceReader,
-  host = publisher) {
+export async function reconcilePublication(db: PrismaClient | Prisma.TransactionClient, writer: TicketWriter,
+  routes: WorkspaceReader, host = publisher) {
   if (writer.prNumber) return true
   const expected = writer.intent.repository
+  if (!writer.prAttemptAt) {
+    if (writer.publication) return true
+    try {
+      const matching = (await routes(writer)).filter(r => r.isolation === 'stock'
+        && r.machineId === writer.machineId && r.environmentId === writer.intent.environmentId
+        && r.repository.provider === expected.provider && r.repository.host === expected.host
+        && r.repository.repositoryId === expected.repositoryId
+        && r.repository.repository.toLowerCase() === expected.repository.toLowerCase())
+      const stock = (await Promise.all(matching.map(withPublisher))).find(r => r.publisherTokenFile)
+      if (!stock) return true
+      const outcome = await discoverStockPull(writer, { ...stock, repository: expected }, host)
+      if (outcome.kind === 'found') {
+        await runAtomic(db, tx => recordDiscoveredStockPull(tx, writer, outcome.receipt))
+      }
+    } catch { /* Best-effort self-opened PR backfill must never hold an archived Computer reserved. */ }
+    return true
+  }
   const matching = (await routes(writer)).filter(({ repository: r }) => r.provider === expected.provider
     && r.host === expected.host && r.repositoryId === expected.repositoryId
     && r.repository.toLowerCase() === expected.repository.toLowerCase())
-  const published = await Promise.all(matching.map(withPublisher))
-  if (!writer.prAttemptAt) {
-    const stock = published.find(r => r.isolation === 'stock' && r.publisherTokenFile)
-    if (!stock || writer.publication) return true
-    const discovered = await discoverStockPull(writer, { ...stock, repository: expected }, host).catch(() => null)
-    if (discovered) await recordDiscoveredStockPull(db, writer, discovered)
-    return true
-  }
-  const route = published.find(r => r.publisherTokenFile)
+  const route = (await Promise.all(matching.map(withPublisher))).find(r => r.publisherTokenFile)
   // Keep an unresolved POST as a durable publication barrier if this project
   // has lost its publisher. It cannot keep an archived Computer reserved.
   if (!route || !writer.publication) return true

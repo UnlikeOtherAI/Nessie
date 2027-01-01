@@ -15,12 +15,14 @@ function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
   const repo = { id: 987, full_name: 'demo/app' }
   const root = github ? '/repositories/987' : '/repos/demo/app'
   const state = { posts: 0, head: 'a'.repeat(40), branchHead: 'a'.repeat(40), body: '', hidden: true,
-    failRead: false, reject: false, repoId: 987, creator: 'ticket-bot', base: 'main' }
+    failRead: false, reject: false, repoId: 987, creator: 'ticket-bot', base: 'main',
+    prState: 'open' as 'open' | 'closed', merged: false, duplicate: false }
   const url = 'https://' + route.repository.host + '/demo/app/' + (github ? 'pull/' : 'pulls/') + '7'
   const request = async (path: string, post?: Record<string, unknown>) => {
     if (path === '/user') return { login: 'ticket-bot' }
     if (path === root) return repo
     if (path === root + '/branches/' + (github ? encodeURIComponent(writer.branch) : writer.branch)) {
+      if (state.failRead) throw new Error('Host read failed')
       return { name: writer.branch, commit: { [github ? 'sha' : 'id']: state.branchHead } }
     }
     if (path === root + '/pulls' && post) {
@@ -43,12 +45,15 @@ function fixtureHost(writer: TicketWriter, route: TicketWorkspace) {
     }
     if (path.startsWith(root + '/pulls?')) {
       assert.ok(github, 'Forgejo must use direct branch lookup even for a repository with 2500+ PRs')
-      return !state.hidden && new URL('https://fixture.example' + path).searchParams.get('page') === '1'
-        ? [{ number: 7, head: { ref: writer.branch, repo } }] : []
+      if (state.failRead) throw new Error('Host read failed')
+      if (state.hidden || new URL('https://fixture.example' + path).searchParams.get('page') !== '1') return []
+      return state.duplicate
+        ? [{ number: 7, head: { ref: writer.branch, repo } }, { number: 8, head: { ref: writer.branch, repo } }]
+        : [{ number: 7, head: { ref: writer.branch, repo } }]
     }
     assert.equal(path, root + '/pulls/7')
     return { number: 7, html_url: url.replace('demo/app', 'Demo/App'), user: { login: state.creator }, body: state.body,
-      state: 'open', base: { repo, ref: state.base },
+      state: state.prState, merged: state.merged, base: { repo, ref: state.base },
       head: { repo: { ...repo, id: state.repoId }, ref: writer.branch, sha: state.head } }
   }
   return { request, state, url }
@@ -145,6 +150,12 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
       })
       const claim = (await readWriter(tx, writer.id))!
       const stockPolicy: TicketWorkspace = { ...route, isolation: 'stock', revision: randomUUID() }
+      // Best-effort withdrawal ignores other Computers' routes and never blocks release on route/host failures.
+      const otherEnv: TicketWorkspace = { ...stockPolicy, environmentId: randomUUID() }
+      assert.ok(await reconcilePublication(tx, claim, async () => [otherEnv], async () => request))
+      assert.equal((await readWriter(tx, writer.id))!.prNumber, null)
+      assert.ok(await reconcilePublication(tx, claim, async () => { throw new Error('bad publishers file') },
+        async () => request))
       assert.ok(await reconcilePublication(tx, claim, async () => [stockPolicy], async () => request))
       const saved = (await readWriter(tx, writer.id))!
       const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })
@@ -319,6 +330,20 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
     try {
       state.hidden = false
       state.body = pullRequestMarker(writer)
+      // Root PrismaClient withdrawal backfill is atomic: succeeds together, and rolls back both on URL conflict.
+      await resetUnlinked()
+      await db.agentTicketWork.update({ where: { id: writer.workId },
+        data: { pullRequestUrl: url.replace('/7', '/99') } })
+      const stockSame: TicketWorkspace = { ...route, isolation: 'stock' }
+      assert.ok(await reconcilePublication(db, (await readWriter(db, writer.id))!, async () => [stockSame],
+        async () => request))
+      assert.equal((await readWriter(db, writer.id))!.prNumber, null)
+      await resetUnlinked()
+      assert.ok(await reconcilePublication(db, (await readWriter(db, writer.id))!, async () => [stockSame],
+        async () => request))
+      assert.equal((await readWriter(db, writer.id))!.prNumber, 7)
+      assert.equal((await db.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })).pullRequestUrl, url)
+
       await resetUnlinked()
       assert.deepEqual(await verifiedTransfer(db, stockTarget, writer.taskId, writer.workId, writer.generation,
         writer.branch, async () => request), handedOver)
@@ -330,13 +355,57 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
       await resetUnlinked()
       assert.deepEqual(await verifiedTransfer(db, stockSame, writer.taskId, writer.workId, writer.generation,
         writer.branch, async () => request), handedOver)
-      // An unmarked PR blocks cross-Computer transfer, but does not deadlock same-Computer replacement.
+      // Settled ineligible PR states fail closed across Computers without deadlocking same-Computer replacement.
+      const ineligibleCases: Array<{ label: string; patch: Partial<typeof state>; conflictUrl?: string }> = [
+        { label: 'unmarked', patch: { body: 'no ticket marker' } },
+        { label: 'merged', patch: { prState: 'closed', merged: true } },
+        { label: 'closed', patch: { prState: 'closed', merged: false } },
+        { label: 'foreign creator', patch: { creator: 'someone-else' } },
+        { label: 'wrong base', patch: { base: 'other' } },
+        { label: 'conflicting ticket URL', patch: {}, conflictUrl: url.replace('/7', '/99') },
+      ]
+      for (const item of ineligibleCases) {
+        const snapshot = { ...state }
+        Object.assign(state, item.patch)
+        await resetUnlinked()
+        if (item.conflictUrl) {
+          await db.agentTicketWork.update({ where: { id: writer.workId }, data: { pullRequestUrl: item.conflictUrl } })
+        }
+        await assert.rejects(verifiedTransfer(db, stockTarget, writer.taskId, writer.workId, writer.generation,
+          writer.branch, async () => request), item.label)
+        assert.equal(await verifiedTransfer(db, stockSame, writer.taskId, writer.workId, writer.generation,
+          writer.branch, async () => request), undefined, item.label)
+        Object.assign(state, snapshot)
+      }
+      // Duplicate historical PRs on a GitHub branch also stay fail-closed cross-Computer and clear same-Computer.
+      const ghRoute: TicketWorkspace = { ...stockSame,
+        repository: { ...route.repository, provider: 'github', host: 'github.com' } }
+      const ghTarget: TicketWorkspace = { ...ghRoute, machineId: target.machineId }
+      const ghFixture = fixtureHost(writer, ghRoute)
+      ghFixture.state.hidden = false
+      ghFixture.state.duplicate = true
+      ghFixture.state.body = pullRequestMarker(writer)
+      const savedIntent = (await db.devTicketWriter.findUniqueOrThrow({ where: { id: writer.id },
+        select: { intent: true } })).intent
+      await db.devTicketWriter.update({ where: { id: writer.id },
+        data: { intent: { ...(savedIntent as object), repository: ghRoute.repository } } })
+      try {
+        await resetUnlinked()
+        await assert.rejects(verifiedTransfer(db, ghTarget, writer.taskId, writer.workId, writer.generation,
+          writer.branch, async () => ghFixture.request), /changed/)
+        assert.equal(await verifiedTransfer(db, ghRoute, writer.taskId, writer.workId, writer.generation,
+          writer.branch, async () => ghFixture.request), undefined)
+      } finally {
+        await db.devTicketWriter.update({ where: { id: writer.id }, data: { intent: savedIntent as object } })
+      }
+      // Transient host failures still throw on BOTH same-Computer and cross-Computer.
       await resetUnlinked()
-      state.body = 'no ticket marker'
+      state.failRead = true
       await assert.rejects(verifiedTransfer(db, stockTarget, writer.taskId, writer.workId, writer.generation,
-        writer.branch, async () => request), /lacks the line/)
-      assert.equal(await verifiedTransfer(db, stockSame, writer.taskId, writer.workId, writer.generation,
-        writer.branch, async () => request), undefined)
+        writer.branch, async () => request), /Host read failed/)
+      await assert.rejects(verifiedTransfer(db, stockSame, writer.taskId, writer.workId, writer.generation,
+        writer.branch, async () => request), /Host read failed/)
+      state.failRead = false
       // Without any PR on the host, cross-Computer transfer still fails closed and same-Computer returns undefined.
       state.hidden = true
       await assert.rejects(verifiedTransfer(db, stockTarget, writer.taskId, writer.workId, writer.generation,
@@ -351,6 +420,10 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
     } finally {
       state.body = savedBody
       state.hidden = savedHidden
+      state.failRead = false
+      state.prState = 'open'
+      state.merged = false
+      state.duplicate = false
       await db.devTicketWriter.update({
         where: { id: writer.id },
         data: { prNumber: savedWriter.prNumber, prHead: savedWriter.prHead, prAttemptAt: savedWriter.prAttemptAt },
