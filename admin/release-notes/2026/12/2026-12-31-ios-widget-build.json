@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "The iOS app builds again",
+  "changes": [
+    "Xcode's App Intents step stopped the build at `let name, team: String` in the Home Screen widget's entity. Each property now has its own line.",
+    "The `mobile-ios` check runs the same App Intents step, so it finds this in seconds instead of at the end of an app build."
+  ]
+}

@@ -55,11 +55,11 @@ struct HomeWidgetBackground {
   enum Layer {
     case drawing(NessieVectorDocument, opacity: Double)
     case picture(focus: UnitPoint, opacity: Double)
-    case shade(from: HomeWidgetColor, to: HomeWidgetColor, angle: Double)
+    case shade(HomeWidgetColor, HomeWidgetColor, angle: Double)
   }
 
   let color: HomeWidgetColor
-  let gradient: (to: HomeWidgetColor, angle: Double)?
+  let gradient: (last: HomeWidgetColor, angle: Double)?
   let layers: [Layer]
 
   init?(_ json: HomeWidgetJSON) {
@@ -75,8 +75,8 @@ struct HomeWidgetBackground {
         let focus = layer["focus"]
         return .picture(focus: UnitPoint(x: focus["x"].number ?? 0.5, y: focus["y"].number ?? 0.5), opacity: opacity)
       case "shade":
-        guard let from = HomeWidgetColor(layer["from"]), let to = HomeWidgetColor(layer["to"]) else { return nil }
-        return .shade(from: from, to: to, angle: layer["angle"].number ?? 90)
+        guard let first = HomeWidgetColor(layer["from"]), let last = HomeWidgetColor(layer["to"]) else { return nil }
+        return .shade(first, last, angle: layer["angle"].number ?? 90)
       default: return nil
       }
     }
@@ -194,7 +194,7 @@ struct HomeWidgetNode {
   }
 
   private static let weights: [String: Font.Weight] = [
-    "medium": .medium, "semibold": .semibold, "bold": .bold, "heavy": .heavy,
+    "medium": .medium, "semibold": .semibold, "bold": .bold, "heavy": .heavy
   ]
   private static let designs: [String: Font.Design] = ["rounded": .rounded, "serif": .serif, "mono": .monospaced]
 

@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Ginys de la pantalla d’inici a l’iPhone i l’iPad",
+      "title": "Ginys de la pantalla d’inici a l’iPhone, l’iPad i Android",
       "text": [
         "Descriu un giny amb les teves paraules i Nessie el dibuixa amb les dades del teu equip i un fons fet per a ell, per exemple «la meva pròxima reunió sobre una sortida de sol pintada»."
       ],
@@ -54,9 +54,11 @@
         "Mantén premut el giny nou, toca <strong>Edita el giny</strong> i tria el teu. Per canviar-ne la mida, mantén-lo premut i arrossega’n la cantonada."
       ],
       "after": [
+        "Digues què s’ha d’obrir en tocar-lo: un tiquet, un tauler, un canal, un client, o un missatge, correu o tiquet nou. Un giny pot tenir diversos llocs per tocar; la mida petita a l’iPhone i l’iPad només n’obre un.",
         "Un giny mostra només el que tu mateix pots obrir a Nessie i no pot canviar res.",
         "Els teus ginys et segueixen als altres iPhone i iPad a través d’iCloud. Obre-hi Nessie un cop al mateix equip i afegeix el giny a aquella pantalla d’inici.",
-        "iOS decideix quan s’actualitza un giny. Si no obres Nessie durant una setmana o més, un giny pot deixar d’actualitzar-se fins que l’obris."
+        "iOS decideix quan s’actualitza un giny. Si no obres Nessie durant una setmana o més, un giny pot deixar d’actualitzar-se fins que l’obris.",
+        "A Android, obre la mateixa pantalla, desa el giny i prem <strong>Afegeix a la pantalla d’inici</strong>. Mantén premut el giny per canviar-ne la mida o triar-ne un altre dels teus. Els ginys es queden en aquell dispositiu Android i s’eliminen quan hi tanques la sessió de Nessie."
       ]
     },
     "navigation": {

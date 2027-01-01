@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widżety na ekranie początkowym iPhone’a i iPada",
+      "title": "Widżety na ekranie początkowym iPhone’a, iPada i Androida",
       "text": [
         "Opisz widżet własnymi słowami, a Nessie narysuje go z danymi twojego zespołu i tłem zrobionym specjalnie dla niego, na przykład „moje następne spotkanie na tle malowanego wschodu słońca”."
       ],
@@ -54,9 +54,11 @@
         "Przytrzymaj nowy widżet, stuknij <strong>Edytuj widżet</strong> i wybierz swój. Aby zmienić rozmiar, przytrzymaj go i przeciągnij róg."
       ],
       "after": [
+        "Powiedz, co ma się otworzyć po dotknięciu: zgłoszenie, tablica, kanał, klient albo nowa wiadomość, e-mail lub zgłoszenie. Widżet może mieć kilka miejsc do dotknięcia; mały rozmiar na iPhonie i iPadzie otwiera tylko jedno.",
         "Widżet pokazuje tylko to, co możesz samodzielnie otworzyć w Nessie, i nie może niczego zmienić.",
         "Widżety trafiają przez iCloud na twoje pozostałe iPhone’y i iPady. Otwórz tam raz Nessie w tym samym zespole, a potem dodaj widżet do tamtego ekranu początkowego.",
-        "O tym, kiedy widżet się aktualizuje, decyduje iOS. Jeśli nie otworzysz Nessie przez tydzień lub dłużej, widżet może przestać się aktualizować, dopóki tego nie zrobisz."
+        "O tym, kiedy widżet się aktualizuje, decyduje iOS. Jeśli nie otworzysz Nessie przez tydzień lub dłużej, widżet może przestać się aktualizować, dopóki tego nie zrobisz.",
+        "Na Androidzie otwórz ten sam ekran, zapisz widżet i naciśnij <strong>Dodaj do ekranu głównego</strong>. Przytrzymaj widżet, aby zmienić jego rozmiar albo wybrać inny ze swoich. Widżety zostają na tym urządzeniu z Androidem i są usuwane, gdy wylogujesz się na nim z Nessie."
       ]
     },
     "navigation": {

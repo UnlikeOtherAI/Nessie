@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Græjur á heimaskjá iPhone og iPad",
+      "title": "Græjur á heimaskjá iPhone, iPad og Android",
       "text": [
         "Lýstu græju með þínum eigin orðum og Nessie teiknar hana með gögnum teymisins þíns og bakgrunni sem er gerður fyrir hana, til dæmis „næsti fundur minn yfir málaðri sólarupprás“."
       ],
@@ -54,9 +54,11 @@
         "Haltu fingri á nýju græjunni, ýttu á <strong>Breyta græju</strong> og veldu þína. Til að breyta stærðinni heldurðu fingri á henni og dregur hornið."
       ],
       "after": [
+        "Segðu hvað á að opnast þegar ýtt er: verkmiði, spjald, rás, viðskiptavinur eða ný skilaboð, nýr tölvupóstur eða verkmiði. Græja getur haft nokkra staði til að ýta á; litla stærðin á iPhone og iPad opnar aðeins einn.",
         "Græja sýnir aðeins það sem þú getur sjálf(ur) opnað í Nessie og getur ekki breytt neinu.",
         "Græjurnar fylgja þér í önnur iPhone- og iPad-tæki í gegnum iCloud. Opnaðu Nessie þar einu sinni í sama teymi og bættu svo græjunni við þann heimaskjá.",
-        "iOS ákveður hvenær græja uppfærist. Ef þú opnar ekki Nessie í viku eða lengur getur græja hætt að uppfærast þar til þú gerir það."
+        "iOS ákveður hvenær græja uppfærist. Ef þú opnar ekki Nessie í viku eða lengur getur græja hætt að uppfærast þar til þú gerir það.",
+        "Í Android skaltu opna sama skjá, vista græjuna og ýta á <strong>Bæta á heimaskjá</strong>. Haltu fingri á græjunni til að breyta stærð hennar eða velja aðra af þínum. Græjurnar eru áfram í því Android-tæki og þeim er eytt þegar þú skráir þig út úr Nessie þar."
       ]
     },
     "navigation": {

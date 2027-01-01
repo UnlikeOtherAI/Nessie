@@ -206394,49 +206394,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say what to change: the colours, the background, what it shows."
+            "value": "Say what to change: the colours, the background, what it shows. You can also say what a tap should open."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Řekněte, co změnit: barvy, pozadí, obsah."
+            "value": "Řekněte, co změnit: barvy, pozadí, obsah. Můžete také říct, co se má otevřít po klepnutí."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sag, was anders sein soll: die Farben, der Hintergrund, der Inhalt."
+            "value": "Sag, was anders sein soll: die Farben, der Hintergrund, der Inhalt. Du kannst auch sagen, was beim Antippen geöffnet wird."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say what to change: the colours, the background, what it shows."
+            "value": "Say what to change: the colours, the background, what it shows. You can also say what a tap should open."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say what to change: the colors, the background, what it shows."
+            "value": "Say what to change: the colors, the background, what it shows. You can also say what a tap should open."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di qué cambiar: los colores, el fondo, lo que muestra."
+            "value": "Di qué cambiar: los colores, el fondo, lo que muestra. También puedes decir qué se abre al tocarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dites ce qu’il faut changer : les couleurs, le fond, le contenu."
+            "value": "Dites ce qu’il faut changer : les couleurs, le fond, le contenu. Vous pouvez aussi dire ce qui s’ouvre quand vous le touchez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di’ cosa cambiare: i colori, lo sfondo, il contenuto."
+            "value": "Di’ cosa cambiare: i colori, lo sfondo, il contenuto. Puoi anche dire cosa si apre quando lo tocchi."
           }
         }
       }
@@ -206446,49 +206446,49 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say what it should show and how it should look. Nessie finds the data and draws the background."
+            "value": "Say what it should show and how it should look. Nessie finds the data and draws the background. You can also say what a tap should open."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Řekněte, co má ukazovat a jak má vypadat. Nessie najde data a nakreslí pozadí."
+            "value": "Řekněte, co má ukazovat a jak má vypadat. Nessie najde data a nakreslí pozadí. Můžete také říct, co se má otevřít po klepnutí."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sag, was es zeigen und wie es aussehen soll. Nessie findet die Daten und zeichnet den Hintergrund."
+            "value": "Sag, was es zeigen und wie es aussehen soll. Nessie findet die Daten und zeichnet den Hintergrund. Du kannst auch sagen, was beim Antippen geöffnet wird."
           }
         },
         "en-GB": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say what it should show and how it should look. Nessie finds the data and draws the background."
+            "value": "Say what it should show and how it should look. Nessie finds the data and draws the background. You can also say what a tap should open."
           }
         },
         "en-US": {
           "stringUnit": {
             "state": "translated",
-            "value": "Say what it should show and how it should look. Nessie finds the data and draws the background."
+            "value": "Say what it should show and how it should look. Nessie finds the data and draws the background. You can also say what a tap should open."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di qué debe mostrar y qué aspecto debe tener. Nessie busca los datos y dibuja el fondo."
+            "value": "Di qué debe mostrar y qué aspecto debe tener. Nessie busca los datos y dibuja el fondo. También puedes decir qué se abre al tocarlo."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dites ce qu’il doit montrer et à quoi il doit ressembler. Nessie trouve les données et dessine le fond."
+            "value": "Dites ce qu’il doit montrer et à quoi il doit ressembler. Nessie trouve les données et dessine le fond. Vous pouvez aussi dire ce qui s’ouvre quand vous le touchez."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Di’ cosa deve mostrare e che aspetto deve avere. Nessie trova i dati e disegna lo sfondo."
+            "value": "Di’ cosa deve mostrare e che aspetto deve avere. Nessie trova i dati e disegna lo sfondo. Puoi anche dire cosa si apre quando lo tocchi."
           }
         }
       }

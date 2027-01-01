@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Avakuva vidinad iPhone’is ja iPadis",
+      "title": "Avakuva vidinad iPhone’is, iPadis ja Androidis",
       "text": [
         "Kirjelda vidinat oma sõnadega ja Nessie joonistab selle sinu tiimi andmete ja just selle jaoks tehtud taustaga, näiteks „minu järgmine kohtumine maalitud päikesetõusu kohal“."
       ],
@@ -54,9 +54,11 @@
         "Hoia sõrme uuel vidinal, puuduta <strong>Muuda vidinat</strong> ja vali enda oma. Suuruse muutmiseks hoia vidinat ja lohista selle nurka."
       ],
       "after": [
+        "Ütle, mida puudutus peaks avama: pileti, tahvli, kanali, kliendi või uue sõnumi, e-kirja või pileti. Vidinal võib olla mitu puudutatavat kohta; väike suurus iPhone’is ja iPadis avab ainult ühe.",
         "Vidin näitab ainult seda, mida sa ise Nessies avada saad, ega saa midagi muuta.",
         "Vidinad liiguvad iCloudi kaudu sinuga kaasa teistesse iPhone’idesse ja iPadidesse. Ava Nessie seal üks kord samas tiimis ja lisa siis vidin sellele avakuvale.",
-        "iOS otsustab, millal vidin uueneb. Kui sa Nessiet nädala või kauem ei ava, võib vidina uuendamine peatuda, kuni sa seda teed."
+        "iOS otsustab, millal vidin uueneb. Kui sa Nessiet nädala või kauem ei ava, võib vidina uuendamine peatuda, kuni sa seda teed.",
+        "Androidis ava sama ekraan, salvesta oma vidin ja vajuta <strong>Lisa avakuvale</strong>. Hoia vidinal sõrme, et muuta selle suurust või valida mõni teine enda vidin. Vidinad jäävad sellesse Androidi seadmesse ja kustutatakse, kui sa seal Nessiest välja logid."
       ]
     },
     "navigation": {

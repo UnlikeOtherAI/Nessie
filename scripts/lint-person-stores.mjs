@@ -104,12 +104,16 @@ export const STORES = [
   // One preference file for each person and team, with the person in its name.
   [`${CHAT_ANDROID}mail/MailboxOrder.kt`, 1, 'person'],
 
+  // Which design each place of the Home Screen shows: random ids, which lead nowhere once their person has left.
+  [`${CHAT_ANDROID}homewidgets/HomeWidgetPlaces.kt`, 1, 'device'],
+
   // `retireScope`, `keepReads` and `remember(origin, false)` in `AndroidPagesModule.kt`.
   [`${CHAT_ANDROID}AndroidPagesModule.kt`, 1, 'session'],
   [`${CHAT_ANDROID}ReadScopes.kt`, 1, 'session'],
   [`${CHAT_ANDROID}dev/DevSnapshots.kt`, 1, 'session'],
   [`${CHAT_ANDROID}home/ChannelsLaunchCache.kt`, 2, 'session'],
-  ['mobile/modules/nessie-session/android/src/main/java/works/nessie/session/SealedValues.kt', 2, 'session'],
+  // The credentials of the sessions, and the feed keys of a person's widgets under a key with their id.
+  [`${CHAT_ANDROID}SealedValues.kt`, 2, 'session'],
 
   [`${CHAT_ANDROID}InboxPages.kt`, 1, 'device'],
   [`${CHAT_ANDROID}outreach/OutboxPanels.kt`, 1, 'device'],

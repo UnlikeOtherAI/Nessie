@@ -6,9 +6,10 @@ import { homeWidgetSvgProblem } from './home-widget-svg.js'
  * A Home Screen widget a person described (docs/standards/home-widgets.md).
  *
  * The design is a document, not code: an iPhone draws it with
- * `mobile/modules/nessie-chat/ios/HomeWidgets`, whose `HomeWidgetDesign.swift` reads
- * these names. A design is kept in the person's iCloud and lives longer than
- * the app that made it, so an installed app must keep reading what a newer
+ * `mobile/modules/nessie-chat/ios/HomeWidgets` and an Android phone with `homewidgets`
+ * in the module's Android half; both read these names in `HomeWidgetDesign`. A
+ * design is kept in the person's iCloud or on their Android phone and lives longer
+ * than the app that made it, so an installed app must keep reading what a newer
  * server writes: add optional fields and new node types, never rename one.
  *
  * It holds the look and which data to read. It never holds the data.
@@ -197,13 +198,14 @@ const DesignShape = z.object({
 
 export type HomeWidgetDesign = z.infer<typeof DesignShape>
 
-const childrenOf = (node: HomeWidgetNode): HomeWidgetNode[] => {
+/** The parts directly inside a part. */
+export const homeWidgetNodeParts = (node: HomeWidgetNode): HomeWidgetNode[] => {
   if (node.type === 'row' || node.type === 'column' || node.type === 'layer') return node.children
   if (node.type === 'list') return node.empty ? [node.row, node.empty] : [node.row]
   return []
 }
 const measure = (node: HomeWidgetNode): { nodes: number; depth: number } => {
-  const parts = childrenOf(node).map(measure)
+  const parts = homeWidgetNodeParts(node).map(measure)
   return { nodes: 1 + parts.reduce((sum, part) => sum + part.nodes, 0),
     depth: 1 + Math.max(0, ...parts.map(part => part.depth)) }
 }
@@ -250,7 +252,7 @@ const references = (node: HomeWidgetNode, inRow: boolean, path: string,
 
 const drawings = (design: HomeWidgetDesign): string[] => {
   const inside = (node: HomeWidgetNode): string[] =>
-    [...(node.type === 'drawing' ? [node.svg] : []), ...childrenOf(node).flatMap(inside)]
+    [...(node.type === 'drawing' ? [node.svg] : []), ...homeWidgetNodeParts(node).flatMap(inside)]
   return [...(design.background.layers ?? []).flatMap(layer => layer.type === 'drawing' ? [layer.svg] : []),
     ...HOME_WIDGET_SIZES.flatMap(size => design.layouts[size] ? inside(design.layouts[size]) : [])]
 }
@@ -286,7 +288,7 @@ export const HomeWidgetDesignSchema = DesignShape.superRefine((design, context) 
         issue(`${node.source} has no column ${node.column}.`, path.split('.'))
       }
     }
-    childrenOf(node).forEach((child, index) => listed(child, `${path}.${index}`))
+    homeWidgetNodeParts(node).forEach((child, index) => listed(child, `${path}.${index}`))
   }
   for (const size of HOME_WIDGET_SIZES) {
     const layout = design.layouts[size]
@@ -329,5 +331,7 @@ export const HomeWidgetDesignBodySchema = z.object({
   hasPicture: z.boolean().default(false),
   timeZone: Zone,
   language: z.string().min(2).max(20),
+  /** What draws it. An app from before Android had widgets names nothing and is an iPhone. */
+  platform: z.enum(['ios', 'android']).default('ios'),
 }).strict()
 export type HomeWidgetDesignBody = z.infer<typeof HomeWidgetDesignBodySchema>

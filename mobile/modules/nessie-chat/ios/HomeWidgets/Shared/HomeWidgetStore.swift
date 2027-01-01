@@ -34,7 +34,7 @@ struct HomeWidgetRecord: Identifiable {
   var data: Data? {
     var fields: [String: Any] = [
       "format": 1, "id": id, "userId": userID, "teamId": teamID, "teamName": teamName,
-      "updatedAt": (updatedAt.timeIntervalSince1970 * 1000).rounded(),
+      "updatedAt": (updatedAt.timeIntervalSince1970 * 1000).rounded()
     ]
     fields["picture"] = picture
     fields["design"] = design.flatMap { try? JSONSerialization.jsonObject(with: $0.document) }
@@ -94,6 +94,21 @@ struct HomeWidgetStore {
     }
   }
 
+  // MARK: The widgets nobody chose a design for
+
+  private var standing: URL { folder.appendingPathComponent("stand-in") }
+
+  /// The design worked on last, so a widget just added is never an empty box. Once one is on the Home Screen it keeps
+  /// its design when another is saved.
+  func standIn() -> HomeWidgetRecord? {
+    let kept = (try? String(contentsOf: standing, encoding: .utf8)).flatMap(record)
+    return kept?.design == nil ? all().first { $0.design != nil } : kept
+  }
+
+  func keepStandIn(_ id: String) { try? write(Data(id.utf8), to: standing) }
+
+  func forgetStandIn() { try? FileManager.default.removeItem(at: standing) }
+
   // MARK: What a widget last showed
 
   private func content(_ id: String) -> URL { contents.appendingPathComponent(id).appendingPathExtension("json") }
@@ -149,7 +164,7 @@ struct HomeWidgetStore {
     guard let data = try? JSONEncoder().encode(feed) else { return false }
     let fields: [String: Any] = [
       kSecValueData as String: data,
-      kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+      kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
     ]
     var status = SecItemUpdate(item(user, team) as CFDictionary, fields as CFDictionary)
     if status == errSecItemNotFound {
@@ -164,7 +179,7 @@ struct HomeWidgetStore {
     [
       kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "works.nessie.home-widgets",
       kSecAttrAccount as String: user + "." + team, kSecAttrAccessGroup as String: group,
-      kSecUseDataProtectionKeychain as String: true,
+      kSecUseDataProtectionKeychain as String: true
     ]
   }
 }

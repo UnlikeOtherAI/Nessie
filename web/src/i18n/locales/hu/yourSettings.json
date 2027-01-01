@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widgetek az iPhone és az iPad Főképernyőjén",
+      "title": "Widgetek az iPhone, az iPad és az Android kezdőképernyőjén",
       "text": [
         "Írja le a widgetet a saját szavaival, és a Nessie megrajzolja a csapata adataival és egy hozzá készült háttérrel, például „a következő megbeszélésem egy festett napfelkelte felett”."
       ],
@@ -54,9 +54,11 @@
         "Tartsa az ujját az új widgeten, koppintson a <strong>Widget szerkesztése</strong> lehetőségre, és válassza ki a sajátját. Az átméretezéshez tartsa rajta az ujját, és húzza a sarkát."
       ],
       "after": [
+        "Mondja meg, mi nyíljon meg koppintásra: egy jegy, egy tábla, egy csatorna, egy ügyfél, vagy egy új üzenet, e-mail vagy jegy. Egy widgetnek több koppintható helye is lehet; a kis méret iPhone-on és iPaden csak egyet nyit meg.",
         "A widget csak azt mutatja, amit Ön is meg tud nyitni a Nessie-ben, és semmit sem tud megváltoztatni.",
         "A widgetek az iCloudon keresztül a többi iPhone-jára és iPadjére is követik. Ott nyissa meg egyszer a Nessie-t ugyanabban a csapatban, majd adja hozzá a widgetet ahhoz a Főképernyőhöz.",
-        "Az iOS dönti el, mikor frissül egy widget. Ha egy hétig vagy tovább nem nyitja meg a Nessie-t, a widget frissítése leállhat, amíg meg nem nyitja."
+        "Az iOS dönti el, mikor frissül egy widget. Ha egy hétig vagy tovább nem nyitja meg a Nessie-t, a widget frissítése leállhat, amíg meg nem nyitja.",
+        "Androidon nyissa meg ugyanezt a képernyőt, mentse a widgetet, majd nyomja meg a <strong>Hozzáadás a kezdőképernyőhöz</strong> gombot. A widgetet nyomva tartva átméretezheti, vagy másikat választhat a sajátjai közül. A widgetek azon az androidos eszközön maradnak, és törlődnek, amikor ott kijelentkezik a Nessie-ből."
       ]
     },
     "navigation": {

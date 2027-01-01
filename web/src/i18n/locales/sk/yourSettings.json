@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widgety na ploche iPhonu a iPadu",
+      "title": "Widgety na ploche iPhonu, iPadu a Androidu",
       "text": [
         "Opíšte widget vlastnými slovami a Nessie ho nakreslí s údajmi vášho tímu a s pozadím vytvoreným priamo preň, napríklad „moje ďalšie stretnutie na maľovanom východe slnka“."
       ],
@@ -54,9 +54,11 @@
         "Podržte prst na novom widgete, klepnite na <strong>Upraviť widget</strong> a vyberte ten svoj. Veľkosť zmeníte tak, že widget podržíte a potiahnete za roh."
       ],
       "after": [
+        "Povedzte, čo sa má po ťuknutí otvoriť: úloha, tabuľa, kanál, klient alebo nová správa, e-mail či úloha. Widget môže mať viac miest na ťuknutie; malá veľkosť na iPhone a iPade otvára len jedno.",
         "Widget ukazuje len to, čo si v Nessie môžete sami otvoriť, a nemôže nič zmeniť.",
         "Widgety sa cez iCloud prenesú aj na vaše ostatné iPhony a iPady. Raz tam otvorte Nessie v tom istom tíme a potom widget pridajte na tamojšiu plochu.",
-        "O tom, kedy sa widget aktualizuje, rozhoduje iOS. Ak Nessie týždeň alebo dlhšie neotvoríte, widget sa môže prestať aktualizovať, kým ju znova neotvoríte."
+        "O tom, kedy sa widget aktualizuje, rozhoduje iOS. Ak Nessie týždeň alebo dlhšie neotvoríte, widget sa môže prestať aktualizovať, kým ju znova neotvoríte.",
+        "V Androide otvorte rovnakú obrazovku, widget uložte a stlačte <strong>Pridať na plochu</strong>. Podržaním prsta na widgete zmeníte jeho veľkosť alebo vyberiete iný zo svojich. Widgety zostávajú len v tomto zariadení s Androidom a odstránia sa, keď sa v ňom z Nessie odhlásite."
       ]
     },
     "navigation": {

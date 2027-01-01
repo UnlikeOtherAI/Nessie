@@ -15,6 +15,7 @@ const root = here('../../')
 const iosAdmin = join(root, 'mobile/modules/nessie-chat/ios/Admin')
 const androidAdmin = join(root, 'mobile/modules/nessie-chat/android/src/main/java/works/nessie/chat/admin')
 const extraWordsDir = join(root, 'mobile/modules/nessie-chat/ios/AdminWords')
+const androidWordsDir = join(root, 'mobile/modules/nessie-chat/android/page-strings')
 const localesDir = join(root, 'admin/src/i18n/locales')
 const outputPath = join(root, 'mobile/modules/nessie-chat/ios/Admin.xcstrings')
 
@@ -94,12 +95,21 @@ function scanUsedKeys() {
   return { literal, prefixes, written }
 }
 
+/** Words only Android shows. It packs them itself (`android/page-copy.gradle`), so an iPhone never carries them. */
+function androidOnlyKeys() {
+  const own = /^Admin:(.+)$/s
+  return new Set(listFiles(androidWordsDir, '.json')
+    .flatMap(file => Object.keys(JSON.parse(readFileSync(file, 'utf8'))[ENGLISH]))
+    .flatMap(key => own.exec(key)?.[1] ?? []))
+}
+
 function buildCatalog() {
   const catalogs = loadLocaleCatalogs()
   const { literal, prefixes, written } = scanUsedKeys()
   const allEnglishKeys = Object.keys(catalogs[ENGLISH])
   const selected = new Set()
   const missing = []
+  const androidOnly = androidOnlyKeys()
 
   // Any other dotted text is a key only when the catalogue knows it: a setting or a permission looks the same.
   for (const key of [...literal, ...written]) {
@@ -115,7 +125,7 @@ function buildCatalog() {
         found = true
       }
     }
-    if (!found && literal.has(key)) missing.push(key)
+    if (!found && literal.has(key) && !androidOnly.has(key)) missing.push(key)
   }
   for (const prefix of prefixes) {
     for (const candidate of allEnglishKeys) {

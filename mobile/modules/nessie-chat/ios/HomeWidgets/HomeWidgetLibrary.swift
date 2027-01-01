@@ -9,7 +9,7 @@ import WidgetKit
   /// Nessie Family has no widgets of its own.
   static let isOffered = Bundle.main.bundleIdentifier != "works.nessie.family"
   /// The kind of `HomeWidget` in the widget extension.
-  private static let kind = "works.nessie.home-widget"
+  private nonisolated static let kind = "works.nessie.home-widget"
   /// A key lasts as long as the sign-in it was made with. Opening the app renews it, at most this often.
   private static let renewal: TimeInterval = 6 * 60 * 60
 
@@ -50,10 +50,10 @@ import WidgetKit
     connect()
   }
 
-  func save(_ design: HomeWidgetDesign, as earlier: HomeWidgetRecord?, picture: (name: String, data: Data)?,
-            keepsPicture: Bool, for api: ChatAPI, team: String) throws -> HomeWidgetRecord {
+  func save(_ design: HomeWidgetDesign, as earlier: HomeWidgetRecord, picture: (name: String, data: Data)?,
+            keepsPicture: Bool) throws -> HomeWidgetRecord {
     guard let store else { throw CocoaError(.fileNoSuchFile) }
-    var record = earlier ?? HomeWidgetRecord(userID: api.userID, teamID: api.teamID, teamName: team, design: design)
+    var record = earlier
     record.design = design
     record.updatedAt = .now
     if let picture {
@@ -90,9 +90,18 @@ import WidgetKit
 
   private func changed() {
     reload()
+    releaseStandIn()
     WidgetCenter.shared.reloadTimelines(ofKind: Self.kind)
     exchange()
     connect()
+  }
+
+  /// Without a widget on the Home Screen, the next one added shows the newest design again.
+  private func releaseStandIn() {
+    let store = store
+    WidgetCenter.shared.getCurrentConfigurations { found in
+      if let placed = try? found.get(), !placed.contains(where: { $0.kind == Self.kind }) { store?.forgetStandIn() }
+    }
   }
 
   private func reload() { records = store?.all() ?? [] }
@@ -105,6 +114,7 @@ import WidgetKit
       for name in [UIApplication.didBecomeActiveNotification, .NSUbiquityIdentityDidChange] {
         observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
           MainActor.assumeIsolated {
+            self?.releaseStandIn()
             self?.exchange()
             self?.connect()
           }

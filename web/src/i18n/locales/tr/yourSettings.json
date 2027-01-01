@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "iPhone ve iPad’de ana ekran araç takımları",
+      "title": "iPhone, iPad ve Android’de ana ekran araç takımları",
       "text": [
         "Bir araç takımını kendi sözlerinizle anlatın; Nessie onu ekibinizin verileriyle ve ona özel bir arka planla çizer. Örneğin: “boyanmış bir gün doğumunun üzerinde sıradaki toplantım”."
       ],
@@ -54,9 +54,11 @@
         "Yeni araç takımına basılı tutun, <strong>Araç Takımını Düzenle</strong> seçeneğine dokunun ve kendinizinkini seçin. Boyutunu değiştirmek için basılı tutup köşesinden sürükleyin."
       ],
       "after": [
+        "Dokununca neyin açılacağını söyleyin: bir görev, pano, kanal, müşteri ya da yeni bir mesaj, e-posta veya görev. Bir araç takımında dokunulacak birden fazla yer olabilir; iPhone ve iPad’deki küçük boyut yalnızca birini açar.",
         "Araç takımı yalnızca Nessie’de sizin açabildiklerinizi gösterir ve hiçbir şeyi değiştiremez.",
         "Araç takımlarınız iCloud aracılığıyla diğer iPhone ve iPad’lerinize de gelir. Orada Nessie’yi aynı ekipte bir kez açın, sonra araç takımını o ana ekrana ekleyin.",
-        "Araç takımının ne zaman güncelleneceğine iOS karar verir. Nessie’yi bir hafta veya daha uzun süre açmazsanız araç takımı, siz açana kadar güncellenmeyi bırakabilir."
+        "Araç takımının ne zaman güncelleneceğine iOS karar verir. Nessie’yi bir hafta veya daha uzun süre açmazsanız araç takımı, siz açana kadar güncellenmeyi bırakabilir.",
+        "Android’de aynı ekranı açın, araç takımınızı kaydedin ve <strong>Ana ekrana ekle</strong>’ye basın. Boyutunu değiştirmek veya araç takımlarınızdan bir başkasını seçmek için araç takımına basılı tutun. Araç takımları o Android cihazda kalır ve orada Nessie oturumunu kapattığınızda silinir."
       ]
     },
     "navigation": {

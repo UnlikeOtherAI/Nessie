@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="home_widget_name">Widget Nessie</string>
+  <string name="home_widget_description">Widget, který jste popsali v Nessie, s daty vašeho týmu.</string>
+  <string name="home_widget_choose">Vybrat widget</string>
+  <string name="home_widget_open">Aktualizujete otevřením Nessie</string>
+  <string name="home_widget_waiting">Čeká se na připojení</string>
+  <string name="home_widget_empty_title">Vytvořte si první widget</string>
+  <string name="home_widget_empty_detail">Popište ho v Nessie a objeví se tady.</string>
+</resources>

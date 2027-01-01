@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="home_widget_name">Nessie widget</string>
+  <string name="home_widget_description">A widget you described in Nessie, with your team’s own data.</string>
+  <string name="home_widget_choose">Choose a widget</string>
+  <string name="home_widget_open">Open Nessie to update</string>
+  <string name="home_widget_waiting">Waiting for a connection</string>
+  <string name="home_widget_empty_title">Make your first widget</string>
+  <string name="home_widget_empty_detail">Describe it in Nessie and it appears here.</string>
+</resources>

@@ -48,6 +48,10 @@
       "types": "./src/executor-realtime.ts",
       "default": "./dist/executor-realtime.js"
     },
+    "./home-widget-places": {
+      "types": "./src/home-widget-places.ts",
+      "default": "./dist/home-widget-places.js"
+    },
     "./identity": {
       "types": "./src/identity.ts",
       "default": "./dist/identity.js"

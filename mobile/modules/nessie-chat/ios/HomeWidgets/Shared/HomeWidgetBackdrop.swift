@@ -52,7 +52,7 @@ private struct HomeWidgetBrush {
 
   func paint(_ background: HomeWidgetBackground, picture: URL?, pixels: CGFloat) {
     if let gradient = background.gradient {
-      shade(from: background.color, to: gradient.to, angle: gradient.angle)
+      shade(background.color, gradient.last, angle: gradient.angle)
     } else {
       context.setFillColor(background.color.channels(scheme).cgColor)
       context.fill(room)
@@ -64,8 +64,8 @@ private struct HomeWidgetBrush {
       case .picture(let focus, let opacity):
         guard let picture, let image = Self.read(picture, pixels: pixels) else { continue }
         faded(opacity) { cover(with: image, around: focus) }
-      case .shade(let from, let to, let angle):
-        shade(from: from, to: to, angle: angle)
+      case .shade(let first, let last, let angle):
+        shade(first, last, angle: angle)
       }
     }
   }
@@ -80,8 +80,8 @@ private struct HomeWidgetBrush {
   }
 
   /// 0 goes right, 90 goes down. The colours reach the corners at every angle.
-  private func shade(from: HomeWidgetColor, to: HomeWidgetColor, angle: Double) {
-    let colors = [from.channels(scheme).cgColor, to.channels(scheme).cgColor] as CFArray
+  private func shade(_ first: HomeWidgetColor, _ last: HomeWidgetColor, angle: Double) {
+    let colors = [first.channels(scheme).cgColor, last.channels(scheme).cgColor] as CFArray
     guard let space = CGColorSpace(name: CGColorSpace.sRGB),
       let gradient = CGGradient(colorsSpace: space, colors: colors, locations: [0, 1]) else { return }
     let turn = angle * .pi / 180
@@ -112,7 +112,7 @@ private struct HomeWidgetBrush {
     guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else { return nil }
     return CGImageSourceCreateThumbnailAtIndex(source, 0, [
       kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceShouldCacheImmediately: true,
-      kCGImageSourceThumbnailMaxPixelSize: min(1536, pixels * 1.5),
+      kCGImageSourceThumbnailMaxPixelSize: min(1536, pixels * 1.5)
     ] as CFDictionary)
   }
 }

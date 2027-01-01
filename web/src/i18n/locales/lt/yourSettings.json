@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Pradžios ekrano valdikliai „iPhone“ ir „iPad“",
+      "title": "Pradžios ekrano valdikliai „iPhone“, „iPad“ ir „Android“",
       "text": [
         "Apibūdinkite valdiklį savais žodžiais, ir Nessie nupieš jį su jūsų komandos duomenimis ir jam sukurtu fonu, pavyzdžiui, „kitas mano susitikimas virš nutapyto saulėtekio“."
       ],
@@ -54,9 +54,11 @@
         "Palieskite ir palaikykite naują valdiklį, palieskite <strong>Redaguoti valdiklį</strong> ir pasirinkite savąjį. Norėdami pakeisti dydį, palaikykite jį ir vilkite kampą."
       ],
       "after": [
+        "Pasakykite, kas turi atsiverti palietus: užduotis, lenta, kanalas, klientas arba nauja žinutė, el. laiškas ar užduotis. Valdiklis gali turėti kelias paliečiamas vietas; mažas dydis „iPhone“ ir „iPad“ atveria tik vieną.",
         "Valdiklis rodo tik tai, ką patys galite atidaryti Nessie, ir nieko negali pakeisti.",
         "Valdikliai per „iCloud“ keliauja į kitus jūsų „iPhone“ ir „iPad“. Ten vieną kartą atidarykite Nessie toje pačioje komandoje ir pridėkite valdiklį prie to pradžios ekrano.",
-        "„iOS“ sprendžia, kada valdiklis atnaujinamas. Jei neatidarysite Nessie savaitę ar ilgiau, valdiklis gali nebeatsinaujinti, kol jos neatidarysite."
+        "„iOS“ sprendžia, kada valdiklis atnaujinamas. Jei neatidarysite Nessie savaitę ar ilgiau, valdiklis gali nebeatsinaujinti, kol jos neatidarysite.",
+        "„Android“ įrenginyje atidarykite tą patį ekraną, įrašykite valdiklį ir paspauskite <strong>Pridėti prie pradžios ekrano</strong>. Palaikykite valdiklį, kad pakeistumėte jo dydį arba pasirinktumėte kitą savo valdiklį. Valdikliai lieka tame „Android“ įrenginyje ir ištrinami, kai jame atsijungiate nuo Nessie."
       ]
     },
     "navigation": {

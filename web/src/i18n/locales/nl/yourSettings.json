@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widgets op het beginscherm van iPhone en iPad",
+      "title": "Widgets op het beginscherm van iPhone, iPad en Android",
       "text": [
         "Beschrijf een widget in je eigen woorden en Nessie tekent hem met de gegevens van je team en een achtergrond die ervoor is gemaakt, bijvoorbeeld ‘mijn volgende afspraak boven een geschilderde zonsopgang’."
       ],
@@ -54,9 +54,11 @@
         "Houd je vinger op de nieuwe widget, tik op <strong>Wijzig widget</strong> en kies die van jou. Om het formaat te wijzigen houd je hem vast en sleep je aan de hoek."
       ],
       "after": [
+        "Zeg wat een tik moet openen: een ticket, een bord, een kanaal, een klant, of een nieuw bericht, een nieuwe e-mail of een nieuw ticket. Een widget kan meerdere plekken hebben om op te tikken; het kleine formaat op iPhone en iPad opent er één.",
         "Een widget toont alleen wat je zelf in Nessie kunt openen en kan niets wijzigen.",
         "Je widgets gaan via iCloud mee naar je andere iPhones en iPads. Open Nessie daar één keer in hetzelfde team en voeg de widget dan toe aan dat beginscherm.",
-        "iOS bepaalt wanneer een widget wordt bijgewerkt. Als je Nessie een week of langer niet opent, kan een widget stoppen met bijwerken tot je dat weer doet."
+        "iOS bepaalt wanneer een widget wordt bijgewerkt. Als je Nessie een week of langer niet opent, kan een widget stoppen met bijwerken tot je dat weer doet.",
+        "Open op Android hetzelfde scherm, bewaar je widget en druk op <strong>Toevoegen aan startscherm</strong>. Houd je vinger op de widget om het formaat te wijzigen of een andere van jezelf te kiezen. Widgets blijven op dat Android-apparaat en worden verwijderd wanneer je daar uitlogt bij Nessie."
       ]
     },
     "navigation": {

@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Pripomočki na začetnem zaslonu iPhona in iPada",
+      "title": "Pripomočki na začetnem zaslonu iPhona, iPada in Androida",
       "text": [
         "Opišite pripomoček s svojimi besedami in Nessie ga nariše s podatki vaše ekipe in ozadjem, narejenim zanj, na primer »moj naslednji sestanek nad naslikanim sončnim vzhodom«."
       ],
@@ -54,9 +54,11 @@
         "Pridržite novi pripomoček, tapnite <strong>Uredi pripomoček</strong> in izberite svojega. Velikost spremenite tako, da ga pridržite in povlečete za vogal."
       ],
       "after": [
+        "Povejte, kaj naj se odpre ob dotiku: naloga, tabla, kanal, stranka ali novo sporočilo, e-pošta ali naloga. Pripomoček ima lahko več mest za dotik; majhna velikost na iPhonu in iPadu odpre le eno.",
         "Pripomoček prikazuje samo to, kar lahko v Nessie odprete sami, in ne more ničesar spremeniti.",
         "Pripomočki vam prek iClouda sledijo na druge iPhone in iPade. Tam enkrat odprite Nessie v isti ekipi, nato pa dodajte pripomoček na tisti začetni zaslon.",
-        "iOS odloča, kdaj se pripomoček posodobi. Če Nessie ne odprete teden dni ali dlje, se lahko pripomoček neha posodabljati, dokler je ne odprete."
+        "iOS odloča, kdaj se pripomoček posodobi. Če Nessie ne odprete teden dni ali dlje, se lahko pripomoček neha posodabljati, dokler je ne odprete.",
+        "V Androidu odprite isti zaslon, shranite pripomoček in pritisnite <strong>Dodaj na začetni zaslon</strong>. Pridržite pripomoček, da mu spremenite velikost ali izberete drugega svojega. Pripomočki ostanejo v tisti napravi Android in se izbrišejo, ko se v njej odjavite iz Nessie."
       ]
     },
     "navigation": {

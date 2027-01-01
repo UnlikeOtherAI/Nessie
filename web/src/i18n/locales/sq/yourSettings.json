@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Miniaplikacione për ekranin bazë në iPhone dhe iPad",
+      "title": "Miniaplikacione për ekranin bazë në iPhone, iPad dhe Android",
       "text": [
         "Përshkruani një miniaplikacion me fjalët tuaja dhe Nessie e vizaton me të dhënat e ekipit tuaj dhe një sfond të krijuar për të, për shembull “takimi im i radhës mbi një lindje dielli të pikturuar”."
       ],
@@ -54,9 +54,11 @@
         "Mbani shtypur miniaplikacionin e ri, prekni <strong>Modifiko miniaplikacionin</strong> dhe zgjidhni tuajin. Për t’i ndryshuar madhësinë, mbajeni shtypur dhe tërhiqni cepin."
       ],
       "after": [
+        "Thoni çfarë duhet të hapë një prekje: një biletë, një tabelë, një kanal, një klient, ose një mesazh, email a biletë të re. Një miniaplikacion mund të ketë disa vende për të prekur; madhësia e vogël në iPhone dhe iPad hap vetëm një.",
         "Një miniaplikacion tregon vetëm atë që mund ta hapni vetë në Nessie dhe nuk mund të ndryshojë asgjë.",
         "Miniaplikacionet ju ndjekin në iPhone dhe iPad të tjerë përmes iCloud. Hapni Nessie atje një herë në të njëjtin ekip, pastaj shtoni miniaplikacionin në atë ekran bazë.",
-        "iOS vendos kur përditësohet një miniaplikacion. Nëse nuk e hapni Nessie për një javë ose më shumë, miniaplikacioni mund të ndalojë së përditësuari derisa ta hapni."
+        "iOS vendos kur përditësohet një miniaplikacion. Nëse nuk e hapni Nessie për një javë ose më shumë, miniaplikacioni mund të ndalojë së përditësuari derisa ta hapni.",
+        "Në Android, hapni të njëjtin ekran, ruani miniaplikacionin tuaj dhe shtypni <strong>Shto në ekranin bazë</strong>. Mbani shtypur miniaplikacionin për t’i ndryshuar madhësinë ose për të zgjedhur një tjetër tuajin. Miniaplikacionet qëndrojnë në atë pajisje Android dhe fshihen kur dilni nga Nessie në të."
       ]
     },
     "navigation": {

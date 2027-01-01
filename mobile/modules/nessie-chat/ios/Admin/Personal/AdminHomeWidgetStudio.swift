@@ -55,7 +55,7 @@ struct AdminHomeWidgetStudio: View {
       HomeWidgetPreview(
         design: design, content: studio.content ?? design.sample, picture: studio.picture, size: size
       )
-      .frame(maxHeight: max(110, most))
+      .frame(maxHeight: min(max(110, most), size.room.height * HomeWidgetPreview.growth))
       NessieSegmentedControl(
         adminText("homeWidgets.studio.size"), selection: $size,
         options: sizes.map { NessieOption($0, adminText("homeWidgets.size." + $0.rawValue)) })

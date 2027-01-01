@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widgeter på Hjem-skjermen på iPhone og iPad",
+      "title": "Widgeter på Hjem-skjermen på iPhone, iPad og Android",
       "text": [
         "Beskriv en widget med dine egne ord, så tegner Nessie den med teamets data og en bakgrunn laget for den, for eksempel «mitt neste møte over en malt soloppgang»."
       ],
@@ -54,9 +54,11 @@
         "Hold fingeren på den nye widgeten, trykk på <strong>Rediger widget</strong> og velg din. Hold fingeren på den og dra i hjørnet for å endre størrelsen."
       ],
       "after": [
+        "Si hva et trykk skal åpne: en sak, en tavle, en kanal, en kunde eller en ny melding, e-post eller sak. En widget kan ha flere steder å trykke; den lille størrelsen på iPhone og iPad åpner bare ett.",
         "En widget viser bare det du selv kan åpne i Nessie, og den kan ikke endre noe.",
         "Widgetene følger deg til de andre iPhone- og iPad-enhetene dine via iCloud. Åpne Nessie der én gang i det samme teamet, og legg så widgeten til på den Hjem-skjermen.",
-        "iOS bestemmer når en widget oppdateres. Hvis du ikke åpner Nessie på en uke eller mer, kan en widget slutte å oppdateres til du gjør det."
+        "iOS bestemmer når en widget oppdateres. Hvis du ikke åpner Nessie på en uke eller mer, kan en widget slutte å oppdateres til du gjør det.",
+        "På Android åpner du samme skjerm, lagrer widgeten og trykker på <strong>Legg til på startskjermen</strong>. Hold fingeren på widgeten for å endre størrelsen eller velge en annen av dine. Widgetene blir på den Android-enheten og slettes når du logger ut av Nessie der."
       ]
     },
     "navigation": {

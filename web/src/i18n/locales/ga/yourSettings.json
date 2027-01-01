@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Giuirléidí don scáileán baile ar iPhone agus iPad",
+      "title": "Giuirléidí don scáileán baile ar iPhone, iPad agus Android",
       "text": [
         "Déan cur síos ar ghiuirléid i d’fhocail féin agus tarraingíonn Nessie í le sonraí d’fhoirne agus le cúlra a rinneadh di, mar shampla “an chéad chruinniú eile atá agam os cionn éirí gréine péinteáilte”."
       ],
@@ -54,9 +54,11 @@
         "Coinnigh do mhéar ar an ngiuirléid nua, tapáil <strong>Cuir Giuirléid in Eagar</strong> agus roghnaigh do cheann féin. Chun a méid a athrú, coinnigh do mhéar uirthi agus tarraing a cúinne."
       ],
       "after": [
+        "Abair cad ba cheart a oscailt le tapáil: ticéad, clár, cainéal, cliant, nó teachtaireacht, ríomhphost nó ticéad nua. Is féidir roinnt áiteanna le tapáil a bheith ar ghiuirléid; ní osclaíonn an méid beag ar iPhone agus iPad ach ceann amháin.",
         "Ní thaispeánann giuirléid ach an méid is féidir leat féin a oscailt in Nessie, agus ní féidir léi aon rud a athrú.",
         "Leanann do ghiuirléidí thú chuig do iPhone agus iPad eile trí iCloud. Oscail Nessie ansin uair amháin san fhoireann chéanna, agus ansin cuir an ghiuirléid leis an scáileán baile sin.",
-        "Is é iOS a shocraíonn cathain a nuashonraítear giuirléid. Mura n-osclaíonn tú Nessie ar feadh seachtaine nó níos mó, d’fhéadfadh giuirléid stopadh de nuashonrú go dtí go n-osclaíonn tú é."
+        "Is é iOS a shocraíonn cathain a nuashonraítear giuirléid. Mura n-osclaíonn tú Nessie ar feadh seachtaine nó níos mó, d’fhéadfadh giuirléid stopadh de nuashonrú go dtí go n-osclaíonn tú é.",
+        "Ar Android, oscail an scáileán céanna, sábháil do ghiuirléid agus brúigh <strong>Cuir leis an scáileán baile</strong>. Coinnigh do mhéar ar an ngiuirléid chun a méid a athrú nó chun ceann eile de do chuid a roghnú. Fanann na giuirléidí ar an ngléas Android sin agus scriostar iad nuair a logálann tú amach as Nessie air."
       ]
     },
     "navigation": {

@@ -22,40 +22,22 @@ struct ChooseHomeWidget: WidgetConfigurationIntent {
   static let title: LocalizedStringResource = "widget.choose"
   static let description = IntentDescription("widget.choose.description")
 
-  @Parameter(title: "widget.parameter")
-  var widget: HomeWidgetChoice?
+  /// The id of a design. Not an `AppEntity`: built with Xcode 27, a widget is not told which entity was chosen and
+  /// gets the default instead (Apple's FB23176939).
+  @Parameter(title: "widget.parameter", optionsProvider: HomeWidgetChoices())
+  var widget: String?
 }
 
-struct HomeWidgetChoice: AppEntity {
-  static let typeDisplayRepresentation: TypeDisplayRepresentation = "widget.parameter"
-  static let defaultQuery = HomeWidgetChoices()
-
-  let id: String
-  let name, team: String
-
-  var displayRepresentation: DisplayRepresentation {
-    DisplayRepresentation(title: "\(name)", subtitle: "\(team)")
+struct HomeWidgetChoices: DynamicOptionsProvider {
+  func results() async throws -> ItemCollection<String> {
+    let records = (HomeWidgetStore.shared?.all() ?? []).filter { $0.design != nil }
+    return ItemCollection {
+      ItemSection(
+        items: records.map {
+          IntentItem($0.id, title: "\($0.design?.name ?? "")", subtitle: "\($0.teamName)")
+        })
+    }
   }
-
-  init?(_ record: HomeWidgetRecord) {
-    guard let design = record.design else { return nil }
-    (id, name, team) = (record.id, design.name, record.teamName)
-  }
-}
-
-struct HomeWidgetChoices: EntityQuery {
-  private var all: [HomeWidgetChoice] {
-    (HomeWidgetStore.shared?.all() ?? []).compactMap(HomeWidgetChoice.init)
-  }
-
-  func entities(for identifiers: [String]) async throws -> [HomeWidgetChoice] {
-    identifiers.compactMap { HomeWidgetStore.shared?.record($0).flatMap(HomeWidgetChoice.init) }
-  }
-
-  func suggestedEntities() async throws -> [HomeWidgetChoice] { all }
-
-  /// A widget just added shows the design worked on last, so it is never an empty box.
-  func defaultResult() async -> HomeWidgetChoice? { all.first }
 }
 
 struct HomeWidgetEntry: TimelineEntry {
@@ -72,7 +54,7 @@ struct HomeWidgetTimeline: AppIntentTimelineProvider {
   private static let old: TimeInterval = 24 * 60 * 60
 
   func placeholder(in context: Context) -> HomeWidgetEntry {
-    let record = HomeWidgetStore.shared?.all().first { $0.design != nil }
+    let record = HomeWidgetStore.shared?.standIn()
     return HomeWidgetEntry(date: .now, record: record, content: record?.design?.sample)
   }
 
@@ -87,6 +69,7 @@ struct HomeWidgetTimeline: AppIntentTimelineProvider {
     guard let store = HomeWidgetStore.shared, let record = chosen(intent), let design = record.design else {
       return Timeline(entries: [HomeWidgetEntry(date: now, record: nil, content: nil)], policy: .never)
     }
+    if intent.widget != record.id, !context.isPreview { store.keepStandIn(record.id) }
     var content: HomeWidgetContent?
     var needsApp = false
     if design.readsData {
@@ -112,6 +95,8 @@ struct HomeWidgetTimeline: AppIntentTimelineProvider {
   }
 
   private func chosen(_ intent: ChooseHomeWidget) -> HomeWidgetRecord? {
-    intent.widget.flatMap { HomeWidgetStore.shared?.record($0.id) }
+    let store = HomeWidgetStore.shared
+    if let record = intent.widget.flatMap({ store?.record($0) }), record.design != nil { return record }
+    return store?.standIn()
   }
 }

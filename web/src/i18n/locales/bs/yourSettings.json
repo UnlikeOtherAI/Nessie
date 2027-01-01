@@ -43,7 +43,7 @@
       ]
     },
     "homeWidgets": {
-      "title": "Widgeti za početni ekran na iPhoneu i iPadu",
+      "title": "Widgeti za početni ekran na iPhoneu, iPadu i Androidu",
       "text": [
         "Opišite widget svojim riječima, a Nessie ga nacrta s podacima vašeg tima i pozadinom napravljenom za njega, na primjer „moj sljedeći sastanak iznad naslikanog izlaska sunca“."
       ],
@@ -54,9 +54,11 @@
         "Dodirnite i zadržite novi widget, dodirnite <strong>Uredi widget</strong> i izaberite svoj. Da mu promijenite veličinu, zadržite ga i povucite za ugao."
       ],
       "after": [
+        "Recite šta se treba otvoriti dodirom: zadatak, tabla, kanal, klijent ili nova poruka, e-mail ili zadatak. Widget može imati više mjesta za dodir; mala veličina na iPhoneu i iPadu otvara samo jedno.",
         "Widget prikazuje samo ono što i sami možete otvoriti u Nessieju i ne može ništa promijeniti.",
         "Widgeti vas prate na druge iPhone i iPad uređaje preko iClouda. Tamo jednom otvorite Nessie u istom timu, pa dodajte widget na taj početni ekran.",
-        "iOS odlučuje kada se widget ažurira. Ako Nessie ne otvorite sedmicu ili duže, widget se može prestati ažurirati dok ga ne otvorite."
+        "iOS odlučuje kada se widget ažurira. Ako Nessie ne otvorite sedmicu ili duže, widget se može prestati ažurirati dok ga ne otvorite.",
+        "Na Androidu otvorite isti ekran i sačuvajte widget, pa pritisnite <strong>Dodaj na početni ekran</strong>. Zadržite prst na widgetu da mu promijenite veličinu ili odaberete drugi svoj. Widgeti ostaju na tom Android uređaju i brišu se kada se na njemu odjavite iz Nessie."
       ]
     },
     "navigation": {

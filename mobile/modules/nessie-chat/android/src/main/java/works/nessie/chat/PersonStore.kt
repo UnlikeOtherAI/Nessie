@@ -14,6 +14,7 @@ internal enum class PersonShelf(val folder: String) {
     Receipts("finance-receipts"),
     Invoices("finance-invoice-drafts"),
     Calls("calls"),
+    HomeWidgets("home-widgets"),
 }
 
 /** A preference file. Every key in it that is about a person has their id in it. */
@@ -32,6 +33,7 @@ internal enum class PersonPreferences(val file: String) {
     VoiceInstallations("voice-installations"),
     WorkflowDrafts("nessie-workflow-designer"),
     AdminAgents("nessie-admin-agents"),
+    HomeWidgets("nessie-home-widgets"),
 }
 
 /** The person has left. A screen that closes after them has nothing to write any more. */
@@ -66,6 +68,10 @@ internal class PersonFiles(private val root: File) {
         val place = requireNotNull(item.parentFile)
         if (!place.isDirectory && !place.mkdirs()) throw IOException("The person's folder could not be made")
     }
+
+    /** Everybody's files of one kind, for the Home Screen, which shows them whoever has Nessie open. */
+    fun everybody(shelf: PersonShelf): List<File> = people.listFiles().orEmpty()
+        .flatMap { File(it, shelf.folder).listFiles().orEmpty().toList() }
 
     @Synchronized fun arrived(user: String) { departed.remove(user) }
 

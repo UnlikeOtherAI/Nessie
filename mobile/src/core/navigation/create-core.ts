@@ -119,7 +119,7 @@ const create = (layout: CoreLayout, locale: NativeLocale): RunningCore => {
     apiOrigin: chatApiOrigin,
     session: requireSessionModule({ apiOrigin: chatApiOrigin, adminOrigin: new URL(ADMIN_URL).origin }),
     screens, presenter, chrome, layout, locale,
-    menus: menuSources({ homeWidgets: Platform.OS === 'ios' && APP_VARIANT.id !== 'family' }),
+    menus: menuSources({ homeWidgets: APP_VARIANT.id !== 'family' }),
     storage: new NavigationStorage(report, AsyncStorage),
     folds: new FoldStorage(report, AsyncStorage),
     orders: mailboxOrders(chatApiOrigin),
