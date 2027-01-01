@@ -5,7 +5,7 @@ import { publisher } from '../run/dev-ticket-pull-request.js'
 import { verifiedTicketMerge } from '../run/dev-ticket-linked-pulls.js'
 import { settlementBeforeDone } from './ticket-session-check.js'
 import { physicalT3OrganizePolicy } from '@nessie/executor-manage'
-import { t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
+import { observeDevThread, t3TurnBusy, type devT3Connection, type SecretResolver } from '@nessie/mcp-manage'
 import type { DevThreadLink, PrismaClient, Prisma } from '@prisma/client'
 import { currentWorkspace, currentWriter, endedWriter, type TicketWriter } from '../run/dev-ticket-writer.js'
 import { clearProvenStalePendingPage } from '../run/dev-ticket-stale-pending.js'
@@ -81,6 +81,22 @@ export async function reconcileMergedTicket(tx: Prisma.TransactionClient, writer
       WHERE dev_ticket_writers.id = siblings.id`
 }
 
+// A Dev refresh reserves a read by advancing lastCheckedAt before contacting T3.
+// Compare against the actual observation time, not the link loaded before the read.
+// Cleanup may update closure fields only. Keep group, title and URL private.
+export async function saveClosureObservation(tx: Prisma.TransactionClient, link: DevThreadLink,
+  observation: Pick<ReturnType<typeof observeDevThread>['snapshot'], 'lastCheckedAt' | 'organizeState'>) {
+  const { lastCheckedAt, organizeState: { archived, archivedAt, settled, settledAt } } = observation
+  const closure = JSON.stringify({ archived, archivedAt, settled, settledAt })
+  await tx.$executeRaw`UPDATE dev_thread_links
+    SET organize_state = (CASE WHEN jsonb_typeof(organize_state) = 'object' THEN organize_state
+      ELSE '{}'::jsonb END) || ${closure}::jsonb, last_checked_at = ${lastCheckedAt}, updated_at = clock_timestamp()
+    WHERE id = ${link.id}::uuid AND environment_id = ${link.environmentId}::uuid
+      AND thread_id IS NOT DISTINCT FROM ${link.threadId} AND remote_project_id = ${link.remoteProjectId}
+      AND credential_digest = ${link.credentialDigest}
+      AND (last_checked_at IS NULL OR last_checked_at < ${lastCheckedAt})`
+}
+
 /** Settle only the idle, still-bound writer. A lost response is read back on the next sweep.
  * The usual archive/withdrawal path owns the final release, including outstanding delivery leases. */
 export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter, link: DevThreadLink,
@@ -133,12 +149,18 @@ export async function settleMergedWriter(db: PrismaClient, writer: TicketWriter,
     if (!thread.settled) await client.organizeThread(threadId, { action: 'settle' })
     const observed = await read()
     const after = observed.thread
-    if (pendingRun(observed) || !after.settled || after.movedTo || t3TurnBusy(after)
+    if (after.threadId !== threadId || (retired && !after.archived)
+      || pendingRun(observed) || !after.settled || after.movedTo || t3TurnBusy(after)
       || after.latestRunId !== writer.lastRunId || after.projectId !== writer.intent.t3ProjectId) return false
+    const closure = retired ? observeDevThread(link, observed).snapshot : null
     const recorded = await tx.$executeRaw`UPDATE dev_ticket_writers
       SET feedback_state = feedback_state || jsonb_build_object('settledMerge', ${sha}::text)
       WHERE id = ${writer.id}::uuid AND feedback_state->>'mergeWake' = ${sha}`
-    if (!recorded || retired) return recorded === 1
+    if (!recorded) return false
+    if (closure) {
+      await saveClosureObservation(tx, link, closure)
+      return true
+    }
     const changed = await tx.devTicketWriter.updateMany({ where: { id: writer.id, sessionId: threadId,
       pendingTurn: null, lastRunId: writer.lastRunId, withdrawnAt: null, releasedAt: null },
     data: { withdrawnAt: new Date(), checkedAt: null } })

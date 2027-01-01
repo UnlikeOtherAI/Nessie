@@ -1,11 +1,10 @@
-import { DevSessionOrganizeStateSchema } from '@nessie/schemas'
 import type { EncryptionKeyRingInput } from '@nessie/runtime'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
 import { deliveryReceipt } from '../run/ticket-work-delivery.js'
 import { inactivePage, pullLinks, type Page } from '../run/dev-ticket-import-proof.js'
 import { verifyRetiredPulls } from '../run/dev-ticket-linked-pulls.js'
 import { observeActiveImports } from '../run/dev-ticket-import.js'
-import { settleMergedWriter } from './ticket-merge-reconciliation.js'
+import { saveClosureObservation, settleMergedWriter } from './ticket-merge-reconciliation.js'
 import { coordinationSession, retireCoordination } from '../run/dev-ticket-coordination.js'
 import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
 import { lockT3PhysicalThread, lockT3WriterRows, physicalT3OrganizePolicy } from '@nessie/executor-manage'
@@ -208,8 +207,6 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
     if (archived.thread.threadId !== threadId || archived.thread.projectId !== link.remoteProjectId
       || !archived.thread.archived || archived.thread.activeRunId || (moved && !sameSettlement(archived))) return
     observed = observeDevThread(link, archived).snapshot
-    // A cleanup connection may no longer have authority to expose a group name.
-    observed.organizeState.group = DevSessionOrganizeStateSchema.safeParse(link.organizeState).data?.group ?? null
   } catch (readError) {
     if (moved || !(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) throw readError
     receipt = { threadId, archived: true, missing: true }
@@ -228,11 +225,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         AND intent->'importWatch' IS NOT DISTINCT FROM ${writer.intent.importWatch
           ? JSON.stringify(writer.intent.importWatch) : null}::jsonb`) return
     await retireCoordination(tx, id)
-    // Preserve the final T3 observation, without replacing a newer read,
-    // the ticket title or the URL with values from a private turn.
-    if (observed) await tx.devThreadLink.updateMany({ where: {
-      id, threadId: link.threadId, environmentId: link.environmentId, lastCheckedAt: link.lastCheckedAt,
-    }, data: { organizeState: observed.organizeState, lastCheckedAt: observed.lastCheckedAt } })
+    if (observed) await saveClosureObservation(tx, link, observed)
     await tx.devThreadLink.update({ where: { id }, data: {
       threadId: receipt.threadId, state: 'closed', fencedAt: new Date(), waitingKind: null,
     } })

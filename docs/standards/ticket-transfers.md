@@ -44,7 +44,7 @@ When a replacement writer takes over a ticket's PR via `dev_thread_start` (`veri
 the superseded predecessor may already have been archived by reconciliation without T3 settlement,
 including after a trigger-authority rotation or with a stale `organizeState.archived` flag (when
 no newer observation exists after `releasedAt`, proven instead by a non-missing `shutdown.archived`
-receipt). Archive-only settlement via `dev_thread_organize` (`action: settle`, `retire: true`) is
+receipt). Archive-only settlement via `dev_thread_organize` (`action: settle`, `retire: true`)
 requires current launch authority on the successor, the same assignment, branch, repository and PR,
 and an unchanged descriptor grant on the predecessor Computer. When the destination restarted
 under a new rule, follow each verified PR transfer on that same destination to a current writer.
