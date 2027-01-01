@@ -17,7 +17,7 @@ import {
   type TicketWorkKickoffEvent,
 } from '@nessie/schemas'
 import { TICKET_RULE_HINT } from '@nessie/runtime'
-import { resolveProjectTaskDetailPlacement } from '@nessie/team-admin'
+import { resolveProjectTaskDetailPlacement, ticketReminderNote } from '@nessie/team-admin'
 
 import { endColumnIds } from './ticket-trigger-decision.js'
 import { loadTicketWorkDigest, renderTicketWorkDigest, type TicketWorkDigest } from './ticket-work-digest.js'
@@ -80,7 +80,7 @@ export type TicketWorkKickoffFacts = {
     deliveryHold?: boolean
     pullRequestUrl: string | null
     /** The record's pending `check_back_in`, if it has one. */
-    pendingReminder: { dueAt: Date; note: string } | null
+    pendingReminder: { dueAt: Date; note: string; automaticCheck?: boolean } | null
     /** When the agent's latest comment asked the people on the ticket something, unanswered. */
     awaitingAnswerAt: Date | null
     /** Project autonomous drive level for this agent when active. */
@@ -196,12 +196,13 @@ const stateBlock = (facts: TicketWorkKickoffFacts): string[] => {
 /** Pending reminders and unanswered questions, without an implicit timer. */
 const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
   const { work } = facts
+  const origin = work.pendingReminder?.automaticCheck ? 'automatic check' : 'your own note'
   const answeredBy = facts.followKinds.includes('thread_message')
     ? 'a person who can edit the board comments on the ticket or writes in this thread'
     : 'a person who can edit the board comments on the ticket'
   return [
     `Pending reminder: ${work.pendingReminder
-      ? `${minute(work.pendingReminder.dueAt)}, ${JSON.stringify(work.pendingReminder.note)} (your own note)`
+      ? `${minute(work.pendingReminder.dueAt)}, ${JSON.stringify(work.pendingReminder.note)} (${origin})`
       : 'none'}.`,
     ...(work.awaitingAnswerAt
       ? [`Open question: your comment at ${minute(work.awaitingAnswerAt)} asked the people on the ticket something, `
@@ -334,7 +335,8 @@ export const loadTicketWorkKickoffFacts = async (
       pullRequestUrl: true, deliveryReceipt: true,
       agentId: true,
       awaitingAnswerAt: true,
-      reminders: { where: { status: 'pending' }, orderBy: { dueAt: 'asc' }, take: 1, select: { dueAt: true, note: true } },
+      reminders: { where: { status: 'pending' }, orderBy: { dueAt: 'asc' }, take: 1,
+        select: { dueAt: true, note: true, automaticCheck: true } },
       startedBy: { select: { displayName: true } },
       task: {
         select: {
@@ -426,7 +428,8 @@ export const loadTicketWorkKickoffFacts = async (
       deliveryPolicy: Boolean(work.deliveryReceipt && typeof work.deliveryReceipt === 'object' && 'deliveryPolicy' in work.deliveryReceipt),
       deliveryHold: Boolean(work.deliveryReceipt && typeof work.deliveryReceipt === 'object' && 'hold' in work.deliveryReceipt),
       pullRequestUrl: work.pullRequestUrl,
-      pendingReminder: work.reminders[0] ?? null,
+      pendingReminder: work.reminders[0]
+        ? { ...work.reminders[0], note: ticketReminderNote(work.reminders[0]) } : null,
       awaitingAnswerAt: work.awaitingAnswerAt,
       autonomousDrive: drive && driveCap > 0
         ? { mode: drive.mode, effectiveMaxParallel: driveCap, activeInProgress }

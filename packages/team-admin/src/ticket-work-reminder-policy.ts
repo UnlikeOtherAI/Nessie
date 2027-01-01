@@ -56,7 +56,7 @@ export const transferredPullWriterSql = Prisma.sql`
       AND later.intent->'transfer'->>'number' = d.pr_number::text)`
 
 // Confirmed one-shot retirement reversal waiting on the owner in T3 Code.
-const archiveRetirementOwnerCheckSql = Prisma.sql`
+export const archiveRetirementOwnerCheckSql = Prisma.sql`
   (jsonb_typeof(d.intent->'archiveRetirement') = 'object'
     AND d.intent->'archiveRetirement'->>'ownerCheckAt' IS NOT NULL)`
 

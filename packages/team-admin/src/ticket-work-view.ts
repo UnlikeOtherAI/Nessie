@@ -24,6 +24,7 @@ import {
 } from '@nessie/schemas'
 import type { LiveEntitlements } from '@nessie/runtime'
 
+import { ticketReminderNote } from './agent-reminders.js'
 import { assignmentRule, inactiveRuleStatus } from './ticket-assignment-rule-view.js'
 import { ticketInWorkFlow } from './ticket-work-lock.js'
 import { actorDisplays, loadWorkHistory, type WorkViewer } from './ticket-work-history.js'
@@ -243,7 +244,7 @@ export const loadTaskTicketWork = async (
         where: { status: 'pending' },
         orderBy: { dueAt: 'asc' },
         take: 1,
-        select: { id: true, dueAt: true, note: true },
+        select: { id: true, dueAt: true, note: true, automaticCheck: true },
       },
     },
   })
@@ -335,7 +336,11 @@ export const loadTaskTicketWork = async (
     machineRefusal: refusals.get(row.id) ?? null,
     // Ended work cancels its reminders and answers nothing more.
     pendingReminder: LIVE.has(row.status) && row.reminders[0]
-      ? { id: row.reminders[0].id, dueAt: row.reminders[0].dueAt.toISOString(), note: row.reminders[0].note }
+      ? {
+        id: row.reminders[0].id,
+        dueAt: row.reminders[0].dueAt.toISOString(),
+        note: ticketReminderNote(row.reminders[0]),
+      }
       : null,
     awaitingAnswerAt: LIVE.has(row.status) ? row.awaitingAnswerAt?.toISOString() ?? null : null,
   }))

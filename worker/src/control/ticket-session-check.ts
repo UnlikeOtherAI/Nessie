@@ -1,5 +1,5 @@
 import { ticketWriterFence } from '@nessie/executor-manage'
-import { archivedUnsettledLinkSql } from '@nessie/team-admin'
+import { archiveRetirementOwnerCheckSql, archivedUnsettledLinkSql } from '@nessie/team-admin'
 import { readableSession, sharedSessionBlocked } from './ticket-session-bindings.js'
 import { TICKET_WORK_CHECK_BACK_MAX_MINUTES } from '@nessie/schemas'
 import type { Prisma, PrismaClient } from '@prisma/client'
@@ -8,11 +8,15 @@ import { lockRetainedTicketTrigger, lockTicketWake } from './ticket-wake-lock.js
 type Scope = { organizationId: string; projectId: string; taskId: string; agentId: string; workId: string }
 type Facts = { review: boolean; state: string; released: boolean; merged: boolean | null; settled: boolean;
   importPending: boolean | null; pendingSend?: boolean; watched?: boolean; overdue?: boolean; stale?: boolean
-  transferPending?: boolean; movedMerge?: boolean; archivedUnsettled?: boolean
+  transferPending?: boolean; movedMerge?: boolean; archivedUnsettled?: boolean; retirementOwnerCheck?: boolean
   personal?: boolean; protectedRequest?: boolean; progressing?: boolean }
 
 /** A hint for an existing reminder, never authority to move a ticket or settle a session. */
 export function sessionCheckNote(facts: Facts): string {
+  if (facts.retirementOwnerCheck) return 'An earlier T3 session awaits owner confirmation. '
+    + 'Do not retry retirement until the owner updates it in T3 Code. Do not repeat an existing request. '
+    + 'Only after the owner confirms it is settled and archived, use dev_thread_organize with action:settle '
+    + 'and retire:true on that earlier session to record the receipt. Verify it before Done.'
   if (facts.archivedUnsettled) return 'A superseded T3 session was archived without settlement. '
     + 'Check the earlier session status, its replacement and pending work. Only when verified idle with no open PR, '
     + 'use dev_thread_organize with action:settle and retire:true on the superseded session. Verify the receipt.'
@@ -61,6 +65,7 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
       d.last_run_id IN (d.intent->>'unconfirmedMoveRun', d.intent->>'resumedRun')
         AND d.pending_turn IS NULL
         AND w.awaiting_answer_at IS NULL AS "movedMerge",
+      d.released_at IS NOT NULL AND (${archiveRetirementOwnerCheckSql}) AS "retirementOwnerCheck",
       (${archivedUnsettledLinkSql})
         AND (t.assignee_agent_id = w.agent_id OR t.assignee_user_id IS NOT NULL)
         AND w.awaiting_answer_at IS NULL AS "archivedUnsettled",
@@ -123,8 +128,9 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
       AND w.delivery_receipt->>'deliveryPolicy' IS NULL`
   const visible: Facts[] = []
   for (const row of facts) {
-    if ((row.progressing || sessionCheckNote(row))
-      && await readableSession(db, row.id, scope.workId, row.archivedUnsettled)) visible.push(row)
+    if (!row.progressing && !sessionCheckNote(row)) continue
+    const archive = row.archivedUnsettled || row.retirementOwnerCheck
+    if (await readableSession(db, row.id, scope.workId, archive)) visible.push(row)
   }
   const notes = [...new Set(visible.map(sessionCheckNote).filter(Boolean))]
   if (await sharedSessionBlocked(db, scope.workId, fence.teamId)) {

@@ -14,7 +14,7 @@ import {
   type TicketWorkKickoffEvent,
   type TicketWorkWakeReason,
 } from '@nessie/schemas'
-import { readStalledTickets, taskDetailSha256, ticketStallSentence } from '@nessie/team-admin'
+import { readStalledTickets, taskDetailSha256, ticketReminderNote, ticketStallSentence } from '@nessie/team-admin'
 import { checkTicketSession } from './ticket-session-check.js'
 import { ticketReferenceNote } from '../run/ticket-reference.js'
 
@@ -319,9 +319,9 @@ const describeThreadMessage = async (
 const describeReminder = async (loader: Loader, taskId: string, reminderId: string): Promise<Described> => {
   const reminder = await loader.prisma.agentReminder.findUnique({
     where: { id: reminderId },
-    select: { note: true, createdAt: true, dueAt: true, workId: true, agentId: true },
+    select: { note: true, automaticCheck: true, createdAt: true, dueAt: true, workId: true, agentId: true },
   })
-  if (!reminder) return { text: 'A reminder you set fired.', summary: 'reminder' }
+  if (!reminder) return { text: 'A reminder fired.', summary: 'reminder' }
   const comparison = reminder.workId ? await checkTicketSession(loader.prisma, { organizationId: loader.organizationId,
     projectId: loader.projectId, taskId, agentId: reminder.agentId, workId: reminder.workId }) : ''
   const set = reminder.createdAt.toISOString().slice(11, 16)
@@ -329,10 +329,14 @@ const describeReminder = async (loader: Loader, taskId: string, reminderId: stri
   const [stall] = await readStalledTickets(loader.prisma, {
     now: reminder.dueAt, organizationId: loader.organizationId, projectId: loader.projectId, taskIds: [taskId],
   })
-  const note = reminder.note.length > ROW_NOTE_MAX_CHARS ? `${reminder.note.slice(0, ROW_NOTE_MAX_CHARS - 1)}…` : reminder.note
+  const message = ticketReminderNote(reminder)
+  const note = message.length > ROW_NOTE_MAX_CHARS ? `${message.slice(0, ROW_NOTE_MAX_CHARS - 1)}…` : message
+  const intro = reminder.automaticCheck
+    ? `Nessie scheduled this automatic check at ${set} UTC for ${minutes} minutes later. `
+    : `The reminder you set at ${set} UTC to check back in ${minutes} minutes fired. Your note: `
   return {
-    text: `The reminder you set at ${set} UTC to check back in ${minutes} minutes fired. Your note: `
-      + `${JSON.stringify(reminder.note)}. Check what you were waiting for, then decide what to do next.`
+    text: intro
+      + `${JSON.stringify(message)}. Check what you were waiting for, then decide what to do next.`
       + (stall ? ` Nessie checked this ticket and it is not moving: ${ticketStallSentence(stall)}. Do what gets it `
         + 'moving: continue the work, ask the person who can unblock it, or move the ticket to where it belongs.' : '') + comparison,
     summary: `reminder, ${note}`,

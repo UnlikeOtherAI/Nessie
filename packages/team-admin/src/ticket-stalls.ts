@@ -7,6 +7,7 @@ import {
 } from '@nessie/schemas'
 
 import {
+  LEGACY_IDLE_REVIEW_CHECK_NOTE,
   TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE,
   TICKET_WORK_HOURLY_CHECK_NOTE,
   TICKET_WORK_IDLE_REVIEW_CHECK_NOTE,
@@ -188,6 +189,7 @@ export const readStalledTickets = async (
                 note: {
                   notIn: [
                     TICKET_WORK_HOURLY_CHECK_NOTE,
+                    LEGACY_IDLE_REVIEW_CHECK_NOTE,
                     TICKET_WORK_IDLE_REVIEW_CHECK_NOTE,
                     TICKET_WORK_BLOCKED_IDLE_CHECK_NOTE,
                   ],

@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto'
 import { DEV_T3_GRANT } from '@nessie/mcp-manage'
 import { TicketTriggerDeliveryPayloadSchema } from '@nessie/schemas'
 import { Prisma } from '@prisma/client'
+import { LEGACY_IDLE_REVIEW_CHECK_NOTE, TICKET_WORK_IDLE_REVIEW_CHECK_NOTE } from '@nessie/team-admin'
+import { describeWakeEvent } from '../../src/control/ticket-work-events.js'
 import { checkTicketSession } from '../../src/control/ticket-session-check.js'
 import { dispatchRetirement } from '../../src/run/dev-ticket-retirement-step.js'
 import { ticketReferences } from '../../src/run/dev-ticket-references.js'
@@ -77,6 +79,29 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   const escalated = await db.devTicketWriter.findUniqueOrThrow({ where: { id: retiredId } })
   assert.ok(((escalated.intent as Prisma.JsonObject).archiveRetirement as Prisma.JsonObject)?.ownerCheckAt)
   assert.doesNotMatch(await oldCheck(), /archived without settlement/, 'owner-escalated reversal stops nagging settle')
+  for (const automaticCheck of [true, false]) {
+    const reminder = await db.agentReminder.create({ data: { agentId, workId, threadId: ctx.run.threadId,
+      automaticCheck, note: LEGACY_IDLE_REVIEW_CHECK_NOTE, dueAt: at, firedAt: at, status: 'fired' } })
+    const wake = await describeWakeEvent(db, { organizationId, projectId, taskId, at, reason: 'reminder',
+      source: { kind: 'reminder', reminderId: reminder.id }, untrusted: false, machineLess: false })
+    const expected = automaticCheck ? TICKET_WORK_IDLE_REVIEW_CHECK_NOTE : LEGACY_IDLE_REVIEW_CHECK_NOTE
+    assert.equal(wake.summary, 'reminder, ' + expected)
+    assert.ok(wake.text.includes(expected))
+    assert.match(wake.text, automaticCheck ? /Nessie scheduled this automatic check/ : /The reminder you set/)
+    if (automaticCheck) assert.doesNotMatch(wake.text, /coding session settled/)
+    assert.match(wake.text, /awaits owner confirmation/)
+    assert.match(wake.text, /Do not retry retirement/)
+    assert.match(wake.text, /Only after the owner confirms it is settled and archived, use dev_thread_organize/)
+  }
+  const beforeHold = await db.agentTicketWork.findUniqueOrThrow({ where: { id: workId } })
+  try {
+    await db.agentTicketWork.update({ where: { id: workId },
+      data: { deliveryReceipt: { hold: { agentId, runId: ctx.run.id, at: at.toISOString() } } } })
+    assert.doesNotMatch(await oldCheck(), /awaits owner confirmation/)
+  } finally {
+    await db.agentTicketWork.update({ where: { id: workId },
+      data: { deliveryReceipt: beforeHold.deliveryReceipt ?? Prisma.DbNull } })
+  }
   const escalatedStatus = await oldStatus()
   assert.equal(escalatedStatus?.retirementOwnerCheck, true)
   assert.match(escalatedStatus?.notice ?? '', /do not retry settle/)
@@ -108,7 +133,7 @@ export async function checkRetiredSessions(ctx: BuiltinToolRuntimeContext, write
   assert.deepEqual(actions.map(c => c.args.action), ['unarchive', 'settle', 'archive'])
   assert.ok(earlier.archived && earlier.settled)
   assert.equal((await oldStatus())?.settled, true)
-  assert.doesNotMatch(await oldCheck(), /archived without settlement/)
+  assert.doesNotMatch(await oldCheck(), /archived without settlement|awaits owner confirmation/)
   let undone = 0
   await assert.rejects(dispatchRetirement(db, 'settle', async () => { throw new Error('pre-dispatch') },
     async () => { undone += 1 }), /pre-dispatch/)

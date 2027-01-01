@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep pending session checks visible in Review",
+  "changes": [
+    "Automatic Review reminders no longer claim that a coding session is settled. The ticket agent sees when an earlier session still needs owner confirmation, without repeating the retirement action or asking again."
+  ]
+}
