@@ -201,9 +201,20 @@ Agent-only status and private approvals. No new controls.
   failed reads, new signals or missing private receipts. Reviewer scans stop at four pages
   per child. At the bound, retain alerts and resume normal polling. Absence stays unproven.
 - Recheck the T3 request and audience. Jev sees eligible questions and structural status.
-  Equivalent test routes are engineering. Business sign-off, bypasses and access stay human.
+  Equivalent test routes and focused independent rechecks within the approved budget
+  are engineering. Business sign-off, bypasses and access stay human.
   Reassess a legacy unknown once after its notice expires, only on the same pending turn
-  and digest. Only a confident engineering result can return it to the agent for review.
+  and digest. A confident engineering result lets the assigned agent review it. A new scope
+  verdict requests a private decision from the ticket owner or starter, spending from the
+  connection owner. An unchanged unknown triggers no new card. A failed PR hint retries
+  independently of private delivery. For expired unknowns already screened by policy 1,
+  the correction can only redirect to a person, never give the agent access.
+  In UOA teams a different ticket owner needs their own open sign-in for that team
+  and live board access. A missing proof leaves delivery pending while other
+  recipients still receive their private notices. An earlier owner’s receipt never
+  counts as delivery to the new owner. If the original owner returns, restore their
+  receipt without reopening a closed approval. A saved proof may renew only for
+  the same person, team and token epoch.
 
 ### Backfill an existing ticket inventory
 

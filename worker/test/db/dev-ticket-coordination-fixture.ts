@@ -70,7 +70,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     updatedAt: null as string | null, background: false, blocked: false, hasMore: false,
     position: null as number | null, monitor: false,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
-    activity: false, failRead: false, failChild: false, noCard: false, openPr: false,
+    failWake: false, activity: false, failRead: false, failChild: false, noCard: false, openPr: false,
     pullUrl: 'https://github.com/example/demo/pull/10',
     childOrigin: undefined as string | undefined, completedChild: false, priorChild: false,
     protectedType: 'secret_request' as 'secret_request' | 'approval_request',
@@ -301,6 +301,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     wakeNotices.push(JSON.stringify(input.event))
     assert.ok(!JSON.stringify(input.event).includes('protected prompt text'))
     await tx.agentTicketWork.update({ where: { id: work.id }, data: { wakeCount: { increment: 1 } } })
+    if (remote.failWake) throw new Error('Channel unavailable after wake write')
     return { outcome: 'woken', workId: work.id }
   }, startTicketWork: async () => assert.fail('The request path must not launch a writer') }) satisfies TicketWorkSeam
   const check = (humanAuthority?: HumanAuthorityAdmission, real = false) => checkDevThreadRequest(prisma,

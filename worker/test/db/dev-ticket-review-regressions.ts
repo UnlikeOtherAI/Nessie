@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { ticketReferences } from '../../src/run/dev-ticket-references.js'
+import { questionNoticeTests } from './dev-ticket-question-notices.js'
 import { referenceTests } from './dev-ticket-references.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
@@ -30,6 +31,7 @@ async function readyWriter(parent: Parent, seed: TicketWorkSeed) {
 
 export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
   referenceTests(fixture)
+  questionNoticeTests(fixture)
   it('waits for delegated work and the complete page, then reports one end for the exact run', async () => {
     const { ctx, seed } = fixture()
     const f = await readyWriter(ctx, seed)
@@ -160,65 +162,6 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.ok(current?.approvalId)
     assert.equal(f.classificationInputs.length, 2)
     assert.equal(await f.wakes(), before)
-  })
-
-  it('rechecks an unchanged legacy unknown once after expiry and wakes the assigned agent', async () => {
-    const { ctx, seed } = fixture()
-    const f = await coordinationFixture(ctx, seed, 'ordinary')
-    const before = await f.wakes()
-    f.remote.question = 'Win čeká, pustíme stejný testy na Linuxu pls?'
-    f.remote.classification = 'unknown'
-    await f.check()
-    const item = (await f.query()).find(row => row.kind === 'question')
-    assert.ok(item?.approvalId && item.questionDigest)
-    const where = { id: item.id }
-    await f.prisma.devTicketCoordination.update({ where, data: { questionPolicy: null } })
-    f.remote.classification = 'engineering'
-    await f.check()
-    assert.equal(f.classificationInputs.length, 1, 'the existing owner still has a pending notice')
-    await f.prisma.approvalRequest.update({ where: { id: item.approvalId }, data: { status: 'expired' } })
-    await Promise.all([f.check(), f.check()])
-    await f.check()
-    const current = await f.prisma.devTicketCoordination.findUniqueOrThrow({ where })
-    assert.equal(current.status, 'open')
-    assert.equal(current.verdict, 'engineering')
-    assert.equal(current.approvalId, null)
-    assert.equal(current.questionDigest, item.questionDigest)
-    assert.equal(f.classificationInputs.length, 2)
-    assert.equal(await f.wakes(), before + 1)
-    assert.equal(f.sentAnswers.size, 0)
-    await f.tool({ action: 'question', itemId: item.id })
-    await f.tool({ action: 'escalate', itemId: item.id })
-    await f.check()
-    const escalated = await f.prisma.devTicketCoordination.findUniqueOrThrow({ where })
-    assert.ok(escalated.approvalId && escalated.approvalId !== item.approvalId)
-    assert.equal(escalated.verdict, 'scope')
-    assert.equal(f.classificationInputs.length, 2)
-  })
-
-  it('leaves a protected decision private after a legacy review, without repeated checks', async () => {
-    const { ctx, seed } = fixture()
-    const f = await coordinationFixture(ctx, seed, 'ordinary')
-    const before = await f.wakes()
-    f.remote.question = 'Planner signoff needed. Which deadline wins over the manual move?'
-    f.remote.classification = 'unknown'
-    await f.check()
-    const item = (await f.query()).find(row => row.kind === 'question')
-    assert.ok(item?.approvalId)
-    const where = { id: item.id }
-    await f.prisma.approvalRequest.update({ where: { id: item.approvalId }, data: { status: 'expired' } })
-    await f.check()
-    assert.equal(f.classificationInputs.length, 1, 'current policy questions are never reclassified')
-    await f.prisma.devTicketCoordination.update({ where, data: { questionPolicy: null } })
-    f.remote.classification = 'scope'
-    await f.check()
-    await f.check()
-    const current = await f.prisma.devTicketCoordination.findUniqueOrThrow({ where })
-    assert.equal(current.status, 'human')
-    assert.equal(current.approvalId, item.approvalId)
-    assert.equal(f.classificationInputs.length, 2)
-    assert.equal(await f.wakes(), before)
-    await assert.rejects(f.tool({ action: 'question', itemId: item.id }), /not an eligible/)
   })
 
   it('requires the independent verdict before exposing or answering a writer request', async () => {
