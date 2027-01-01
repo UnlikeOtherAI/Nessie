@@ -1,5 +1,5 @@
 import { captureWorkerFault } from '../../instrument.js'
-import { clientsRecordCreateArgumentsHash, EFFECTFUL_BUILTIN_TOOL_IDS } from '@nessie/runtime'
+import { clientsRecordCreateArgumentsHash, CONTEXT_VIEW_TOOL_ID, EFFECTFUL_BUILTIN_TOOL_IDS, READ_ONLY_BUILTIN_TOOL_IDS } from '@nessie/runtime'
 import { Prisma, type PrismaClient } from '@prisma/client'
 import { ClientsCrmRecordWriteInputSchema, decodeCrmRevisionFields } from '@nessie/schemas'
 
@@ -244,6 +244,24 @@ export const toolCallNeedsEffectRecord = (
   isExternalDispatch: (toolName: string) => boolean,
 ): boolean =>
   EFFECTFUL_BUILTIN_TOOL_IDS.has(toolName) || isExternalDispatch(toolName)
+
+/**
+ * Does this call only read, so that making it again after a restart repeats
+ * nothing? The builtin's own `safe` declaration, never a call that leaves
+ * Nessie. A working-context edit names the revision it expects, so a repeat of
+ * one that already landed is refused as stale.
+ */
+export const toolCallOnlyReads = (
+  toolName: string,
+  isExternalDispatch: (toolName: string) => boolean,
+): boolean =>
+  (toolName === CONTEXT_VIEW_TOOL_ID || READ_ONLY_BUILTIN_TOOL_IDS.has(toolName)) && !isExternalDispatch(toolName)
+
+/** What the root tool boundary may assume of one call when it fails or is found already reserved. */
+export const rootToolCallRules = (toolName: string, isExternalDispatch: (toolName: string) => boolean) => ({
+  knownUsageOnFailure: !toolCallNeedsEffectRecord(toolName, isExternalDispatch),
+  onlyReads: toolCallOnlyReads(toolName, isExternalDispatch),
+})
 
 /**
  * Delete a run's claims. Called from `updateRunStatus`, the same chokepoint

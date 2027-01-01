@@ -2,7 +2,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { fileContentDisposition } from '@nessie/runtime'
 import { EMPLOYEE_RECEIPT_HISTORY_HEADER, EmployeeReceiptFactsSchema, EmployeeReceiptSubmitSchema, FinanceReceiptOriginalSchema } from '@nessie/schemas/finance-cash'
 import { z } from 'zod'
-import { createApiResponse } from '../lib/api.js'
+import { createApiResponse, isReplyAnswered } from '../lib/api.js'
 import { prepareEmployeeAccess, type EmployeeAccess } from '../services/finance-employee/access.js'
 import { employeeOriginal, listEmployeeReceipts, resendEmployeeReceipt, submitEmployeeReceipt } from '../services/finance-employee/receipts.js'
 import { reviewEmployeeReceipt } from '../services/finance-employee/review.js'
@@ -32,7 +32,7 @@ export const employeeBoundary = (deps: RouteDeps, options: { emptyBody?: boolean
     const access = await prepareEmployeeAccess(request, source)
     await access.check(deps.prisma)
     const value = await work(access)
-    if (reply.sent || value === reply) return reply
+    if (isReplyAnswered(reply) || value === reply) return reply
     await access.check(deps.prisma)
     return createApiResponse(value)
   } catch (error) { return sendFinanceNativeTransportError(reply, error) }

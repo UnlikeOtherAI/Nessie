@@ -78,3 +78,22 @@ test('scheduler claims only the unchanged epoch and publishes only successful co
   assert.equal(claims[0]?.sourceId, 'second')
   assert.equal(claims[0]?.authorityEpochId, 'epoch-b')
 })
+
+test('a database fault while reading the authority is thrown for the queue to retry, not settled as a refusal', async () => {
+  let updated = false
+  const fault = new Error('connection reset')
+  const prisma = {
+    dashboardDataSource: {
+      findFirst: async () => ({ id: 'source', origin: 'https://example.test', path: '/data', transform: 'items',
+        claimedAt: new Date(), currentAuthorityEpochId: 'epoch', refreshAttemptId: 'attempt',
+        refreshMode: 'interval', intervalMinutes: 10, consecutiveFailures: 0 }),
+      updateMany: async () => { updated = true; return { count: 1 } },
+    },
+    dashboardWidget: { findMany: async () => [] },
+    dashboardSourceAuthorityEpoch: { findUnique: async () => { throw fault } },
+  } as unknown as PrismaClient
+  await assert.rejects(refreshDashboardDataSource({ prisma, fileService: {} as FileService,
+    egressPolicy: { deniedOrigins: [] }, resolveCredential: async () => null,
+  }, { sourceId: 'source', authorityEpochId: 'epoch', attemptId: 'attempt' }), fault)
+  assert.equal(updated, false)
+})

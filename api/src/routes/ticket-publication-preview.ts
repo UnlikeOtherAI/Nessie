@@ -7,7 +7,7 @@ import { TicketCommentPublicationPreviewSchema } from '@nessie/schemas'
 import { assertLiveTicketPublication, loadTicketPublicationApproval, readFrozenPublicationFile,
   rewriteTicketPublicationBody } from '@nessie/team-admin'
 
-import { createApiResponse, sendApiError } from '../lib/api.js'
+import { createApiResponse, isReplyAnswered, sendApiError } from '../lib/api.js'
 import type { RouteDeps } from './types.js'
 
 export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, deps: RouteDeps): void => {
@@ -30,7 +30,7 @@ export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, dep
 
   app.get('/api/v1/workflows/approvals/:approvalId/ticket-comment', async (request, reply) => {
     const value = await load(request, reply)
-    if (!value) return reply.sent ? reply : sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
+    if (!value) return isReplyAnswered(reply) ? reply : sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     const task = await deps.prisma.task.findFirst({ where: { id: value.draft.ticketId,
       organizationId: value.draft.organizationId },
       select: { title: true, externalLink: { select: { externalKey: true } } } })
@@ -56,7 +56,7 @@ export const registerTicketPublicationPreviewRoutes = (app: FastifyInstance, dep
 
   app.get('/api/v1/workflows/approvals/:approvalId/ticket-comment/files/:attachmentId', async (request, reply) => {
     const value = await load(request, reply)
-    if (!value) return reply.sent ? reply : sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
+    if (!value) return isReplyAnswered(reply) ? reply : sendApiError(reply, 404, 'NOT_FOUND', 'Approval not found.')
     const { attachmentId } = routeParams(request.params, 'attachmentId')
     const file = value.draft.files.find((candidate) => candidate.attachmentId === attachmentId)
     if (!file) return sendApiError(reply, 404, 'NOT_FOUND', 'Screenshot not found.')
