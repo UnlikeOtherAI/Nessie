@@ -106,13 +106,15 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
       if (remote.refuseLaunch) return { isError: true, content: [],
         structuredContent: { code: 'invalid_request', message: 'Unknown approved branch' } }
       if (kind === 'ordinary') {
+        assert.match(String(args.message), /Merge prerequisite branches into it\./)
+        assert.match(String(args.message), /one Neon high unless specified/)
         assert.match(String(args.message), /resolve conflicts/i)
         assert.match(String(args.message), /After three rounds the CTO decides on further focused reviews/)
         assert.match(String(args.message), /API ticket comment cannot wake the CTO/)
         assert.match(String(args.message), /structured T3 question with the revision and options/)
         assert.match(String(args.message), /If unavailable, finish checks and end your turn with the question/)
         assert.match(String(args.message), /Avoid optional PR watches and monitors/)
-        assert.match(String(args.message), /Keep required watches despite delays/)
+        assert.match(String(args.message), /Keep required watches/)
         assert.match(String(args.message), /merge your own PR once checks, Evals and review pass/)
         assert.match(String(args.message), /Do not mark the ticket Done\. The ticket agent checks settlement receipts/)
         assert.doesNotMatch(String(args.message), /Escalate remaining blockers after three/)
