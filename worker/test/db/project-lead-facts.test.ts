@@ -2,7 +2,11 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { readProjectAutonomousDrive, PROJECT_BRIEF_TITLE, PROJECT_KICKOFF_SKILL_SLUG } from '@nessie/team-admin'
+import { ProjectAutonomousDriveSummarySchema } from '@nessie/schemas'
+import {
+  checkTicketLiveVerification, readProjectAutonomousDrive, readProjectDriveFollowUp,
+  PROJECT_BRIEF_TITLE, PROJECT_KICKOFF_SKILL_SLUG,
+} from '@nessie/team-admin'
 
 import { projectLeadFacts } from '../../src/run/execute/project-lead-facts.js'
 import type { RunContext } from '../../src/run/execute/types.js'
@@ -71,7 +75,7 @@ runDatabaseTest('only a lead agent, on a person’s own turn, hears what its pro
     checkedAt: index === 2 ? new Date() : null,
   })) })
   const summary = await readProjectAutonomousDrive(prisma, scope)
-  assert.deepEqual(summary?.followUp, { doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 2, inProgressWithoutWork: 1 })
+  assert.deepEqual(ProjectAutonomousDriveSummarySchema.parse(summary).followUp, { doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 2, inProgressWithoutWork: 1 })
   const held = await facts() ?? ''
   assert.match(held, /In progress without live ticket work: 1/)
   assert.match(held, /Done tickets with unchecked Evals: 1. Unchecked Evals: 2/)
@@ -80,8 +84,55 @@ runDatabaseTest('only a lead agent, on a person’s own turn, hears what its pro
     { holds: (tool: string) => tool !== 'ticket_evals_read' }]) {
     assert.doesNotMatch(await facts(override) ?? '', /outside backlog pickup/)
   }
+  const teammate = await prisma.agent.create({ data: {
+    name: 'Reviewer', organizationId: s.organizationId, teamId: s.teamId,
+  } })
+  const thread = await prisma.thread.create({ data: { agentId: s.agentId, channelId: s.channelId } })
+  const run = await prisma.run.create({ data: { agentId: s.agentId, threadId: thread.id, status: 'completed' } })
+  const noDone = async () => assert.equal((await readProjectDriveFollowUp(prisma, scope)).doneWithUncheckedEvals, 0)
+  await prisma.task.update({ where: { id: done.id }, data: { assigneeAgentId: teammate.id } })
+  await noDone()
+  await prisma.task.update({ where: { id: done.id }, data: { assigneeAgentId: s.agentId, runId: run.id } })
+  await noDone()
+  await prisma.task.update({ where: { id: done.id }, data: { runId: null } })
+  assert.equal((await readProjectDriveFollowUp(prisma, scope)).doneWithUncheckedEvals, 1)
   await prisma.taskEval.updateMany({ where: { taskId: done.id }, data: { checkedAt: new Date() } })
   assert.doesNotMatch(await facts() ?? '', /Done tickets with unchecked/)
   await prisma.task.update({ where: { id: task.id }, data: { archivedAt: new Date() } })
   assert.doesNotMatch(await facts() ?? '', /outside backlog pickup/)
+})
+
+runDatabaseTest('a verified live criterion on Done never creates a checkbox follow-up', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const scope = { organizationId: s.organizationId, projectId: s.projectId, agentId: s.agentId }
+  const counts = async () => (await readProjectAutonomousDrive(prisma, scope))?.followUp
+  const forgejoRepository = 'https://forgejo.example.test/acme/release'
+  const mergedSha = 'a'.repeat(40)
+  await prisma.project.update({ where: { id: s.projectId }, data: {
+    liveVerificationTarget: { url: 'https://staging.example.test', forgejoRepository },
+  } })
+  const ticket = await newTask(prisma, s)
+  await prisma.task.update({ where: { id: ticket.id }, data: {
+    assigneeAgentId: s.agentId, status: 'review',
+    liveVerificationAuthority: { projectId: s.projectId, merge: {
+      id: randomUUID(), recordedByUserId: s.editorId, recordedAt: new Date().toISOString(),
+      mergedSha, pullRequestUrl: `${forgejoRepository}/pulls/12`,
+    } },
+  } })
+  const criterion = { organizationId: s.organizationId, taskId: ticket.id }
+  const live = await prisma.taskEval.create({ data: {
+    ...criterion, sequence: 0, title: 'Deployed feature',
+    liveVerification: { method: 'http_get', path: '/feature', expectedStatus: 200, expectedText: 'Feature' },
+  } })
+  assert.equal(await checkTicketLiveVerification(prisma, {
+    taskId: ticket.id,
+    transport: async () => new Response('Feature', { headers: { 'x-nessie-source-revision': mergedSha } }),
+  }), 'verified')
+  await prisma.task.update({ where: { id: ticket.id }, data: { status: 'done' } })
+  assert.equal((await prisma.taskEval.findUniqueOrThrow({ where: { id: live.id } })).checkedAt, null)
+  assert.deepEqual(await counts(), { doneWithUncheckedEvals: 0, uncheckedEvalsOnDone: 0, inProgressWithoutWork: 0 })
+  await prisma.taskEval.create({ data: { ...criterion, sequence: 1, title: 'Ordinary check' } })
+  assert.deepEqual(await counts(), { doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 1, inProgressWithoutWork: 0 })
 })

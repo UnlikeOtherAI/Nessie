@@ -1,4 +1,4 @@
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 import { TICKET_WORK_LIVE_STATUSES } from '@nessie/schemas'
 
 /**
@@ -18,7 +18,11 @@ export async function readProjectDriveFollowUp(
   const [groups, inProgressWithoutWork] = await Promise.all([
     db.taskEval.groupBy({
       by: ['taskId'],
-      where: { organizationId, checkedAt: null, task: { is: { ...own, status: 'done' } } },
+      // Live criteria use the ticket's deployment proof, never the checkbox.
+      where: {
+        organizationId, checkedAt: null, liveVerification: { equals: Prisma.DbNull },
+        task: { is: { ...own, status: 'done' } },
+      },
       _count: { _all: true },
     }),
     db.task.count({ where: {

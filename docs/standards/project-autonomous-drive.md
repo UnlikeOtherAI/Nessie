@@ -35,8 +35,10 @@ Both cases fall outside automatic backlog pickup, even with spare capacity.
 
 The existing project drive read on Web, iOS and Android chat, REST and MCP includes
 `followUp` counts for the agent's own assignments across boards and types.
-`doneWithUncheckedEvals` counts Done tickets with unchecked Evals, and
-`uncheckedEvalsOnDone` counts those Evals. `inProgressWithoutWork` counts In progress
+`doneWithUncheckedEvals` counts Done tickets with unchecked ordinary Evals, and
+`uncheckedEvalsOnDone` counts those Evals. Both exclude live criteria. Their proof
+is stored on the ticket, independently of the checkbox. Read the
+[live verification result](live-verification.md) for those criteria. `inProgressWithoutWork` counts In progress
 tickets without queued, active, parked or machine-waiting work. These counts exclude
 archived, human-assigned and run-derived tickets and security projects. A zero count
 does not certify completion. The ticket-scoped chat read omits these project counts.

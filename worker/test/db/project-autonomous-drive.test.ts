@@ -12,7 +12,7 @@ import { executeBuiltinTool } from '../../src/run/tools.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { runDatabaseTest } from './support.js'
 import {
-  drainTicketJobs, finishRuns, move, newTask, seedTicketWork, ticketWorkToolContext,
+  drainTicketJobs, finishRuns, move, newTask, seedTicketWork, ticketWorkInteractiveTurn, ticketWorkToolContext,
 } from './ticket-work-fixture.js'
 
 runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap, ignores Review slots, respects throttle and access loss', async (t) => {
@@ -124,6 +124,12 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   assert.equal((await readProjectAutonomousDrive(prisma, {
     organizationId: s.organizationId, projectId: s.projectId, agentId: s.agentId,
   }))?.followUp.inProgressWithoutWork, 0)
+
+  const chat = await ticketWorkInteractiveTurn(prisma, s, ticketCtx)
+  const projectRead = await executeBuiltinTool('project_drive_get', { projectId: s.projectId }, chat)
+  assert.equal(projectRead.success, true)
+  assert.match(projectRead.output, /in_progress_without_work=0, done_with_unchecked_evals=0, unchecked_evals_on_done=0/)
+  await finishRuns(prisma, chat.run.threadId)
 
   const setFromTicketRes = await executeBuiltinTool('project_drive_set', { mode: 'max' }, ticketCtx)
   assert.equal(setFromTicketRes.success, false)

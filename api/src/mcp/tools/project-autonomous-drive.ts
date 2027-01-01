@@ -70,7 +70,8 @@ export const projectAutonomousDriveTools = (): McpToolDefinition[] => [
     title: 'Read project autonomous drive',
     description: 'Read autonomous backlog pickup drive settings, effective parallel ticket cap, '
       + 'active ticket counts, unblocked backlog and followUp counts for each agent. These flag In progress '
-      + 'without live ticket work and Done with unchecked Evals. They do not establish test failure.',
+      + 'without live ticket work and Done with unchecked ordinary Evals. Live criteria use separate proof. '
+      + 'The counts do not establish test failure.',
     effect: 'read',
     requiredScope: 'boards_read',
     inputSchema: {

@@ -25,7 +25,8 @@ export const PROJECT_DRIVE_TOOL_DEFINITIONS: readonly BuiltinToolDefinition[] = 
     description: 'Inspect this agent\'s per-project autonomous drive mode (off, steady, high, max), effective parallel '
       + 'ticket cap, active in-progress and review ticket counts, and unblocked backlog count. Pass projectId for one '
       + 'project, or omit it in chat to list every project where this agent has a board ticket trigger. '
-      + 'Project views also flag your In progress tickets without live work and Done tickets with unchecked Evals. '
+      + 'Project views also flag your In progress tickets without live work and Done tickets with unchecked ordinary Evals. '
+      + 'Live criteria use separate deployment proof. '
       + 'Check existing evidence before planning independent verification. These counts grant no new authority.',
     parameters: {
       type: 'object',
