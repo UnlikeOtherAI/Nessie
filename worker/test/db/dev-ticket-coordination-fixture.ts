@@ -21,7 +21,7 @@ const response = (structuredContent: Record<string, unknown>) => ({ isError: fal
 export const ring = 'dev-fixture'
 
 export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend' | 'ordinary' | 'stock-backend',
-  ownerIdentity?: UoaSessionIdentity) {
+  ownerIdentity?: UoaSessionIdentity, githubPublisher?: Parameters<typeof createTicketPullInspector>[1]) {
   const { prisma } = parent
   const { organizationId, teamId, projectId, agentId, channelId, triggerId } = seed
   const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
@@ -66,6 +66,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   ctx.run.id = run.id
   const route = fixtureRoute(seed, environmentId, machine.id)
   if (kind === 'ordinary' || kind === 'stock-backend') route.isolation = 'stock'
+  if (githubPublisher) route.repository = { ...route.repository, host: 'github.com', provider: 'github' }
   const routes = async () => [route]
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
@@ -107,6 +108,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const connect = async () => ({ credentialDigest: 'first', client: new DevT3Client(async (name, args) => {
     calls.push({ name, args })
     const facts = fixtureRead(name)
+    if (githubPublisher && facts?.repositoryIdentity) {
+      facts.repositoryIdentity.locator.remoteUrl = 'git@github.com:demo/app.git'
+    }
     if (facts && 'providers' in facts && facts.providers) {
       facts.providers[0]!.models.push({ ...facts.providers[0]!.models[0]!, id: 'claude-fable-5' })
     }
@@ -326,7 +330,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     if (remote.failWake) throw new Error('Channel unavailable after wake write')
     return { outcome: 'woken', workId: work.id }
   }, startTicketWork: async () => assert.fail('The request path must not launch a writer') }) satisfies TicketWorkSeam
-  const inspectPull = createTicketPullInspector(() => remote.pullTime)
+  const inspectPull = createTicketPullInspector(() => remote.pullTime, githubPublisher)
   const check = (humanAuthority?: HumanAuthorityAdmission, real = false) => checkDevThreadRequest(prisma,
     { id: sessionId, workId: work.id, instanceId: env.instanceId!, triggerId },
     parent.mcpSecrets!.resolver, real ? createTicketWorkSeam(prisma, humanAuthority) : update(), connect, routes,

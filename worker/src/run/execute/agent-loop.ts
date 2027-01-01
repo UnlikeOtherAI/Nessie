@@ -44,7 +44,7 @@ import { fileServiceFor } from '../file-service.js'
 import { createToolImageInference } from './tool-image-inference.js'
 import { createToolProgressDescriber } from './tool-progress.js'
 import { noteWorkActivity } from '../work-idle.js'
-import { createToolEffectLedger, externalDispatchPredicate, toolCallNeedsEffectRecord } from './tool-effect-ledger.js'
+import { createToolEffectLedger, externalDispatchPredicate, rootToolCallRules, toolCallNeedsEffectRecord } from './tool-effect-ledger.js'
 import {
   claimPreparedCardCall, isClaimedPreparedCall, preparedLoopInput, recordPreparedCardOutcome,
 } from './prepared-card-call.js'
@@ -313,7 +313,7 @@ export const runExecutionAgentLoop = async (
       activeMs: input.executorToolset.timeoutMsFor(
         localProgramTimingName(toolName, args, localPrograms.calls)),
       orchestration: isInlineWorkerTool(toolName),
-      knownUsageOnFailure: !toolCallNeedsEffectRecord(normalizeToolName(toolName), isExternalDispatch),
+      ...rootToolCallRules(normalizeToolName(toolName), isExternalDispatch),
     }, async (boundedSignal, expiresBy) => {
       boundedSignal.throwIfAborted()
       await revalidateInvestigation(deps, payload, context)

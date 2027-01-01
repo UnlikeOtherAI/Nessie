@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Answer refused requests once and stop retrying dashboard sources without access",
+  "changes": [
+    "A refused API request gets one answer with its own status. It used to get a second one that failed on the headers and was logged and reported as a server error.",
+    "A dashboard source whose saved access has ended settles as a failed refresh and backs off up to six hours. It used to fail its queue job three times every 15 minutes. Saving the source again reconnects it.",
+    "A built-in read interrupted by a restart runs again. Other calls with an unknown result still aren't repeated, and no longer count as faults."
+  ]
+}

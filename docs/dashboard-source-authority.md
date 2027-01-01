@@ -39,8 +39,10 @@ endpoint retires credential placement, even when only its path changes.
 
 Migration 656 is additive. Legacy HTTP rows get no original authority or secret
 adoption. They stay held until this explicit repair; old queued claims cannot
-adopt the new epoch. An authority outage leaves the old claim retryable and the
-last good dataset intact. Static imports keep their independent product grants
+adopt the new epoch. A refused or unavailable authority settles the attempt like
+any failed refresh: the claim is released, the source reads
+`SOURCE_AUTHORITY_UNAVAILABLE`, its next run backs off up to six hours and the
+last good dataset stays. Only an unexpected fault is left to the queue to retry. Static imports keep their independent product grants
 and receive no HTTP authority epoch. They consume the current actor at import
 and storage admission, then retain their original product audience.
 

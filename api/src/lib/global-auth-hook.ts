@@ -12,7 +12,7 @@ import {
   verifyAgentAccessCredential,
 } from '../services/mcp-agent/agent-credential.js'
 import { createGlobalRateLimitCheck } from '../routes/auth-rate-limit.js'
-import { sendApiError } from './api.js'
+import { isReplyAnswered, sendApiError } from './api.js'
 import { credentialMatchesMcpRoute, resolveMcpResourceOrigin, resolvePublicOrigin } from './public-origin.js'
 import { CHATGPT_MCP_PATH } from '../services/mcp-agent/resource.js'
 import { timeAdmission } from './request-timing.js'
@@ -237,7 +237,8 @@ export const registerGlobalAuthHook = (
       // Returning `reply` is mandatory in Fastify async preHandler hooks when
       // async `onSend` hooks are registered; ensure a response is always sent
       // before returning `reply` so Fastify never hangs waiting on a manual send.
-      if (!reply.sent) {
+      // Admission normally answered already, with the status and code of its refusal.
+      if (!isReplyAnswered(reply)) {
         sendApiError(reply, 401, 'UNAUTHORIZED', 'Authentication required')
       }
       return reply

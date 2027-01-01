@@ -2,7 +2,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify'
 import type { z } from 'zod'
 import type { AuthorizedActionContext } from '@nessie/schemas'
 import type { FinanceNativeTransportContext } from '@nessie/schemas/finance-native-transport'
-import { createApiResponse, sendApiError } from '../lib/api.js'
+import { createApiResponse, isReplyAnswered, sendApiError } from '../lib/api.js'
 import { protectFinanceNativeAction, type FinanceNativeRequirement } from '../services/finance-native-access.js'
 import { financeNativeFailure } from '../services/finance-native-transport/failure.js'
 import { readFinanceNativeTransportContext,
@@ -44,7 +44,7 @@ const requestActor = (deps: RouteDeps, request: FastifyRequest, reply: FastifyRe
 const withFinanceResponse = async (reply: FastifyReply, work: () => Promise<unknown>) => {
   try {
     const result = await work()
-    return result === reply || reply.sent ? reply : createApiResponse(result)
+    return result === reply || isReplyAnswered(reply) ? reply : createApiResponse(result)
   } catch (error) { return sendFinanceNativeTransportError(reply, error) }
 }
 

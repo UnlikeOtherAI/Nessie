@@ -17,6 +17,19 @@ export const isFatalToolExecutionError = (
     && (error as Error & { fatalToolExecution?: unknown }).fatalToolExecution === true
   )
 
+/**
+ * The same call again, after an earlier execution of this run reserved it and
+ * stopped before recording what happened. It is answered, never re-dispatched:
+ * the model is told the outcome is unknown and decides, as for the effect
+ * ledger. An expected answer after a restart, so it is not reported as a fault.
+ */
+export class RootToolOutcomeUnknownError extends Error {
+  constructor(message: string) {
+    super(message)
+    this.name = 'RootToolOutcomeUnknownError'
+  }
+}
+
 export type QueueAttempt = {
   attempt: number
   maxAttempts: number

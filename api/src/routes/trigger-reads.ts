@@ -6,7 +6,7 @@ import { AgentDoneTriggerListQuerySchema, AgentDoneTriggerRecordSchema, AgentTri
 import { z } from 'zod'
 import { EmailTriggerSetupError, listAgentTriggers } from '@nessie/team-admin'
 import { admitAgentTriggerRead, AgentTriggerWriteError } from '../services/agent-trigger-writes.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, isReplyAnswered, parseInput, sendApiError } from '../lib/api.js'
 import { listAgentTriggerActivity, listDoneAgentTriggerRows } from '../services/triggers.js'
 import { listTriggerDeliveryHistory, triggerDeliveryHistoryWhere } from '../services/trigger-history.js'
 import { createManagedRunSourceReader } from '../services/managed-run-source.js'
@@ -119,7 +119,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
 
     const { triggerId } = routeParams(request.params, 'triggerId')
     const readable = await readableTrigger(request, actorContext, triggerId, reply)
-    if (reply.sent) return reply
+    if (isReplyAnswered(reply)) return reply
     if (!readable) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply
@@ -135,7 +135,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     const params = parseInput(z.object({ triggerId: z.string().uuid(), deliveryId: z.string().uuid() }), request.params, reply, 'params')
     if (!params) return reply
     const readable = await readableTrigger(request, actor, params.triggerId, reply)
-    if (reply.sent) return reply
+    if (isReplyAnswered(reply)) return reply
     const evidence = readable && !actor.actionContext.agentCredentialId && !actor.actionContext.agentId
       && readable.record.visibility === 'private'
       ? await deps.prisma.untrustedInputEvidence.findFirst({
@@ -156,7 +156,7 @@ export const registerTriggerReadRoutes = (app: FastifyInstance, deps: RouteDeps)
     if (!actor) return reply
     const { triggerId } = routeParams(request.params, 'triggerId')
     const readable = await readableTrigger(request, actor, triggerId, reply)
-    if (reply.sent) return reply
+    if (isReplyAnswered(reply)) return reply
     if (!readable) {
       sendApiError(reply, 404, 'TRIGGER_NOT_FOUND', 'Trigger not found')
       return reply

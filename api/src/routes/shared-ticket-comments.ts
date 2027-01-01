@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { TASK_COMMENT_MAX_CHARS } from '@nessie/schemas'
 import { publishTaskActivity, withCommentScope } from '@nessie/team-admin'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, isReplyAnswered, parseInput, sendApiError } from '../lib/api.js'
 import { lockSharedBoard, sharedBoardRecipient } from './shared-board-access.js'
 import type { RouteDeps } from './types.js'
 
@@ -29,7 +29,7 @@ export const registerSharedTicketComments = (app: FastifyInstance, deps: RouteDe
         if (method === 'POST' && !input) return reply
         const viewer = await sharedBoardRecipient(deps, request, reply)
         const unavailable = () => sendApiError(reply, 404, 'TICKET_NOT_FOUND', 'Ticket not found')
-        if (!viewer) return reply.sent ? reply : unavailable()
+        if (!viewer) return isReplyAnswered(reply) ? reply : unavailable()
         const taskId = params.taskId
         const result = await withCommentScope(deps.prisma, taskId, input ? 'write' : 'read', async tx => {
           const grant = await lockSharedBoard(tx, params.shareId, viewer.where.recipientTeamId, viewer.where,

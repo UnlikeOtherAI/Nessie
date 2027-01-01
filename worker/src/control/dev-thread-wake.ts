@@ -1,6 +1,8 @@
 import type { Prisma } from '@prisma/client'
 import type { TicketWorkSeamOutcome } from './ticket-work-seam.js'
 import { activeTicketTurn, t3WorkInFlight, type DevT3Client, type ticketTimeline } from '@nessie/mcp-manage'
+import { readGithubRepository } from '../run/dev-ticket-linked-pulls.js'
+import { publisher } from '../run/dev-ticket-pull-request.js'
 import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
 import type { TicketWriter } from '../run/dev-ticket-writer.js'
 import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
@@ -25,7 +27,7 @@ export function pullStatus(t: PullPage['thread']): 'clear' | 'possible' {
 // Per-sweep read-through cache. A restart or a different replica can only
 // cause an extra read. Only fresh evidence may notify, and only Postgres
 // knows whether the previous attempt actually committed. No URLs or text.
-export function createTicketPullInspector(now = Date.now) {
+export function createTicketPullInspector(now = Date.now, openPublisher = publisher) {
   type Entry = { key: string; checkedAt: number; result: 'clear' | 'possible' | 'checkReceipt' | 'retry' }
   const cache = new Map<string, Entry>()
   return async (writer: TicketWriter, route: TicketWorkspace, page: PullPage, client: DevT3Client,
@@ -38,12 +40,16 @@ export function createTicketPullInspector(now = Date.now) {
       || thread.model !== writer.intent.choice.model || thread.providerInstanceId !== writer.intent.provider) {
       return pullStatus(thread)
     }
-    const key = JSON.stringify([writer.generation, writer.lastRunId, thread.projectId, thread.threadId,
-      thread.pullRequestCount, thread.openPullRequestCount])
-    if (thread.pullRequests?.length || pullStatus(thread) === 'clear') {
-      cache.delete(writer.id)
-      return classifyPull(thread, route)
+    const needsHeader = !thread.pullRequests?.length && pullStatus(thread) !== 'clear'
+    if (!needsHeader) {
+      const direct = classifyPull(thread, route)
+      if (direct !== 'checkName') {
+        cache.delete(writer.id)
+        return direct
+      }
     }
+    const key = JSON.stringify([writer.generation, writer.lastRunId, thread.projectId, thread.threadId,
+      route.repository.repositoryId, needsHeader, thread.pullRequestCount, thread.openPullRequestCount])
     const recent = cache.get(writer.id)
     if (recent?.key === key) {
       const age = now() - recent.checkedAt
@@ -54,7 +60,8 @@ export function createTicketPullInspector(now = Date.now) {
       }
     }
     if (!await canProbe()) return 'possible'
-    const status = await probePull(thread, route, client)
+    const header = needsHeader ? await probePull(thread, client) : thread
+    const status = header && await inspectHeader(header, route, openPublisher, delivered)
     cache.delete(writer.id)
     if (cache.size >= 1024) cache.delete(cache.keys().next().value!)
     cache.set(writer.id, { key, checkedAt: now(), result: status === 'notify' ? 'checkReceipt' : status ?? 'retry' })
@@ -63,7 +70,7 @@ export function createTicketPullInspector(now = Date.now) {
 }
 
 // Never replace the activity page, cursor or authority with this read.
-async function probePull(thread: PullPage['thread'], route: TicketWorkspace, client: DevT3Client) {
+async function probePull(thread: PullPage['thread'], client: DevT3Client) {
   const fresh = await client.read(thread.threadId, { limit: 1 }, 50, 4000).catch(() => null)
   if (!fresh || fresh.hasMore || fresh.thread.openPullRequestCount === -1) return
   const next = fresh.thread
@@ -74,17 +81,36 @@ async function probePull(thread: PullPage['thread'], route: TicketWorkspace, cli
     || next.providerInstanceId !== thread.providerInstanceId || next.model !== thread.model
     || next.pullRequestCount !== thread.pullRequestCount
     || (thread.openPullRequestCount != null && next.openPullRequestCount !== thread.openPullRequestCount)) return
-  return classifyPull(next, route)
+  return next
 }
 
-function classifyPull(thread: PullPage['thread'], route: TicketWorkspace): PullStatus {
+// A GitHub transfer can leave the webhook registration under the old name.
+// Never follow the supplied link. Read only the admitted numeric repository.
+async function inspectHeader(thread: PullPage['thread'], route: TicketWorkspace, openPublisher: typeof publisher,
+  delivered: () => Promise<boolean>): Promise<PullStatus | undefined> {
+  const status = classifyPull(thread, route)
+  if (status !== 'checkName') return status
+  if (await delivered()) return 'possible'
+  try {
+    const request = await openPublisher(route, { maxReadBytes: 256 * 1024 })
+    const live = await readGithubRepository(route.repository, request, AbortSignal.timeout(4000))
+    return classifyPull(thread, route, live.full_name) === 'notify' ? 'notify' : 'possible'
+  } catch {
+    return undefined
+  }
+}
+
+function classifyPull(thread: PullPage['thread'], route: TicketWorkspace,
+  name = route.repository.repository): PullStatus | 'checkName' {
   const open = thread.pullRequests?.filter(pull => pull.state === 'open')
   if (open?.length !== 1 || thread.pullRequestCount === 0
     || (thread.openPullRequestCount != null && thread.openPullRequestCount !== 1)) return pullStatus(thread)
-  const { host, repository, provider } = route.repository
-  const prefix = ('https://' + host + '/' + repository + (provider === 'github' ? '/pull/' : '/pulls/')).toLowerCase()
+  const { host, provider } = route.repository
+  const prefix = ('https://' + host + '/' + name + (provider === 'github' ? '/pull/' : '/pulls/')).toLowerCase()
   const url = open[0]!.url.toLowerCase()
-  return url.startsWith(prefix) && /^[1-9][0-9]*$/.test(url.slice(prefix.length)) ? 'notify' : 'possible'
+  if (url.startsWith(prefix) && /^[1-9][0-9]*$/.test(url.slice(prefix.length))) return 'notify'
+  return provider === 'github' && host === 'github.com'
+    && /^https:\/\/github\.com\/[a-z0-9-]+\/[a-z0-9_.-]+\/pull\/[1-9][0-9]*$/.test(url) ? 'checkName' : 'possible'
 }
 
 // A result can be ready before T3 removes its requests. This is only a prompt
