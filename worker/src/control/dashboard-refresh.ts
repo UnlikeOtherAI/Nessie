@@ -24,6 +24,7 @@ import {
   prepareDashboardSourceAuthority, consumeDashboardSourceAuthority,
   DashboardFetchError,
   DashboardNormalizeError,
+  DashboardServiceError,
   fetchDashboardSource,
   normalizeDashboardDocument,
   type DashboardEgressPolicy,
@@ -72,6 +73,23 @@ const backoffMs = (consecutiveFailures: number): number =>
 
 const nextRunAfterSuccess = (intervalMinutes: number | null): Date | null =>
   intervalMinutes ? new Date(Date.now() + intervalMinutes * 60_000) : null
+
+/** The health one failed attempt leaves: its claim released and the next run backed off. */
+const failureHealth = (
+  source: { consecutiveFailures: number; refreshMode: string },
+  code: string,
+) => {
+  const failures = source.consecutiveFailures + 1
+  return {
+    lastAttemptAt: new Date(),
+    lastErrorCode: code,
+    consecutiveFailures: failures,
+    claimedAt: null,
+    nextRunAt: source.refreshMode === 'interval'
+      ? new Date(Date.now() + backoffMs(failures))
+      : null,
+  }
+}
 
 const publishDashboardsUsingSource = async (
   deps: DashboardRefreshDeps,
@@ -177,13 +195,19 @@ export const refreshDashboardDataSource = async (
   let authority
   try {
     authority = await prepareDashboardSourceAuthority(prisma, source, { admission: deps.humanAuthorityAdmission })
-  } catch {
+  } catch (error) {
+    // A fault in reading the authority is the queue's to retry. A refusal is an
+    // answer: the saved access is gone until somebody saves the source again,
+    // so it settles like any other failed refresh and backs off. Throwing it
+    // kept the claim, and the sweep took the source up again every 15 minutes.
+    if (!(error instanceof DashboardServiceError)) throw error
     // Machine-owned health may name the exact failed claim; it grants no access,
     // changes no dataset and cannot overwrite a reconnect's health.
     await prisma.dashboardDataSource.updateMany({ where: { id: source.id,
       currentAuthorityEpochId: payload.authorityEpochId, refreshAttemptId: payload.attemptId,
-      archivedAt: null }, data: { lastErrorCode: 'SOURCE_AUTHORITY_UNAVAILABLE' } })
-    throw new Error('SOURCE_AUTHORITY_UNAVAILABLE')
+      archivedAt: null }, data: failureHealth(source, 'SOURCE_AUTHORITY_UNAVAILABLE') })
+    await publishDashboardsUsingSource(deps, source.id, source.organizationId)
+    return 'failed'
   }
   const guarded = async <T>(effect: (tx: import('@prisma/client').Prisma.TransactionClient) => Promise<T>) =>
     prisma.$transaction(async (tx) => {
@@ -197,18 +221,9 @@ export const refreshDashboardDataSource = async (
     : null
 
   const finishFailure = async (code: string) => {
-    const failures = source.consecutiveFailures + 1
     await guarded((tx) => tx.dashboardDataSource.update({
       where: { id: source.id },
-      data: {
-        lastAttemptAt: new Date(),
-        lastErrorCode: code,
-        consecutiveFailures: failures,
-        claimedAt: null,
-        nextRunAt: source.refreshMode === 'interval'
-          ? new Date(Date.now() + backoffMs(failures))
-          : null,
-      },
+      data: failureHealth(source, code),
     }))
     await publishDashboardsUsingSource(deps, source.id, source.organizationId)
     return 'failed' as const

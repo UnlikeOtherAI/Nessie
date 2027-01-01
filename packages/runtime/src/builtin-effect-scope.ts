@@ -34,3 +34,8 @@ export const EFFECTFUL_BUILTIN_TOOL_IDS: ReadonlySet<string> = new Set(
       ))
     .map((tool) => tool.id),
 )
+
+/** Builtins whose definition declares that the call only reads. */
+export const READ_ONLY_BUILTIN_TOOL_IDS: ReadonlySet<string> = new Set(
+  BUILTIN_TOOL_DEFINITIONS.filter((tool) => tool.safe).map((tool) => tool.id),
+)

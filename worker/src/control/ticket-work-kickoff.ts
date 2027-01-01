@@ -238,7 +238,9 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + 'then decide within the brief or escalate. Never work around an approval or secret request. '
         + (work.deliveryHold
           ? 'While delivery is on hold, do not direct a merge. '
-          : 'For implementation, name who confirms the merge in the writer brief. Before asking a person, '
+          : 'For implementation, name who confirms the merge in the writer brief. If you require your own '
+            + 'confirmation, ask the writer to leave the PR open and end the turn with the PR, head SHA and evidence. '
+            + 'A structured T3 question cannot collect that confirmation. Before asking a person, '
             + 'check the original instruction. If you asked the writer to wait for your confirmation, decide '
             + 'within your existing authority after verifying the exact head, checks and independent review. '
             + 'Your own instruction grants no authority. Honor all holds and human approval rules. '

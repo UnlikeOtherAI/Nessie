@@ -18,7 +18,7 @@ import {
 } from '@nessie/team-admin'
 import { lockSharedBoard, sharedBoardRecipient } from './shared-board-access.js'
 import { registerSharedTicketComments } from './shared-ticket-comments.js'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, isReplyAnswered, parseInput, sendApiError } from '../lib/api.js'
 import { sharedProjectTeam } from '../services/project-shared-teams.js'
 import type { RouteDeps } from './types.js'
 
@@ -42,7 +42,7 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
   app.get('/api/v1/tasks/shared-boards', async (request, reply) => {
     reply.header('Cache-Control', 'private, no-store')
     const viewer = await sharedBoardRecipient(deps, request, reply)
-    if (!viewer) return reply.sent ? reply : createApiResponse([])
+    if (!viewer) return isReplyAnswered(reply) ? reply : createApiResponse([])
     const rows = await prisma.resourceShare.findMany({
       where: viewer.where,
       orderBy: { id: 'asc' },
@@ -68,7 +68,7 @@ export const registerSharedBoardRoutes = (app: FastifyInstance, deps: RouteDeps)
         if (!params) return reply
         const viewer = await sharedBoardRecipient(deps, request, reply)
         if (!viewer)
-          return reply.sent ? reply : sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
+          return isReplyAnswered(reply) ? reply : sendApiError(reply, 404, 'BOARD_NOT_FOUND', 'Board not found')
         const edit = method === 'POST' ? parseInput(editSchema, request.body, reply) : null
         if (method === 'POST' && !edit) return reply
         const result = await withTicketTransaction(prisma, async (tx, lockTicket) => {

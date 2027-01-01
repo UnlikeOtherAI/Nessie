@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { initNodeErrorReporting, resetNodeErrorReportingForTest } from '@nessie/error-reporting/node'
 import { ToolCatalog, type ProviderToolCall } from '@nessie/runtime'
 
 import { circuitBreakerKey, ToolCircuitBreaker } from './circuit-breaker.js'
 import { executeToolBatch, type ExecutedToolResult } from './tool-batch.js'
+import { RootToolOutcomeUnknownError } from './tool-execution-errors.js'
 
 /**
  * Failure accounting in the batch: what the circuit breaker counts, and under
@@ -212,4 +214,25 @@ test('three malformed catalogue loads still allow guide discovery and a correcte
     assert.equal(outcome.result?.success, true)
   }
   assert.deepEqual(catalog.snapshot().activeIds, ['email_read'])
+})
+
+test('an unknown outcome after a restart answers the model without reporting a fault; a real throw is reported', async (t) => {
+  resetNodeErrorReportingForTest()
+  t.after(resetNodeErrorReportingForTest)
+  const reasons: unknown[] = []
+  initNodeErrorReporting({ dsn: undefined, component: 'worker', surface: 'worker',
+    onEvent: (event) => reasons.push(event.tags?.['phase']) })
+  const throwing = (error: Error) => executeToolBatch({
+    callbacks: noopCallbacks,
+    circuitBreaker: new ToolCircuitBreaker(),
+    executeTool: async () => { throw error },
+    signatureCounts: new Map(),
+    toolCalls: [mcpCall('kelpie', 'click')],
+  })
+  const unknown = await throwing(new RootToolOutcomeUnknownError('the outcome is NOT known'))
+  assert.equal(unknown.results[0]?.output, 'the outcome is NOT known')
+  assert.equal(unknown.results[0]?.success, false)
+  assert.deepEqual(reasons, [])
+  await throwing(new Error('the provider fell over'))
+  assert.deepEqual(reasons, ['tool_batch'])
 })

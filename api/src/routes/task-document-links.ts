@@ -5,7 +5,7 @@ import {
   AddTaskDocumentLinkSchema, AddTaskDocumentLinkResultSchema, RemoveTaskDocumentLinkParamsSchema,
   TaskDocumentLinkParamsSchema, TaskLinkedDocumentSchema,
 } from '@nessie/schemas'
-import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
+import { createApiResponse, isReplyAnswered, parseInput, sendApiError } from '../lib/api.js'
 import {
   addTaskDocumentLink, listTaskDocumentLinks, removeTaskDocumentLink,
   TaskDocumentLinkError, type TaskDocumentLinkContext,
@@ -55,7 +55,7 @@ export const registerTaskDocumentLinkRoutes = (app: FastifyInstance, deps: Knowl
         })
         if (result.error) return sendApiError(reply, errorStatus[result.error.code],
           `TASK_DOCUMENT_${result.error.code}`, 'The document link is unavailable for this ticket')
-        if (method !== 'GET' && !reply.sent) {
+        if (method !== 'GET' && !isReplyAnswered(reply)) {
           const task = await deps.prisma.task.findUnique({ where: { id: params.taskId }, select: { projectId: true } })
           const teamId = task?.projectId ? await projectOwningTeamId(deps.prisma, task.projectId) : null
           if (teamId && task?.projectId) await publishTaskActivity(deps.realtimeHub, {
@@ -63,7 +63,7 @@ export const registerTaskDocumentLinkRoutes = (app: FastifyInstance, deps: Knowl
             changes: ['documents'],
           })
         }
-        return reply.sent ? reply : createApiResponse(result.value)
+        return isReplyAnswered(reply) ? reply : createApiResponse(result.value)
       },
     })
   }

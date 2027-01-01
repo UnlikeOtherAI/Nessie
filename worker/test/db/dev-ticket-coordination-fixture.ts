@@ -11,7 +11,7 @@ import { createTicketWorkSeam } from '../../src/control/ticket-work.js'
 import type { TicketWorkSeam } from '../../src/control/ticket-work-seam.js'
 import { queueTicketWorkRun } from '../../src/control/ticket-work-run.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
-import { fixtureRead, fixtureRoute, fixtureStart } from './dev-ticket-writer.js'
+import { assertCompletionBrief, fixtureRead, fixtureRoute, fixtureStart } from './dev-ticket-writer.js'
 import { bindFixtureDevHost } from './dev-verified-host.js'
 import { newTask, ticketWorkToolContext, type TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -20,8 +20,8 @@ type Calls = { name: string; args: Record<string, unknown> }[]
 const response = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
 export const ring = 'dev-fixture'
 
-export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend' | 'ordinary',
-  ownerIdentity?: UoaSessionIdentity) {
+export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend' | 'ordinary' | 'stock-backend',
+  ownerIdentity?: UoaSessionIdentity, githubPublisher?: Parameters<typeof createTicketPullInspector>[1]) {
   const { prisma } = parent
   const { organizationId, teamId, projectId, agentId, channelId, triggerId } = seed
   const machine = await prisma.executor.create({ data: { organizationId, pairingTeamId: teamId,
@@ -65,7 +65,8 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     executorCommandEncryptionSecret: ring }
   ctx.run.id = run.id
   const route = fixtureRoute(seed, environmentId, machine.id)
-  if (kind === 'ordinary') route.isolation = 'stock'
+  if (kind === 'ordinary' || kind === 'stock-backend') route.isolation = 'stock'
+  if (githubPublisher) route.repository = { ...route.repository, host: 'github.com', provider: 'github' }
   const routes = async () => [route]
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
@@ -107,6 +108,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const connect = async () => ({ credentialDigest: 'first', client: new DevT3Client(async (name, args) => {
     calls.push({ name, args })
     const facts = fixtureRead(name)
+    if (githubPublisher && facts?.repositoryIdentity) {
+      facts.repositoryIdentity.locator.remoteUrl = 'git@github.com:demo/app.git'
+    }
     if (facts && 'providers' in facts && facts.providers) {
       facts.providers[0]!.models.push({ ...facts.providers[0]!.models[0]!, id: 'claude-fable-5' })
     }
@@ -126,7 +130,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
         assert.match(String(args.message), /Avoid optional PR watches and monitors/)
         assert.match(String(args.message), /Keep required watches/)
         assert.match(String(args.message), /merge your own PR once checks, Evals and review pass/)
-        assert.match(String(args.message), /Do not mark the ticket Done\. The ticket agent checks settlement receipts/)
+        assertCompletionBrief(args.message)
         assert.doesNotMatch(String(args.message), /Escalate remaining blockers after three/)
         remote.latest = randomUUID()
         remote.active = true
@@ -310,9 +314,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   }, async () => {}) })
   const launch = (override?: Record<string, unknown>) =>
     runDevThread('dev_thread_start', { ...fixtureStart(seed, task.id, environmentId),
-      ...(kind === 'ordinary' ? {} : { coordination: kind }),
+      ...(kind === 'ordinary' ? {} : { coordination: kind === 'stock-backend' ? 'backend' : kind }),
       ...override }, ctx, connect, routes)
-  const started = await launch()
+  const started = await launch(kind === 'stock-backend' ? { message: 'Check the approved change. '.repeat(550) } : {})
   assert.ok('sessionId' in started)
   const sessionId = started.sessionId as string
   const session = await prisma.devTicketCoordination.findFirst({ where: { writerId: sessionId, kind: 'session' } })
@@ -326,7 +330,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     if (remote.failWake) throw new Error('Channel unavailable after wake write')
     return { outcome: 'woken', workId: work.id }
   }, startTicketWork: async () => assert.fail('The request path must not launch a writer') }) satisfies TicketWorkSeam
-  const inspectPull = createTicketPullInspector(() => remote.pullTime)
+  const inspectPull = createTicketPullInspector(() => remote.pullTime, githubPublisher)
   const check = (humanAuthority?: HumanAuthorityAdmission, real = false) => checkDevThreadRequest(prisma,
     { id: sessionId, workId: work.id, instanceId: env.instanceId!, triggerId },
     parent.mcpSecrets!.resolver, real ? createTicketWorkSeam(prisma, humanAuthority) : update(), connect, routes,

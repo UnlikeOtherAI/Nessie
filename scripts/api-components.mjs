@@ -210,6 +210,7 @@ const EXACT_TEST_OWNER = {
   'platform-announcements': 'billing-ops',
   'rate-limit-client-id': 'billing-ops',
   'request-log-url': 'billing-ops',
+  'refused-request-single-answer': 'billing-ops',
   'request-timing': 'billing-ops',
   'resource-sharing-foundation-migration': 'billing-ops',
   'runtime-source-revision': 'billing-ops',

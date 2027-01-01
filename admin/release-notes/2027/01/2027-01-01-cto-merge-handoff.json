@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Return merge evidence to the CTO in the final reply",
+  "changes": [
+    "When the CTO reserves the merge decision, Nessie asks the writer to leave the pull request open and finish with its exact revision and evidence. This avoids a pending T3 question the CTO cannot answer. Human approval requirements are unchanged."
+  ]
+}

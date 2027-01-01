@@ -6,7 +6,7 @@ export type { AgentCardSuspension } from './tool-types.js'
 import { circuitBreakerKey, ToolCircuitBreaker } from './circuit-breaker.js'
 import { runInterruptionOf } from './execute/run-control.js'
 import { guardToolCall, INTERRUPTED_CALL_OUTPUT } from './tool-call-guard.js'
-import { isFatalToolExecutionError } from './tool-execution-errors.js'
+import { isFatalToolExecutionError, RootToolOutcomeUnknownError } from './tool-execution-errors.js'
 import { WorkIdleError } from './work-idle.js'
 import type { ToolImageRef } from './tool-images.js'
 import {
@@ -329,7 +329,7 @@ export const executeToolBatch = async (input: {
         : fatal ? 'Tool execution could not be confirmed; retrying safely.'
           : error instanceof Error ? error.message : 'Tool execution failed'
       if (!interruption) {
-        if (!fatal) captureWorkerRemoteFault(error, 'tool_batch', 'tool_execution_failed')
+        if (!fatal && !(error instanceof RootToolOutcomeUnknownError)) captureWorkerRemoteFault(error, 'tool_batch', 'tool_execution_failed')
         input.circuitBreaker.recordError(breakerKey)
       }
       const durationMs = Date.now() - startedAt.getTime()
