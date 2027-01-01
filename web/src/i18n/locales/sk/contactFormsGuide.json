@@ -86,6 +86,23 @@
       "E-mail pre schránku vášho tímu uvádza každú odpoveď a odpoveď na neho zapíše osobe."
     ]
   },
+  "location": {
+    "title": "Ukladať, odkiaľ prichádzajú správy",
+    "text": [
+      "Formulár môže uložiť približnú polohu, odkiaľ pravdepodobne každá správa prišla: mesto, kraj a krajinu. Je vypnutý, kým ho pre daný formulár nezapnete."
+    ],
+    "steps": [
+      "Na karte <strong>Formulár</strong> nájdite <strong>Poloha</strong> a zapnite <strong>Ukladať približnú polohu</strong>.",
+      "Aktualizujte zásady ochrany súkromia na svojej webovej stránke. Napíšte, že približnú polohu zisťujete z IP adresy návštevníka, prečo to chcete a že ju uchovávate najviac jeden rok.",
+      "Otvorte správu a pozrite si jej <strong>Približnú polohu</strong>."
+    ],
+    "after": [
+      "Poloha je odhad. VPN, mobilná sieť alebo firemná sieť ju môže urobiť nesprávnou. Ak Nessie nedokáže zistiť, odkiaľ správa prišla, poloha sa zobrazí ako neznáma.",
+      "Nessie adresu vyhľadá na vlastných serveroch. Neposiela ju inej službe a neukladá ju so správou. Poloha sa nekopíruje do vášho CRM ani do e-mailu, ktorý dostane schránka.",
+      "Ak nastavenie vypnete, nové správy nebudú mať polohu. Polohy, ktoré sa už uložili, zostanú, kým správu nevymažete alebo kým sa po roku nevymaže.",
+      "<dbip>IP geolokácia od DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Čo znamenajú slová",
     "terms": [

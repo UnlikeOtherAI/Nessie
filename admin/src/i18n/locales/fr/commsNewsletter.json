@@ -1557,6 +1557,12 @@
       "channel": {
         "title": "Afficher dans Canaux",
         "help": "Affiche le site web où le formulaire est en ligne dans Clients › Canaux. Désactivé par défaut, car les personnes qui s’inscrivent n’ont pas demandé à être contactées."
+      },
+      "location": {
+        "title": "Lieu",
+        "help": "Désactivé par défaut. Si vous l’activez, indiquez-le dans votre politique de confidentialité.",
+        "record": "Enregistrer le lieu approximatif",
+        "recordHelp": "Conserve la ville, la région et le pays où se trouvait probablement une personne, déduits de son adresse IP. L’adresse IP n’est pas conservée avec eux. Un lieu est supprimé au bout d’un an."
       }
     },
     "fields": {
@@ -1725,6 +1731,10 @@
       "liveMore_one": "En ligne sur {{site}} et {{count}} autre site, vu {{when}}",
       "liveMore_other": "En ligne sur {{site}} et {{count}} autres sites, vu {{when}}",
       "none": "Pas encore sur un site web"
+    },
+    "location": {
+      "known": "Lieu approximatif : {{place}}",
+      "unknown": "Lieu approximatif : inconnu"
     }
   },
   "resume": {

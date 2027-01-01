@@ -125,6 +125,7 @@ export const submitContactForm = async (
   const recorded = await recordContactFormSubmission(deps.prisma, form, {
     email: reading.email,
     flags,
+    location: form.recordLocation ? deps.locate(input.ip) : null,
     marketing: reading.marketing,
     values: reading.values,
     ...contactFormSource(input.headers, input.adminOrigin),

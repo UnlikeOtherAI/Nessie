@@ -86,6 +86,23 @@
       "E-pošta na zajednički sandučić tima navodi svaki odgovor, a odgovor na nju piše osobi."
     ]
   },
+  "location": {
+    "title": "Zabilježi odakle dolaze poruke",
+    "text": [
+      "Obrazac može zabilježiti grad, regiju i državu iz kojih je poruka vjerojatno došla. Isključeno je dok ga ne uključite za taj obrazac."
+    ],
+    "steps": [
+      "Na kartici <strong>Obrazac</strong> pronađite <strong>Lokacija</strong> i uključite <strong>Zabilježi približnu lokaciju</strong>.",
+      "Ažurirajte politiku privatnosti na svojoj web-stranici. Navedite da približnu lokaciju određujete iz IP adrese posjetitelja, zašto je želite i da je čuvate najviše godinu dana.",
+      "Otvorite poruku da vidite njezinu <strong>Približnu lokaciju</strong>."
+    ],
+    "after": [
+      "Lokacija je procjena. VPN, mobilna mreža ili mreža tvrtke može je učiniti netočnom. Ako Nessie ne može utvrditi odakle je poruka došla, lokacija se prikazuje kao nepoznata.",
+      "Nessie traži adresu na vlastitim poslužiteljima. Ne šalje adresu drugoj usluzi niti je pohranjuje uz poruku. Lokacija se ne kopira u vaš CRM niti u e-poruku koju prima vaše poštansko sanduče.",
+      "Ako isključite postavku, nove poruke nemaju lokaciju. Lokacije koje su već zabilježene ostaju dok ne izbrišete poruku ili dok se ona ne izbriše nakon godinu dana.",
+      "<dbip>IP geolokaciju osigurava DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Što znače pojmovi",
     "terms": [

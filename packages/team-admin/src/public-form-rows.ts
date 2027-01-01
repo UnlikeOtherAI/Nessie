@@ -1,5 +1,5 @@
 import { Prisma } from '@prisma/client'
-import type { NewsletterRecordRef } from '@nessie/schemas'
+import { PublicFormLocationSchema, type NewsletterRecordRef, type PublicFormLocation } from '@nessie/schemas'
 
 import type { NewsletterDb } from './newsletter-campaign-view.js'
 import { NewsletterError, type NewsletterTeamScope } from './newsletter-errors.js'
@@ -8,8 +8,8 @@ import { NewsletterError, type NewsletterTeamScope } from './newsletter-errors.j
  * What a page of a public form's rows shares, whichever form kind kept them
  * (docs/standards/newsletter-signup-forms.md → "Routes",
  * docs/standards/contact-forms.md): the cursor that pages them newest first,
- * the name a person typed, the search over the address and that name, and the
- * CRM record a row names.
+ * the name a person typed, the search over the address and that name, where a
+ * row came from, and the CRM record it names.
  */
 
 /** A page boundary: when the row was made, then its id, so it stays put while rows change state. */
@@ -33,6 +33,15 @@ export const publicFormAfterCursor = (after: { createdAt: Date; id: string } | n
   after
     ? Prisma.sql`AND (s.created_at, s.id) < ((${after.createdAt.toISOString()}::timestamptz AT TIME ZONE 'UTC'), ${after.id}::uuid)`
     : Prisma.empty
+
+/** The location a row keeps, or null when its form did not record one. */
+export const publicFormLocation = (row: { location: Prisma.JsonValue }): PublicFormLocation | null => {
+  const parsed = PublicFormLocationSchema.safeParse(row.location)
+  return parsed.success ? parsed.data : null
+}
+
+/** A location as the row's column takes it. */
+export const publicFormLocationColumn = (location: PublicFormLocation | null) => location ?? Prisma.DbNull
 
 /**
  * The CRM properties a person's name is kept in, from the team's CRM choice

@@ -10,6 +10,7 @@ import {
   NEWSLETTER_SIGNUP_PUBLIC_PATHS,
   NewsletterSignupFormSchema,
   NewsletterSignupPageSchema,
+  PUBLIC_FORM_LOCATION_UNKNOWN,
 } from '@nessie/schemas'
 import type { AgentAccessScope } from '@prisma/client'
 
@@ -111,7 +112,10 @@ databaseTest('paired MCP manages newsletter signup forms and queues a pending co
   await f.allowed('clients_write', signup + 'form_write', { action: 'update',
     ...args, changes: { fields: FIELDS, senderConnectionId: sender.id },
   })
+  const located = await f.allowed('clients_write', signup + 'form_write', { action: 'update', ...args, changes: { recordLocation: true } })
+  assert.equal(located.recordLocation, true)
   const read = await f.allowed('clients_read', signup + 'form_get', args)
+  assert.equal(read.recordLocation, true)
   assert.ok(read.pageUrl.endsWith(NEWSLETTER_SIGNUP_PUBLIC_PATHS.page(form.id)))
   assert.match(read.embedCode, /First name/)
   assert.match(read.embedCode, /newsletter\/subscribe\/post/)
@@ -126,6 +130,8 @@ databaseTest('paired MCP manages newsletter signup forms and queues a pending co
   const listed = NewsletterSignupPageSchema.parse(await f.allowed('clients_read', signup + 'list', args))
   assert.equal(listed.rows[0]?.email, email)
   assert.equal(listed.rows[0]?.state, 'pending')
+  // This world has no city database: recorded, and unknown.
+  assert.deepEqual(listed.rows[0]?.location, PUBLIC_FORM_LOCATION_UNKNOWN)
   const signupId = listed.rows[0]!.id
   const row = { ...args, signupId }
   assert.equal((await f.call(signup + 'act', { ...row, action: 'resend' }, f.other)).payload.code, 'NEWSLETTER_FORM_NOT_FOUND')
@@ -155,7 +161,7 @@ databaseTest('paired MCP manages contact forms while keeping consent and challen
   const consent = form.fields.find(field => field.kind === 'consent')
   assert.ok(consent)
   const fields = form.fields.map(field => field.kind === 'consent' ? { ...field, label: 'Send me updates' } : field)
-  await f.allowed('clients_write', contact + 'write', { action: 'update', ...args, changes: { fields, title: 'Write to us' } })
+  await f.allowed('clients_write', contact + 'write', { action: 'update', ...args, changes: { fields, recordLocation: true, title: 'Write to us' } })
   const blocked = await f.call(contact + 'write', { action: 'update', ...args, changes: { listId: list.id } })
   assert.equal(blocked.payload.code, 'CONTACT_FORM_LIST_NOT_CONSENTED')
   const challenge = await f.call(contact + 'write', { action: 'update', ...args, changes: { challenge: true } })
@@ -181,6 +187,8 @@ databaseTest('paired MCP manages contact forms while keeping consent and challen
   assert.equal(submission.email, email)
   assert.equal(submission.marketing, 'pending')
   const row = { ...args, submissionId: submission.id }
+  const opened = await f.allowed('clients_read', contact + 'submission_get', row)
+  assert.deepEqual(opened.location, PUBLIC_FORM_LOCATION_UNKNOWN)
   assert.equal((await f.call(contact + 'submission_act', { ...row, action: 'delete' }, f.other)).payload.code, 'CONTACT_FORM_NOT_FOUND')
   assert.deepEqual(await f.allowed('clients_write', contact + 'submission_act', { ...row, action: 'delete' }), { deleted: true })
   assert.equal((await f.get(CONTACT_FORM_ROUTES.submission(form.id, row.submissionId))).statusCode, 404)

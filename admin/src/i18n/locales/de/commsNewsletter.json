@@ -1557,6 +1557,12 @@
       "channel": {
         "title": "Unter Kanäle anzeigen",
         "help": "Führt die Website, auf der das Formular läuft, unter Klienten › Kanäle auf. Standardmäßig aus, weil Personen, die sich anmelden, nicht darum gebeten haben, kontaktiert zu werden."
+      },
+      "location": {
+        "title": "Standort",
+        "help": "Standardmäßig ausgeschaltet. Wenn Sie es einschalten, sagen Sie es in Ihrer Datenschutzerklärung.",
+        "record": "Ungefähren Standort speichern",
+        "recordHelp": "Speichert die Stadt, die Region und das Land, in denen sich eine Person vermutlich befand, anhand ihrer IP-Adresse ermittelt. Die IP-Adresse wird damit nicht gespeichert. Ein Standort wird nach einem Jahr gelöscht."
       }
     },
     "fields": {
@@ -1725,6 +1731,10 @@
       "liveMore_one": "Live auf {{site}} und {{count}} weiteren Website, zuletzt gesehen {{when}}",
       "liveMore_other": "Live auf {{site}} und {{count}} weiteren Websites, zuletzt gesehen {{when}}",
       "none": "Noch auf keiner Website"
+    },
+    "location": {
+      "known": "Ungefährer Standort: {{place}}",
+      "unknown": "Ungefährer Standort: unbekannt"
     }
   },
   "resume": {

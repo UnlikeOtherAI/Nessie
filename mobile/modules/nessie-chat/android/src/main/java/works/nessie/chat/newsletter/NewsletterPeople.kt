@@ -131,6 +131,7 @@ private fun SignupDetails(
     PageNote(newsletterSignupDetail(session, row))
     NessieValueRow(label("signups.signedUp"), session.copy.date(row.text("createdAt")))
     NessieValueRow(label("signups.from"), newsletterSignupSource(session, row))
+    FormLocation(session, row)
     for (flag in row.newsletterItems("flags").filterIsInstance<String>()) PageNote(label("signups.flags.$flag"))
     val path = "$base/" + segment(row.id)
     val email = row.text("email")

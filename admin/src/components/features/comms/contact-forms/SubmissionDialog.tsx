@@ -7,6 +7,7 @@ import { Pill } from '../../../primitives/Pill'
 import { Dialog } from '../../../shared/Dialog'
 import { FormActions, FormError } from '../../../shared/FormActions'
 import { formatMoment } from '../newsletter/newsletter-format'
+import { PublicFormLocationCredit, PublicFormLocationText } from '../public-forms/PublicFormLocation'
 import { useContactFormRefusal } from './contact-form-errors'
 
 export const MARKETING_TONE = { confirmed: 'success', lapsed: 'muted', none: 'muted', pending: 'warning' } as const
@@ -113,10 +114,14 @@ export const SubmissionDialog = ({ form, onClose, onOpenRecord, submission }: {
             </div>
           ))}
         </dl>
-        <p className="text-xs text-[color:var(--tx3)]">
-          {submission.pageOrigin ? t('submissions.from.site', { origin: submission.pageOrigin })
-            : t(`submissions.from.${submission.source}`)}
-        </p>
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[color:var(--tx3)]">
+          <span>
+            {submission.pageOrigin ? t('submissions.from.site', { origin: submission.pageOrigin })
+              : t(`submissions.from.${submission.source}`)}
+          </span>
+          <PublicFormLocationText location={submission.location} />
+          <PublicFormLocationCredit locations={[submission.location]} />
+        </div>
         <FormError>{error}</FormError>
       </div>
     </Dialog>

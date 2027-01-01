@@ -86,6 +86,23 @@
       "El correo al buzón de tu equipo enumera cada respuesta, y responder a él escribe a la persona."
     ]
   },
+  "location": {
+    "title": "Guardar de dónde llegan los mensajes",
+    "text": [
+      "Un formulario puede anotar la ciudad, la región y el país de donde probablemente llegó cada mensaje. Está desactivado hasta que lo actives para ese formulario."
+    ],
+    "steps": [
+      "En la pestaña <strong>Formulario</strong>, busca <strong>Ubicación</strong> y activa <strong>Guardar la ubicación aproximada</strong>.",
+      "Actualiza la política de privacidad de tu sitio web. Indica que calculas una ubicación aproximada a partir de la dirección IP del visitante, por qué lo haces y que la conservas durante un año como máximo.",
+      "Abre un mensaje para ver su <strong>Ubicación aproximada</strong>."
+    ],
+    "after": [
+      "La ubicación es una estimación. Una VPN, una red móvil o una red de empresa pueden hacerla incorrecta. Si Nessie no puede saber de dónde llegó un mensaje, la ubicación aparece como desconocida.",
+      "Nessie busca la dirección en sus propios servidores. No la envía a otro servicio ni la guarda con el mensaje. La ubicación no se copia a tu CRM ni al correo que recibe tu buzón.",
+      "Si desactivas la opción, los mensajes nuevos no tendrán ubicación. Las ubicaciones ya guardadas se mantienen hasta que elimines el mensaje o hasta que se elimine al cabo de un año.",
+      "<dbip>Geolocalización IP por DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Qué significan las palabras",
     "terms": [

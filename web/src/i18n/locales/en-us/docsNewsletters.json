@@ -183,7 +183,8 @@
     ],
     "after": [
       "Every signup is confirmed by email before it counts, so nobody is added by someone else typing their address. The <strong>Signups</strong> tab shows each one, flags throwaway or suspicious ones, and can send the confirmation again. If the confirmation link expires, visitors can select the form title to reopen the form while it’s still accepting submissions.",
-      "Expand a blocked signup to see why it was blocked."
+      "Expand a blocked signup to see why it was blocked.",
+      "To see roughly where people sign up from, turn on <strong>Record approximate location</strong> under <strong>Location</strong> on the <strong>Form</strong> tab. It is off by default, and each location is deleted a year after the signup. <recordLocations>Record where messages come from</recordLocations> explains what is kept and what to tell your visitors."
     ]
   },
   "subscriberAlerts": {

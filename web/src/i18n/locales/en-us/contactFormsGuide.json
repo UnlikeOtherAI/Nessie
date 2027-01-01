@@ -86,6 +86,23 @@
       "The email to your team mailbox lists every answer, and replying to it writes to the person."
     ]
   },
+  "location": {
+    "title": "Record where messages come from",
+    "text": [
+      "A form can note the city, region and country each message probably came from. This is off until you turn it on for that form."
+    ],
+    "steps": [
+      "On the <strong>Form</strong> tab, find <strong>Location</strong> and turn on <strong>Record approximate location</strong>.",
+      "Update the privacy notice on your website. Say that you work out an approximate location from the visitor’s IP address, why you want it, and that you keep it for up to a year.",
+      "Open a message to see its <strong>Approximate location</strong>."
+    ],
+    "after": [
+      "The location is an estimate. A VPN, mobile network or company network can make it wrong. If Nessie can’t tell where a message came from, the location shows as unknown.",
+      "Nessie looks the address up on its own servers. It doesn’t send the address to another service or store it with the message. The location isn’t copied to your CRM or to the email your mailbox gets.",
+      "If you turn the setting off, new messages have no location. Locations already recorded stay until you delete the message, or until it is deleted after a year.",
+      "<dbip>IP Geolocation by DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "What the words mean",
     "terms": [

@@ -183,7 +183,8 @@
     ],
     "after": [
       "Katra reģistrācija tiek apstiprināta pa e-pastu, pirms tā skaitās, tāpēc neviens netiek pievienots, kad kāds cits ieraksta viņa adresi. Cilne <strong>Reģistrācijas</strong> rāda katru no tām, atzīmē īslaicīgas vai aizdomīgas un var nosūtīt apstiprinājumu vēlreiz. Ja apstiprinājuma saites derīguma termiņš beidzas, apmeklētāji var vēlreiz atvērt veidlapu, atlasot tās nosaukumu, kamēr tā vēl pieņem atbildes.",
-      "Izvērsiet bloķēto pieteikumu, lai skatītu bloķēšanas iemeslu."
+      "Izvērsiet bloķēto pieteikumu, lai skatītu bloķēšanas iemeslu.",
+      "Lai redzētu aptuveni, no kurienes cilvēki reģistrējas, cilnē <strong>Veidlapa</strong> zem <strong>Atrašanās vieta</strong> ieslēdziet <strong>Ierakstīt aptuvenu atrašanās vietu</strong>. Pēc noklusējuma tas ir izslēgts, un katra atrašanās vieta tiek dzēsta gadu pēc reģistrācijas. <recordLocations>Ierakstiet, no kurienes nāk ziņojumi</recordLocations> skaidro, kas tiek glabāts un ko jāsaka jūsu apmeklētājiem."
     ]
   },
   "subscriberAlerts": {

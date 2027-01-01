@@ -114,6 +114,7 @@ internal fun FormSubmissions(session: PageSession, path: String, form: JSONObjec
             val origin = row.text("pageOrigin")
             PageNote(if (origin.isEmpty()) label("from." + row.text("source"))
                 else session.copy.text("ClientsForms", "submissions.from.site", "origin" to origin))
+            FormLocation(session, row)
             if (failedReceipt == row.id) {
                 PageButton(session.copy("Retry"), actions.busy == null) { markRead(row.id) }
             }

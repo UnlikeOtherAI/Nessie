@@ -183,7 +183,8 @@
     ],
     "after": [
       "Kiekviena prenumerata patvirtinama el. paštu, kol ji įskaitoma, todėl niekas nepridedamas dėl to, kad kas nors kitas įvedė jo adresą. Skirtuke <strong>Prenumeratos</strong> rodoma kiekviena, pažymimos abejotinos ar įtartinos, ir patvirtinimą galima išsiųsti iš naujo. Jei patvirtinimo nuoroda nebegalioja, lankytojai gali pasirinkti formos pavadinimą ir vėl ją atverti, kol ji dar priima atsakymus.",
-      "Išskleiskite užblokuotą prenumeratos užklausą, kad pamatytumėte priežastį."
+      "Išskleiskite užblokuotą prenumeratos užklausą, kad pamatytumėte priežastį.",
+      "Norėdami sužinoti apytiksliai, iš kur žmonės registruojasi, skirtuke <strong>Forma</strong>, skiltyje <strong>Vieta</strong>, įjunkite <strong>Įrašyti apytikslę vietą</strong>. Pagal numatymą ji išjungta, o kiekviena vieta ištrinama praėjus metams po registracijos. <recordLocations>Įrašykite, iš kur ateina žinutės</recordLocations> paaiškina, kas saugoma ir ką turite pasakyti savo lankytojams."
     ]
   },
   "subscriberAlerts": {

@@ -86,6 +86,23 @@
       "Liostaíonn an ríomhphost chuig bosca poist na foirne gach freagra, agus scríobhann freagra air chuig an duine."
     ]
   },
+  "location": {
+    "title": "Taifead cá dtagann teachtaireachtaí",
+    "text": [
+      "Is féidir leis an bhfoirm an chathair, an réigiún agus an tír as a dtagann teachtaireacht de ghnáth a thaifeadadh. Tá sé as feidhm go dtí go gcasann tú air don fhoirm sin."
+    ],
+    "steps": [
+      "Ar chluaisín <strong>Foirme</strong>, aimsigh <strong>Suíomh</strong> agus cas air <strong>Taifead an suíomh measta</strong>.",
+      "Nuashonraigh ráiteas príobháideachais do shuímh ghréasáin. Abair go n-oibríonn tú amach suíomh measta ó sheoladh IP an chuairteora, cén fáth ar mian leat é, agus go gcoinníonn tú é ar feadh bliana ar a mhéad.",
+      "Oscail teachtaireacht chun a <strong>Suíomh measta</strong> a fheiceáil."
+    ],
+    "after": [
+      "Is meastachán é an suíomh. Is féidir le VPN, líonra soghluaiste nó líonra comhlachta é a dhéanamh mícheart. Mura dtig le Nessie a rá cá as a tháinig teachtaireacht, taispeánfar an suíomh mar anaithnid.",
+      "Déanann Nessie an seoladh a chuardach ar a fhreastalaithe féin. Ní sheolann sé an seoladh chuig seirbhís eile, agus ní stórálann sé leis an teachtaireacht é. Ní chóipeáiltear an suíomh chuig do CRM ná chuig an ríomhphost a fhaigheann do bhosca poist.",
+      "Má chasann tú an socrú as, ní bheidh suíomh ag teachtaireachtaí nua. Fanann na suíomhanna a taifeadadh cheana go dtí go scriosann tú an teachtaireacht, nó go scriosfar í tar éis bliana.",
+      "<dbip>Suíomh IP curtha ar fáil ag DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Cad atá i gciall na bhfocal",
     "terms": [

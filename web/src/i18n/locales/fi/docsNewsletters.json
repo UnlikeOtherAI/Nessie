@@ -183,7 +183,8 @@
     ],
     "after": [
       "Jokainen ilmoittautuminen vahvistetaan sähköpostilla ennen kuin se lasketaan, joten kukaan ei lisää toista henkilöä kirjoittamalla tämän osoitteen. Välilehti <strong>Ilmoittautumiset</strong> näyttää jokaisen, merkitsee tilapäiset tai epäilyttävät ja voi lähettää vahvistuksen uudelleen. Jos vahvistuslinkki vanhenee, kävijät voivat avata lomakkeen uudelleen valitsemalla sen otsikon niin kauan kuin lomake ottaa vastaan vastauksia.",
-      "Laajenna estetty tilaus, niin näet eston syyn."
+      "Laajenna estetty tilaus, niin näet eston syyn.",
+      "Jos haluat nähdä suunnilleen, mistä ihmiset rekisteröityvät, kytke <strong>Sijainti</strong>-kohdan alla <strong>Tallenna arvioitu sijainti</strong> päälle <strong>Lomake</strong>-välilehdellä. Se on oletuksena pois päältä, ja jokainen sijainti poistetaan vuoden kuluttua rekisteröitymisestä. <recordLocations>Tallenna, mistä viestit tulevat</recordLocations> kertoo, mitä tallennetaan ja mitä kävijöille tulee kertoa."
     ]
   },
   "subscriberAlerts": {

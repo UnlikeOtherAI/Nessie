@@ -1,5 +1,6 @@
 import type { NessieConfig } from '@nessie/config'
 import type { PrismaClient } from '@prisma/client'
+import type { PublicFormLocation } from '@nessie/schemas'
 import type { PublicFormManagedChallenge } from '@nessie/team-admin'
 import { isDisposableEmailDomain } from 'disposable-email-domains-js'
 import { getDomain } from 'tldts'
@@ -25,6 +26,8 @@ export type PublicFormProtectionDeps = {
   authSecret: string
   /** Tests answer for Turnstile and hCaptcha here. */
   fetchImpl?: ManagedChallengeFetch
+  /** Roughly where an address is, at once and without failing (`city-database.ts`); asked only by a form that records it. */
+  locate: (ip: string) => PublicFormLocation
   prisma: PrismaClient
   rateLimiter: RateLimiter
   /** The team's managed-challenge secret, unsealed from its reference; null when it is gone. */

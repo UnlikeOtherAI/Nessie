@@ -183,7 +183,8 @@
     ],
     "after": [
       "Fiecare înscriere este confirmată prin e-mail înainte să conteze, astfel încât nimeni nu este adăugat pentru că altcineva și-a scris adresa. Fila <strong>Înscrieri</strong> arată fiecare înscriere, semnalează adresele de unică folosință sau suspecte și poate retrimite confirmarea. Dacă linkul de confirmare expiră, vizitatorii pot selecta titlul formularului pentru a-l redeschide cât timp acesta mai acceptă răspunsuri.",
-      "Extinde o înscriere blocată pentru a vedea motivul."
+      "Extinde o înscriere blocată pentru a vedea motivul.",
+      "Ca să vedeți aproximativ de unde se înscriu oamenii, porniți <strong>Salvați locația aproximativă</strong> sub <strong>Locația</strong>, pe fila <strong>Formular</strong>. Este oprită implicit, iar fiecare locație se șterge la un an după înscriere. <recordLocations>Salvați de unde vin mesajele</recordLocations> explică ce se păstrează și ce să spuneți vizitatorilor."
     ]
   },
   "subscriberAlerts": {

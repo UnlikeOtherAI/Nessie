@@ -18767,6 +18767,8 @@ model NewsletterSignupForm {
   challenge          Boolean  @default(false)
   /// Whether the installed form is listed under Clients › Channels; off by default.
   channel            Boolean  @default(false)
+  /// Whether each row keeps roughly where it came from (`PublicFormLocation`); off by default.
+  recordLocation     Boolean  @default(false) @map("record_location")
   /// Where the snippet has run on a real page: first and last seen, and up to twenty origins newest first.
   installedFirstSeenAt DateTime? @map("installed_first_seen_at")
   installedLastSeenAt  DateTime? @map("installed_last_seen_at")
@@ -18819,6 +18821,8 @@ model NewsletterSignup {
   blockedCode        String?   @map("blocked_code")
   /// What the intake noticed (disposable | fast | repeated), for the person reading the list; never a refusal.
   flags              String[]  @default([])
+  /// Roughly where it came from (`PublicFormLocation`), never finer than a city; null when not recorded.
+  location           Json?
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
 
@@ -19454,6 +19458,8 @@ model ContactForm {
   challenge            Boolean   @default(false)
   /// Whether the installed form is listed under Clients › Channels; on by default.
   channel              Boolean   @default(true)
+  /// Whether each row keeps roughly where it came from (`PublicFormLocation`); off by default.
+  recordLocation       Boolean   @default(false) @map("record_location")
   /// Where the snippet has run on a real page: first and last seen, and up to twenty origins in the order first seen.
   installedFirstSeenAt DateTime? @map("installed_first_seen_at")
   installedLastSeenAt  DateTime? @map("installed_last_seen_at")
@@ -19496,6 +19502,8 @@ model ContactFormSubmission {
   pageOrigin           String?   @map("page_origin")
   /// What the intake noticed (disposable | fast | repeated); never a refusal.
   flags                String[]  @default([])
+  /// Roughly where it came from (`PublicFormLocation`), never finer than a city; null when not recorded.
+  location             Json?
   /// When somebody in the team first opened it, and who.
   readAt               DateTime? @map("read_at")
   readByUserId         String?   @map("read_by_user_id") @db.Uuid

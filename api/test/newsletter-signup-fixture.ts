@@ -6,7 +6,7 @@ import { solveChallenge } from 'altcha-lib'
 import { deriveKey } from 'altcha-lib/algorithms/pbkdf2'
 import multipart from '@fastify/multipart'
 import { Prisma, PrismaClient } from '@prisma/client'
-import Fastify from 'fastify'
+import Fastify, { type FastifyServerOptions } from 'fastify'
 import { rateLimitKeyHash } from '@nessie/db'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 import {
@@ -27,6 +27,7 @@ import { createApiCorsOptions } from '../src/lib/server-origin-policy.js'
 import { registerCommsNewsletterRoutes } from '../src/routes/comms/newsletter.js'
 import { commsAdminBaseUrl } from '../src/services/comms/oauth-config.js'
 import { registerNewsletterPublicRoutes } from '../src/routes/newsletter-public.js'
+import type { PublicFormRouteOptions } from '../src/routes/public-form-routes.js'
 import type { RouteDeps } from '../src/routes/types.js'
 import { issuePublicFormChallenge } from '../src/services/comms/public-forms/challenge.js'
 import { createRateLimiter, type RateLimitRule } from '../src/services/rate-limit.js'
@@ -75,7 +76,13 @@ export type SignupRules = Partial<Record<'newsletterChallengeIp' | 'newsletterSi
 /** What the stub Turnstile and hCaptcha answer, and what they were asked. */
 export type Siteverify = { answer: Record<string, unknown> | 'down'; asked: Array<{ body: URLSearchParams; url: string }> }
 
-export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRules } = {}) => {
+export type SignupWorldInput = {
+  locate?: PublicFormRouteOptions['locate']
+  rules?: SignupRules
+  trustProxy?: FastifyServerOptions['trustProxy']
+}
+
+export const signupWorld = async (t: test.TestContext, input: SignupWorldInput = {}) => {
   const prisma = new PrismaClient()
   const seed = await seedContacts(prisma)
   const crm = stubCrm()
@@ -109,7 +116,7 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
     },
   }
 
-  const app = Fastify()
+  const app = Fastify({ trustProxy: input.trustProxy ?? false })
   // As the API is built: one CORS registration, which a route may answer over with its own.
   await app.register(cors, createApiCorsOptions({ allowedOrigins: new Set([ORIGIN]), mode: 'hosted' }))
   await app.register(multipart, { limits: { files: 1 } })
@@ -153,6 +160,7 @@ export const signupWorld = async (t: test.TestContext, input: { rules?: SignupRu
   } as unknown as RouteDeps
   registerCommsNewsletterRoutes(app, deps, { resolveProvider: async () => provider })
   registerNewsletterPublicRoutes(app, deps, {
+    ...(input.locate ? { locate: input.locate } : {}),
     challengeFetch: async (url, init) => {
       siteverify.asked.push({ body: new URLSearchParams(String(init?.body)), url: String(url) })
       if (siteverify.answer === 'down') throw new Error('no answer')

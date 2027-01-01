@@ -13,7 +13,7 @@ import {
 import { issueContactFormMarketingToken } from '@nessie/team-admin'
 
 import { registerCommsContactRoutes } from '../src/routes/comms/contacts.js'
-import { AUTH_SECRET, SITE, signupWorld, type SignupRules } from './newsletter-signup-fixture.js'
+import { AUTH_SECRET, SITE, signupWorld, type SignupWorldInput } from './newsletter-signup-fixture.js'
 
 /**
  * The contact form suites' world (docs/standards/contact-forms.md): the
@@ -62,7 +62,7 @@ export const urlencoded = (body: Record<string, string | readonly string[]>): st
 
 export const result = (body: string) => NewsletterSubscribeResultSchema.parse(JSON.parse(body))
 
-export const contactWorld = async (t: test.TestContext, input: { rules?: SignupRules } = {}) => {
+export const contactWorld = async (t: test.TestContext, input: SignupWorldInput = {}) => {
   const world = await signupWorld(t, input)
   const { app, prisma, send } = world
   // The lists a form fills are read as Clients reads them, consent flag and all.

@@ -1603,6 +1603,12 @@
       "channel": {
         "title": "Zobrazit v Kanálech",
         "help": "Web, na kterém formulář běží, se zobrazí v Klienti › Kanály. Ve výchozím stavu vypnuto, protože lidé, kteří se přihlásí, nežádali, abyste je kontaktovali."
+      },
+      "location": {
+        "title": "Poloha",
+        "help": "Ve výchozím nastavení vypnuto. Pokud ji zapnete, uveďte to v zásadách ochrany osobních údajů.",
+        "record": "Ukládat přibližnou polohu",
+        "recordHelp": "Uchovává město, kraj a zemi, kde se osoba pravděpodobně nacházela, zjištěné z její IP adresy. IP adresa se s ní neukládá. Poloha se smaže po roce."
       }
     },
     "fields": {
@@ -1773,6 +1779,10 @@
       "liveMore_few": "Běží na {{site}} a {{count}} dalších webech, naposledy {{when}}",
       "liveMore_other": "Běží na {{site}} a {{count}} dalších webech, naposledy {{when}}",
       "none": "Zatím není na žádném webu"
+    },
+    "location": {
+      "known": "Přibližná poloha: {{place}}",
+      "unknown": "Přibližná poloha: neznámá"
     }
   },
   "resume": {

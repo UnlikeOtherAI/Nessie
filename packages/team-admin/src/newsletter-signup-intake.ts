@@ -7,6 +7,7 @@ import {
   type NewsletterSignupFlag,
   type NewsletterSignupFormPublic,
   type NewsletterSignupSource,
+  type PublicFormLocation,
 } from '@nessie/schemas'
 
 import type { NewsletterDb } from './newsletter-campaign-view.js'
@@ -20,6 +21,7 @@ import {
 import { enqueueNewsletterConsentWrite } from './newsletter-consent.js'
 import { NEWSLETTER_ALL_LISTS } from './newsletter-suppression.js'
 import { publicFormManagedChallenge, type PublicFormManagedChallenge } from './public-form-challenges.js'
+import { publicFormLocationColumn } from './public-form-rows.js'
 
 /**
  * What a signup form does for people with no session
@@ -97,6 +99,8 @@ export type NewsletterSignupIntake = {
   email: string
   /** What the request itself showed: a throwaway address, a very quick fill. `repeated` is added here. */
   flags: NewsletterSignupFlag[]
+  /** Roughly where it came from, looked up from the sender's address; null when the form does not record it. */
+  location: PublicFormLocation | null
   /** The page's host, when the browser said where it was. */
   pageOrigin: string | null
   source: NewsletterSignupSource
@@ -168,6 +172,7 @@ export const recordNewsletterSignup = async (
             email: intake.email,
             flags,
             formId: form.id,
+            location: publicFormLocationColumn(intake.location),
             organizationId: form.organizationId,
             pageOrigin: intake.pageOrigin,
             source: intake.source,
@@ -199,6 +204,7 @@ export const recordNewsletterSignup = async (
       data: {
         confirmationCount: count,
         flags,
+        location: publicFormLocationColumn(intake.location),
         pageOrigin: intake.pageOrigin,
         source: intake.source,
         state: 'pending',

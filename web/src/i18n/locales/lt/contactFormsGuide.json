@@ -86,6 +86,23 @@
       "Laiške komandos pašto dėžutei išvardijami visi atsakymai, o atsakius į jį, rašoma žmogui."
     ]
   },
+  "location": {
+    "title": "Įrašykite, iš kur ateina žinutės",
+    "text": [
+      "Forma gali įrašyti miestą, regioną ir šalį, iš kur kiekviena žinutė tikriausiai atkeliavo. Tai išjungta, kol įjungiate ją tai formai."
+    ],
+    "steps": [
+      "Skirtuke <strong>Forma</strong> raskite <strong>Vieta</strong> ir įjunkite <strong>Įrašyti apytikslę vietą</strong>.",
+      "Atnaujinkite privatumo pranešimą savo svetainėje. Nurodykite, kad apytikslę vietą nustatote pagal lankytojo IP adresą, kodėl to norite ir kad ją saugote iki vienerių metų.",
+      "Atidarykite žinutę, kad pamatytumėte jos <strong>Apytikslę vietą</strong>."
+    ],
+    "after": [
+      "Vieta yra apytikslė. VPN, mobilusis ryšys ar įmonės tinklas gali ją padaryti klaidingą. Jei Nessie negali nustatyti, iš kur atėjo žinutė, vieta rodoma kaip nežinoma.",
+      "Nessie adresą tikrina savo serveriuose. Jis nesiunčia adreso kitai paslaugai ir neišsaugo jo kartu su žinute. Vieta nekopijuojama į jūsų CRM ar į laišką, kurį gauna pašto dėžutė.",
+      "Išjungus nustatymą, naujos žinutės neturi vietos. Jau įrašytos vietos išlieka, kol ištrinsite žinutę arba ji bus ištrinta po metų.",
+      "<dbip>IP geolokaciją pateikia DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Ką reiškia žodžiai",
     "terms": [

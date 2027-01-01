@@ -9,6 +9,7 @@ import {
   NewsletterRecordRefSchema,
   NewsletterSenderSchema,
 } from './newsletter.js'
+import { PublicFormLocationSchema } from './public-form-location.js'
 
 /**
  * Clients › Newsletter › Signup forms: the contract between the admin, the
@@ -168,6 +169,8 @@ export const NewsletterSignupFormSchema = z.object({
   listId: z.string().uuid().nullable(),
   /** The team's name for it; people see the title. */
   name: z.string(),
+  /** Whether each signup records roughly where it came from, from the sender's address. Off by default. */
+  recordLocation: z.boolean(),
   /** Where the confirmation link lands: a page on the team's own site, or Nessie's own when null. */
   redirectUrl: z.string().nullable(),
   /** The team mailbox the confirmation email is sent through; null when none is chosen, or the chosen one is gone. */
@@ -220,6 +223,7 @@ export const NewsletterSignupFormUpdateSchema = z.object({
   language: UiLanguageSchema,
   listId: z.string().uuid(),
   name: FormNameSchema,
+  recordLocation: z.boolean(),
   redirectUrl: NewsletterSignupRedirectSchema.nullable(),
   senderConnectionId: z.string().uuid().nullable(),
   style: NewsletterSignupFormStyleSchema,
@@ -301,6 +305,8 @@ export const NewsletterSignupSchema = z.object({
   flags: z.array(NewsletterSignupFlagSchema),
   formId: z.string().uuid(),
   id: z.string().uuid(),
+  /** Approximate, from the sender's address; null when the form did not record it. */
+  location: PublicFormLocationSchema.nullable(),
   /**
    * What they typed into the name fields, joined; empty when the form asks for
    * none. The record is the person once added.

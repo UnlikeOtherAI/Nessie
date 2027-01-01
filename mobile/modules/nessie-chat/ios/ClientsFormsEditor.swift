@@ -90,6 +90,11 @@ struct ClientsFormsEditor: View {
       } else { ProgressView(formsText("setup.loading")) }
     }.task(id: protectionAttempt) { await loadProtection() }
     Section {
+      Toggle(formsText("location.record"), isOn: toggle("recordLocation"))
+    } header: { Text(formsText("location.title")) } footer: {
+      Text(formsText("location.recordHelp") + " " + formsText("location.help"))
+    }
+    Section {
       if !form["redirectUrl"].text.isEmpty {
         Button(formsText("setup.after.page")) { mutate(["redirectUrl": NSNull()]) }
       } else { Text(formsText("setup.after.page")) }

@@ -86,6 +86,23 @@
       "L-email lill-mailbox tat-tim tgħid kull tweġiba, u meta twieġeb għaliha tikteb lill-persuna."
     ]
   },
+  "location": {
+    "title": "Irrekordja minn fejn ġejjin il-messaġġi",
+    "text": [
+      "Formola tista' tinnota l-belt, ir-reġjun u l-pajjiż minn fejn probabbilment ġie kull messaġġ. Dan huwa mitfi sakemm ma tixgħlu għal dik il-formola."
+    ],
+    "steps": [
+      "Fit-tab <strong>Formola</strong>, sib <strong>Lokazzjoni</strong> u ixgħel <strong>Irrekordja l-lokazzjoni approssimattiva</strong>.",
+      "Aġġorna d-dikjarazzjoni dwar il-privatezza fuq is-sit tiegħek. Għid li tikkalkula lokazzjoni approssimattiva mill-indirizz IP tal-viżitatur, għaliex tridha, u li tinżammha sa sena.",
+      "Iftaħ messaġġ biex tara l-<strong>Lokazzjoni approssimattiva</strong> tiegħu."
+    ],
+    "after": [
+      "Il-lokazzjoni hija stima. VPN, netwerk mobbli jew netwerk tal-kumpanija jistgħu jagħmluha żbaljata. Jekk Nessie ma tistax tgħid minn fejn ġie messaġġ, il-lokazzjoni tintwera bħala mhux magħrufa.",
+      "Nessie tfittex l-indirizz fuq is-servers tagħha stess. Ma tibgħatx l-indirizz lil servizz ieħor u ma taħżinx miegħu il-messaġġ. Il-lokazzjoni ma tiġix ikkupjata fis-CRM tiegħek jew fl-email li tirċievi l-mailbox.",
+      "Jekk titfi l-issettjar, messaġġi ġodda ma jkollhomx lokazzjoni. Lokazzjonijiet diġà rrekordjati jibqgħu sakemm tħassar il-messaġġ, jew sakemm jitħassar wara sena.",
+      "<dbip>Ġeolokalizzazzjoni IP mill-DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "X’ifissru l-kliem",
     "terms": [

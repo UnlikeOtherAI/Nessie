@@ -86,6 +86,23 @@
       "L’email alla casella del team elenca ogni risposta, e rispondere a quella email scrive alla persona."
     ]
   },
+  "location": {
+    "title": "Salva da dove arrivano i messaggi",
+    "text": [
+      "Un modulo può annotare la città, la regione e il paese da cui ogni messaggio probabilmente proviene. È disattivato finché non lo attivi per quel modulo."
+    ],
+    "steps": [
+      "Nella scheda <strong>Modulo</strong>, trova <strong>Luogo</strong> e attiva <strong>Salva il luogo approssimativo</strong>.",
+      "Aggiorna l’informativa sulla privacy del tuo sito web. Spiega che ricavi un luogo approssimativo dall’indirizzo IP del visitatore, perché lo fai e che lo conservi per un anno al massimo.",
+      "Apri un messaggio per vedere il suo <strong>Luogo approssimativo</strong>."
+    ],
+    "after": [
+      "Il luogo è una stima. Una VPN, una rete mobile o una rete aziendale possono renderlo sbagliato. Se Nessie non riesce a capire da dove arriva un messaggio, il luogo appare come sconosciuto.",
+      "Nessie cerca l’indirizzo sui propri server. Non lo invia a un altro servizio né lo salva insieme al messaggio. Il luogo non viene copiato nel tuo CRM né nell’email che arriva alla casella del team.",
+      "Se disattivi l’impostazione, i nuovi messaggi non avranno un luogo. I luoghi già salvati restano finché non elimini il messaggio o finché non vengono eliminati dopo un anno.",
+      "<dbip>Geolocalizzazione IP di DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Il significato dei termini",
     "terms": [

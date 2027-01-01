@@ -69,6 +69,7 @@ export const contactForms = (): ContactForm[] => [
     listId: CONTACT_LIST.enquiries,
     name: 'Website contact',
     notify: SENDERS[0],
+    recordLocation: true,
     redirectUrl: null,
     style: 'classic',
     successMessage: '',
@@ -100,6 +101,7 @@ export const contactForms = (): ContactForm[] => [
     listId: CONTACT_LIST.wholesale,
     name: 'Wholesale enquiries',
     notify: null,
+    recordLocation: false,
     redirectUrl: null,
     style: 'classic',
     successMessage: '',
@@ -118,6 +120,14 @@ const MESSAGES = [
 
 const TOPICS = ['order', 'events', 'wholesale', 'order', 'other']
 
+/** Where messages came from: two places, one that could not be told, and one from before the form recorded it. */
+const LOCATIONS = [
+  { city: 'London', country: 'GB', region: 'England' },
+  { city: 'Brno', country: 'CZ', region: 'South Moravian' },
+  { city: null, country: null, region: null },
+  null,
+]
+
 /** The website form's messages, newest first: three unread, a few asked for marketing. */
 export const contactSubmissionsFor = (form: ContactForm): ContactFormSubmission[] => {
   if (form.id !== CONTACT_FORM.website) return []
@@ -131,6 +141,7 @@ export const contactSubmissionsFor = (form: ContactForm): ContactFormSubmission[
       flags: index === 4 ? ['disposable'] : [],
       formId: form.id,
       id: id('d', index + 1),
+      location: LOCATIONS[index % LOCATIONS.length],
       marketing,
       name: person.name,
       pageOrigin: index % 5 === 3 ? null : 'https://acmecoffee.co.uk',

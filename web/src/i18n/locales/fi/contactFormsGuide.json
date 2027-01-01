@@ -86,6 +86,23 @@
       "Tiimisi postilaatikkoon lähetettävä sähköposti luettelee jokaisen vastauksen, ja siihen vastaaminen kirjoittaa henkilölle."
     ]
   },
+  "location": {
+    "title": "Tallenna, mistä viestit tulevat",
+    "text": [
+      "Lomake voi tallentaa kaupungin, alueen ja maan, josta viesti todennäköisesti tuli. Tämä on pois päältä, kunnes kytket sen päälle kyseiselle lomakkeelle."
+    ],
+    "steps": [
+      "Avaa <strong>Lomake</strong>-välilehti, etsi kohta <strong>Sijainti</strong> ja kytke päälle <strong>Tallenna arvioitu sijainti</strong>.",
+      "Päivitä verkkosivustosi tietosuojaseloste. Kerro, että arvioit kävijän arvioidun sijainnin IP-osoitteesta, miksi haluat sen ja että säilytät sitä enintään vuoden.",
+      "Avaa viesti nähdäksesi sen <strong>Arvioitu sijainti</strong>."
+    ],
+    "after": [
+      "Sijainti on arvio. VPN, matkapuhelinverkko tai yrityksen verkko voi tehdä siitä väärän. Jos Nessie ei pysty päättelemään, mistä viesti tuli, sijainniksi näytetään tuntematon.",
+      "Nessie hakee osoitteen omilta palvelimiltaan. Se ei lähetä osoitetta toiseen palveluun eikä tallenna sitä viestin yhteyteen. Sijaintia ei kopioida CRM:ään eikä sähköpostiin, jonka postilaatikkosi saa.",
+      "Jos kytket asetuksen pois, uusilla viesteillä ei ole sijaintia. Jo tallennetut sijainnit säilyvät, kunnes poistat viestin tai se poistetaan vuoden kuluttua.",
+      "<dbip>IP-sijainnin tarjoaa DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Mitä sanat tarkoittavat",
     "terms": [

@@ -41,6 +41,11 @@ struct NewsletterPeople: View {
             Text(newsletterSignupDetail(row))
             LabeledContent(newsletterText("forms.signups.signedUp"), value: newsletterDate(row["createdAt"].text))
             LabeledContent(newsletterText("forms.signups.from"), value: newsletterSignupSource(row))
+            if let place = publicFormPlace(row) {
+              Text(place.isEmpty ? newsletterText("forms.location.unknown")
+                : newsletterText("forms.location.known", ["place": place]))
+              if !place.isEmpty { PublicFormLocationCredit() }
+            }
             ForEach(row["flags"].items, id: \.self) { Text(newsletterText("forms.signups.flags." + $0.text)) }
             if row["state"].text == "pending" {
               Button(newsletterText("forms.signups.resend")) {

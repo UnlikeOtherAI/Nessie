@@ -1557,6 +1557,12 @@
       "channel": {
         "title": "Mostra in Canali",
         "help": "Elenca il sito web su cui il modulo è attivo in Clienti › Canali. Disattivato di default, perché chi si iscrive non ha chiesto di essere contattato."
+      },
+      "location": {
+        "title": "Luogo",
+        "help": "Disattivato per impostazione predefinita. Se lo attivi, dillo nell’informativa sulla privacy.",
+        "record": "Salva il luogo approssimativo",
+        "recordHelp": "Conserva la città, la regione e il paese in cui una persona si trovava probabilmente, ricavati dal suo indirizzo IP. L’indirizzo IP non viene conservato insieme ad esso. Un luogo viene eliminato dopo un anno."
       }
     },
     "fields": {
@@ -1725,6 +1731,10 @@
       "liveMore_one": "Attivo su {{site}} e su {{count}} altro sito, visto {{when}}",
       "liveMore_other": "Attivo su {{site}} e su altri {{count}} siti, visto {{when}}",
       "none": "Non è ancora su nessun sito web"
+    },
+    "location": {
+      "known": "Luogo approssimativo: {{place}}",
+      "unknown": "Luogo approssimativo: sconosciuto"
     }
   },
   "resume": {

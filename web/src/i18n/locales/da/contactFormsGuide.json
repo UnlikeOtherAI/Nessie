@@ -86,6 +86,23 @@
       "Mailen til din teampostkasse lister hvert svar, og et svar på den skrives til personen."
     ]
   },
+  "location": {
+    "title": "Gem hvor beskeder kommer fra",
+    "text": [
+      "En formular kan gemme den by, region og det land, som hver besked sandsynligvis kommer fra. Dette er slået fra, indtil du slår det til for den formular."
+    ],
+    "steps": [
+      "Gå til fanen <strong>Formular</strong>, find <strong>Placering</strong>, og slå <strong>Gem omtrentlig placering</strong> til.",
+      "Opdater privatlivspolitikken på din hjemmeside. Skriv, at du udregner en omtrentlig placering ud fra den besøgendes IP-adresse, hvorfor du gør det, og at du gemmer den i op til et år.",
+      "Åbn en besked for at se dens <strong>Omtrentlige placering</strong>."
+    ],
+    "after": [
+      "Placeringen er et skøn. En VPN, et mobilnet eller et virksomhedsnet kan gøre den forkert. Hvis Nessie ikke kan se, hvor en besked kom fra, vises placeringen som ukendt.",
+      "Nessie slår adressen op på sine egne servere. Den sender ikke adressen til en anden tjeneste, og den gemmer den ikke sammen med beskeden. Placeringen kopieres ikke til dit CRM eller til den mail, din postkasse modtager.",
+      "Hvis du slår indstillingen fra, har nye beskeder ingen placering. Placeringer, der allerede er gemt, bliver, indtil du sletter beskeden, eller indtil den slettes efter et år.",
+      "<dbip>IP-geolokation af DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Hvad ordene betyder",
     "terms": [

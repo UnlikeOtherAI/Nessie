@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "See roughly where form messages and signups come from",
+  "changes": [
+    "Contact forms and newsletter signup forms have a new setting, Record approximate location. Turn it on under Location on the Form tab to see the city, region and country each message or signup probably came from.",
+    "It is off by default. The location is estimated from the visitor's IP address, which isn't stored with it, and is deleted after a year. Mention it in your website's privacy notice before you turn it on."
+  ]
+}

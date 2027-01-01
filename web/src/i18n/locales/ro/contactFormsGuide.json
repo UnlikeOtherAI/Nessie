@@ -86,6 +86,23 @@
       "E-mailul către cutia poștală a echipei listează fiecare răspuns, iar răspunsul la el scrie către persoană."
     ]
   },
+  "location": {
+    "title": "Salvați de unde vin mesajele",
+    "text": [
+      "Un formular poate salva locația aproximativă de unde probabil vine fiecare mesaj: orașul, regiunea și țara. Este dezactivat până îl porniți pentru acel formular."
+    ],
+    "steps": [
+      "Pe fila <strong>Formular</strong>, găsiți <strong>Locația</strong> și activați <strong>Salvați locația aproximativă</strong>.",
+      "Actualizați politica de confidențialitate de pe site-ul dvs. Spuneți că deduceți o locație aproximativă din adresa IP a vizitatorului, de ce vreți asta și că o păstrați până la un an.",
+      "Deschideți un mesaj ca să vedeți <strong>Locația aproximativă</strong>."
+    ],
+    "after": [
+      "Locația este o estimare. Un VPN, o rețea mobilă sau o rețea a companiei o pot face greșită. Dacă Nessie nu poate stabili de unde vine un mesaj, locația apare ca necunoscută.",
+      "Nessie caută adresa pe propriile servere. Nu trimite adresa la un alt serviciu și nu o stochează împreună cu mesajul. Locația nu este copiată în CRM-ul dvs. sau în e-mailul pe care îl primește cutia poștală.",
+      "Dacă opriți setarea, mesajele noi nu au locație. Locațiile deja salvate rămân până ștergeți mesajul sau până este șters după un an.",
+      "<dbip>Geolocalizare IP de DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Ce înseamnă cuvintele",
     "terms": [

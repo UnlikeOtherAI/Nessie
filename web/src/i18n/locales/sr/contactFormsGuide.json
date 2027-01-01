@@ -86,6 +86,23 @@
       "Imejl na vaš timski poštanski sandučić navodi svaki odgovor, a odgovaranje na njega piše osobi."
     ]
   },
+  "location": {
+    "title": "Čuvanje odakle stižu poruke",
+    "text": [
+      "Obrazac može da zabeleži grad, region i državu iz kojih je svaka poruka verovatno stigla. Ovo je isključeno dok ga ne uključite za taj obrazac."
+    ],
+    "steps": [
+      "Na kartici <strong>Obrazac</strong> pronađite <strong>Lokacija</strong> i uključite <strong>Čuvaj približnu lokaciju</strong>.",
+      "Ažurirajte obaveštenje o privatnosti na svom sajtu. Napišite da približnu lokaciju računate iz IP adrese posetioca, zašto je želite i da je čuvate najviše godinu dana.",
+      "Otvorite poruku da biste videli njenu <strong>Približnu lokaciju</strong>."
+    ],
+    "after": [
+      "Lokacija je procena. VPN, mobilna mreža ili mreža kompanije mogu da je učine netačnom. Ako Nessie ne može da utvrdi odakle je poruka stigla, lokacija se prikazuje kao nepoznata.",
+      "Nessie proverava adresu na sopstvenim serverima. Ne šalje adresu nekoj drugoj usluzi i ne čuva je uz poruku. Lokacija se ne kopira u vaš CRM niti u email koji stiže na vaš poštanski sandučić.",
+      "Ako isključite ovo podešavanje, nove poruke nemaju lokaciju. Lokacije koje su već sačuvane ostaju dok ne obrišete poruku ili dok se ne obriše posle godinu dana.",
+      "<dbip>IP geolokacija od DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Šta znače reči",
     "terms": [

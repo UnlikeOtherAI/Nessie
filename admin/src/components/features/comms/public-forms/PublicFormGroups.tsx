@@ -145,6 +145,30 @@ export const PublicFormProtectionGroup = ({ challenge, disabled, onSave }: {
   )
 }
 
+/** Whether the form records roughly where people were; off until the team turns it on. */
+export const PublicFormLocationGroup = ({ disabled, onSave, recordLocation }: {
+  disabled: boolean
+  onSave: (recordLocation: boolean) => Promise<unknown>
+  recordLocation: boolean
+}) => {
+  const { t } = useTranslation('commsNewsletter')
+  const refusal = useNewsletterRefusal()
+  return (
+    <SettingsGroup description={t('forms.setup.location.help')} title={t('forms.setup.location.title')}>
+      <SettingsRow description={t('forms.setup.location.recordHelp')} title={t('forms.setup.location.record')}>
+        <SavedSwitch
+          checked={recordLocation}
+          disabled={disabled}
+          errorFallback={t('errors.notSaved')}
+          formatError={refusal}
+          label={t('forms.setup.location.record')}
+          onSave={onSave}
+        />
+      </SettingsRow>
+    </SettingsGroup>
+  )
+}
+
 /** What the "where they land" group says: after a signup form's confirmation link, or after a contact form's send. */
 export type PublicFormAfterWords = { help: string; page: string; redirect: string; title: string; where: string }
 
@@ -208,7 +232,7 @@ export type PublicFormSetupWords = {
   }
 }
 
-/** Shared two-column Setup layout (Where, Words, Fields, Look, Protection, After + sticky Preview) for public forms. */
+/** Shared two-column Setup layout (Where, Words, Fields, Look, Protection, Location, After + sticky Preview) for public forms. */
 export const PublicFormSetupLayout = ({
   afterFooter,
   defaults,
@@ -238,6 +262,7 @@ export const PublicFormSetupLayout = ({
     description: string
     language: UiLanguage
     listId: string | null
+    recordLocation: boolean
     redirectUrl: string | null
     style: NewsletterSignupFormStyle
     successMessage: string
@@ -253,6 +278,7 @@ export const PublicFormSetupLayout = ({
     description?: string
     language?: UiLanguage
     listId?: string
+    recordLocation?: boolean
     redirectUrl?: string | null
     style?: NewsletterSignupFormStyle
     successMessage?: string
@@ -340,6 +366,8 @@ export const PublicFormSetupLayout = ({
         <PublicFormLookGroup onSave={(style) => onSaveCommon({ style })} style={form.style} />
         <PublicFormProtectionGroup challenge={form.challenge} disabled={pending}
           onSave={(challenge) => onSaveCommon({ challenge })} />
+        <PublicFormLocationGroup disabled={pending} onSave={(recordLocation) => onSaveCommon({ recordLocation })}
+          recordLocation={form.recordLocation} />
         <PublicFormAfterGroup
           footer={afterFooter}
           onSave={(redirectUrl) => onSaveCommon({ redirectUrl })}

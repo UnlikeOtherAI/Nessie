@@ -757,6 +757,7 @@ export const API_COMPONENTS = [
       'api/src/services/visitor-*.ts',
       'api/test/clients-question*.ts',
       'api/test/comms-*.ts',
+      'api/test/contact-form-city-fixture.ts',
       'api/test/contact-form-fixture.ts',
       'api/test/deepcrm-*.ts',
       'api/test/fixtures/client-profile-hubspot.ts',

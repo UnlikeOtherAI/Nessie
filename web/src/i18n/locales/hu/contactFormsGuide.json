@@ -86,6 +86,23 @@
       "A csapat postafiókjába érkező e-mail minden választ felsorol, és arra válaszolva a személynek írhat."
     ]
   },
+  "location": {
+    "title": "Rögzítse, honnan érkeznek az üzenetek",
+    "text": [
+      "Az űrlap rögzítheti azt a várost, régiót és országot, ahonnan az üzenet valószínűleg érkezett. Ez ki van kapcsolva, amíg be nem kapcsolja az adott űrlapon."
+    ],
+    "steps": [
+      "Az <strong>Űrlap</strong> lapon keresse meg a <strong>Hely</strong> részt, és kapcsolja be a <strong>Becsült hely rögzítése</strong> opciót.",
+      "Frissítse weboldalának adatvédelmi tájékoztatóját. Írja le, hogy a látogató IP-címéből becsült helyet határoz meg, miért szeretné ezt, és hogy legfeljebb egy évig tárolja.",
+      "Nyisson meg egy üzenetet, és nézze meg annak <strong>Becsült helyét</strong>."
+    ],
+    "after": [
+      "A hely becslés. VPN, mobilhálózat vagy vállalati hálózat téves eredményt adhat. Ha a Nessie nem tudja megállapítani, honnan érkezett az üzenet, a hely ismeretlenként jelenik meg.",
+      "A Nessie a címet saját szerverein keresi fel. Nem küldi a címet másik szolgáltatásnak, és nem tárolja az üzenettel együtt. A helyet nem másolja át a CRM-be, sem a postaládája által kapott e-mailbe.",
+      "Ha kikapcsolja a beállítást, az új üzenetekhez nem tartozik hely. A már rögzített helyek megmaradnak, amíg nem törli az üzenetet, vagy amíg az egy év után törlésre nem kerül.",
+      "<dbip>IP-alapú helymeghatározást biztosítja a DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "A szavak jelentése",
     "terms": [

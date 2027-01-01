@@ -86,6 +86,23 @@
       "E-pasts komandas pastkastei uzskaita katru atbildi, un atbildēšana uz to raksta personai."
     ]
   },
+  "location": {
+    "title": "Ierakstiet, no kurienes nāk ziņojumi",
+    "text": [
+      "Veidlapa var atzīmēt pilsētu, reģionu un valsti, no kurienes katrs ziņojums, visticamāk, ir nācis. Tas ir izslēgts, kamēr to neieslēdzat šai veidlapai."
+    ],
+    "steps": [
+      "Cilnē <strong>Veidlapa</strong> atrodiet <strong>Atrašanās vieta</strong> un ieslēdziet <strong>Ierakstīt aptuvenu atrašanās vietu</strong>.",
+      "Atjauniniet privātuma paziņojumu savā vietnē. Norādiet, ka aptuveno atrašanās vietu nosakāt pēc apmeklētāja IP adreses, kāpēc to vēlaties un ka to glabājat līdz vienam gadam.",
+      "Atveriet ziņojumu, lai redzētu tā <strong>Aptuveno atrašanās vietu</strong>."
+    ],
+    "after": [
+      "Atrašanās vieta ir aptuvena. VPN, mobilais tīkls vai uzņēmuma tīkls var to padarīt nepareizu. Ja Nessie nevar noteikt, no kurienes nācis ziņojums, atrašanās vieta tiek rādīta kā nezināma.",
+      "Nessie adresi meklē savos serveros. Tā nesūta adresi citam pakalpojumam un neglabā to kopā ar ziņojumu. Atrašanās vieta netiek kopēta jūsu CRM vai e-pastā, ko saņem pastkaste.",
+      "Ja iestatījumu izslēdzat, jauniem ziņojumiem atrašanās vietas nebūs. Jau ierakstītās atrašanās vietas paliek, līdz izdzēšat ziņojumu vai tas tiek izdzēsts pēc gada.",
+      "<dbip>IP ģeolokāciju nodrošina DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Ko nozīmē vārdi",
     "terms": [

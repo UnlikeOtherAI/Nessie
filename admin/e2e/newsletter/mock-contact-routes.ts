@@ -96,6 +96,7 @@ export const contactRoutes = (contact: ContactState, state: MockState): MockRout
         listId,
         name: input.name,
         notify: SENDERS[0] ?? null,
+        recordLocation: false,
         redirectUrl: null,
         style: 'classic',
         successMessage: '',

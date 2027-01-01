@@ -1,5 +1,5 @@
 import { Prisma, type PrismaClient } from '@prisma/client'
-import { NEWSLETTER_SIGNUP_LIMITS } from '@nessie/schemas'
+import { NEWSLETTER_SIGNUP_LIMITS, PUBLIC_FORM_LOCATION_KEPT_DAYS } from '@nessie/schemas'
 import { sweepPublicFormChallenges } from '@nessie/team-admin'
 
 import { SIGNUP_CONFIRMATION_STALE_CLAIM_MS, SIGNUP_EXPIRED_KEPT_DAYS, SIGNUP_SWEEP_BATCH } from './pacing.js'
@@ -16,7 +16,8 @@ import { SIGNUP_CONFIRMATION_STALE_CLAIM_MS, SIGNUP_EXPIRED_KEPT_DAYS, SIGNUP_SW
  * and the sweep leaves it as it was. Each statement takes a bounded batch
  * `FOR UPDATE SKIP LOCKED`, so replicas ticking together split the rows
  * between them (horizontal-scaling invariant 2). The same tick deletes the
- * public form challenges that expired unspent.
+ * public form challenges that expired unspent, and clears where a signup came
+ * from a year after it signed up (docs/standards/public-form-location.md).
  */
 
 /** Pending signups whose thirty days have passed, and whose email no live worker is sending, expire. */
@@ -52,9 +53,25 @@ export const forgetExpiredNewsletterSignups = async (prisma: PrismaClient): Prom
     WHERE s.id = old.id
   `)
 
+/** A signup's location is cleared after a year; the signup itself stays as it was. */
+export const forgetNewsletterSignupLocations = async (prisma: PrismaClient): Promise<number> =>
+  prisma.$executeRaw(Prisma.sql`
+    UPDATE newsletter_signups s SET location = NULL
+    FROM (
+      SELECT id FROM newsletter_signups
+      WHERE location IS NOT NULL
+        AND created_at < now() - (${PUBLIC_FORM_LOCATION_KEPT_DAYS} * interval '1 day')
+      ORDER BY created_at
+      LIMIT ${SIGNUP_SWEEP_BATCH}
+      FOR UPDATE SKIP LOCKED
+    ) old
+    WHERE s.id = old.id
+  `)
+
 export const sweepNewsletterSignups = async (prisma: PrismaClient): Promise<void> => {
   await expireNewsletterSignups(prisma)
   await forgetExpiredNewsletterSignups(prisma)
+  await forgetNewsletterSignupLocations(prisma)
   // The proofs of work pages fetched and never spent; deleting an expired row is safe on every replica at once.
   await sweepPublicFormChallenges(prisma)
 }

@@ -183,7 +183,8 @@
     ],
     "after": [
       "Deimhnítear gach clárúchán ar ríomhphost sula gcuntar é, ionas nach gcuirfeadh duine eile isteach aon duine trína sheoladh a chlóscríobh. Taispeánann cluaisín <strong>Clárúcháin</strong> gach ceann acu, cuireann sé bratach ar cheann a bhfuil cuma shealadach nó amhrasach air, agus is féidir leis an deimhniú a sheoladh arís. Má théann an nasc deimhnithe in éag, is féidir le cuairteoirí teideal na foirme a roghnú chun í a oscailt arís fad a ghlacann sí le freagraí.",
-      "Leathnaigh clárúchán a cuireadh faoi bhac chun an chúis a fheiceáil."
+      "Leathnaigh clárúchán a cuireadh faoi bhac chun an chúis a fheiceáil.",
+      "Chun a fheiceáil thart ar cá as a gcláraíonn daoine, cas air <strong>Taifead an suíomh measta</strong> faoi <strong>Suíomh</strong> ar chluaisín <strong>Foirme</strong>. Tá sé as feidhm de réir réamhshocraithe, agus scriosfar gach suíomh bliain tar éis an chláraithe. <recordLocations>Taifead cá dtagann teachtaireachtaí</recordLocations> a mhíníonn cad a choinnítear agus cad is gá a insint do do chuairteoirí."
     ]
   },
   "subscriberAlerts": {

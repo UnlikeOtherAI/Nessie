@@ -86,6 +86,23 @@
       "O email para a caixa de correio da equipa lista todas as respostas, e responder-lhe escreve para a pessoa."
     ]
   },
+  "location": {
+    "title": "Registar de onde vêm as mensagens",
+    "text": [
+      "Um formulário pode registar a localização aproximada de onde cada mensagem provavelmente veio: a cidade, a região e o país. Fica desligado até ligar a opção nesse formulário."
+    ],
+    "steps": [
+      "No separador <strong>Formulário</strong>, encontre <strong>Localização</strong> e ative <strong>Registar localização aproximada</strong>.",
+      "Atualize a política de privacidade do seu website. Diga que calcula uma localização aproximada a partir do endereço IP do visitante, porque o quer fazer, e que a guarda durante até um ano.",
+      "Abra uma mensagem para ver a sua <strong>Localização aproximada</strong>."
+    ],
+    "after": [
+      "A localização é uma estimativa. Uma VPN, uma rede móvel ou uma rede de empresa podem torná-la errada. Se o Nessie não conseguir saber de onde veio uma mensagem, a localização aparece como desconhecida.",
+      "O Nessie procura o endereço nos seus próprios servidores. Não envia o endereço para outro serviço nem o guarda com a mensagem. A localização não é copiada para o seu CRM nem para o email que a caixa de correio recebe.",
+      "Se desligar a opção, as mensagens novas ficam sem localização. As localizações já registadas mantêm-se até apagar a mensagem, ou até ela ser apagada ao fim de um ano.",
+      "<dbip>Geolocalização de IP por DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "O que significam as palavras",
     "terms": [

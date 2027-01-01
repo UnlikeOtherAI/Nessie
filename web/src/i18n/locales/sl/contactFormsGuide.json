@@ -86,6 +86,23 @@
       "E-pošta na ekipni poštni predal navaja vsak odgovor, odgovor nanjo pa piše osebi."
     ]
   },
+  "location": {
+    "title": "Shranjujte, od kod prihajajo sporočila",
+    "text": [
+      "Obrazec lahko shrani približno lokacijo, od koder verjetno prihaja vsako sporočilo: mesto, regijo in državo. Je izklopljen, dokler ga za ta obrazec ne vklopite."
+    ],
+    "steps": [
+      "Na zavihku <strong>Obrazec</strong> poiščite <strong>Lokacija</strong> in vklopite <strong>Shrani približno lokacijo</strong>.",
+      "Posodobite politiko zasebnosti na svojem spletnem mestu. Napišite, da približno lokacijo določate iz naslova IP obiskovalca, zakaj to želite in da jo hranite največ eno leto.",
+      "Odprite sporočilo, da vidite njegovo <strong>Približno lokacijo</strong>."
+    ],
+    "after": [
+      "Lokacija je ocena. VPN, mobilno omrežje ali omrežje podjetja jo lahko naredi napačno. Če Nessie ne more ugotoviti, od kod sporočilo prihaja, je lokacija prikazana kot neznana.",
+      "Nessie naslov preveri na lastnih strežnikih. Naslova ne pošilja drugi storitvi in ga ne hrani skupaj s sporočilom. Lokacija se ne kopira v vaš CRM ali v e-pošto, ki jo prejme ekipni poštni predal.",
+      "Če nastavitev izklopite, nova sporočila nimajo lokacije. Že shranjene lokacije ostanejo, dokler sporočila ne izbrišete ali dokler ne bo izbrisano po enem letu.",
+      "<dbip>IP geolokacija od DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Kaj pomenijo besede",
     "terms": [
