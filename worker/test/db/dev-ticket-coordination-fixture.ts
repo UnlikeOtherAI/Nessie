@@ -20,7 +20,7 @@ type Calls = { name: string; args: Record<string, unknown> }[]
 const response = (structuredContent: Record<string, unknown>) => ({ isError: false, content: [], structuredContent })
 export const ring = 'dev-fixture'
 
-export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend' | 'ordinary',
+export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, kind: 'ui' | 'backend' | 'ordinary' | 'stock-backend',
   ownerIdentity?: UoaSessionIdentity) {
   const { prisma } = parent
   const { organizationId, teamId, projectId, agentId, channelId, triggerId } = seed
@@ -65,7 +65,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     executorCommandEncryptionSecret: ring }
   ctx.run.id = run.id
   const route = fixtureRoute(seed, environmentId, machine.id)
-  if (kind === 'ordinary') route.isolation = 'stock'
+  if (kind === 'ordinary' || kind === 'stock-backend') route.isolation = 'stock'
   const routes = async () => [route]
   const calls: Calls = []
   const remote = { latest: null as string | null, terminal: 'completed', active: false, archived: false,
@@ -310,9 +310,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   }, async () => {}) })
   const launch = (override?: Record<string, unknown>) =>
     runDevThread('dev_thread_start', { ...fixtureStart(seed, task.id, environmentId),
-      ...(kind === 'ordinary' ? {} : { coordination: kind }),
+      ...(kind === 'ordinary' ? {} : { coordination: kind === 'stock-backend' ? 'backend' : kind }),
       ...override }, ctx, connect, routes)
-  const started = await launch()
+  const started = await launch(kind === 'stock-backend' ? { message: 'Check the approved change. '.repeat(550) } : {})
   assert.ok('sessionId' in started)
   const sessionId = started.sessionId as string
   const session = await prisma.devTicketCoordination.findFirst({ where: { writerId: sessionId, kind: 'session' } })

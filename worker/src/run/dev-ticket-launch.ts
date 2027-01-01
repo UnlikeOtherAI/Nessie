@@ -174,8 +174,9 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
     ? '\n\nAn earlier session of this ticket was stopped. Use '
       + 'its worktree and branch. Check git status and log first for unfinished work. '
       + 'Fetch pushed changes and catch up. Keep usable work.' : '')
-  const brief = preparedLaunch.message + launchSuffix
-  const launchMessage = route.isolation === 'stock' ? withMergeHandoff(brief, 19_700) : brief
+  // A coordinated launch seals this brief for the tester. Its delivery shares
+  // the message budget with the tester's result, so leave it unchanged.
+  const launchMessage = preparedLaunch.message + launchSuffix
   if (launchMessage.length > 19_700) {
     throw new Error(`Shorten the brief to ${Math.max(0, 19_700 - launchSuffix.length)} characters.`)
   }
@@ -230,9 +231,10 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
         throw new Error('Ticket authority changed.')
       }
       // The line names this reservation, so it joins the message once that exists.
-      const message = launchMessage + (route.isolation === 'stock' ? '\n\nIf you open the pull request yourself, keep '
+      const message = route.isolation === 'stock' ? withMergeHandoff(launchMessage, 19_700)
+        + '\n\nIf you open the pull request yourself, keep '
         + 'this line in its description, on its own. Nessie recognises the pull request by it:\n'
-        + pullRequestMarker(writer) : '')
+        + pullRequestMarker(writer) : launchMessage
       const start = (workspaceStrategy: Parameters<typeof plan.client.launch>[0]['workspaceStrategy']) =>
         plan.client.launch({ clientRequestId: link.id, ...(input.coordination ? {} : { message }),
           title: writer.intent.threadTitle ?? input.title,
