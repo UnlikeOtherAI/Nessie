@@ -73,6 +73,7 @@ const fakeWorkerContext = () => {
 const harness = (input: {
   mcpToolset: McpToolset
   turns: Array<(request: Request) => InferenceResult>
+  agentKind?: 'shared' | 'personal_assistant'
   definitions?: BuiltinToolDefinition[]
   contextWindowTokens?: number
 }) => {
@@ -81,6 +82,7 @@ const harness = (input: {
   const invocationSink: InvocationRecord[] = []
   const builtinCalls: string[] = []
   const execute = createInlineWorkerExecutor({
+    agent: { agentKind: input.agentKind ?? 'shared' },
     channelId: 'channel', definitions: input.definitions ?? BUILTIN_TOOL_DEFINITIONS.filter(tool => tool.id === 'system_tool_feedback'), selectedOperationIds: null, invocationSink,
     authorize: () => async (_name: string, args: Record<string, unknown>) =>
       ({ decision: 'allow', executionArgs: args, toolActorContext: {} }),
@@ -231,4 +233,39 @@ test('conversation capability includes the intrinsic feedback schema exactly onc
   const result = await run.execute(CAPABILITY_USE_TOOL_ID, {capabilityId: 'conversation', task: 'Report procedure.'},
     undefined, 'outer')
   assert.equal(result?.success, true)
+})
+
+test('the lead keeps delegated ticket reads on its own turn without paying for a denied batch', async () => {
+  const definitions = BUILTIN_TOOL_DEFINITIONS.filter(tool => ['ticket_read', 'ticket_evals_read'].includes(tool.id))
+  assert.equal(definitions.length, 2)
+  const args = { capabilityId: 'projects', task: 'Zkontroluj výsledky ověření.' }
+  const shared = harness({ mcpToolset: toolset(0), definitions, turns: [] })
+  const refused = await shared.execute(CAPABILITY_USE_TOOL_ID, args, undefined, 'outer')
+  assert.equal(refused?.success, false)
+  assert.match(refused?.output ?? '', /main turn/)
+  assert.equal(shared.requests.length, 0)
+  assert.deepEqual(shared.contextKeys, [])
+  const pa = harness({ agentKind: 'personal_assistant', mcpToolset: toolset(0), definitions,
+    turns: [() => reply({ outputText: 'Checked.' })] })
+  await pa.execute(CAPABILITY_USE_TOOL_ID, args, undefined, 'outer')
+  for (const tool of definitions) assert.ok(pa.requests[0]!.tools.some(item => item.toolName === tool.id))
+})
+
+test('mixed worker catalogs keep ordinary tools and exclude requester and identity grants', async () => {
+  const ticket = BUILTIN_TOOL_DEFINITIONS.find(tool => tool.id === 'ticket_read')!
+  const definitions = [
+    { ...ticket, id: 'ordinary_read', personalAssistantOnly: false, projectDelegatedOnly: false },
+    { ...ticket, id: 'live_read', requiresLiveRequester: true, personalAssistantOnly: false },
+    { ...ticket, id: 'identity_read', identityDelegatedOnly: true },
+    ticket,
+  ]
+  for (const agentKind of ['shared', 'personal_assistant'] as const) {
+    const run = harness({ agentKind, mcpToolset: toolset(0), definitions,
+      turns: [() => reply({ outputText: 'Checked.' })] })
+    await run.execute(CAPABILITY_USE_TOOL_ID, { capabilityId: 'projects', task: 'Read evidence.' }, undefined, 'outer')
+    const names = run.requests[0]!.tools.map(tool => tool.toolName)
+    assert.ok(names.includes('ordinary_read'))
+    assert.equal(names.includes('ticket_read'), agentKind === 'personal_assistant')
+    assert.ok(!names.includes('identity_read') && !names.includes('live_read'))
+  }
 })
