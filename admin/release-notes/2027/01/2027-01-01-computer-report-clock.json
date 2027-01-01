@@ -3,6 +3,7 @@
   "audience": "internal",
   "title": "Check Computer load expiry independently of database speed",
   "changes": [
-    "The 200-Computer inventory test holds the sample time steady across pages. It checks that load is visible at 30 seconds and expires one millisecond later while the Computer stays accessible."
+    "The 200-Computer inventory test holds the sample time steady across pages. It checks that load is visible at 30 seconds and expires one millisecond later while the Computer stays accessible.",
+    "The coordination test refreshes the simulated Computer heartbeat before switching models after a long approval sequence."
   ]
 }
