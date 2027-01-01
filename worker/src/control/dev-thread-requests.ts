@@ -1,4 +1,4 @@
-import { describeThreadWake, dispatchThreadWake, hasUnlinkedPull } from './dev-thread-wake.js'
+import { describeThreadWake, dispatchThreadWake, hasUnlinkedPull, pendingResultKey } from './dev-thread-wake.js'
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
 import { areProvenStaleQuestions, readProvenStalePendingIds } from '../run/dev-ticket-stale-pending.js'
@@ -356,6 +356,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const observed = !unresolved && active && writer
       ? await recordCoordinationObservations(tx, writer, active, effectivePage, pending, finished)
       : requestIds
+    const resultKey = !unresolved && writer && active?.kind === 'questions'
+      ? await pendingResultKey(tx, writer, effectivePage) : undefined
+    if (resultKey) observed.push(resultKey)
     observed.push(...approvalKeys, ...protectedKeys)
     const quiet = !unresolved && !queued && !completedPrior && writer
       && await persistProgress(tx, writer, effectivePage, progress)
@@ -394,7 +397,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(),
         described: describeThreadWake({ id, unresolved: !!unresolved, child, approval, quiet: !!quiet, finished,
           moved: !!writer && writer.intent.unconfirmedMoveRun === writer.lastRunId, active: !!active,
-          pull, onlyPull }) },
+          pull, onlyPull, pendingResult: !!resultKey && deliveries.some(d => d.dedupeKey === dedupe(resultKey)) }) },
     }))
     if (!sent) return
     const deliveredAt = new Date()
