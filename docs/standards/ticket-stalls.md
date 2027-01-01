@@ -171,3 +171,12 @@ completion wake. All write/publish/settlement gates (`dev_thread_publish`,
 merge reconciliation, coordination delivery) remain strictly terminal-only, and any
 unverified question, non-question approval/secret request, or `dev_thread_move` on a
 thread with `pendingRequestCount > 0` stays fail-closed.
+
+When a T3 thread is terminal and idle (`activeRunId = null`, not `waiting` or running),
+a non-awaited `kind: 'command'` entry in `pendingBackgroundTasks` whose `runId` appears
+strictly after the latest started run in validated `recentRuns` with a terminal status
+(such as a dev server left behind by an earlier turn) does not keep `t3WorkInFlight` or
+`t3TurnBusy` true. Awaited commands (`awaited: true`), commands without a `runId`,
+current-turn commands, `subagent` tasks, `monitor` tasks, `background_task` entries,
+unknown task shapes, unknown or still-active prior runs, omitted or ambiguous `recentRuns`,
+unstarted failed heads, and non-terminal statuses all stay fail-closed.
