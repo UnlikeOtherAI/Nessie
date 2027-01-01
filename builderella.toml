@@ -1701,7 +1701,8 @@ run = "node worker/scripts/run-worker-component.mjs db-knowledge"
 
 [recipes.worker-test-db-boards]
 description = "Run @nessie/worker DB projects, boards, tickets, Sentry & DeepSignal tests"
-timeout = "90m"
+# The serial PostgreSQL suite exceeded 105 minutes on a busy Windows worker.
+timeout = "150m"
 requires = ["docker", "node>=22", "pnpm"]
 hosts = ["any"]
 cpu = 2

@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep dashboard checks running on Windows",
+  "changes": [
+    "The dashboard HTTPS tests can use OpenSSL from Git for Windows. A setup failure now affects only those tests. Builderella allows 150 minutes for the serial board database suite."
+  ]
+}
