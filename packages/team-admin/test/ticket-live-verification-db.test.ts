@@ -43,7 +43,8 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
       isOrganizationAdmin: true, origin: { kind: 'session' } }
     const task = await db.task.create({ data: { organizationId: org.id, projectId: project.id, boardId: board.id,
       ownerUserId: reader.id, status: 'review', title: 'Release' } })
-    const freshTask = await db.task.create({ data: { organizationId: org.id, projectId: project.id, status: 'done' } })
+    const freshTask = await beforeBoardLock(db, project.id, board.id, 'verification', async () =>
+      db.task.create({ data: { organizationId: org.id, projectId: project.id, status: 'done' } }))
     assert.equal(freshTask.status, 'done', 'a genuinely unconfigured project still follows its ordinary transitions')
     const regular = { ...actor, userId: reader.id, isOrganizationAdmin: false }
     assert.ok('evals' in await getTaskEvals(db, regular, task.id))
@@ -184,7 +185,8 @@ dbTest('merge and observed deployment gate every Done write, with live failure, 
     } })
     await updateTarget({ url: environment, sandbox: { projectId: sandboxProject.id, boardId: sandboxBoard.id } })
     const next = { ...credentials, workId: replacement.id }
-    assert.equal(await checkTicketLiveVerification(db, next), 'awaiting_verification')
+    assert.equal(await beforeBoardLock(db, project.id, board.id, 'verification',
+      () => checkTicketLiveVerification(db, next)), 'awaiting_verification')
     assert.equal(await checkTicketLiveVerification(db, { ...next, expectedDeployedSha: sha,
       tester: { kind: 'user', userId: user.id }, observations: [{ ...observedFlow, outcome: 'passed' }] }), 'verified')
     // The completion trigger must wait on the sandbox project without holding its board.
