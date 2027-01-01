@@ -212,8 +212,9 @@ Agent-only status and private approvals. No new controls.
   In UOA teams a different ticket owner needs their own open sign-in for that team
   and live board access. A missing proof leaves delivery pending while other
   recipients still receive their private notices. An earlier owner’s receipt never
-  counts as delivery to the new owner. A saved proof may renew only for the same
-  person, team and token epoch.
+  counts as delivery to the new owner. If the original owner returns, restore their
+  receipt without reopening a closed approval. A saved proof may renew only for
+  the same person, team and token epoch.
 
 ### Backfill an existing ticket inventory
 

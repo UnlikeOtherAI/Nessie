@@ -168,8 +168,24 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
       assert.equal(pending?.status, 'human')
       assert.equal(pending?.approvalId, original.approvalId)
       assert.ok((await prisma.devThreadLink.findUniqueOrThrow({ where: link })).requestHintAt)
+      // UOA denies the first candidate. The other sign-in must pass real admission.
+      const denied = authority.identity(outsiderId).assuranceCredentialId
       await authority.openSignIn(outsiderId)
+      await authority.issueSuccessor(outsiderId)
+      const eligible = authority.identity(outsiderId).assuranceCredentialId
+      await authority.openSignIn(outsiderId)
+      await prisma.uoaAssuranceCredential.update({ where: { id: eligible },
+        data: { createdAt: new Date(Date.now() - 60_000) } })
+      const tried: (string | undefined)[] = []
+      const prepare = authority.admission.prepare
+      authority.admission.prepare = async (scope, options) => {
+        const id = scope.uoaIdentity?.assuranceCredentialId
+        if (scope.userId === outsiderId) tried.push(id)
+        if (id === denied) return { decision: { status: 'denied', interactionRequired: true } }
+        return prepare(scope, options)
+      }
       await check()
+      assert.deepEqual(tried.slice(0, 2), [denied, eligible])
       await check()
       assert.deepEqual(await receipts('scope'), [outsiderId])
       assert.deepEqual(await receipts('secret'), [editorId])
@@ -178,6 +194,18 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
       await check()
       assert.equal((await f.query()).find(row => row.verdict === 'scope')?.approvalId, original.approvalId)
       assert.deepEqual(await receipts('scope'), [editorId])
+      await setOwner(outsiderId)
+      await check()
+      assert.deepEqual(await receipts('scope'), [outsiderId])
+      const card = { id: original.approvalId }
+      await prisma.approvalRequest.update({ where: card, data: { status: 'expired' } })
+      await setOwner(editorId)
+      await prisma.devThreadLink.update({ where: link, data: { requestHintAt: new Date() } })
+      await check()
+      assert.equal((await f.query()).find(row => row.verdict === 'scope')?.approvalId, card.id)
+      assert.equal((await prisma.approvalRequest.findUniqueOrThrow({ where: card })).status, 'expired')
+      assert.deepEqual(await receipts('scope'), [editorId])
+      assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: link })).requestHintAt, null)
       assert.equal(await prisma.approvalRequest.count({ where: { taskId: f.task.id } }), 3)
       assert.equal(f.sentAnswers.size, 0)
     } finally {

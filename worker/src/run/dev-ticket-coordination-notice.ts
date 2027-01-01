@@ -190,7 +190,9 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
           context: { path: ['itemId'], equals: item.id },
           AND: [{ context: { path: ['kind'], equals: item.verdict ?? 'unknown' } }],
         } })
-        if (priorCard?.status === 'pending') await attach(tx, priorCard.id)
+        // On reassignment back to a prior owner, restore even a closed receipt.
+        // Only a pending card can reach delivery below.
+        if (priorCard) await attach(tx, priorCard.id)
         return priorCard
       },
       matches: () => false,
@@ -232,7 +234,8 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
       // No receipt means privateCardDelivered stays false and the hint stays due.
       // One unavailable recipient must not suppress the next person's notice.
       console.warn('[worker.dev-thread] private notice pending', { linkId: link.id, itemId: item.id,
-        errorName: error instanceof Error ? error.name : 'unknown' })
+        errorName: error instanceof DelegationReadDenied ? 'DelegationReadDenied'
+          : error instanceof Error ? error.name : 'unknown' })
     }
   }
 }
