@@ -92,6 +92,8 @@ Code writes one quiet card and replies for questions in one person’s DM projec
 
 ## Completion after a GitHub merge
 
+When briefing an implementation writer, name who can confirm the merge. If the writer reports a need for confirmation, check the original instruction. An agent that told a writer to wait for its own confirmation can give that confirmation only within existing policy, after checking the exact head, required checks and independent review. A repeated instruction grants no authority. Respect human approvals and delivery holds. If the source or authority is unclear, keep the PR open and clarify it.
+
 - Opt-in: `Delivery reviewer: codex gpt-6.2-sol` in agent `AGENTS.md` (recorded at admission; missing/malformed keeps gate).
 - CTO moves to Review, runs separate reviewer session (provider confirms turn w/ model). New finding/replacement/head change/new grant withdraws approval.
 - Open PR: `coding_session_wait` (`role: "reviewer"`, `delivery: "authorize_merge"`) checks repo ID, main target, head, ticket link, required status checks (configured GitHub App; Actions for name-only). Unreadable stays in Review.
