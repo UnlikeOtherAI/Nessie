@@ -363,6 +363,12 @@ runDatabaseTest('a drain nacks with worker_drain and the next execution resumes'
     })
     assert.equal((timing.payload as { queueWaitMs: number }).queueWaitMs,
       Math.max(0, drained.firstClaimedAt.getTime() - resumed.createdAt.getTime()))
+    const stages = await pipeline.prisma.taskEvent.findFirstOrThrow({
+      where: { task: { runId: seeded.runId }, eventType: 'run.stages' }, select: { payload: true },
+    })
+    const record = stages.payload as { runClaimedMs: number; triggerMessageAt: string }
+    assert.equal(record.runClaimedMs, drained.firstClaimedAt.getTime() - Date.parse(record.triggerMessageAt))
+    assert.equal('setupDoneMs' in record, false, 'a restart is not time spent preparing the first attempt')
     assert.equal(turnRequests(harnessed, 0) - turnZeroBefore, 1)
     assert.equal(await childAgentCount(harnessed, scope.agentId), 1)
   } finally {

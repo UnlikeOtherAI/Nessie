@@ -1,5 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import type { InvocationRecord } from '@nessie/runtime'
+import type { RunStatus } from '@nessie/schemas'
 import { captureWorkerFault } from '../../instrument.js'
 
 import {
@@ -112,7 +113,7 @@ export type RunStageClock = {
   readonly invocations: InvocationRecord[]
   /** A resumed run's earlier calls: their record instant belongs to the earlier execution. */
   carryOver: (records: readonly InvocationRecord[]) => void
-  markSetupDone: () => void
+  markSetupDone: (priorStatus: RunStatus) => void
   recorded: () => RecordedInvocation[]
   setupDoneAt: () => Date | null
 }
@@ -135,7 +136,11 @@ export const createRunStageClock = (): RunStageClock => {
   return {
     invocations,
     carryOver: (records) => { for (const record of records) carried.add(record) },
-    markSetupDone: () => { setupDoneAt ??= new Date() },
+    markSetupDone: (priorStatus) => {
+      // Clients measure setup from the first pickup. A later attempt cannot
+      // reconstruct when that first setup finished.
+      if (priorStatus === 'pending') setupDoneAt ??= new Date()
+    },
     recorded: () => invocations.map((invocation) => ({ invocation, recordedAt: recordedAt.get(invocation) ?? null })),
     setupDoneAt: () => setupDoneAt,
   }
