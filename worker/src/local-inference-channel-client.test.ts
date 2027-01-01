@@ -76,11 +76,18 @@ const startReplica = async (host = '127.0.0.1', port = 0) => {
     socket.on('error', () => undefined)
     connections.push(connection)
   })
-  await new Promise<void>((resolve) => server.listen(port, host, resolve))
+  await new Promise<void>((resolve, reject) => {
+    server.once('error', reject)
+    server.listen(port, host, () => {
+      server.off('error', reject)
+      resolve()
+    })
+  })
   const bound = (server.address() as AddressInfo).port
   return {
     connections,
-    origin: `http://${host}:${bound}`,
+    host,
+    origin: `http://${host.includes(':') ? `[${host}]` : host}:${bound}`,
     port: bound,
     stop: async () => {
       for (const socket of sockets) socket.destroy()
@@ -88,6 +95,31 @@ const startReplica = async (host = '127.0.0.1', port = 0) => {
     },
   }
 }
+
+// A real DNS answer supplies two addresses on the same port. Darwin normally has
+// no 127.0.0.2 alias. Use IPv6 loopback there without changing host networking.
+const startReplicaPair = async () => {
+  const first = await startReplica()
+  try {
+    const second = await startReplica('127.0.0.2', first.port).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EADDRNOTAVAIL') throw error
+      return startReplica('::1', first.port)
+    })
+    return { first, second }
+  } catch (error) {
+    await first.stop()
+    throw error
+  }
+}
+
+test('a failed replica bind rejects instead of leaving setup pending', async () => {
+  const first = await startReplica()
+  try {
+    await assert.rejects(startReplica(first.host, first.port), { code: 'EADDRINUSE' })
+  } finally {
+    await first.stop()
+  }
+})
 
 const waitFor = async (check: () => boolean, timeoutMs = 3_000): Promise<boolean> => {
   const deadline = Date.now() + timeoutMs
@@ -175,8 +207,7 @@ test('a closed client stops reconnecting', async () => {
 })
 
 test('an origin is every replica its name resolves to, and a drop resolves it again', async () => {
-  const first = await startReplica('127.0.0.1')
-  const second = await startReplica('127.0.0.2', first.port)
+  const { first, second } = await startReplicaPair()
   let addresses = ['127.0.0.1']
   const client = createLocalInferenceChannelClient({
     origins: [`http://nessie-api:${first.port}`], report: () => undefined, secret,
@@ -190,7 +221,7 @@ test('an origin is every replica its name resolves to, and a drop resolves it ag
     const attemptId = randomUUID()
     client.watch(attemptId, 1, () => undefined)
     // The swap: a second replica appears behind the name, and the old socket drops.
-    addresses = ['127.0.0.1', '127.0.0.2']
+    addresses = [first.host, second.host]
     first.connections[0]!.drop()
     assert.ok(await waitFor(() => second.connections.length === 1 && first.connections.length === 2, 5_000),
       'the name was not resolved again on reconnect')
@@ -205,8 +236,7 @@ test('an origin is every replica its name resolves to, and a drop resolves it ag
 })
 
 test('negotiated beats detect half-open replicas and periodic DNS refresh discovers new replicas', async () => {
-  const first = await startReplica('127.0.0.1')
-  const second = await startReplica('127.0.0.2', first.port)
+  const { first, second } = await startReplicaPair()
   let addresses = ['127.0.0.1']
   const client = createLocalInferenceChannelClient({
     origins: [`http://nessie-api:${first.port}`], report: () => undefined, secret,
@@ -220,7 +250,7 @@ test('negotiated beats detect half-open replicas and periodic DNS refresh discov
     first.connections[0]!.send(JSON.stringify({ type: 'ready', beatSeconds: 15 }))
     assert.ok(await waitFor(() => first.connections.length === 2, 3_000), 'half-open replica reconnected after silence')
     // Add a second replica behind the same hostname without dropping the first.
-    addresses = ['127.0.0.1', '127.0.0.2']
+    addresses = [first.host, second.host]
     assert.ok(
       await waitFor(() => second.connections.length === 1, 3_000),
       'new replica discovered by periodic DNS refresh',

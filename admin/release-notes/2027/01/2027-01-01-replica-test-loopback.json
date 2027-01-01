@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep replica checks portable across build machines",
+  "changes": [
+    "The local inference tests use IPv6 loopback when the second IPv4 address is unavailable. A failed bind now rejects setup and closes the first listener."
+  ]
+}
