@@ -3,9 +3,14 @@ import { z } from 'zod'
 
 const task = z.object({ kind: z.literal('subagent'), childThreadId: z.string().min(1), runId: z.unknown().optional() })
 const monitor = z.object({ kind: z.literal('monitor'), taskId: z.string().min(1) })
+const command = z.object({ kind: z.literal('command'), taskId: z.string().min(1), runId: z.string().min(1) })
 const fingerprint = (parts: unknown[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
 
+const TERMINAL_IDLE_STATUSES = new Set(['completed', 'failed', 'cancelled', 'interrupted', 'rolled_back', 'idle'])
+const STARTED_TERMINAL_STATUSES = new Set(['completed', 'failed', 'interrupted', 'rolled_back'])
+
 type Run = { runId: string; status: string; startedAt: string | null }
+type ThreadState = { status: string; activeRunId?: string | null; recentRuns?: Run[] }
 
 // T3 returns recentRuns newest first. A cancelled queue entry can remain
 // latest while the completed writer waits on its reviewers. Never skip a
@@ -17,24 +22,49 @@ export function precedingWriter(latest: string | null | undefined, runs: Run[] |
   if (index > 0 && prior?.startedAt) return prior
 }
 
+function latestStartedRun(latest: string | null | undefined, state: ThreadState | undefined): string | undefined {
+  if (!latest || !state || state.activeRunId !== null || !TERMINAL_IDLE_STATUSES.has(state.status)) return undefined
+  if (state.recentRuns) {
+    const prior = precedingWriter(latest, state.recentRuns)
+    if (prior) return prior.runId
+    const runs = state.recentRuns
+    if (runs[0]?.runId === latest && runs[0].startedAt !== null
+      && new Set(runs.map(r => r.runId)).size === runs.length) return latest
+    return undefined
+  }
+  return STARTED_TERMINAL_STATUSES.has(state.status) ? latest : undefined
+}
+
 // The task belongs to the run that started it, which can precede the visible turn.
 // Discard descriptions and identifiers. Absent or conflicting origins prove nothing.
-export function backgroundActivity(tasks: unknown[] | null | undefined, latestRunId?: string | null, waiting?: Run[]):
+// A lingering `kind: 'command'` (e.g. a dev server) from an earlier turn cannot
+// keep an idle terminal thread busy; subagents, monitors, current-turn commands,
+// and unknown task shapes remain fail-closed.
+export function backgroundActivity(tasks: unknown[] | null | undefined, latestRunId?: string | null,
+  state?: ThreadState):
   { pendingBackgroundTasks?: boolean | null; childOrigins?: Set<string>; monitorsOnly?: true; reviewerRunId?: string } {
+  const waiting = state?.activeRunId === null && state.status === 'waiting' ? state.recentRuns : undefined
   const writer = precedingWriter(latestRunId, waiting)
   const prior = writer?.status === 'completed' ? writer.runId : undefined
   const origin = prior ?? latestRunId
+  const startedOrigin = latestStartedRun(latestRunId, state)
+  const active = tasks?.filter(value => {
+    if (!startedOrigin) return true
+    const parsed = command.safeParse(value)
+    return !parsed.success || parsed.data.runId === startedOrigin
+  })
   const children = new Map<string, boolean>()
-  for (const value of tasks ?? []) {
+  for (const value of active ?? []) {
     const parsed = task.safeParse(value)
     if (!parsed.success) continue
     const { childThreadId, runId } = parsed.data
     children.set(childThreadId, !!origin && runId === origin && children.get(childThreadId) !== false)
   }
   const proofs = [...children].flatMap(([child, current]) => current ? [fingerprint([child, origin])] : [])
-  return { pendingBackgroundTasks: tasks == null ? tasks : tasks.length > 0,
+  return { pendingBackgroundTasks: active == null ? active : active.length > 0,
     ...(prior && proofs.length ? { reviewerRunId: prior } : {}),
-    ...(tasks?.length && tasks.every(value => monitor.safeParse(value).success) ? { monitorsOnly: true as const } : {}),
+    ...(active?.length && active.every(value => monitor.safeParse(value).success)
+      ? { monitorsOnly: true as const } : {}),
     ...(proofs.length ? { childOrigins: new Set(proofs) } : {}) }
 }
 

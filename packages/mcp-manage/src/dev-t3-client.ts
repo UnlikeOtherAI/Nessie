@@ -130,8 +130,9 @@ const outputs = {
     nextPosition: position.nullable(), earlierPosition: position.nullish(),
     hasMore: z.boolean() }).transform(({ thread: raw, ...page }) => {
     const { pendingBackgroundTasks, ...t } = raw
-    const waiting = t.activeRunId === null && t.status === 'waiting' ? page.recentRuns : undefined
-    return { ...page, thread: { ...t, ...backgroundActivity(pendingBackgroundTasks, t.latestRunId, waiting) } }
+    return { ...page, thread: { ...t, ...backgroundActivity(pendingBackgroundTasks, t.latestRunId, {
+      status: t.status, activeRunId: t.activeRunId, ...(page.recentRuns ? { recentRuns: page.recentRuns } : {}),
+    }) } }
   }),
   t3_thread_wait: z.object({ threadId: id, runId: id.nullable(), status: threadStatus, timedOut: z.boolean() }),
   t3_thread_organize: z.object({ sequence: position }),
