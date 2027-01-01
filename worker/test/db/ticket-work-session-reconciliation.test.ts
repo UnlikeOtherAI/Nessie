@@ -5,8 +5,8 @@ import { PrismaClient } from '@prisma/client'
 import { enqueueRunExecution } from '@nessie/db'
 import { ticketTimeline } from '@nessie/mcp-manage'
 import { QueueRetryAfterError } from '@nessie/runtime'
-import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { settleMergedWriter } from '../../src/control/ticket-merge-reconciliation.js'
+import { DevSessionOrganizeStateSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { saveClosureObservation, settleMergedWriter } from '../../src/control/ticket-merge-reconciliation.js'
 import { fixtureAtRestKeyRing as ring } from '../../src/run/at-rest-key-ring.fixture.js'
 import { loadCrashCheckpoint, persistCrashCheckpoint } from '../../src/run/execute/crash-checkpoint.js'
 import { claimRunForExecution, withRunExecutorFence } from '../../src/run/execute/lifecycle.js'
@@ -306,6 +306,22 @@ test('a retired writer with an already observed external merge still wakes activ
   const settle = () => settleMergedWriter(db, retired, link, remote.resolver, remote.connect, remote.routes())
   assert.equal(await settle(), false, 'do not touch a thread somebody reopened')
   transport.stopped = true
+  const where = { id: link.id }
+  const claim = new Date(Date.now() - 1_000)
+  await db.devThreadLink.update({ where, data: { lastCheckedAt: claim, updatedAt: link.updatedAt,
+    organizeState: { archived: true, settled: false, pinned: true } } })
   assert.equal(await settle(), true)
+  const closed = await db.devThreadLink.findUniqueOrThrow({ where })
+  assert.ok(closed.lastCheckedAt && closed.lastCheckedAt > claim)
+  assert.equal(closed.title, link.title)
+  const saved = DevSessionOrganizeStateSchema.parse(closed.organizeState)
+  assert.ok(saved.archived && saved.archivedAt && saved.settled)
+  assert.equal(saved.pinned, true, 'cleanup preserves unrelated organization fields')
+  await saveClosureObservation(db, link, { lastCheckedAt: claim, organizeState: {
+    archived: true, archivedAt: null, settled: false, settledAt: null,
+    snoozed: false, snoozedUntil: null, group: null } })
+  const after = await db.devThreadLink.findUniqueOrThrow({ where })
+  assert.deepEqual(after.organizeState, closed.organizeState, 'a late older read cannot undo settlement')
+  assert.deepEqual(after.lastCheckedAt, closed.lastCheckedAt)
   assert.equal(await settle(), false, 'settled once')
 })

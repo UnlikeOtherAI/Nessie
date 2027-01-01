@@ -1,3 +1,4 @@
+import { withTransferChain } from './dev-ticket-archive-chain.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { DEV_T3_GRANT, ticketLaunchGrants } from '@nessie/mcp-manage'
@@ -60,7 +61,7 @@ export async function checkTransferredArchiveRetirement(
   hostB.threads.set(cancelledThread.threadId, cancelledThread)
   const deliveredAt = new Date(Math.max(+grantB.updatedAt, +writerAt - 120_000))
   const createdAt = new Date(Math.max(+deliveredAt + 100, +writerAt - 20_000))
-  const successorAt = new Date(Math.max(+createdAt + 100, +writerAt))
+
   const payload = TicketTriggerDeliveryPayloadSchema.parse({ taskId, workId, taskEventId: randomUUID(),
     eventType: 'column_entered', originKind: 'session', outcome: 'pickup', wakeReason: 'pickup' })
   const delivery = await db.agentTriggerDelivery.create({ data: { triggerId: work.triggerId,
@@ -70,6 +71,9 @@ export async function checkTransferredArchiveRetirement(
   const run = await db.run.create({ data: { agentId, threadId: work.threadId, ticketWorkId: workId,
     status: 'completed', createdAt: deliveredAt, triggerId: work.triggerId, triggerDeliveryId: delivery.id } })
   const oldPolicy = digest({ ...routeB, t3ProjectId: 'proj-b' })
+  const originalGrantA = (await ticketLaunchGrants(db, writer, writer.intent.instanceId))!
+  const middleAt = new Date(Math.max(+createdAt + 50, +originalGrantA.grantUpdatedAt + 1))
+  const successorAt = new Date(Math.max(+middleAt + 100, +writerAt))
   const oldGrant = (await ticketLaunchGrants(db, writer, envB.instanceId))!.current
   const baseOldIntent = {
     ...writer.intent, grant: oldGrant, policy: oldPolicy, instanceId: envB.instanceId,
@@ -202,7 +206,9 @@ export async function checkTransferredArchiveRetirement(
     }), /Ticket workspace or grant changed/)
     assert.ok(reads >= 4)
     // 12. Happy path (with prAttemptAt set like a Nessie-published PR): settles on host B and surfaces transfer notice.
-    const res = await settle() as Record<string, unknown>
+    const res = await withTransferChain(db, { ...writer, intent: { ...writer.intent, grant: originalGrantA.current } },
+      origLink, { from: oldId, marker: oldId, number: 23, head: 'a'.repeat(40) }, run.id, middleAt,
+      setSuccessor, status, settle) as Record<string, unknown>
     assert.equal(res.settled, true)
     assert.equal(res.archived, true)
     assert.equal(res.unconfirmedEarlierTransfers, true)

@@ -228,22 +228,19 @@ request, thread wait or other background work blocks this exception. Monitors
 still prevent a completion wake or settlement. Each review needs its own
 visible delegation. The later turn and any reviews it started stay private.
 
-An early writer may hold a prior rule's revision. A released, archived writer without a PR
-verifies delivery against the unchanged grant and a same-Computer replacement; a transferred-PR
-predecessor verifies via its direct successor ([ticket-transfers.md](ticket-transfers.md)).
-The inventory marks it `archiveOnly` and `statusOnly`: no transcript access, only explicit
-retirement by settlement. Nessie rechecks archive, grant, replacement, holds and live T3 state.
-T3 refuses to settle an archived thread. On an explicit settlement with
-`retire:true`, Nessie records the verified identity, restores the idle thread,
-settles it and archives it again. It rechecks the assignment, access, linked PRs,
-run and pending work between changes. A pinned thread is left alone. If the
-connection drops, the next check shows `retirementPending`. Repeat the same
-decision only after rechecking the ticket. Each step is reserved before the
-T3 call. A retry can confirm it and continue, but cannot repeat an ambiguous
-command or undo a reopening. Respect a reversed step and check with the owner.
-A replacement with the same verified grant can take over as proof. T3 can drop
-closed links between steps. Nessie rechecks the current links and branch each
-time and requires both archive and settlement on readback.
+After a rule change, an archived writer without a PR needs its original delivery,
+unchanged grant and a replacement on the same Computer. For a transferred PR,
+[verify each handoff](ticket-transfers.md) to a current writer. The inventory marks
+the predecessor `archiveOnly` and `statusOnly`. Its transcript stays private.
+With `retire:true`, Nessie verifies the idle session, restores it, settles it
+and archives it again. Each step rechecks the assignment, access, replacement,
+holds, branch, linked PRs, run and pending work. Leave pinned sessions alone.
+A replacement with the same verified grant can take over as proof.
+After a disconnect, `retirementPending` prompts a fresh decision. Nessie reserves
+each step before calling T3. It can confirm a lost reply and continue, but never
+repeats an ambiguous command or undoes a reopening. Check reversals with the owner.
+Require both archive and settlement on readback. Release and later merge settlement
+save the observed status without overwriting a newer observation.
 
 Only [repository feedback](../testing/repository-feedback-routing.md) may
 reach a completed T3 turn waiting solely on its own open PR watch. The

@@ -4,12 +4,12 @@ import { deliveryReceipt } from '../run/ticket-work-delivery.js'
 import { inactivePage, pullLinks, type Page } from '../run/dev-ticket-import-proof.js'
 import { verifyRetiredPulls } from '../run/dev-ticket-linked-pulls.js'
 import { observeActiveImports } from '../run/dev-ticket-import.js'
-import { settleMergedWriter } from './ticket-merge-reconciliation.js'
+import { saveClosureObservation, settleMergedWriter } from './ticket-merge-reconciliation.js'
 import { coordinationSession, retireCoordination } from '../run/dev-ticket-coordination.js'
 import { reconcilePublication, publisher } from '../run/dev-ticket-pull-request.js'
 import { lockT3PhysicalThread, lockT3WriterRows, physicalT3OrganizePolicy } from '@nessie/executor-manage'
 import type { PrismaClient } from '@prisma/client'
-import { devT3Connection, DevT3Refusal, type SecretResolver } from '@nessie/mcp-manage'
+import { devT3Connection, DevT3Refusal, observeDevThread, type SecretResolver } from '@nessie/mcp-manage'
 import {
   currentWorkspace, currentWriter, readWriter, WriterGrantChanged, WriterWithdrawn,
 } from '../run/dev-ticket-writer.js'
@@ -161,6 +161,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
   let receipt: { threadId: string; archived: boolean; missing?: boolean } = { threadId, archived: true }
   // Where the ticket's next session continues, also when nobody read this one.
   let worktree: string | null = null
+  let observed: ReturnType<typeof observeDevThread>['snapshot'] | undefined
   const moved = writer.intent.settledMoveAt
   // The recovery decision covered only the settled destination. A later turn
   // is never ours to interrupt, even if the archive was delayed by an outage.
@@ -203,7 +204,9 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
       if (!cancelled) return
     }
     const archived = await client.read(threadId, { limit: 1 }, 50)
-    if (!archived.thread.archived || archived.thread.activeRunId || (moved && !sameSettlement(archived))) return
+    if (archived.thread.threadId !== threadId || archived.thread.projectId !== link.remoteProjectId
+      || !archived.thread.archived || archived.thread.activeRunId || (moved && !sameSettlement(archived))) return
+    observed = observeDevThread(link, archived).snapshot
   } catch (readError) {
     if (moved || !(readError instanceof DevT3Refusal && readError.code === 'thread_not_found')) throw readError
     receipt = { threadId, archived: true, missing: true }
@@ -222,6 +225,7 @@ export async function reconcileWithdrawnWriter(db: PrismaClient, id: string, res
         AND intent->'importWatch' IS NOT DISTINCT FROM ${writer.intent.importWatch
           ? JSON.stringify(writer.intent.importWatch) : null}::jsonb`) return
     await retireCoordination(tx, id)
+    if (observed) await saveClosureObservation(tx, link, observed)
     await tx.devThreadLink.update({ where: { id }, data: {
       threadId: receipt.threadId, state: 'closed', fencedAt: new Date(), waitingKind: null,
     } })
