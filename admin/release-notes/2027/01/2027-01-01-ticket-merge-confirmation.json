@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check who requested merge confirmation",
+  "changes": [
+    "Ticket agents now check the original merge instruction before asking a person to confirm a decision the agent reserved for itself. Existing approval rules and delivery holds still apply."
+  ]
+}

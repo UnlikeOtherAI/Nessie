@@ -236,7 +236,14 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
         + 'comment and keep awaitsAnswer=true. Otherwise avoid repeating requests.',
       'Use dev_thread_coordinate status on any waiting writer. Read each engineering question with question, '
         + 'then decide within the brief or escalate. Never work around an approval or secret request. '
-        + 'For implementation, have the writer resolve conflicts and merge when authorized and checks and review pass. '
+        + (work.deliveryHold
+          ? 'While delivery is on hold, do not direct a merge. '
+          : 'For implementation, name who confirms the merge in the writer brief. Before asking a person, '
+            + 'check the original instruction. If you asked the writer to wait for your confirmation, decide '
+            + 'within your existing authority after verifying the exact head, checks and independent review. '
+            + 'Your own instruction grants no authority. Honor all holds and human approval rules. '
+            + 'If authority is unclear, keep the PR open and ask. '
+            + 'Have the writer resolve conflicts and merge only when authorized and checks and review pass. ')
         + 'After any merge, verify the merged revision even if the session ended. Record evidence, update this ticket’s checklist '
         + 'and Evals. Keep real holds and unmet criteria open with the specific gap.',
       'Drive delivery unless the developer opted out for this project. Load the current t3-mcp skill before T3 use '

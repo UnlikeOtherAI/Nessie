@@ -203,6 +203,14 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
     /Flag urgent risks immediately in a separate comment with awaitsAnswer=true if a person must act/,
   )
   assert.match(rendered, /repeat the question in the new comment and keep awaitsAnswer=true/)
+  assert.match(rendered, /Before asking a person, check the original instruction/)
+  assert.match(rendered, /wait for your confirmation, decide within your existing authority/)
+  assert.match(rendered, /verifying the exact head, checks and independent review/)
+  assert.match(rendered, /Honor all holds and human approval rules/)
+  assert.match(rendered, /If authority is unclear, keep the PR open and ask/)
+  const held = renderTicketWorkKickoff({ ...facts, work: { ...facts.work, deliveryHold: true } }, [])
+  assert.match(held, /While delivery is on hold, do not direct a merge/)
+  assert.doesNotMatch(held, /wait for your confirmation|resolve conflicts and merge/)
   const sponsored = renderTicketWorkKickoff({ ...facts, boardResearch: {
     readyColumnId: 'ready', readyTriggerId: 'trigger', coordinatorAgentId: 'coordinator',
     crmRegistryEntryIds: ['reader'], crmReadRegistryEntryIds: ['reader'], localOnly: true, dossierIndexing: 'none',
@@ -211,6 +219,7 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
   assert.doesNotMatch(sponsored, /Group new findings|ticket_list without status/)
   const parked = renderTicketWorkKickoff({ ...facts, work: { ...facts.work, status: 'parked' } }, [])
   assert.doesNotMatch(parked, /Group new findings|ticket_list without status/)
+  for (const text of [parked, sponsored]) assert.doesNotMatch(text, /wait for your confirmation/)
   assert.match(rendered, /On follow-up wakes, read only what changed:/)
   assert.match(rendered, /Formal prerequisites \(dependency_unblocked\) and human replies/)
   assert.match(
