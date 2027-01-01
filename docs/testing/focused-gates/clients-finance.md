@@ -4,6 +4,7 @@ Use the repository-pinned pnpm on Maxis after a bounded resource reservation. Ru
 
 | Task and filters | Scope |
 | --- | --- |
+| `pnpm --filter @nessie/api exec node --import tsx --test test/finance-hmrc-vat.test.ts` | [UK VAT sandbox](../finance-hmrc-vat.md), synthetic returns, OAuth, obligation selection, declaration, submission and receipt handling |
 | test:finance-payroll-records --filter=@nessie/api | [Payroll records](../finance-payroll-records.md), scoped grants, exact amounts, retries, corrections and payslip downloads |
 | test:finance-cash --filter=@nessie/api | PostgreSQL-backed accounts, transfers and reversals, [receipts and matching](../finance-cash-receipts.md), classification, supplier bills, read-only bank consent, provider data and disconnection, [bank reconciliation](../finance-bank-reconciliation.md), [scheduled entries](../finance-cash-schedules.md), exchange rates, frozen period reports and [monthly accountant packages](../finance-accountant-package.md) |
 | test:finance-cash --filter=@nessie/admin | Shared view models for scheduled entries, supplier bills and period reports |
