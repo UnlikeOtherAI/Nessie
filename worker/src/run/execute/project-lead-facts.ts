@@ -19,9 +19,16 @@ const stalledFact = (count: number) => `Nessie checked this project’s tickets 
 const followUpFact = (counts: Awaited<ReturnType<typeof readProjectDriveFollowUp>> | null) => {
   if (!counts) return null
   const { inProgressWithoutWork, doneWithUncheckedEvals, uncheckedEvalsOnDone } = counts
-  if (!inProgressWithoutWork && !doneWithUncheckedEvals) return null
+  const questions = counts.reviewQuestionTaskIds
+  if (!inProgressWithoutWork && !doneWithUncheckedEvals && !questions.length) return null
   return [
     'When discussing project progress or capacity, check your assignments outside backlog pickup.',
+    ...(questions.length ? [
+      'Review tickets waiting for an answer (oldest first, up to 5 ticketIds): ' + questions.join(', ') + '.',
+      'Check ticket_read and ticket_comment_list (order="newest") for the current question and any answer.',
+      'For a separate fix, look for existing work first. Create or link work only when the person has authorized it '
+        + 'and your tools permit it. Otherwise identify the decision and who can make it. Do not repeat open requests.',
+    ] : []),
     ...(inProgressWithoutWork ? [
       `In progress without live ticket work: ${inProgressWithoutWork}.`,
       'Check ticket_list (status=in_progress) and why work has not started.',
@@ -46,7 +53,13 @@ const followUpFact = (counts: Awaited<ReturnType<typeof readProjectDriveFollowUp
 export const projectLeadFacts = async (
   prisma: PrismaClient,
   context: RunContext,
-  turn: { requesterId?: string; confined: boolean; holds: (toolId: string) => boolean; liveRequester: boolean },
+  turn: {
+    requesterId?: string
+    confined: boolean
+    holds: (toolId: string) => boolean
+    liveRequester: boolean
+    uoaMembershipVerified?: boolean
+  },
 ): Promise<string | null> => {
   const { organizationId, owningTeamId, projectId, systemChannelType, teamId } = context.channel
   if (!turn.liveRequester || turn.confined || !projectId || systemChannelType) return null
@@ -61,7 +74,13 @@ export const projectLeadFacts = async (
     turn.holds('card_post')
       ? prisma.platformSkill.findUnique({ where: { slug: PROJECT_KICKOFF_SKILL_SLUG }, select: { id: true } }) : null,
     turn.holds('ticket_list') ? readStalledTickets(prisma, { organizationId, projectId }) : [],
-    mayRead ? readProjectDriveFollowUp(prisma, { organizationId, projectId, agentId: context.agent.id }) : null,
+    mayRead ? readProjectDriveFollowUp(prisma, {
+      organizationId, projectId, agentId: context.agent.id,
+      viewer: turn.requesterId && turn.holds('ticket_comment_list')
+        ? { userId: turn.requesterId, teamId: owningTeamId ?? teamId,
+          uoaMembershipVerified: turn.uoaMembershipVerified }
+        : null,
+    }) : null,
   ])
   const owesKickoff = Boolean(skill && context.admittedSkillIds?.includes(skill.id))
     && await projectOwesKickoff(prisma, { organizationId, projectId, teamId: owningTeamId ?? teamId })

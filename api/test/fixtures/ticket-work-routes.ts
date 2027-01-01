@@ -3,6 +3,7 @@ import { PrismaClient, type Prisma } from '@prisma/client'
 import Fastify from 'fastify'
 import { createLocalHumanAuthorityFixture } from './local-human-authority.js'
 import { registerAgentIndexRoutes } from '../../src/routes/agent-index.js'
+import { registerProjectAutonomousDriveRoutes } from '../../src/routes/project-autonomous-drive.js'
 import { registerTicketWorkRoutes } from '../../src/routes/ticket-work.js'
 
 const seed = async (prisma: PrismaClient) => {
@@ -143,6 +144,7 @@ export const withRoutes = async (
   } as never
   registerAgentIndexRoutes(app, deps)
   registerTicketWorkRoutes(app, deps)
+  registerProjectAutonomousDriveRoutes(app, deps)
   await app.ready()
   try {
     await run({ app, as: (id, roles = ['member'], teamId = s.teamId) => { viewer = { id, roles, teamId } }, s, prisma })

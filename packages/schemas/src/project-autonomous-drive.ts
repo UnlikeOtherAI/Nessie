@@ -12,6 +12,7 @@ export const PROJECT_AUTONOMOUS_DRIVE_MODES = ['off', 'steady', 'high', 'max'] a
 export type ProjectAutonomousDriveMode = (typeof PROJECT_AUTONOMOUS_DRIVE_MODES)[number]
 
 export const PROJECT_AUTONOMOUS_DRIVE_MAX_PARALLEL_LIMIT = 16
+export const PROJECT_DRIVE_REVIEW_QUESTION_LIMIT = 5
 
 export const PROJECT_AUTONOMOUS_DRIVE_DEFAULT_PARALLEL: Record<ProjectAutonomousDriveMode, number> = {
   off: 0,
@@ -54,6 +55,7 @@ export const ProjectAutonomousDriveSummarySchema = z.object({
   activeReview: z.number().int().min(0),
   unblockedBacklog: z.number().int().min(0),
   followUp: z.object({
+    reviewQuestionTaskIds: z.array(z.string().uuid()).max(PROJECT_DRIVE_REVIEW_QUESTION_LIMIT),
     doneWithUncheckedEvals: z.number().int().min(0),
     uncheckedEvalsOnDone: z.number().int().min(0),
     inProgressWithoutWork: z.number().int().min(0),

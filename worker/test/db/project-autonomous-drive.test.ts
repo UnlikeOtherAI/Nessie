@@ -60,7 +60,9 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   await prisma.task.update({ where: { id: epicTask.id }, data: { typeId: epicType.id, priority: 'urgent' } })
 
   // Default drive is off: sweep pulls nothing.
+  const viewer = { teamId: s.teamId, userId: s.editorId }
   const initialSummary = await readProjectAutonomousDrive(prisma, {
+    viewer,
     organizationId: s.organizationId,
     projectId: s.projectId,
     agentId: s.agentId,
@@ -122,6 +124,7 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
 
   assert.doesNotMatch(readRes.output, /done_with_unchecked_evals/)
   assert.equal((await readProjectAutonomousDrive(prisma, {
+    viewer,
     organizationId: s.organizationId, projectId: s.projectId, agentId: s.agentId,
   }))?.followUp.inProgressWithoutWork, 0)
 
@@ -138,6 +141,17 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   await move(prisma, s, highTask.id, s.columns.review)
   await drainTicketJobs(prisma, s, seen)
   await finishRuns(prisma, work.threadId)
+
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
+  const reviewChat = await ticketWorkInteractiveTurn(prisma, s, ticketCtx)
+  const reviewRead = await executeBuiltinTool('project_drive_get', { projectId: s.projectId }, reviewChat)
+  assert.equal(reviewRead.success, true)
+  assert.ok(reviewRead.output.includes(highTask.id))
+  const scopedRead = await executeBuiltinTool('project_drive_get', {}, ticketCtx)
+  assert.equal(scopedRead.success, true)
+  assert.ok(!scopedRead.output.includes(highTask.id))
+  await finishRuns(prisma, reviewChat.run.threadId)
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: null } })
 
   const secondPull = await sweepProjectAutonomousDrives(prisma, {
     projectId: s.projectId,
