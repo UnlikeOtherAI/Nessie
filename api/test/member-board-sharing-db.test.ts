@@ -9,6 +9,7 @@ import {
   type HumanAuthorityScope,
 } from '@nessie/runtime'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext, type ProjectRecord } from '@nessie/schemas'
+import { duringMove } from '../../packages/team-admin/test/blocked-comment.js'
 import { revokeResourceShare } from '@nessie/team-admin'
 import {
   cleanupResourceShare,
@@ -202,8 +203,11 @@ dbTest(
     actor = recipient
     assert.equal((await write(ticket)).statusCode, 403)
     assert.equal((await editOwn()).statusCode, 403)
-    assert.equal((await comment()).statusCode, 200)
-    const discussion = (await app.inject({ url: comments })).json().data
+    const concurrent = await duringMove(prisma, ownId, s.sourceProjectId, async () => comment())
+    assert.equal(concurrent.statusCode, 200, concurrent.body)
+    const read = await duringMove(prisma, ownId, s.sourceProjectId, async () => app.inject({ url: comments }))
+    assert.equal(read.statusCode, 200, read.body)
+    const discussion = read.json().data
     assert.equal(discussion.total, 3)
     assert.equal(discussion.comments[0].body, 'Handoff note')
     const outside = await prisma.task.create({

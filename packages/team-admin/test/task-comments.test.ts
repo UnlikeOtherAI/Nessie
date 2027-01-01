@@ -11,6 +11,7 @@ import {
   updateTaskComment,
   type TaskActor,
 } from '../src/index.js'
+import { duringMove } from './blocked-comment.js'
 import { createUpload, eventsOf, seedTaskActivity } from './task-activity-db-fixture.js'
 
 const runDatabaseTest = process.env.DATABASE_URL ? test : test.skip
@@ -170,7 +171,9 @@ runDatabaseTest('on a mirrored ticket a comment follows the source\'s write mode
       }
     },
   }
-  const created = await createTaskComment(prisma, s.member, { taskId: s.mirroredTaskId, body: 'Up' }, { writeBack })
+  const created = await duringMove(prisma, s.mirroredTaskId, s.projectId, () =>
+    createTaskComment(prisma, s.member, { taskId: s.mirroredTaskId, body: 'Up' }, { writeBack }))
+  assert.deepEqual(calls, ['create:Up'])
   assert.ok(!('error' in created))
   assert.equal(created.propagated, true)
   assert.equal(created.comment.body, 'Up (echo)', 'the row is written from the echo')

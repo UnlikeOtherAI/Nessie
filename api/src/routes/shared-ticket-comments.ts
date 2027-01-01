@@ -2,7 +2,7 @@ import type { Prisma } from '@prisma/client'
 import type { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { TASK_COMMENT_MAX_CHARS } from '@nessie/schemas'
-import { publishTaskActivity } from '@nessie/team-admin'
+import { publishTaskActivity, withCommentScope } from '@nessie/team-admin'
 import { createApiResponse, parseInput, sendApiError } from '../lib/api.js'
 import { lockSharedBoard, sharedBoardRecipient } from './shared-board-access.js'
 import type { RouteDeps } from './types.js'
@@ -30,16 +30,17 @@ export const registerSharedTicketComments = (app: FastifyInstance, deps: RouteDe
         const viewer = await sharedBoardRecipient(deps, request, reply)
         const unavailable = () => sendApiError(reply, 404, 'TICKET_NOT_FOUND', 'Ticket not found')
         if (!viewer) return reply.sent ? reply : unavailable()
-        const result = await deps.prisma.$transaction(async (tx) => {
-          const grant = await lockSharedBoard(tx, params.shareId, viewer.where.recipientTeamId, viewer.where)
+        const taskId = params.taskId
+        const result = await withCommentScope(deps.prisma, taskId, async tx => {
+          const grant = await lockSharedBoard(tx, params.shareId, viewer.where.recipientTeamId, viewer.where,
+            input ? 'comment' : undefined)
           if (!grant) return null
+          // Do not wait on a ticket outside the recipient's pool. Recheck membership under the ticket lock.
+          if (!await tx.task.count({ where: { ...grant.pool, id: taskId } })) return null
+          return { projectId: grant.board.projectId, organizationId: grant.board.organizationId, grant }
+        }, async (tx, { organizationId, grant }) => {
           const { board, pool, access } = grant
-          const taskId = params.taskId
-          const organizationId = board.organizationId
           if (input && access === 'read') return { forbidden: true } as const
-          // Order discussion access with a move to another board or an archive.
-          await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${taskId}::uuid
-            AND organization_id = ${organizationId}::uuid AND project_id = ${board.projectId}::uuid FOR SHARE`
           const task = await tx.task.findFirst({ where: { ...pool, id: taskId }, select: { archivedAt: true } })
           if (!task) return null
           if (input) {

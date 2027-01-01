@@ -2,38 +2,48 @@ import type { Prisma, PrismaClient } from '@prisma/client'
 import { lockTicketForWork } from './ticket-work-lock.js'
 
 const busy = Symbol('ticket locked')
+type Scope = { projectId: string | null; organizationId: string }
 
 /**
  * Archive and default-board changes take the project before the ticket. Moves take the whole
  * board's tickets first. The archive trigger on comments also takes the project before the
  * foreign key check on the ticket. Never wait for the second row while holding the first.
  *
- * Only lock acquisition retries. Provider calls run outside this function and the write callback
- * runs at most once, with the current ticket still in its original project.
+ * Each attempt locks its project and checks any board grant anew. Only lock acquisition
+ * retries. Provider calls run outside this function and the callback runs at most once.
  */
-export const withCommentLocks = async <T>(
+export const withCommentScope = async <S extends Scope, T>(
   prisma: PrismaClient,
-  task: { id: string; projectId: string | null; organizationId: string },
-  write: (tx: Prisma.TransactionClient) => Promise<T>,
+  taskId: string,
+  lockScope: (tx: Prisma.TransactionClient) => Promise<S | null>,
+  use: (tx: Prisma.TransactionClient, scope: S) => Promise<T>,
 ): Promise<T | null> => {
   for (let attempt = 0; attempt < 5; attempt += 1) {
     const result = await prisma.$transaction(async (tx): Promise<T | null | typeof busy> => {
-      if (task.projectId) {
-        await tx.$queryRaw`SELECT id FROM projects WHERE id = ${task.projectId}::uuid FOR UPDATE`
-      }
+      const scope = await lockScope(tx)
+      if (!scope) return null
       const rows = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM tasks WHERE id = ${task.id}::uuid AND organization_id = ${task.organizationId}::uuid
-          AND project_id IS NOT DISTINCT FROM ${task.projectId}::uuid
+        SELECT id FROM tasks WHERE id = ${taskId}::uuid AND organization_id = ${scope.organizationId}::uuid
+          AND project_id IS NOT DISTINCT FROM ${scope.projectId}::uuid
         FOR NO KEY UPDATE SKIP LOCKED`
-      if (rows.length) return write(tx)
+      if (rows.length) return use(tx, scope)
       const current = await tx.task.count({ where: {
-        id: task.id, organizationId: task.organizationId, projectId: task.projectId,
+        id: taskId, organizationId: scope.organizationId, projectId: scope.projectId,
       } })
       return current ? busy : null
     })
     if (result !== busy) return result
     // Standalone statement. A move can now take the project lock and finish.
-    if (attempt < 4) await lockTicketForWork(prisma, task.id)
+    if (attempt < 4) await lockTicketForWork(prisma, taskId)
   }
   throw new Error('The ticket is busy. Refresh the ticket before retrying your comment.')
 }
+
+export const withCommentLocks = <T>(
+  prisma: PrismaClient, task: Scope & { id: string }, write: (tx: Prisma.TransactionClient) => Promise<T>,
+) => withCommentScope(prisma, task.id, async tx => {
+  if (task.projectId) {
+    await tx.$queryRaw`SELECT id FROM projects WHERE id = ${task.projectId}::uuid FOR UPDATE`
+  }
+  return task
+}, write)
