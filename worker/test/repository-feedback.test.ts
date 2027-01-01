@@ -6,7 +6,7 @@ import { feedbackChanges, repositoryFeedbackMessage, retainNotifiedFeedback,
 import { mergedTicketEvidence, verifyReleasedMerge } from '../src/run/dev-ticket-merged-evidence.js'
 import { releasedPublication } from '../src/run/dev-ticket-pull-request.js'
 import { readRepositoryFeedback } from '../src/run/repository-feedback-read.js'
-import type { TicketWriter } from '../src/run/dev-ticket-writer.js'
+import { unlinkedPull, type TicketWriter } from '../src/run/dev-ticket-writer.js'
 import { feedbackHost, HEAD, injection, OTHER_HEAD } from './db/repository-feedback-host-fixture.js'
 
 for (const provider of ['forgejo', 'github'] as const) {
@@ -61,6 +61,23 @@ for (const provider of ['forgejo', 'github'] as const) {
     await assert.rejects(verify(OTHER_HEAD), /current base/)
     host.state.pull.body = 'different ticket'
     await assert.rejects(verify(OTHER_HEAD), /ownership/)
+    const unlinked = { ...ended, prNumber: null, prHead: null, prAttemptAt: null }
+    await assert.rejects(verifyReleasedMerge(unlinked, request, { head: OTHER_HEAD }),
+      /No released ticket PR to verify\. For an open unlinked PR.*dev_thread_start/)
+    await assert.rejects(
+      verifyReleasedMerge({ ...unlinked, prAttemptAt: new Date() }, request, { head: OTHER_HEAD }),
+      { message: /^No released ticket PR to verify\.$/ },
+    )
+    const openPr = [{ number: 43, url: 'https://github.com/demo/app/pull/43', state: 'open' as const }]
+    assert.match(unlinkedPull(unlinked, { pullRequests: openPr }) ?? '', /dev_thread_start/)
+    assert.doesNotMatch(unlinkedPull(unlinked, { pullRequests: openPr }) ?? '', /dev_thread_publish/)
+    assert.equal(unlinkedPull({ ...unlinked, releasedAt: null }, { pullRequests: openPr }), null)
+    assert.equal(unlinkedPull({ ...unlinked, prAttemptAt: new Date() }, { pullRequests: openPr }), null)
+    assert.equal(unlinkedPull({ ...unlinked, pendingTurn: 'run-1' }, { pullRequests: openPr }), null)
+    assert.equal(unlinkedPull(ended, { pullRequests: openPr }), null)
+    assert.equal(unlinkedPull(unlinked, { pullRequests: [{ number: 43, url: openPr[0]!.url, state: 'merged' }] }), null)
+    assert.match(unlinkedPull({ ...writer, prNumber: null, prHead: null }, { pullRequests: openPr }) ?? '',
+      /dev_thread_publish/)
   })
 
   test(`${provider} confirms current pages and preserves an objection when a read is partial`, async () => {

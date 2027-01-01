@@ -323,7 +323,9 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
         if (!writer) return
         if (ended) {
           await revalidate()
-          stray.notice = 'This session has ended and takes no more messages. Its record stays readable.'
+          const endedPull = unlinkedPull(writer, response.thread)
+          stray.notice = ['This session has ended and takes no more messages. Its record stays readable.', endedPull]
+            .filter(Boolean).join(' ')
           return
         }
         if (writer.pendingTurn) throw new Error('Reconcile the original T3 turn before reading results.')

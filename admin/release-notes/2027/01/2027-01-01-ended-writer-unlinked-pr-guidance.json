@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Guide replacement launch for ended ticket sessions with unlinked open PRs",
+  "changes": [
+    "Surface a dev_thread_start recovery notice from dev_thread_read when a released writer has an open unlinked pull request on its branch instead of omitting recovery guidance.",
+    "Clarify verifyReleasedMerge and the dev_thread_publish and dev_thread_start tool descriptions so agents know released-session dev_thread_publish verifies already-linked merged PRs while dev_thread_start reconciles and links open unlinked PRs from ended sessions."
+  ]
+}
