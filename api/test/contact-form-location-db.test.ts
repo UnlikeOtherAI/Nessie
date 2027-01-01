@@ -18,7 +18,8 @@ import { address, ROOT } from './newsletter-signup-fixture.js'
  * Where a submission and a signup came from
  * (docs/standards/public-form-location.md), against real Postgres and a real
  * city database: nothing kept while a form's setting is off, the place while
- * it is on, and never one a visitor wrote in a header.
+ * it is on, never one a visitor wrote in a header, and the address itself
+ * only by its own setting.
  */
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
@@ -40,21 +41,26 @@ const world = async (t: test.TestContext) => {
     // As production: one proxy, known by its address, whose own header is believed.
     trustProxy: createFastifyTrustProxyConfig(1, PROXY).trustProxy,
   })
-  const locationOf = async (formId: string) => (await f.contact.submissions(formId)).at(-1)?.location
-  return { ...f, located, locationOf }
+  const rowOf = async (formId: string) => (await f.contact.submissions(formId)).at(-1)
+  const locationOf = async (formId: string) => (await rowOf(formId))?.location
+  return { ...f, located, locationOf, rowOf }
 }
 
 dbTest('a form records no location until it is switched on, and the address is not even looked up', async (t) => {
   const f = await world(t)
   const form = await f.contact.open()
   assert.equal(form.recordLocation, false)
+  assert.equal(form.recordIpAddress, false)
   assert.equal(result((await f.contact.post(form, filled(address()), { ip: '81.2.69.142' })).body).result, 'success')
   assert.equal(await f.locationOf(form.id), null)
+  assert.equal((await f.rowOf(form.id))?.ipAddress, null)
   const signupForm = await f.openForm()
   assert.equal(signupForm.recordLocation, false)
+  assert.equal(signupForm.recordIpAddress, false)
   const email = address()
   await f.submit(signupForm, { EMAIL: email }, { ip: '81.2.69.142' })
   assert.equal((await f.signup(signupForm.id, email))?.location, null)
+  assert.equal((await f.signup(signupForm.id, email))?.ipAddress, null)
   assert.deepEqual(f.located, [])
 })
 
@@ -119,4 +125,32 @@ dbTest('a place a visitor writes in a header is never believed', async (t) => {
   })
   assert.deepEqual(await f.locationOf(form.id), BRNO)
   assert.deepEqual(f.located, ['192.0.2.1', '2a00:1028:83a0::1'])
+})
+
+dbTest('the address itself is kept only by its own setting, and is the one the connection or the proxy says', async (t) => {
+  const f = await world(t)
+  const form = await f.contact.open({ recordIpAddress: true })
+  assert.equal(form.recordIpAddress, true)
+  assert.equal(form.recordLocation, false)
+  const from = async (ip: string, headers?: Record<string, string>) => {
+    await f.contact.post(form, filled(address()), { ip, ...(headers ? { headers } : {}) })
+    return f.rowOf(form.id)
+  }
+  const first = await from('81.2.69.142')
+  assert.equal(first?.ipAddress, '81.2.69.142')
+  assert.equal(first?.location, null, 'the location is a setting of its own')
+  assert.deepEqual(f.located, [])
+  assert.equal((await from('::ffff:81.2.69.142'))?.ipAddress, '81.2.69.142')
+  assert.equal((await from('2a00:1028:83a0::1'))?.ipAddress, '2a00:1028:83a0::1')
+  assert.equal((await from('192.0.2.1', { 'x-forwarded-for': '81.2.69.142' }))?.ipAddress, '192.0.2.1', 'forged')
+  assert.equal((await from(PROXY, { 'x-forwarded-for': '81.2.69.142, 192.0.2.9' }))?.ipAddress, '192.0.2.9')
+  const read = ContactFormSubmissionPageSchema.parse((await f.get(CONTACT_FORM_ROUTES.submissions(form.id))).json().data)
+  assert.equal(read.submissions[0]?.ipAddress, '192.0.2.9')
+
+  const signupForm = await f.openForm(undefined, { recordIpAddress: true })
+  const email = address()
+  await f.submit(signupForm, { EMAIL: email }, { ip: '2a00:1028:83a0::1' })
+  assert.equal((await f.signup(signupForm.id, email))?.ipAddress, '2a00:1028:83a0::1')
+  const page = NewsletterSignupPageSchema.parse((await f.get(`${ROOT}/forms/${signupForm.id}/signups`)).json().data)
+  assert.deepEqual(page.rows.map((row) => [row.ipAddress, row.location]), [['2a00:1028:83a0::1', null]])
 })

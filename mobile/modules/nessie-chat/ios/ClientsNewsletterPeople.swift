@@ -46,6 +46,9 @@ struct NewsletterPeople: View {
                 : newsletterText("forms.location.known", ["place": place]))
               if !place.isEmpty { PublicFormLocationCredit() }
             }
+            if !row["ipAddress"].text.isEmpty {
+              Text(newsletterText("forms.location.ipAddress", ["address": row["ipAddress"].text]))
+            }
             ForEach(row["flags"].items, id: \.self) { Text(newsletterText("forms.signups.flags." + $0.text)) }
             if row["state"].text == "pending" {
               Button(newsletterText("forms.signups.resend")) {

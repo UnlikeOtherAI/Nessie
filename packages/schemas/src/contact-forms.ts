@@ -160,6 +160,8 @@ export const ContactFormSchema = z.object({
    * kept, and nobody is emailed.
    */
   notify: NewsletterSenderSchema.nullable(),
+  /** Whether each submission keeps the sender's IP address itself, for `PUBLIC_FORM_IP_ADDRESS_KEPT_DAYS`. Off by default. */
+  recordIpAddress: z.boolean(),
   /** Whether each submission records roughly where it came from, from the sender's address. Off by default. */
   recordLocation: z.boolean(),
   /** Where a submit lands: a page on the team's own site, or Nessie's own thank-you page when null. */
@@ -202,6 +204,7 @@ export const ContactFormUpdateSchema = z.object({
   listId: z.string().uuid(),
   name: FormNameSchema,
   notifyConnectionId: z.string().uuid().nullable(),
+  recordIpAddress: z.boolean(),
   recordLocation: z.boolean(),
   redirectUrl: NewsletterSignupRedirectSchema.nullable(),
   style: NewsletterSignupFormStyleSchema,
@@ -232,6 +235,8 @@ export const ContactFormSubmissionSchema = z.object({
   flags: z.array(NewsletterSignupFlagSchema),
   formId: z.string().uuid(),
   id: z.string().uuid(),
+  /** The sender's IP address; null when the form did not record it, or once its days are over. */
+  ipAddress: z.string().nullable(),
   /** Approximate, from the sender's address; null when the form did not record it. */
   location: PublicFormLocationSchema.nullable(),
   marketing: ContactFormMarketingSchema,

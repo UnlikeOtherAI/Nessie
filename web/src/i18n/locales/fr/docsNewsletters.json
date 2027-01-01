@@ -184,7 +184,7 @@
     "after": [
       "Chaque inscription est confirmée par e-mail avant d’être prise en compte, de sorte que personne ne peut être ajouté par quelqu’un qui tape son adresse à sa place. L’onglet <strong>Inscriptions</strong> affiche chacune d’elles, signale les adresses jetables ou suspectes, et peut renvoyer la confirmation. Si le lien de confirmation expire, les visiteurs peuvent sélectionner le titre du formulaire pour le rouvrir tant qu’il accepte encore des réponses.",
       "Dépliez une inscription bloquée pour en connaître la raison.",
-      "Pour voir à peu près d’où les personnes s’inscrivent, activez <strong>Enregistrer le lieu approximatif</strong> sous <strong>Lieu</strong>, dans l’onglet <strong>Formulaire</strong>. Cette option est désactivée par défaut, et chaque lieu est supprimé un an après l’inscription. <recordLocations>Enregistrer d’où viennent les messages</recordLocations> explique ce qui est conservé et ce qu’il faut dire à vos visiteurs."
+      "Pour voir à peu près d’où les personnes s’inscrivent, activez <strong>Enregistrer le lieu approximatif</strong> sous <strong>Lieu</strong>, dans l’onglet <strong>Formulaire</strong>. Cette option est désactivée par défaut, et chaque lieu est supprimé un an après l’inscription. <strong>Enregistrer l’adresse IP</strong>, au même endroit, conserve l’adresse elle-même pendant 30 jours. <recordLocations>Enregistrer d’où viennent les messages</recordLocations> explique ce qui est conservé et ce qu’il faut dire à vos visiteurs."
     ]
   },
   "subscriberAlerts": {

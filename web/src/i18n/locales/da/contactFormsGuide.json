@@ -98,7 +98,8 @@
     ],
     "after": [
       "Placeringen er et skøn. En VPN, et mobilnet eller et virksomhedsnet kan gøre den forkert. Hvis Nessie ikke kan se, hvor en besked kom fra, vises placeringen som ukendt.",
-      "Nessie slår adressen op på sine egne servere. Den sender ikke adressen til en anden tjeneste, og den gemmer den ikke sammen med beskeden. Placeringen kopieres ikke til dit CRM eller til den mail, din postkasse modtager.",
+      "Nessie slår adressen op på sine egne servere. Den sender ikke adressen til en anden tjeneste. Hverken placeringen eller adressen kopieres til dit CRM eller til den mail, din postkasse modtager.",
+      "<strong>Gem IP-adresse</strong> er en separat indstilling, også slået fra, indtil du slår den til. Den gemmer den IP-adresse, hver besked blev sendt fra, og viser den sammen med beskeden i 30 dage. Derefter sletter Nessie den. Din privatlivspolitik skal også nævne dette.",
       "Hvis du slår indstillingen fra, har nye beskeder ingen placering. Placeringer, der allerede er gemt, bliver, indtil du sletter beskeden, eller indtil den slettes efter et år.",
       "<dbip>IP-geolokation af DB-IP</dbip>"
     ]

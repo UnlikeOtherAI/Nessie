@@ -5,9 +5,13 @@ import androidx.compose.ui.platform.LocalUriHandler
 import java.util.Locale
 import org.json.JSONObject
 
-/** Roughly where a message or a signup came from; nothing when its form did not record it. */
+/** Roughly where a message or a signup came from, and its IP address; nothing its form did not record. */
 @Composable
 internal fun FormLocation(session: PageSession, row: JSONObject) {
+    val address = row.text("ipAddress")
+    if (address.isNotEmpty()) {
+        PageNote(session.copy.text("ClientsForms", "location.ipValue", "address" to address))
+    }
     val location = row.optJSONObject("location") ?: return
     val city = location.text("city")
     val country = location.text("country")

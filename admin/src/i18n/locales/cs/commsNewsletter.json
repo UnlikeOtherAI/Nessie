@@ -1606,9 +1606,11 @@
       },
       "location": {
         "title": "Poloha",
-        "help": "Ve výchozím nastavení vypnuto. Pokud ji zapnete, uveďte to v zásadách ochrany osobních údajů.",
+        "help": "Obě jsou ve výchozím nastavení vypnuté. Pokud některou z nich zapnete, uveďte to v zásadách ochrany osobních údajů.",
         "record": "Ukládat přibližnou polohu",
-        "recordHelp": "Uchovává město, kraj a zemi, kde se osoba pravděpodobně nacházela, zjištěné z její IP adresy. IP adresa se s ní neukládá. Poloha se smaže po roce."
+        "recordHelp": "Uchovává město, kraj a zemi, kde se osoba pravděpodobně nacházela, zjištěné z její IP adresy. Poloha se smaže po roce.",
+        "ipAddress": "Ukládat IP adresu",
+        "ipAddressHelp": "Uchovává adresu, ze které byl formulář odeslán. Po 30 dnech se smaže."
       }
     },
     "fields": {
@@ -1782,7 +1784,8 @@
     },
     "location": {
       "known": "Přibližná poloha: {{place}}",
-      "unknown": "Přibližná poloha: neznámá"
+      "unknown": "Přibližná poloha: neznámá",
+      "ipAddress": "IP adresa: {{address}}"
     }
   },
   "resume": {

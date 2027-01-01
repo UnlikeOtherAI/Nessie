@@ -98,7 +98,8 @@
     ],
     "after": [
       "La ubicació és una estimació. Una VPN, una xarxa mòbil o una xarxa d’empresa la poden fer errònia. Si Nessie no pot saber d’on ha arribat un missatge, la ubicació apareix com a desconeguda.",
-      "Nessie busca l’adreça als seus propis servidors. No l’envia a cap altre servei ni la guarda amb el missatge. La ubicació no es copia al teu CRM ni al correu que rep la bústia.",
+      "Nessie busca l’adreça als seus propis servidors. No l’envia a cap altre servei. No es copien ni la ubicació ni l’adreça al teu CRM ni al correu que rep la bústia.",
+      "<strong>Registra l’adreça IP</strong> és una configuració separada, també desactivada fins que l’activis. Conserva l’adreça IP des d’on s’ha enviat cada missatge i la mostra amb el missatge durant 30 dies. Després, Nessie l’elimina. La teva política de privacitat també ho ha d’esmentar.",
       "Si desactives la configuració, els missatges nous no tenen ubicació. Les ubicacions ja registrades es mantenen fins que elimines el missatge o fins que s’elimina passat un any.",
       "<dbip>Geolocalització IP per DB-IP</dbip>"
     ]

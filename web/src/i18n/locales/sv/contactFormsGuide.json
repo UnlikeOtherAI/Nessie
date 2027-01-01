@@ -98,7 +98,8 @@
     ],
     "after": [
       "Platsen är en uppskattning. Ett VPN, mobilnät eller företagsnätverk kan göra den felaktig. Om Nessie inte kan avgöra varifrån ett meddelande kom visas platsen som okänd.",
-      "Nessie slår upp adressen på sina egna servrar. Den skickar inte adressen till en annan tjänst och sparar den inte tillsammans med meddelandet. Platsen kopieras inte till ditt CRM eller till e-posten som din brevlåda får.",
+      "Nessie slår upp adressen på sina egna servrar. Den skickar inte adressen till en annan tjänst. Varken platsen eller adressen kopieras till ditt CRM eller till e-posten som din brevlåda får.",
+      "<strong>Spara IP-adress</strong> är en separat inställning, också avstängd tills du slår på den. Den sparar adressen varje meddelande skickades från och visar den tillsammans med meddelandet i 30 dagar. Sedan raderar Nessie den. Din integritetspolicy måste nämna detta också.",
       "Om du stänger av inställningen får nya meddelanden ingen plats. Platser som redan har sparats finns kvar tills du tar bort meddelandet, eller tills det tas bort efter ett år.",
       "<dbip>IP-geolokalisering av DB-IP</dbip>"
     ]

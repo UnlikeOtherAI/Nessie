@@ -4,6 +4,6 @@
   "title": "API looks form locations up in DB-IP City Lite, held in memory",
   "changes": [
     "While any contact or signup form has recordLocation on, each API process downloads DB-IP's monthly City Lite database (about 59 MB, CC BY 4.0, no account) and holds about 125 MB in memory. It fetches nothing while no form uses it, and needs no configuration. A server that cannot reach download.db-ip.com records locations as unknown.",
-    "Adds the mmdb-lib 3.0.7 dependency (MIT, no dependencies of its own), record_location on both form tables and location on submissions and signups. The newsletter sweep clears signup locations after 365 days."
+    "Adds the mmdb-lib 3.0.7 dependency (MIT, no dependencies of its own), record_location and record_ip_address on both form tables, and location and ip_address on submissions and signups. The newsletter sweep clears signup locations after 365 days and IP addresses after 30."
   ]
 }

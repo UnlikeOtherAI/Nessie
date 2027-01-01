@@ -1560,9 +1560,11 @@
       },
       "location": {
         "title": "Luogo",
-        "help": "Disattivato per impostazione predefinita. Se lo attivi, dillo nell’informativa sulla privacy.",
+        "help": "Entrambe sono disattivate per impostazione predefinita. Se ne attivi una, dillo nell’informativa sulla privacy.",
         "record": "Salva il luogo approssimativo",
-        "recordHelp": "Conserva la città, la regione e il paese in cui una persona si trovava probabilmente, ricavati dal suo indirizzo IP. L’indirizzo IP non viene conservato insieme ad esso. Un luogo viene eliminato dopo un anno."
+        "recordHelp": "Conserva la città, la regione e il paese in cui una persona si trovava probabilmente, ricavati dal suo indirizzo IP. Un luogo viene eliminato dopo un anno.",
+        "ipAddress": "Salva l’indirizzo IP",
+        "ipAddressHelp": "Conserva l’indirizzo da cui è stato inviato il modulo. Viene eliminato dopo 30 giorni."
       }
     },
     "fields": {
@@ -1734,7 +1736,8 @@
     },
     "location": {
       "known": "Luogo approssimativo: {{place}}",
-      "unknown": "Luogo approssimativo: sconosciuto"
+      "unknown": "Luogo approssimativo: sconosciuto",
+      "ipAddress": "Indirizzo IP: {{address}}"
     }
   },
   "resume": {

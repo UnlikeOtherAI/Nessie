@@ -119,7 +119,7 @@ export const SubmissionDialog = ({ form, onClose, onOpenRecord, submission }: {
             {submission.pageOrigin ? t('submissions.from.site', { origin: submission.pageOrigin })
               : t(`submissions.from.${submission.source}`)}
           </span>
-          <PublicFormLocationText location={submission.location} />
+          <PublicFormLocationText row={submission} />
           <PublicFormLocationCredit locations={[submission.location]} />
         </div>
         <FormError>{error}</FormError>

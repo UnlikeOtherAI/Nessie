@@ -98,7 +98,8 @@
     ],
     "after": [
       "Le lieu est une estimation. Un VPN, un réseau mobile ou un réseau d’entreprise peut le fausser. Si Nessie ne peut pas déterminer d’où vient un message, le lieu s’affiche comme inconnu.",
-      "Nessie recherche l’adresse sur ses propres serveurs. Elle n’est pas envoyée à un autre service et n’est pas enregistrée avec le message. Le lieu n’est pas copié dans votre CRM ni dans l’e-mail reçu par votre boîte mail.",
+      "Nessie recherche l’adresse sur ses propres serveurs. Elle n’est pas envoyée à un autre service. Ni le lieu ni l’adresse ne sont copiés dans votre CRM, ni dans l’e-mail reçu par votre boîte mail.",
+      "<strong>Enregistrer l’adresse IP</strong> est un réglage distinct, également désactivé tant que vous ne l’activez pas. Il conserve l’adresse d’où chaque message a été envoyé et l’affiche avec le message pendant 30 jours. Ensuite, Nessie la supprime. Votre politique de confidentialité doit aussi le mentionner.",
       "Si vous désactivez le réglage, les nouveaux messages n’ont pas de lieu. Les lieux déjà enregistrés restent jusqu’à la suppression du message, ou jusqu’à leur suppression au bout d’un an.",
       "<dbip>Géolocalisation IP par DB-IP</dbip>"
     ]

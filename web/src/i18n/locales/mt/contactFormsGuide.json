@@ -98,7 +98,8 @@
     ],
     "after": [
       "Il-lokazzjoni hija stima. VPN, netwerk mobbli jew netwerk tal-kumpanija jistgħu jagħmluha żbaljata. Jekk Nessie ma tistax tgħid minn fejn ġie messaġġ, il-lokazzjoni tintwera bħala mhux magħrufa.",
-      "Nessie tfittex l-indirizz fuq is-servers tagħha stess. Ma tibgħatx l-indirizz lil servizz ieħor u ma taħżinx miegħu il-messaġġ. Il-lokazzjoni ma tiġix ikkupjata fis-CRM tiegħek jew fl-email li tirċievi l-mailbox.",
+      "Nessie tfittex l-indirizz fuq is-servers tagħha stess. Ma tibgħatx l-indirizz IP lil servizz ieħor. La l-lokazzjoni la l-indirizz IP ma jiġux ikkupjati fis-CRM tiegħek jew fl-email li tirċievi l-mailbox.",
+      "<strong>Irrekordja l-indirizz IP</strong> huwa issettjar separat, ukoll mitfi sakemm ma tixgħlux. Dan iżomm l-indirizz IP minn fejn intbagħat kull messaġġ u juriehu mal-messaġġ għal 30 jum. Wara dan, l-indirizz jitħassar. Id-dikjarazzjoni tiegħek dwar il-privatezza trid issemmi dan ukoll.",
       "Jekk titfi l-issettjar, messaġġi ġodda ma jkollhomx lokazzjoni. Lokazzjonijiet diġà rrekordjati jibqgħu sakemm tħassar il-messaġġ, jew sakemm jitħassar wara sena.",
       "<dbip>Ġeolokalizzazzjoni IP mill-DB-IP</dbip>"
     ]

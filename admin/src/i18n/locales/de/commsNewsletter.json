@@ -1560,9 +1560,11 @@
       },
       "location": {
         "title": "Standort",
-        "help": "Standardmäßig ausgeschaltet. Wenn Sie es einschalten, sagen Sie es in Ihrer Datenschutzerklärung.",
+        "help": "Beide sind standardmäßig ausgeschaltet. Wenn Sie eine davon einschalten, sagen Sie es in Ihrer Datenschutzerklärung.",
         "record": "Ungefähren Standort speichern",
-        "recordHelp": "Speichert die Stadt, die Region und das Land, in denen sich eine Person vermutlich befand, anhand ihrer IP-Adresse ermittelt. Die IP-Adresse wird damit nicht gespeichert. Ein Standort wird nach einem Jahr gelöscht."
+        "recordHelp": "Speichert die Stadt, die Region und das Land, in denen sich eine Person vermutlich befand, anhand ihrer IP-Adresse ermittelt. Ein Standort wird nach einem Jahr gelöscht.",
+        "ipAddress": "IP-Adresse speichern",
+        "ipAddressHelp": "Speichert die Adresse, von der das Formular gesendet wurde. Sie wird nach 30 Tagen gelöscht."
       }
     },
     "fields": {
@@ -1734,7 +1736,8 @@
     },
     "location": {
       "known": "Ungefährer Standort: {{place}}",
-      "unknown": "Ungefährer Standort: unbekannt"
+      "unknown": "Ungefährer Standort: unbekannt",
+      "ipAddress": "IP-Adresse: {{address}}"
     }
   },
   "resume": {

@@ -98,7 +98,8 @@
     ],
     "after": [
       "Staðsetningin er áætluð. VPN, farsímanet eða netkerfi fyrirtækis getur gert hana ranga. Ef Nessie getur ekki séð hvaðan skilaboð komu birtist staðsetningin sem óþekkt.",
-      "Nessie flettir IP-tölunni upp á eigin netþjónum. Hún er ekki send til annarrar þjónustu og ekki geymd með skilaboðunum. Staðsetningin er ekki afrituð í CRM-kerfið þitt né í tölvupóstinn sem pósthólfið þitt fær.",
+      "Nessie flettir IP-tölunni upp á eigin netþjónum. Hún er ekki send til annarrar þjónustu. Hvorki staðsetningin né IP-talan er afrituð í CRM-kerfið þitt né í tölvupóstinn sem pósthólfið þitt fær.",
+      "<strong>Skrá IP-tölu</strong> er sérstök stilling, einnig óvirk þar til þú kveikir á henni. Hún geymir IP-töluna sem hvert skilaboð var send frá og sýnir hana með skilaboðunum í 30 daga. Síðan eyðir Nessie henni. Persónuverndarstefnan þín verður líka að nefna þetta.",
       "Ef þú slekkur á stillingunni hafa ný skilaboð enga staðsetningu. Staðsetningar sem þegar hafa verið skráðar haldast þar til þú eyðir skilaboðunum eða þau eru eydd eftir eitt ár.",
       "<dbip>IP-staðsetning frá DB-IP</dbip>"
     ]

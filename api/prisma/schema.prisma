@@ -18767,6 +18767,8 @@ model NewsletterSignupForm {
   challenge          Boolean  @default(false)
   /// Whether the installed form is listed under Clients › Channels; off by default.
   channel            Boolean  @default(false)
+  /// Whether each row keeps the sender's IP address for thirty days; off by default.
+  recordIpAddress    Boolean  @default(false) @map("record_ip_address")
   /// Whether each row keeps roughly where it came from (`PublicFormLocation`); off by default.
   recordLocation     Boolean  @default(false) @map("record_location")
   /// Where the snippet has run on a real page: first and last seen, and up to twenty origins newest first.
@@ -18823,6 +18825,8 @@ model NewsletterSignup {
   flags              String[]  @default([])
   /// Roughly where it came from (`PublicFormLocation`), never finer than a city; null when not recorded.
   location           Json?
+  /// The sender's IP address, when the form records it; the sweep clears it after thirty days.
+  ipAddress          String?   @map("ip_address")
   createdAt          DateTime  @default(now()) @map("created_at")
   updatedAt          DateTime  @updatedAt @map("updated_at")
 
@@ -19458,6 +19462,8 @@ model ContactForm {
   challenge            Boolean   @default(false)
   /// Whether the installed form is listed under Clients › Channels; on by default.
   channel              Boolean   @default(true)
+  /// Whether each row keeps the sender's IP address for thirty days; off by default.
+  recordIpAddress      Boolean   @default(false) @map("record_ip_address")
   /// Whether each row keeps roughly where it came from (`PublicFormLocation`); off by default.
   recordLocation       Boolean   @default(false) @map("record_location")
   /// Where the snippet has run on a real page: first and last seen, and up to twenty origins in the order first seen.
@@ -19504,6 +19510,8 @@ model ContactFormSubmission {
   flags                String[]  @default([])
   /// Roughly where it came from (`PublicFormLocation`), never finer than a city; null when not recorded.
   location             Json?
+  /// The sender's IP address, when the form records it; the sweep clears it after thirty days.
+  ipAddress            String?   @map("ip_address")
   /// When somebody in the team first opened it, and who.
   readAt               DateTime? @map("read_at")
   readByUserId         String?   @map("read_by_user_id") @db.Uuid

@@ -22,6 +22,7 @@ import {
 import {
   guardPublicFormSubmit,
   isDisposableAddress,
+  publicFormAddress,
   publicFormPage,
   publicFormWithinLimit,
   splitPublicFormChecks,
@@ -129,6 +130,7 @@ export const subscribeToNewsletterForm = async (
   const recorded = await recordNewsletterSignup(deps.prisma, form, {
     email: reading.email,
     flags,
+    ipAddress: form.recordIpAddress ? publicFormAddress(input.ip) : null,
     location: form.recordLocation ? deps.locate(input.ip) : null,
     values: reading.values,
     ...newsletterSubscribePage(input.headers, input.adminOrigin),

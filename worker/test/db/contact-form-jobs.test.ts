@@ -14,6 +14,7 @@ import { forgetOldContactFormSubmissions, lapseContactFormMarketing } from '../.
 import type { DeepCrmSubjectCallFor } from '../../src/control/newsletter/consent-deepcrm.js'
 import { writeNewsletterConsent } from '../../src/control/newsletter/consent-write.js'
 import type { MailboxMessageDeliver } from '../../src/control/newsletter/mailbox-send.js'
+import { forgetPublicFormIpAddresses } from '../../src/control/newsletter/signup-sweep.js'
 import {
   NEWSLETTER_ENCRYPTION,
   NEWSLETTER_ORIGINS,
@@ -427,6 +428,20 @@ runDatabaseTest('the sweep lapses unpressed marketing confirmations and forgets 
     assert.equal(await marketing(confirmed.id), 'confirmed')
     assert.equal(await fixture.prisma.contactFormSubmission.count({ where: { id: yearOld.id } }), 0)
     assert.equal(await fixture.prisma.contactFormSubmission.count({ where: { id: kept.id } }), 1)
+  })
+})
+
+runDatabaseTest('the sweep clears an IP address after thirty days and keeps the submission', async () => {
+  await withNewsletter(async (fixture) => {
+    const form = await formOf(fixture)
+    const old = (days: number) => new Date(Date.now() - days * 24 * 60 * 60_000)
+    const due = await submissionOf(fixture, form.id, { createdAt: old(31), ipAddress: '192.0.2.1' })
+    const kept = await submissionOf(fixture, form.id, { createdAt: old(29), ipAddress: '192.0.2.1' })
+    await Promise.all([forgetPublicFormIpAddresses(fixture.prisma), forgetPublicFormIpAddresses(fixture.prisma)])
+    const ipOf = async (id: string) =>
+      (await fixture.prisma.contactFormSubmission.findUniqueOrThrow({ where: { id } })).ipAddress
+    assert.equal(await ipOf(due.id), null)
+    assert.equal(await ipOf(kept.id), '192.0.2.1')
   })
 })
 

@@ -65,6 +65,7 @@ const signupView = (
     }),
     formId: row.formId,
     id: row.id,
+    ipAddress: row.ipAddress,
     location: publicFormLocation(row),
     name: publicFormTypedName(values, nameTags),
     pageOrigin: row.pageOrigin,

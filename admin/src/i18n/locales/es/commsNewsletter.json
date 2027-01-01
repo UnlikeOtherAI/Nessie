@@ -1560,9 +1560,11 @@
       },
       "location": {
         "title": "Ubicación",
-        "help": "Desactivado de forma predeterminada. Si lo activas, indícalo en tu política de privacidad.",
+        "help": "Ambas están desactivadas de forma predeterminada. Si activas una de ellas, indícalo en tu política de privacidad.",
         "record": "Guardar la ubicación aproximada",
-        "recordHelp": "Guarda la ciudad, la región y el país donde probablemente estaba una persona, según su dirección IP. La dirección IP no se guarda con ella. Una ubicación se elimina al cabo de un año."
+        "recordHelp": "Guarda la ciudad, la región y el país donde probablemente estaba una persona, según su dirección IP. Una ubicación se elimina al cabo de un año.",
+        "ipAddress": "Guardar la dirección IP",
+        "ipAddressHelp": "Guarda la dirección desde la que se envió el formulario. Se elimina al cabo de 30 días."
       }
     },
     "fields": {
@@ -1734,7 +1736,8 @@
     },
     "location": {
       "known": "Ubicación aproximada: {{place}}",
-      "unknown": "Ubicación aproximada: desconocida"
+      "unknown": "Ubicación aproximada: desconocida",
+      "ipAddress": "Dirección IP: {{address}}"
     }
   },
   "resume": {

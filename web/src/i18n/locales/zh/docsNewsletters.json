@@ -184,7 +184,7 @@
     "after": [
       "每次注册都需先通过电子邮件确认才会生效，因此不会有人借由他人输入自己的地址而被添加。<strong>注册</strong>选项卡会显示每一条注册，标记一次性或可疑的注册，并可以重新发送确认邮件。如果确认链接已过期，只要表单仍在接收回复，访客就可以选择表单标题重新打开表单。",
       "展开被拦截的注册申请即可查看原因。",
-      "要大致了解人们从哪里注册，请在<strong>表单</strong>标签页的<strong>位置</strong>下开启<strong>记录大致位置</strong>。默认关闭，每个位置会在注册后一年删除。<recordLocations>记录消息的来源地</recordLocations>说明了保留的内容以及应告知访客的内容。"
+      "要大致了解人们从哪里注册，请在<strong>表单</strong>标签页的<strong>位置</strong>下开启<strong>记录大致位置</strong>。默认关闭，每个位置会在注册后一年删除。<strong>记录 IP 地址</strong>同在该处，会将地址本身保留 30 天。<recordLocations>记录消息的来源地</recordLocations>说明了保留的内容以及应告知访客的内容。"
     ]
   },
   "subscriberAlerts": {

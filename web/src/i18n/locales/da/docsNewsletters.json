@@ -184,7 +184,7 @@
     "after": [
       "Hver tilmelding bekræftes via mail, før den tæller, så ingen kan blive tilføjet af en anden, der skriver deres adresse. Fanen <strong>Tilmeldinger</strong> viser hver enkelt, markerer engangs- eller mistænkelige, og kan sende bekræftelsen igen. Hvis bekræftelseslinket udløber, kan besøgende vælge formularens titel for at åbne den igen, så længe den tager imod svar.",
       "Fold en blokeret tilmelding ud for at se årsagen.",
-      "For at se nogenlunde hvor folk tilmelder sig fra, slå <strong>Gem omtrentlig placering</strong> til under <strong>Placering</strong> på fanen <strong>Formular</strong>. Den er slået fra som standard, og hver placering slettes et år efter tilmeldingen. <recordLocations>Gem hvor beskeder kommer fra</recordLocations> forklarer, hvad der gemmes, og hvad du skal fortælle dine besøgende."
+      "For at se nogenlunde hvor folk tilmelder sig fra, slå <strong>Gem omtrentlig placering</strong> til under <strong>Placering</strong> på fanen <strong>Formular</strong>. Den er slået fra som standard, og hver placering slettes et år efter tilmeldingen. <strong>Gem IP-adresse</strong>, på samme sted, gemmer selve adressen i 30 dage. <recordLocations>Gem hvor beskeder kommer fra</recordLocations> forklarer, hvad der gemmes, og hvad du skal fortælle dine besøgende."
     ]
   },
   "subscriberAlerts": {

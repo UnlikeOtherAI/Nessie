@@ -184,7 +184,7 @@
     "after": [
       "Cada subscripció es confirma per correu electrònic abans de comptar, de manera que ningú no s'afegeix perquè algú altre escrigui la seva adreça. La pestanya <strong>Subscripcions</strong> mostra cadascuna, marca les adreces d'un sol ús o sospitoses, i pot tornar a enviar la confirmació. Si caduca l’enllaç de confirmació, els visitants poden seleccionar el títol del formulari per tornar-lo a obrir mentre encara accepti respostes.",
       "Desplega una subscripció bloquejada per veure’n el motiu.",
-      "Per veure aproximadament d’on es registren les persones, activa <strong>Registra la ubicació aproximada</strong> sota <strong>Ubicació</strong> a la pestanya <strong>Formulari</strong>. Està desactivat per defecte, i cada ubicació s’elimina un any després del registre. <recordLocations>Registra d’on arriben els missatges</recordLocations> explica què es guarda i què cal dir als visitants."
+      "Per veure aproximadament d’on es registren les persones, activa <strong>Registra la ubicació aproximada</strong> sota <strong>Ubicació</strong> a la pestanya <strong>Formulari</strong>. Està desactivat per defecte, i cada ubicació s’elimina un any després del registre. <strong>Registra l’adreça IP</strong>, al mateix lloc, conserva l’adreça IP en si durant 30 dies. <recordLocations>Registra d’on arriben els missatges</recordLocations> explica què es guarda i què cal dir als visitants."
     ]
   },
   "subscriberAlerts": {

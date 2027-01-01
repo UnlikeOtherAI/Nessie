@@ -98,7 +98,8 @@
     ],
     "after": [
       "Sijainti on arvio. VPN, matkapuhelinverkko tai yrityksen verkko voi tehdä siitä väärän. Jos Nessie ei pysty päättelemään, mistä viesti tuli, sijainniksi näytetään tuntematon.",
-      "Nessie hakee osoitteen omilta palvelimiltaan. Se ei lähetä osoitetta toiseen palveluun eikä tallenna sitä viestin yhteyteen. Sijaintia ei kopioida CRM:ään eikä sähköpostiin, jonka postilaatikkosi saa.",
+      "Nessie hakee osoitteen omilta palvelimiltaan. Se ei lähetä osoitetta toiseen palveluun. Sijaintia eikä osoitetta kopioida CRM:ään eikä sähköpostiin, jonka postilaatikkosi saa.",
+      "<strong>Tallenna IP-osoite</strong> on erillinen asetus, joka on myös pois päältä, kunnes kytket sen päälle. Se tallentaa kunkin viestin lähetysosoitteen ja näyttää sen viestin yhteydessä 30 päivän ajan. Sen jälkeen Nessie poistaa sen. Tietosuojaselosteessasi on mainittava tämäkin.",
       "Jos kytket asetuksen pois, uusilla viesteillä ei ole sijaintia. Jo tallennetut sijainnit säilyvät, kunnes poistat viestin tai se poistetaan vuoden kuluttua.",
       "<dbip>IP-sijainnin tarjoaa DB-IP</dbip>"
     ]

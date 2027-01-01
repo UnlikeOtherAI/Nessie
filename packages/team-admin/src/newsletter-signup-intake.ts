@@ -99,6 +99,8 @@ export type NewsletterSignupIntake = {
   email: string
   /** What the request itself showed: a throwaway address, a very quick fill. `repeated` is added here. */
   flags: NewsletterSignupFlag[]
+  /** The sender's address itself; null when the form does not record it. */
+  ipAddress: string | null
   /** Roughly where it came from, looked up from the sender's address; null when the form does not record it. */
   location: PublicFormLocation | null
   /** The page's host, when the browser said where it was. */
@@ -172,6 +174,7 @@ export const recordNewsletterSignup = async (
             email: intake.email,
             flags,
             formId: form.id,
+            ipAddress: intake.ipAddress,
             location: publicFormLocationColumn(intake.location),
             organizationId: form.organizationId,
             pageOrigin: intake.pageOrigin,
@@ -204,6 +207,7 @@ export const recordNewsletterSignup = async (
       data: {
         confirmationCount: count,
         flags,
+        ipAddress: intake.ipAddress,
         location: publicFormLocationColumn(intake.location),
         pageOrigin: intake.pageOrigin,
         source: intake.source,

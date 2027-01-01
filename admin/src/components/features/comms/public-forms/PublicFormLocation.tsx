@@ -8,12 +8,18 @@ export const publicFormPlace = ({ city, country, region }: PublicFormLocation, l
   city, region === city ? null : region, country ? countryName(country, language) : null,
 ].filter(Boolean).join(', ')
 
-/** Roughly where a message or a signup came from; nothing when its form did not record it. */
-export const PublicFormLocationText = ({ location }: { location: PublicFormLocation | null }) => {
+/** Roughly where a message or a signup came from, and its IP address; nothing its form did not record. */
+export const PublicFormLocationText = ({ row: { ipAddress, location } }: {
+  row: { ipAddress: string | null; location: PublicFormLocation | null }
+}) => {
   const { i18n, t } = useTranslation('commsNewsletter')
-  if (!location) return null
-  const place = publicFormPlace(location, i18n.language)
-  return <span>{place ? t('forms.location.known', { place }) : t('forms.location.unknown')}</span>
+  const place = location ? publicFormPlace(location, i18n.language) : ''
+  return (
+    <>
+      {location ? <span>{place ? t('forms.location.known', { place }) : t('forms.location.unknown')}</span> : null}
+      {ipAddress ? <span className="break-all">{t('forms.location.ipAddress', { address: ipAddress })}</span> : null}
+    </>
+  )
 }
 
 /** The credit the database's licence asks for, on a screen that shows a place from it. */

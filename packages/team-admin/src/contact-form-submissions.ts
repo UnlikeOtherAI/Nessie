@@ -60,6 +60,7 @@ const submissionView = (
     }),
     formId: row.formId,
     id: row.id,
+    ipAddress: row.ipAddress,
     location: publicFormLocation(row),
     marketing: ContactFormMarketingSchema.parse(row.marketing),
     name: publicFormTypedName(values, nameTags),

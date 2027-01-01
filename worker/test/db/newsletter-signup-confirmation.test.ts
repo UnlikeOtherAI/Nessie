@@ -13,7 +13,7 @@ import {
   type SignupConfirmationDeliver,
   type SignupConfirmationRun,
 } from '../../src/control/newsletter/signup-confirmation.js'
-import { forgetNewsletterSignupLocations } from '../../src/control/newsletter/signup-sweep.js'
+import { forgetNewsletterSignupLocations, forgetPublicFormIpAddresses } from '../../src/control/newsletter/signup-sweep.js'
 import { sweepNewsletterCampaigns } from '../../src/control/newsletter/sweep.js'
 import {
   NEWSLETTER_ENCRYPTION,
@@ -383,5 +383,14 @@ runDatabaseTest('the sweep clears where a signup came from after a year and leav
     assert.equal(cleared?.state, 'added')
     assert.equal(cleared?.updatedAt.getTime(), yearOld.updatedAt.getTime(), 'the sweep is not activity')
     assert.deepEqual((await rowOf(fixture, kept.id))?.location, location)
+
+    // An IP address goes much sooner, and only that.
+    const ipAddress = '192.0.2.1'
+    const month = await signupOf(fixture, form.id, { createdAt: old(31), ipAddress, location, state: 'added' })
+    const fresh = await signupOf(fixture, form.id, { createdAt: old(29), ipAddress, state: 'added' })
+    await forgetPublicFormIpAddresses(fixture.prisma)
+    assert.equal((await rowOf(fixture, month.id))?.ipAddress, null)
+    assert.deepEqual((await rowOf(fixture, month.id))?.location, location)
+    assert.equal((await rowOf(fixture, fresh.id))?.ipAddress, ipAddress)
   })
 })

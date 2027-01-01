@@ -74,6 +74,8 @@ export type ContactFormIntake = {
   email: string
   /** What the request itself showed: a throwaway address, a very quick fill. `repeated` is added here. */
   flags: NewsletterSignupFlag[]
+  /** The sender's address itself; null when the form does not record it. */
+  ipAddress: string | null
   /** Roughly where it came from, looked up from the sender's address; null when the form does not record it. */
   location: PublicFormLocation | null
   /** Whether the marketing tick box was ticked. */
@@ -111,6 +113,7 @@ export const recordContactFormSubmission = async (
         email: intake.email,
         flags,
         formId: form.id,
+        ipAddress: intake.ipAddress,
         location: publicFormLocationColumn(intake.location),
         marketing: intake.marketing ? 'pending' : 'none',
         organizationId: form.organizationId,

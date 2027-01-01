@@ -184,7 +184,7 @@
     "after": [
       "Sérhver skráning er staðfest með tölvupósti áður en hún telst gild, þannig að enginn er skráður af öðrum sem slær inn netfangið sitt. Flipinn <strong>Skráningar</strong> sýnir hverja þeirra, merkir einnota eða grunsamlegar, og getur sent staðfestinguna aftur. Ef staðfestingartengillinn rennur út geta gestir valið heiti eyðublaðsins til að opna það aftur á meðan það tekur enn við svörum.",
       "Opnaðu skráningu sem var stöðvuð til að sjá ástæðuna.",
-      "Til að sjá um það bil hvaðan fólk skráir sig, kveiktu á <strong>Skrá áætlaða staðsetningu</strong> undir <strong>Staðsetning</strong> á flipanum <strong>Eyðublað</strong>. Það er slökkt sjálfgefið og hver staðsetning er eytt ári eftir skráningu. <recordLocations>Skráðu hvaðan skilaboð koma</recordLocations> útskýrir hvað er geymt og hvað á að segja gestum þínum."
+      "Til að sjá um það bil hvaðan fólk skráir sig, kveiktu á <strong>Skrá áætlaða staðsetningu</strong> undir <strong>Staðsetning</strong> á flipanum <strong>Eyðublað</strong>. Það er slökkt sjálfgefið og hver staðsetning er eytt ári eftir skráningu. <strong>Skrá IP-tölu</strong>, á sama stað, geymir töluna sjálfa í 30 daga. <recordLocations>Skráðu hvaðan skilaboð koma</recordLocations> útskýrir hvað er geymt og hvað á að segja gestum þínum."
     ]
   },
   "subscriberAlerts": {

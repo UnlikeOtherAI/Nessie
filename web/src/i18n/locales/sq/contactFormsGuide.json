@@ -98,7 +98,8 @@
     ],
     "after": [
       "Vendndodhja është një vlerësim. Një VPN, rrjeti celular ose rrjeti i kompanisë mund ta bëjë të gabuar. Nëse Nessie nuk mund të dallojë nga ku erdhi një mesazh, vendndodhja shfaqet si e panjohur.",
-      "Nessie e kërkon adresën në serverat e vet. Nuk ia dërgon adresën një shërbimi tjetër dhe nuk e ruan bashkë me mesazhin. Vendndodhja nuk kopjohet te CRM-i juaj ose te emaili që merr kutia juaj postare.",
+      "Nessie e kërkon adresën në serverat e vet. Nuk ia dërgon adresën një shërbimi tjetër. As vendndodhja, as adresa nuk kopjohen te CRM-i juaj ose te emaili që merr kutia juaj postare.",
+      "<strong>Ruaj adresën IP</strong> është një cilësim i veçantë, gjithashtu i fikur deri sa ta ndizni. Ai mban adresën nga e cila u dërgua çdo mesazh dhe e shfaq së bashku me mesazhin për 30 ditë. Pas kësaj Nessie e fshin. Njoftimi juaj i privatësisë duhet ta përmendë edhe këtë.",
       "Nëse e fikni cilësimin, mesazhet e reja nuk kanë vendndodhje. Vendndodhjet e regjistruara tashmë mbeten deri sa ta fshini mesazhin, ose deri sa fshihet pas një viti.",
       "<dbip>Gjeolokalizimi IP nga DB-IP</dbip>"
     ]

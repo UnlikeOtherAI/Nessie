@@ -184,7 +184,7 @@
     "after": [
       "Her kayıt, sayılmadan önce e-posta ile onaylanır; bu nedenle kimse, bir başkasının adresini yazmasıyla eklenemez. <strong>Kayıtlar</strong> sekmesi her birini gösterir, geçici ya da şüpheli olanları işaretler ve onayı yeniden gönderebilir. Onay bağlantısının süresi dolarsa ziyaretçiler, form hâlâ yanıt kabul ediyorsa başlığını seçerek formu yeniden açabilir.",
       "Neden engellendiğini görmek için engellenen kaydı genişletin.",
-      "İnsanların kabaca nereden kaydolduğunu görmek için <strong>Form</strong> sekmesinde <strong>Konum</strong> altındaki <strong>Yaklaşık konumu kaydet</strong> seçeneğini açın. Varsayılan olarak kapalıdır ve her konum kayıttan bir yıl sonra silinir. <recordLocations>Mesajların nereden geldiğini kaydedin</recordLocations> bölümü neyin saklandığını ve ziyaretçilerinize ne söyleyeceğinizi açıklar."
+      "İnsanların kabaca nereden kaydolduğunu görmek için <strong>Form</strong> sekmesinde <strong>Konum</strong> altındaki <strong>Yaklaşık konumu kaydet</strong> seçeneğini açın. Varsayılan olarak kapalıdır ve her konum kayıttan bir yıl sonra silinir. <strong>IP adresini kaydet</strong>, aynı yerde, adresin kendisini 30 gün tutar. <recordLocations>Mesajların nereden geldiğini kaydedin</recordLocations> bölümü neyin saklandığını ve ziyaretçilerinize ne söyleyeceğinizi açıklar."
     ]
   },
   "subscriberAlerts": {

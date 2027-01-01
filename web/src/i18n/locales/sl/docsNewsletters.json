@@ -184,7 +184,7 @@
     "after": [
       "Vsaka prijava se pred štetjem potrdi po e-pošti, zato nihče ne more biti dodan, ker je nekdo drug vnesel njegov naslov. Zavihek <strong>Prijave</strong> prikazuje vsako prijavo, označi začasne ali sumljive in lahko ponovno pošlje potrditev. Če povezava za potrditev poteče, lahko obiskovalci s klikom na naslov znova odprejo obrazec, dokler ta še sprejema odgovore.",
       "Razširite blokirano prijavo, da vidite razlog za blokado.",
-      "Če želite videti približno, od kod se ljudje prijavljajo, vklopite <strong>Shrani približno lokacijo</strong> pod <strong>Lokacija</strong> na zavihku <strong>Obrazec</strong>. Privzeto je izklopljeno, vsaka lokacija pa se izbriše leto dni po prijavi. <recordLocations>Shranjujte, od kod prihajajo sporočila</recordLocations> pojasni, kaj se hrani in kaj povedati obiskovalcem."
+      "Če želite videti približno, od kod se ljudje prijavljajo, vklopite <strong>Shrani približno lokacijo</strong> pod <strong>Lokacija</strong> na zavihku <strong>Obrazec</strong>. Privzeto je izklopljeno, vsaka lokacija pa se izbriše leto dni po prijavi. <strong>Shrani IP naslov</strong> na istem mestu hrani sam IP naslov 30 dni. <recordLocations>Shranjujte, od kod prihajajo sporočila</recordLocations> pojasni, kaj se hrani in kaj povedati obiskovalcem."
     ]
   },
   "subscriberAlerts": {

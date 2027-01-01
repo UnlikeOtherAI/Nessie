@@ -15,7 +15,7 @@ export const clientsFormsSkill: SectionSkill = {
   rules: [
     'Resending a signup confirmation via nessie_newsletter_signup_act (`action` resend) requires `clients_send`.',
     'Deleting a signup form or contact form uses the delete runner.',
-    'Set `recordLocation` in `changes` only when asked: it keeps each sender’s approximate city, region and country, and the site’s privacy notice must say so. `location` null means not recorded; all parts null means unknown.',
+    'Set `recordLocation` (approximate city, region and country, a year) or `recordIpAddress` (30 days) in `changes` only when asked; the site’s privacy notice must say so. `location` null means not recorded; all parts null means unknown.',
     'Use nessie_contactform_submission_act to mark spam, restore or delete submissions.',
   ],
   elsewhere: [

@@ -187,6 +187,9 @@ private struct ClientsFormsMessage: View {
           Text(place.isEmpty ? formsText("location.unknown") : formsString("location.known", "place", place))
           if !place.isEmpty { PublicFormLocationCredit() }
         }
+        if !row["ipAddress"].text.isEmpty {
+          Text(formsString("location.ipValue", "address", row["ipAddress"].text))
+        }
         if let readProblem { ClientsFormsProblem(message: readProblem) { Task { await markRead() } } }
         if let replyURL {
           Link(formsText("submissions.dialog.reply"), destination: replyURL)

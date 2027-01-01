@@ -59,6 +59,7 @@ export const forms = (): NewsletterSignupForm[] => [
     language: 'en-GB',
     listId: LIST.newsletter,
     name: 'Website footer',
+    recordIpAddress: true,
     recordLocation: true,
     redirectUrl: null,
     sender: SENDERS[0],
@@ -84,6 +85,7 @@ export const forms = (): NewsletterSignupForm[] => [
     language: 'cs',
     listId: LIST.alumni,
     name: 'Workshop page',
+    recordIpAddress: false,
     recordLocation: false,
     redirectUrl: 'https://acmecoffee.cz/dekujeme',
     sender: SENDERS[1],
@@ -106,6 +108,7 @@ export const forms = (): NewsletterSignupForm[] => [
     language: 'en-GB',
     listId: LIST.tradeFair,
     name: 'Trade fair stand',
+    recordIpAddress: false,
     recordLocation: false,
     redirectUrl: null,
     sender: null,
@@ -132,6 +135,7 @@ export const signupsFor = (form: NewsletterSignupForm): NewsletterSignup[] => {
       flags: index % 7 === 2 ? ['disposable', 'fast'] : index % 11 === 5 ? ['repeated'] : [],
       formId: form.id,
       id: id('9', index + 1),
+      ipAddress: !form.recordIpAddress || index % 4 === 3 ? null : '203.0.113.24',
       location: !form.recordLocation || index % 4 === 3 ? null
         : index % 4 === 2 ? { city: null, country: null, region: null }
           : { city: 'Brno', country: 'CZ', region: 'South Moravian' },

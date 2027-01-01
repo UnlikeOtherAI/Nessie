@@ -145,10 +145,11 @@ export const PublicFormProtectionGroup = ({ challenge, disabled, onSave }: {
   )
 }
 
-/** Whether the form records roughly where people were; off until the team turns it on. */
-export const PublicFormLocationGroup = ({ disabled, onSave, recordLocation }: {
+/** What the form records from the sender's address: roughly where it is, and the address itself. Each is off until turned on. */
+export const PublicFormLocationGroup = ({ disabled, onSave, recordIpAddress, recordLocation }: {
   disabled: boolean
-  onSave: (recordLocation: boolean) => Promise<unknown>
+  onSave: (patch: { recordIpAddress?: boolean; recordLocation?: boolean }) => Promise<unknown>
+  recordIpAddress: boolean
   recordLocation: boolean
 }) => {
   const { t } = useTranslation('commsNewsletter')
@@ -162,7 +163,17 @@ export const PublicFormLocationGroup = ({ disabled, onSave, recordLocation }: {
           errorFallback={t('errors.notSaved')}
           formatError={refusal}
           label={t('forms.setup.location.record')}
-          onSave={onSave}
+          onSave={(checked) => onSave({ recordLocation: checked })}
+        />
+      </SettingsRow>
+      <SettingsRow description={t('forms.setup.location.ipAddressHelp')} title={t('forms.setup.location.ipAddress')}>
+        <SavedSwitch
+          checked={recordIpAddress}
+          disabled={disabled}
+          errorFallback={t('errors.notSaved')}
+          formatError={refusal}
+          label={t('forms.setup.location.ipAddress')}
+          onSave={(checked) => onSave({ recordIpAddress: checked })}
         />
       </SettingsRow>
     </SettingsGroup>
@@ -262,6 +273,7 @@ export const PublicFormSetupLayout = ({
     description: string
     language: UiLanguage
     listId: string | null
+    recordIpAddress: boolean
     recordLocation: boolean
     redirectUrl: string | null
     style: NewsletterSignupFormStyle
@@ -278,6 +290,7 @@ export const PublicFormSetupLayout = ({
     description?: string
     language?: UiLanguage
     listId?: string
+    recordIpAddress?: boolean
     recordLocation?: boolean
     redirectUrl?: string | null
     style?: NewsletterSignupFormStyle
@@ -366,7 +379,7 @@ export const PublicFormSetupLayout = ({
         <PublicFormLookGroup onSave={(style) => onSaveCommon({ style })} style={form.style} />
         <PublicFormProtectionGroup challenge={form.challenge} disabled={pending}
           onSave={(challenge) => onSaveCommon({ challenge })} />
-        <PublicFormLocationGroup disabled={pending} onSave={(recordLocation) => onSaveCommon({ recordLocation })}
+        <PublicFormLocationGroup disabled={pending} onSave={onSaveCommon} recordIpAddress={form.recordIpAddress}
           recordLocation={form.recordLocation} />
         <PublicFormAfterGroup
           footer={afterFooter}

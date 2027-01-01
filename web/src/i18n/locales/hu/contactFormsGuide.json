@@ -98,7 +98,8 @@
     ],
     "after": [
       "A hely becslés. VPN, mobilhálózat vagy vállalati hálózat téves eredményt adhat. Ha a Nessie nem tudja megállapítani, honnan érkezett az üzenet, a hely ismeretlenként jelenik meg.",
-      "A Nessie a címet saját szerverein keresi fel. Nem küldi a címet másik szolgáltatásnak, és nem tárolja az üzenettel együtt. A helyet nem másolja át a CRM-be, sem a postaládája által kapott e-mailbe.",
+      "A Nessie a címet saját szerverein keresi fel. Nem küldi a címet másik szolgáltatásnak. Sem a hely, sem a cím nem másolódik a CRM-be, sem a postaládája által kapott e-mailbe.",
+      "Az <strong>IP-cím rögzítése</strong> külön beállítás, amely szintén ki van kapcsolva, amíg be nem kapcsolja. Rögzíti azt az IP-címet, ahonnan az egyes üzeneteket küldték, és 30 napig megjeleníti az üzenettel együtt. Ezután a Nessie törli. Az adatvédelmi tájékoztatójában ezt is említenie kell.",
       "Ha kikapcsolja a beállítást, az új üzenetekhez nem tartozik hely. A már rögzített helyek megmaradnak, amíg nem törli az üzenetet, vagy amíg az egy év után törlésre nem kerül.",
       "<dbip>IP-alapú helymeghatározást biztosítja a DB-IP</dbip>"
     ]

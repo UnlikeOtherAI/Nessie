@@ -115,6 +115,9 @@ export const publicFormWithinLimit = (deps: Pick<PublicFormProtectionDeps, 'rate
   }
 
 /** A form kind's own buckets: a place with a solved challenge, a place without one, and the form. */
+/** The sender's address as a form that records it keeps it: an IPv4 address the socket wrote as IPv6 reads as IPv4. */
+export const publicFormAddress = (ip: string): string => ip.replace(/^::ffff:(?=\d+\.)/i, '')
+
 export type PublicFormBuckets = { form: RateLimitBucketName; ip: RateLimitBucketName; plainIp: RateLimitBucketName }
 
 export type PublicFormGuard = { fast: boolean; passed: true } | { passed: false; refusal: 'challenge' | 'tooMany' }

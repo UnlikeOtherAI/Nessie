@@ -169,6 +169,8 @@ export const NewsletterSignupFormSchema = z.object({
   listId: z.string().uuid().nullable(),
   /** The team's name for it; people see the title. */
   name: z.string(),
+  /** Whether each signup keeps the sender's IP address itself, for `PUBLIC_FORM_IP_ADDRESS_KEPT_DAYS`. Off by default. */
+  recordIpAddress: z.boolean(),
   /** Whether each signup records roughly where it came from, from the sender's address. Off by default. */
   recordLocation: z.boolean(),
   /** Where the confirmation link lands: a page on the team's own site, or Nessie's own when null. */
@@ -223,6 +225,7 @@ export const NewsletterSignupFormUpdateSchema = z.object({
   language: UiLanguageSchema,
   listId: z.string().uuid(),
   name: FormNameSchema,
+  recordIpAddress: z.boolean(),
   recordLocation: z.boolean(),
   redirectUrl: NewsletterSignupRedirectSchema.nullable(),
   senderConnectionId: z.string().uuid().nullable(),
@@ -305,6 +308,8 @@ export const NewsletterSignupSchema = z.object({
   flags: z.array(NewsletterSignupFlagSchema),
   formId: z.string().uuid(),
   id: z.string().uuid(),
+  /** The sender's IP address; null when the form did not record it, or once its days are over. */
+  ipAddress: z.string().nullable(),
   /** Approximate, from the sender's address; null when the form did not record it. */
   location: PublicFormLocationSchema.nullable(),
   /**

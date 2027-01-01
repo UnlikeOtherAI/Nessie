@@ -98,7 +98,8 @@
     ],
     "after": [
       "Lokasi merupakan perkiraan. VPN, jaringan seluler, atau jaringan perusahaan bisa membuatnya keliru. Jika Nessie tidak dapat mengetahui asal pesan, lokasi ditampilkan sebagai tidak diketahui.",
-      "Nessie mencari alamat tersebut di server miliknya sendiri. Nessie tidak mengirim alamat itu ke layanan lain dan tidak menyimpannya bersama pesan. Lokasi tidak disalin ke CRM Anda atau ke email yang diterima kotak surat Anda.",
+      "Nessie mencari alamat tersebut di server miliknya sendiri. Nessie tidak mengirim alamat itu ke layanan lain. Baik lokasi maupun alamat tidak disalin ke CRM Anda atau ke email yang diterima kotak surat Anda.",
+      "<strong>Catat alamat IP</strong> adalah pengaturan terpisah, juga nonaktif sampai Anda mengaktifkannya. Pengaturan ini menyimpan alamat tempat setiap pesan dikirim dan menampilkannya bersama pesan selama 30 hari. Setelah itu Nessie menghapusnya. Kebijakan privasi Anda juga harus mencantumkan hal ini.",
       "Jika Anda mematikan pengaturan ini, pesan baru tidak memiliki lokasi. Lokasi yang sudah tercatat tetap ada sampai Anda menghapus pesan, atau sampai pesan itu dihapus setelah satu tahun.",
       "<dbip>Geolokasi IP oleh DB-IP</dbip>"
     ]

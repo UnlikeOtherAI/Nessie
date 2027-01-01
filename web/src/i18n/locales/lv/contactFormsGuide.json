@@ -98,7 +98,8 @@
     ],
     "after": [
       "Atrašanās vieta ir aptuvena. VPN, mobilais tīkls vai uzņēmuma tīkls var to padarīt nepareizu. Ja Nessie nevar noteikt, no kurienes nācis ziņojums, atrašanās vieta tiek rādīta kā nezināma.",
-      "Nessie adresi meklē savos serveros. Tā nesūta adresi citam pakalpojumam un neglabā to kopā ar ziņojumu. Atrašanās vieta netiek kopēta jūsu CRM vai e-pastā, ko saņem pastkaste.",
+      "Nessie adresi meklē savos serveros. Tā nesūta IP adresi citam pakalpojumam. Ne atrašanās vieta, ne IP adrese netiek kopēta jūsu CRM vai e-pastā, ko saņem pastkaste.",
+      "<strong>Ierakstīt IP adresi</strong> ir atsevišķs iestatījums, kas arī ir izslēgts, kamēr to neieslēdzat. Tas saglabā IP adresi, no kuras nosūtīts katrs ziņojums, un 30 dienas rāda to kopā ar ziņojumu. Pēc tam Nessie to dzēš. Arī jūsu privātuma paziņojumā tas jāmin.",
       "Ja iestatījumu izslēdzat, jauniem ziņojumiem atrašanās vietas nebūs. Jau ierakstītās atrašanās vietas paliek, līdz izdzēšat ziņojumu vai tas tiek izdzēsts pēc gada.",
       "<dbip>IP ģeolokāciju nodrošina DB-IP</dbip>"
     ]
