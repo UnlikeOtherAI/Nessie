@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check Computer load expiry independently of database speed",
+  "changes": [
+    "The 200-Computer inventory test holds the sample time steady across pages. It checks that load is visible at 30 seconds and expires one millisecond later while the Computer stays accessible."
+  ]
+}
