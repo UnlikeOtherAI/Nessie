@@ -174,31 +174,24 @@ Verify resolution in T3 before withdrawing one. Respect the Computer grant and n
 
 ## Session references and input signals
 
-Machine-only extensions to the CTO’s ticket tools, Dev session status and private
-approval delivery. No user controls.
+Agent-only status and private approvals. No new controls.
 
-- In live project setup, call `dev_t3_readiness` with `projectId`, `ticketStatus: true`, then `after`.
-  Requires readiness, ticket and thread reads. Each page covers eight assignments and up to eight
-  recent writers each under the requester’s own current grants and repository routes. Only board
-  editors see this agent’s skipped starts and, on tickets without active work, whether their
-  board currently offers **Run now** (`runNowOffered`). A past `lastSkip` does not establish
-  current eligibility. If the action is unavailable, compare the ticket type with the current
-  assignment rules. An absent flag gives no evidence either way. This agent-only read uses
-  the same ticket view as web and mobile. It returns no trigger details or start authority
-  and makes no T3 calls.
-- Every writer has one controlling ticket. The agent can page through `dev_thread_read`
-  with `references: true` and the returned `after`. This includes readable ended writers and concurrent work units. Each unit
-  still requires its own live workflow authority.
-  `dev_thread_organize` with `reference` or `unreference` pairs one owning session
-  with another ticket for status only. Both assignments must be active under the same
-  team agent, project, board, channel, trigger and authorizer. Assignment changes
-  invalidate the reference. No copied turns, grant, duplicate billing or second writer.
-- For released PR sessions the owning inventory returns `checkImports`. Inspect the
-  original with `imports: true`. The sweep also checks sessions created before this
-  feature. It records an opaque association for a uniquely verified outstanding copy,
-  even a busy one. A fresh authorized inspection shows `previouslyLinked` on that copy.
-  The association survives turn changes but cannot select a copy, prove settlement,
-  reveal a route or replace a fresh `importRef`. Ticket links never prove identity or control.
+- In project setup, page `dev_t3_readiness` with `projectId`, `ticketStatus: true` and `after`.
+  Requires readiness, ticket and thread reads. Each page covers eight assignments with up to
+  eight recent writers each under current requester grants and repository routes. No T3 calls.
+  Only board editors see this agent’s historical `lastSkip` and, for inactive work, the board’s
+  `runNowOffered` flag. Only true supports suggesting **Run now**. If false, check type and rule.
+- Each writer has one controlling ticket. Page `dev_thread_read` with `references: true` and
+  `after` for visible ended writers and concurrent units. Each unit needs live workflow authority.
+  In `dev_thread_organize`, `reference` and `unreference` link a session to another ticket for
+  status only. Both assignments must be active with the same team, agent, project, board, channel,
+  trigger and authorizer. Reassignment invalidates links. No shared turns, grants, extra billing
+  or second writer.
+- For released PR sessions with `checkImports`, inspect the original with `imports: true`.
+  The sweep includes legacy sessions. It records an opaque link for a uniquely verified
+  outstanding copy, even when busy. Fresh authorized inspection shows `previouslyLinked`.
+  Links survive turn changes but cannot select a copy, prove settlement, reveal routes,
+  replace a fresh `importRef` or establish identity or control.
 - The Computer can monitor up to 64 registered parent threads independently of the
   personal feed. A new request sends the parent ID on a signed heartbeat. The API
   verifies the pairing, epoch, endpoint, assignment, grant and repository, advances only a

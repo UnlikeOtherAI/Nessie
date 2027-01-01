@@ -115,7 +115,9 @@ export async function projectTicketStatus(ctx: BuiltinToolRuntimeContext, access
   const visible = await readableProjectTickets(ctx, live, { ...assignments, id: { in: page.map(t => t.id) } }, signal)
   if (visible.length !== page.length) throw denied()
   // A public project can remain readable after the requester loses the right to edit its board.
-  if (disclosedBoardDetails && !await canActorEditProjectBoards(prisma, live.member.actorContext, projectId)) throw denied()
+  if (disclosedBoardDetails && !await canActorEditProjectBoards(prisma, live.member.actorContext, projectId)) {
+    throw denied()
+  }
   signal.throwIfAborted()
   stampDevSetupDisclosure(ctx, live, true)
   return { state: 'ticket_status', projectId, statusOnly: true, tickets, environmentsTruncated: truncated,
