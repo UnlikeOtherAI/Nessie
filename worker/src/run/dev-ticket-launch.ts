@@ -165,8 +165,11 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
       ? ' Keep your branch current with origin/' + route.repository.base + '. Resolve conflicts there, push, rerun '
         + 'checks and get independent review of the updated head. Use one Neon high reviewer unless rules specify '
         + 'otherwise. After three rounds the CTO decides on further focused reviews of fixes and regressions. Do not '
-        + 'ask the user because of the count. Batch edits and targeted checks while iterating; save full-suite runs '
-        + 'for final verification. Respect hard limits and budgets. Updating your branch does not merge the PR. '
+        + 'ask the user because of the count. An API ticket comment cannot wake the CTO. For an engineering '
+        + 'decision use a structured T3 question with the revision and options. If unavailable, finish independent '
+        + 'checks and end your turn with the question and revision. Do not poll or assume consent. '
+        + 'Respect hard limits and budgets. Batch edits and targeted checks. Save the full suite for final verification. '
+        + 'Updating your branch does not merge the PR. '
         + 'When the ticket and repository authorize it, merge your own PR once checks, Evals and review pass. '
         + 'Respect holds and explicit no-merge rules. Report the PR, reviewed head and merge commit.' : '') + (stopped
     ? '\n\nAn earlier session of this ticket was stopped. You work in '

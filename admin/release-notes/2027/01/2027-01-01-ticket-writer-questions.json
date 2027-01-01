@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Route engineering questions back to the ticket agent",
+  "changes": [
+    "New T3 ticket briefs explain how to ask for an engineering decision when a ticket comment cannot wake the agent. Follow-up instructions distinguish pending T3 questions from questions left at the end of a turn."
+  ]
+}

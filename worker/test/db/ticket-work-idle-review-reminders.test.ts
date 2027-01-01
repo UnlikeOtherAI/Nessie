@@ -85,6 +85,8 @@ runDatabaseTest('pending Review notes agree across the ticket view and kickoff w
     const facts = await loadTicketWorkKickoffFacts(prisma, { workId: work.id, wakeNumber: 2, trigger })
     assert.equal(facts.work.pendingReminder?.note, expected)
     const kickoff = renderTicketWorkKickoff(facts, [])
+    assert.match(kickoff, /verify the current revision and answer in the same session/)
+    assert.match(kickoff, /pending T3 question use dev_thread_coordinate/)
     const origin = automaticCheck ? 'automatic check' : 'your own note'
     assert.ok(kickoff.includes(`${JSON.stringify(expected)} (${origin})`))
   }
