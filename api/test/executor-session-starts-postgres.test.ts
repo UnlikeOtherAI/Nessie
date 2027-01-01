@@ -143,7 +143,7 @@ runDatabaseTest('the owner’s start is one message and one run with the exact c
   }
 })
 
-runDatabaseTest('managed start status uses a fresh admission from the same sign-in and waits for the report', async () => {
+runDatabaseTest('managed start status requires the same sign-in and waits for the Computer report', async () => {
   const f = await originalCodingFixture({ devStart: true })
   try {
     const binding = await f.bind()

@@ -30,9 +30,11 @@ test('a managed start outcome requires the original reader and current connectio
   const f = await originalCodingFixture({ devStart: true })
   try {
     const { binding, sessionId } = await f.start()
-    const run = await f.raw.run.findUniqueOrThrow({ where: { id: binding.runId }, select: { triggerMessageId: true } })
-    assert.ok(run.triggerMessageId)
-    const read = (actor = f.owner) => readExecutorSessionStartOutcome(f.prisma, f.encryption, run.triggerMessageId!, actor)
+    const { triggerMessageId: id } = await f.raw.run.findUniqueOrThrow({
+      where: { id: binding.runId }, select: { triggerMessageId: true },
+    })
+    assert.ok(id)
+    const read = (actor = f.owner) => readExecutorSessionStartOutcome(f.prisma, f.encryption, id, actor)
     const withheld = { state: 'refused', code: 'outcome_unknown' }
     assert.deepEqual(await read(await f.actorFor(f.ownerId)), { state: 'started', sessionId })
     assert.deepEqual(await read(await f.actorFor(f.adminId)), withheld)
