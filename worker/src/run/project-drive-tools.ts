@@ -44,7 +44,7 @@ const formatSummary = (row: ProjectAutonomousDriveSummary, projectView = false):
     + (projectView ? ` | assigned outside pickup: in_progress_without_work=${inProgressWithoutWork}, `
       + `done_with_unchecked_evals=${doneWithUncheckedEvals}, unchecked_evals_on_done=${uncheckedEvalsOnDone}` : '')
     + (projectView && reviewQuestionTaskIds.length ? ' | Review awaiting an answer (oldest first, up to 5): '
-      + reviewQuestionTaskIds.join(', ') : '')
+      + reviewQuestionTaskIds.join(', ') + '. Check the latest comments in that project room before acting.' : '')
     + (row.note ? ` | note: ${row.note}` : '')
 }
 
@@ -125,6 +125,7 @@ export const runProjectDriveGetTool = async (
       throw new Error('Ticket work runs can only inspect autonomous drive for their own project.')
     }
     const summary = await readProjectAutonomousDrive(context.prisma, {
+      viewer: null,
       organizationId: work.organizationId,
       projectId: work.projectId,
       agentId: context.agentId,
@@ -146,6 +147,8 @@ export const runProjectDriveGetTool = async (
     const summary = await readProjectAutonomousDrive(context.prisma, {
       organizationId: member.organizationId,
       projectId: targetProjectId,
+      viewer: { userId: member.userId, teamId: member.teamId,
+        uoaMembershipVerified: Boolean(member.actorContext.actionContext.uoaIdentity) },
       agentId: context.agentId,
     })
     if (!summary) throw new Error('Project not found.')
@@ -161,6 +164,7 @@ export const runProjectDriveGetTool = async (
     organizationId: member.organizationId,
     teamId: member.teamId,
     userId: member.userId,
+    uoaMembershipVerified: Boolean(member.actorContext.actionContext.uoaIdentity),
     agentId: context.agentId,
   })
   const visible: ProjectAutonomousDriveSummary[] = []
@@ -226,6 +230,7 @@ export const runProjectDriveSetTool = async (
     ...(parsed.data.maxParallel !== undefined ? { maxParallel: parsed.data.maxParallel } : {}),
     ...(parsed.data.note !== undefined ? { note: parsed.data.note } : {}),
     authorizedByUserId: member.userId,
+    uoaMembershipVerified: Boolean(member.actorContext.actionContext.uoaIdentity),
     authorizedByMessageId: context.run.messageId,
     authorizedByOrigin: origin ?? undefined,
   })

@@ -69,7 +69,8 @@ runDatabaseTest('only a lead agent, on a person’s own turn, hears what its pro
   await prisma.task.update({ where: { id: task.id }, data: { assigneeAgentId: s.agentId } })
   await prisma.task.update({ where: { id: done.id }, data: { status: 'done', assigneeAgentId: s.agentId } })
   await prisma.task.update({ where: { id: other.id }, data: { status: 'done', assigneeUserId: s.editorId } })
-  const scope = { organizationId: s.organizationId, projectId: s.projectId, agentId: s.agentId }
+  const scope = { organizationId: s.organizationId, projectId: s.projectId, agentId: s.agentId,
+    viewer: { teamId: s.teamId, userId: s.editorId } }
   await prisma.taskEval.createMany({ data: [done.id, done.id, done.id, other.id].map((taskId, index) => ({
     organizationId: s.organizationId, taskId, sequence: index + 1, title: 'Do not copy into prompt',
     checkedAt: index === 2 ? new Date() : null,
@@ -115,7 +116,8 @@ runDatabaseTest('active Review questions reach only the authorized project view 
   const turn = { requesterId: s.editorId, confined: false, holds: (_tool: string) => true, liveRequester: true }
   const facts = async (over: Partial<typeof turn> = {}) => await projectLeadFacts(prisma, context, { ...turn, ...over }) ?? ''
   const ids = async () => {
-    const summary = await readProjectAutonomousDrive(prisma, { organizationId, projectId, agentId })
+    const summary = await readProjectAutonomousDrive(prisma, { organizationId, projectId, agentId,
+      viewer: { teamId, userId: s.editorId } })
     return ProjectAutonomousDriveSummarySchema.parse(summary).followUp.reviewQuestionTaskIds
   }
   const ask = async (minute: number) => {
@@ -131,7 +133,13 @@ runDatabaseTest('active Review questions reach only the authorized project view 
   assert.deepEqual(await ids(), [first.taskId])
   const hint = await facts()
   assert.ok(hint.includes(first.taskId))
-  assert.match(hint, /ticket_comment_list/)
+  assert.match(hint, /ticket_comment_list .*newest/)
+  const agentWhere = { id: agentId }
+  await prisma.agent.update({ where: agentWhere, data: { visibility: 'private', ownerUserId: s.outsiderId } })
+  assert.ok(!(await facts()).includes(first.taskId))
+  await prisma.agent.update({ where: agentWhere, data: { ownerUserId: s.editorId } })
+  assert.ok((await facts()).includes(first.taskId))
+  await prisma.agent.update({ where: agentWhere, data: { visibility: 'team', ownerUserId: null } })
   assert.doesNotMatch(hint, /Do not copy the ticket title/)
   for (const over of [{ requesterId: s.outsiderId }, { liveRequester: false }, { confined: true },
     { holds: (tool: string) => tool !== 'ticket_comment_list' }]) {
@@ -157,7 +165,8 @@ runDatabaseTest('a verified live criterion on Done never creates a checkbox foll
   const prisma = new PrismaClient()
   const s = await seedTicketWork(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
-  const scope = { organizationId: s.organizationId, projectId: s.projectId, agentId: s.agentId }
+  const scope = { organizationId: s.organizationId, projectId: s.projectId, agentId: s.agentId,
+    viewer: { teamId: s.teamId, userId: s.editorId } }
   const counts = async () => (await readProjectAutonomousDrive(prisma, scope))?.followUp
   const forgejoRepository = 'https://forgejo.example.test/acme/release'
   const mergedSha = 'a'.repeat(40)

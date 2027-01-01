@@ -10,6 +10,7 @@ import {
 import {
   canActorEditProjectBoards,
   listProjectAutonomousDrivesForProject,
+  projectDriveAgentWhere,
   projectInTeamWhere,
   readProjectAutonomousDrive,
   setProjectAutonomousDrive,
@@ -57,6 +58,7 @@ const loadReadableProject = async (context: McpToolContext, id: string) => {
   }
 
   return {
+    viewer: { teamId, userId, uoaMembershipVerified: Boolean(actor.actionContext.uoaIdentity) },
     effectiveTeamId: project.teamId ?? (isSelectedTeam(teamId) ? teamId : null),
     organizationId,
     project,
@@ -72,7 +74,8 @@ export const projectAutonomousDriveTools = (): McpToolDefinition[] => [
       + 'active ticket counts, unblocked backlog and followUp counts for each agent. These flag In progress '
       + 'without live ticket work and Done with unchecked ordinary Evals. Live criteria use separate proof. '
       + 'followUp.reviewQuestionTaskIds gives up to five active Review tickets waiting for an answer, oldest first. '
-      + 'Read current comments before acting. The counts do not establish test failure.',
+      + 'Follow nextCursor in nessie_task_comment_list to the last page before acting. '
+      + 'The counts do not establish test failure.',
     effect: 'read',
     requiredScope: 'boards_read',
     inputSchema: {
@@ -86,6 +89,7 @@ export const projectAutonomousDriveTools = (): McpToolDefinition[] => [
       const agentId = input.agentId ? agentIdSchema.parse(input.agentId) : undefined
       if (agentId) {
         const item = await readProjectAutonomousDrive(context.prisma, {
+          viewer: loaded.viewer,
           organizationId: loaded.organizationId,
           projectId: loaded.project.id,
           agentId,
@@ -93,6 +97,7 @@ export const projectAutonomousDriveTools = (): McpToolDefinition[] => [
         return { drives: item ? [ProjectAutonomousDriveSummarySchema.parse(item)] : [] }
       }
       const items = await listProjectAutonomousDrivesForProject(context.prisma, {
+        viewer: loaded.viewer,
         organizationId: loaded.organizationId,
         projectId: loaded.project.id,
       })
@@ -125,7 +130,7 @@ export const projectAutonomousDriveTools = (): McpToolDefinition[] => [
 
       const agentId = agentIdSchema.parse(input.agentId)
       const agent = await context.prisma.agent.findFirst({
-        where: { id: agentId, organizationId: loaded.organizationId, deletedAt: null },
+        where: { id: agentId, ...projectDriveAgentWhere(loaded.organizationId, loaded.viewer) },
         select: { id: true },
       })
       if (!agent) return { error: 'Agent not found.', code: 'AGENT_NOT_FOUND' }
@@ -168,6 +173,7 @@ export const projectAutonomousDriveTools = (): McpToolDefinition[] => [
         ...(maxParallel !== undefined ? { maxParallel } : {}),
         ...(note !== undefined ? { note } : {}),
         authorizedByUserId: loaded.userId,
+        uoaMembershipVerified: loaded.viewer.uoaMembershipVerified,
         authorizedByOrigin: parsedOrigin.success ? parsedOrigin.data : undefined,
       })
       return ProjectAutonomousDriveSummarySchema.parse(summary)

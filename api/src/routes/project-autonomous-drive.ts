@@ -10,6 +10,7 @@ import {
 import {
   canActorEditProjectBoards,
   listProjectAutonomousDrivesForProject,
+  projectDriveAgentWhere,
   projectInTeamWhere,
   readProjectAutonomousDrive,
   setProjectAutonomousDrive,
@@ -76,11 +77,13 @@ export const registerProjectAutonomousDriveRoutes = (
       return reply
     }
 
+    const viewer = { teamId, userId, uoaMembershipVerified: Boolean(actorContext.actionContext.uoaIdentity) }
     if (query.data.agentId) {
       const item = await readProjectAutonomousDrive(prisma, {
         organizationId,
         projectId: project.id,
         agentId: query.data.agentId,
+        viewer,
       })
       return createApiResponse({
         drives: item ? [ProjectAutonomousDriveSummarySchema.parse(item)] : [],
@@ -88,6 +91,7 @@ export const registerProjectAutonomousDriveRoutes = (
     }
 
     const items = await listProjectAutonomousDrivesForProject(prisma, {
+      viewer,
       organizationId,
       projectId: project.id,
     })
@@ -136,8 +140,9 @@ export const registerProjectAutonomousDriveRoutes = (
       return reply
     }
 
+    const viewer = { teamId, userId, uoaMembershipVerified: Boolean(actorContext.actionContext.uoaIdentity) }
     const agent = await prisma.agent.findFirst({
-      where: { id: body.agentId, organizationId, deletedAt: null },
+      where: { id: body.agentId, ...projectDriveAgentWhere(organizationId, viewer) },
       select: { id: true },
     })
     if (!agent) {
@@ -171,6 +176,7 @@ export const registerProjectAutonomousDriveRoutes = (
       ...(body.maxParallel !== undefined ? { maxParallel: body.maxParallel } : {}),
       ...(body.note !== undefined ? { note: body.note } : {}),
       authorizedByUserId: userId,
+      uoaMembershipVerified: viewer.uoaMembershipVerified,
       authorizedByOrigin: parsedOrigin.success ? parsedOrigin.data : undefined,
     })
 

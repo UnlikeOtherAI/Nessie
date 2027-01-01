@@ -11,9 +11,9 @@ import {
 
 import { projectInTeamWhere } from '@nessie/db'
 import { resolveBoardPlacement } from './board-placement.js'
-import { readProjectDriveFollowUp } from './project-drive-follow-up.js'
+import { projectDriveAgentWhere, readProjectDriveFollowUp, type ProjectDriveViewer } from './project-drive-follow-up.js'
 
-export { readProjectDriveFollowUp }
+export { projectDriveAgentWhere, readProjectDriveFollowUp, type ProjectDriveViewer }
 
 type Db = PrismaClient | Prisma.TransactionClient
 
@@ -235,6 +235,7 @@ const buildDriveSummary = async (
   input: {
     organizationId: string
     project: { id: string; name: string }
+    viewer: ProjectDriveViewer | null
     agent: { id: string; name: string }
     drive: {
       mode: string
@@ -268,7 +269,7 @@ const buildDriveSummary = async (
         })
       : Promise.resolve([]),
     readProjectDriveFollowUp(db, {
-      organizationId: input.organizationId, projectId: input.project.id, agentId: input.agent.id,
+      organizationId: input.organizationId, projectId: input.project.id, agentId: input.agent.id, viewer: input.viewer,
     }),
   ])
   let activeInProgress = 0
@@ -299,7 +300,7 @@ const buildDriveSummary = async (
 
 export const readProjectAutonomousDrive = async (
   db: Db,
-  input: { organizationId: string; projectId: string; agentId: string },
+  input: { organizationId: string; projectId: string; agentId: string; viewer: ProjectDriveViewer | null },
 ): Promise<ProjectAutonomousDriveSummary | null> => {
   const [project, agent, drive, trigger] = await Promise.all([
     db.project.findFirst({
@@ -307,7 +308,10 @@ export const readProjectAutonomousDrive = async (
       select: { id: true, name: true },
     }),
     db.agent.findFirst({
-      where: { id: input.agentId, organizationId: input.organizationId, deletedAt: null },
+      // Only a confined ticket run reads its own drive without a person. It gets no question IDs.
+      where: input.viewer
+        ? { id: input.agentId, ...projectDriveAgentWhere(input.organizationId, input.viewer) }
+        : { id: input.agentId, organizationId: input.organizationId, deletedAt: null },
       select: { id: true, name: true },
     }),
     db.projectAutonomousDrive.findUnique({
@@ -317,12 +321,14 @@ export const readProjectAutonomousDrive = async (
     findProjectDriveTrigger(db, input),
   ])
   if (!project || !agent) return null
-  return buildDriveSummary(db, { organizationId: input.organizationId, project, agent, drive, trigger })
+  return buildDriveSummary(db, {
+    organizationId: input.organizationId, project, agent, drive, trigger, viewer: input.viewer,
+  })
 }
 
 export const listProjectAutonomousDrivesForProject = async (
   db: Db,
-  input: { organizationId: string; projectId: string },
+  input: { organizationId: string; projectId: string; viewer: ProjectDriveViewer },
 ): Promise<ProjectAutonomousDriveSummary[]> => {
   const project = await db.project.findFirst({
     where: { id: input.projectId, organizationId: input.organizationId, deletedAt: null, archivedAt: null },
@@ -353,7 +359,7 @@ export const listProjectAutonomousDrivesForProject = async (
     ...triggers.map((t) => t.agentId).filter((id): id is string => Boolean(id)),
   ])]
   const summaries = await Promise.all(agentIds.map((agentId) =>
-    readProjectAutonomousDrive(db, { organizationId: input.organizationId, projectId: input.projectId, agentId }),
+    readProjectAutonomousDrive(db, { ...input, agentId }),
   ))
   return summaries.filter((item): item is ProjectAutonomousDriveSummary => item !== null)
     .sort((a, b) => a.agentName.localeCompare(b.agentName))
@@ -361,7 +367,7 @@ export const listProjectAutonomousDrivesForProject = async (
 
 export const listProjectAutonomousDrivesForAgent = async (
   db: Db,
-  input: { organizationId: string; teamId: string; userId?: string; agentId: string },
+  input: ProjectDriveViewer & { organizationId: string; agentId: string },
 ): Promise<ProjectAutonomousDriveSummary[]> => {
   const [drives, triggers] = await Promise.all([
     db.projectAutonomousDrive.findMany({
@@ -400,6 +406,7 @@ export const listProjectAutonomousDrivesForAgent = async (
     readProjectAutonomousDrive(db, {
       organizationId: input.organizationId,
       projectId: project.id,
+      viewer: { userId: input.userId, teamId: input.teamId, uoaMembershipVerified: input.uoaMembershipVerified },
       agentId: input.agentId,
     }),
   ))
@@ -417,6 +424,7 @@ export const setProjectAutonomousDrive = async (
     maxParallel?: number | null
     note?: string | null
     authorizedByUserId: string
+    uoaMembershipVerified?: boolean
     authorizedByMessageId?: string | null
     authorizedByOrigin?: Prisma.InputJsonValue | null
     now?: Date
@@ -431,6 +439,12 @@ export const setProjectAutonomousDrive = async (
   const note = input.note === undefined ? undefined : (input.note?.trim() || null)
   const authorizedAt = input.now ?? new Date()
 
+  const viewer = { teamId: input.teamId, userId: input.authorizedByUserId,
+    uoaMembershipVerified: input.uoaMembershipVerified }
+  const visible = await db.agent.findFirst({
+    where: { id: input.agentId, ...projectDriveAgentWhere(input.organizationId, viewer) }, select: { id: true },
+  })
+  if (!visible) throw new Error('Agent not found.')
   await db.projectAutonomousDrive.upsert({
     where: { projectId_agentId: { projectId: input.projectId, agentId: input.agentId } },
     create: {
@@ -459,6 +473,7 @@ export const setProjectAutonomousDrive = async (
   })
 
   const summary = await readProjectAutonomousDrive(db, {
+    viewer,
     organizationId: input.organizationId,
     projectId: input.projectId,
     agentId: input.agentId,
