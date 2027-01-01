@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Explain incomplete trigger timing trials",
+  "changes": [
+    "The benchmark now names the trial when a restart leaves too little evidence to compare the main call and its review."
+  ]
+}

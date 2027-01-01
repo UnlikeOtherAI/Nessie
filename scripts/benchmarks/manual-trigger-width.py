@@ -66,6 +66,8 @@ def summarize(root, name):
         assert message["content"] == observer["reply"] == "I have received your task."
         stages = observer["stages"]
         origin = epoch_ms(stages["triggerMessageAt"])
+        if stages.get("deliveryUnmeasured") or len(stages["attempts"]) != 2:
+            raise ValueError(f"{name}: cannot score this trial without timed main and review calls in the final attempt")
         main, review = stages["attempts"]
         assert (main["purpose"], review["purpose"]) == ("main", "follow_up_review")
         handler = row["handler"]
@@ -82,9 +84,7 @@ def summarize(root, name):
         intervals["finishToHandlerEnd"].append((origin + stages["deliveredMs"], handler["end"]))
         marks = [main["dispatchedMs"], main["resultMs"],
                  review["dispatchedMs"], review["resultMs"], stages["deliveredMs"]]
-        names = ["mainCall", "mainToReview", "reviewCall"]
-        if not stages.get("deliveryUnmeasured"):
-            names.append("reviewToFinish")
+        names = ["mainCall", "mainToReview", "reviewCall", "reviewToFinish"]
         for stage, start, end in zip(names, marks, marks[1:]):
             intervals[stage].append((origin + start, origin + end))
     stage = {key: stage_stats(value) for key, value in intervals.items()}

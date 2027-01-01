@@ -68,7 +68,7 @@ On a prepared Linux checkout with the pinned images available locally, run the f
 bash scripts/benchmarks/manual-trigger-width.sh .artifacts/new-trigger-width
 ```
 
-The report omits setup intervals when the first setup time is missing after a restart. It skips the final delivery interval when the resumed worker has no new timed result. Receipt and reply checks still apply.
+The report omits setup intervals when the first setup time is missing after a restart. The loopback provider records only the final attempt’s calls. The scorer rejects a trial without both timed calls in that attempt. Receipt and reply checks still apply.
 
 The [raw receipts](manual-trigger-width-receipts.tar.gz) have SHA-256 `30c24ae12d5d4369f3cb6377c53f5dce5374e122416cdc87e29703a0c312cfc7`. Each series includes per-task identifiers, message text, physical start and stage records, handler and provider spans, command boundaries and logs. Extract the archive, then run the same scorer on each series.
 
