@@ -22,7 +22,7 @@ import { monitorProvider, verifyAccount } from './dev-ticket-placement.js'
 import { writerAccountReadings } from './dev-ticket-accounts.js'
 import { digest, matchingProjects, verifyChoice, writerSelection, type EquivalentAccount,
   type WorkspaceReader } from './dev-ticket-workspace.js'
-import { currentWriter, launchGrant, pullRequestMarker, type TicketWriter } from './dev-ticket-writer.js'
+import { currentWriter, launchGrant, pullRequestMarker, ticketCompletionRule, type TicketWriter } from './dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
 const field = z.string().min(1).max(200)
@@ -195,10 +195,8 @@ export async function moveTicketThread(
   await rememberMovedGroup(prisma, sourceRemote.client, link, source)
   const continuation = (input.message ?? ('Continue working on this ticket on branch ' + writer.branch
     + '. Read git status and git log first to inspect the pushed commits from the previous Computer.'))
-    + '\n\nNessie continues this ticket on branch ' + writer.branch + ' and publishes only that one. '
-    + 'Commit and push there, and do not create or switch to another branch.'
-    + '\n\nIf you open the pull request yourself, keep this line in its description, on its own. '
-    + 'Nessie recognises the pull request by it:\n' + pullRequestMarker(writer)
+    + '\n\nCommit and push only on ' + writer.branch + '. Never create or switch branches. ' + ticketCompletionRule
+    + '\n\nIf you open a PR, put this line by itself in the description for Nessie:\n' + pullRequestMarker(writer)
   if (continuation.length > 19_700) throw new Error('Shorten the move message to 19,000 characters.')
   const stopped = await stoppedCheckoutOnTarget(prisma, {
     taskId: link.taskId, branch: writer.branch, generation: writer.generation,

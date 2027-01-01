@@ -87,6 +87,8 @@ export async function readWriter(db: Db, id: string) {
   return row
 }
 
+export const ticketCompletionRule = 'Do not mark the ticket Done. The ticket agent checks settlement receipts.'
+
 /** The line that ties a pull request to its ticket and session. A replacement session keeps the first one. */
 export const pullRequestMarker = (writer: Pick<TicketWriter, 'taskId' | 'id' | 'intent'>) =>
   '<!-- nessie-ticket ' + writer.taskId + ' writer ' + (writer.intent.transfer?.marker ?? writer.id) + ' -->'

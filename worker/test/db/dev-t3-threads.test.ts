@@ -490,9 +490,10 @@ describe('ticket thread admission and launch replay', { skip: !process.env.DATAB
       await grant(true)
       await checkWithdrawnLaunch(ctx, seed, environmentId)
     })
-  it('switches T3 providers in place and moves or follows sessions across Computers', async () => {
-    await checkTicketMigration(seed, ctx)
-  })
+  // This two-Computer replay took up to 272s on Minis. The 180s component timeout
+  // lets the next test reuse the grants while Prisma is still finishing the replay.
+  it('switches T3 providers in place and moves or follows sessions across Computers',
+    { timeout: 480_000 }, () => checkTicketMigration(seed, ctx))
   registerTicketSpecialistTests(() => ({ ctx, seed }))
   it('routes setup to a Computer owner outside the ticket channel', async () => ownerCopy())
 })

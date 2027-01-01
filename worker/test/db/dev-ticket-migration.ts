@@ -266,10 +266,10 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.equal(linkOnB.model, 'claude-sonnet-4-6')
   const launchCall = hostB.calls.find(c => c.tool === 't3_thread_launch')!
   assert.deepEqual(launchCall.args.workspaceStrategy, {
-    type: 'worktree', baseRef: 'origin/' + writerBeforeMove.branch,
-    branch: writerBeforeMove.branch, startFromOrigin: true,
+    type: 'worktree', branch: writerBeforeMove.branch, baseRef: 'origin/' + writerBeforeMove.branch, startFromOrigin: true,
   })
-  assert.ok(String(launchCall.args.message).includes(expectedMarker))
+  assert.match(String(launchCall.args.message), /Do not mark the ticket Done\. The ticket agent checks settlement receipts/)
+  assert.ok(String(launchCall.args.message).endsWith('\n' + expectedMarker))
   assert.deepEqual(await runDevThread('dev_thread_move', moveReq, ctx, connect, routes), moved)
   assert.equal(hostB.threads.size, 1)
   const threadB = [...hostB.threads.values()][0]!
