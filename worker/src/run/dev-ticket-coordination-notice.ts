@@ -142,7 +142,10 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
       findExisting: tx => tx.approvalRequest.findFirst({ where: { teamId: writer.teamId,
         action: APPROVAL_ACTIONS.ticketCodingDecision,
         organizationId: writer.organizationId, requiredApproverUserId: userId,
-        context: { path: ['itemId'], equals: item.id } } }),
+        // A former unknown may now have been read and escalated to the ticket owner.
+        context: { path: ['itemId'], equals: item.id },
+        ...(scopeDecision ? { AND: [{ context: { path: ['kind'], equals: 'scope' } }] } : {}),
+      } }),
       matches: () => false,
       prepare: async tx => {
         await lockedCoordination(tx, writer, link, routes)
@@ -150,7 +153,7 @@ export async function notifyTicketDecisions(deps: NoticeDeps, writer: TicketWrit
           throw new Error('The named person is no longer eligible for this decision.')
         }
         if (!await tx.devTicketCoordination.count({ where: { ...scope, id: item.id, status: 'human',
-          runId: writer.lastRunId } })) throw new Error('The protected request is no longer pending.')
+          verdict: item.verdict, runId: writer.lastRunId } })) throw new Error('The protected request is no longer pending.')
         await tx.devTicketCoordination.update({ where: { id: item.id }, data: { approvalId } })
       },
     })

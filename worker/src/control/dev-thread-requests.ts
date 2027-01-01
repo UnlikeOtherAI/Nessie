@@ -1,3 +1,4 @@
+import { describeThreadWake, hasUnlinkedPull } from './dev-thread-wake.js'
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
 import { areProvenStaleQuestions, readProvenStalePendingIds } from '../run/dev-ticket-stale-pending.js'
@@ -29,7 +30,8 @@ import {
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
 import type { WorkerSweepDeps } from '../worker-runtime-types.js'
-import { lockTicketDeliveryTrigger } from './ticket-wake-lock.js'
+import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
+import { lockTicketDeliveryTrigger, lockTicketWake } from './ticket-wake-lock.js'
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
 
@@ -321,9 +323,14 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     : undefined
   if (unresolved) requestIds.splice(0, requestIds.length, 'import:' + unresolved)
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
+  const pullCandidate = !unresolved && writer && route && coordinated?.kind !== 'session'
+    && hasUnlinkedPull(writer, route, page)
   let observedSignal = false
   await db.$transaction(async tx => {
-    if (approvalKeys.size || requestIds.length || coordinated || progress || children.size) {
+    if (pullCandidate) {
+      await lockTicketDeliveryTrigger(tx, triggerId)
+      await lockTicketWake(tx, workId, taskId)
+    } else if (approvalKeys.size || requestIds.length || coordinated || progress || children.size) {
       await lockTicketDeliveryTrigger(tx, triggerId)
       await lockTicketForWork(tx, taskId)
     }
@@ -353,6 +360,15 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const quiet = !unresolved && !queued && !completedPrior && writer
       && await persistProgress(tx, writer, effectivePage, progress)
     if (quiet) observed.push(quiet)
+    // recordThreadEvidence has locked the writer. Recheck publication in case
+    // the ticket agent linked it while the remote read was in flight.
+    const pullKey = 'writer:unlinked-pull'
+    if (pullCandidate && active?.kind !== 'session'
+      && await tx.devTicketWriter.count({ where: { id, prNumber: null, pendingTurn: null } })) {
+      const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: workId },
+        select: { status: true, goalMetadata: true } })
+      if (goalAllowsTicketWake(workId, work.status, work.goalMetadata)) observed.push(pullKey)
+    }
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
     observedSignal = true
     if (!observed.length) return
@@ -368,40 +384,23 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     })
     const [delivery] = deliveries
     if (!delivery) return
+    const pull = deliveries.some(d => d.dedupeKey === dedupe(pullKey))
     const child = [...approvalKeys].some(key => deliveries.some(d => d.dedupeKey === dedupe(key)))
     const approval = protectedKeys.some(key => deliveries.some(d => d.dedupeKey === dedupe(key)))
     const outcome = await seam.wakeTicketWork(tx, {
       trigger: prepared, task: { id: taskId, projectId }, workId, deliveryId: delivery.id,
       reason: 't3_request', machineLess: false, resumes: false, untrusted: false,
-      event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(), described: {
-        summary: unresolved ? 'Verify a moved T3 session' : child ? 'A T3 subagent needs approval'
-          : approval ? 'T3 Code needs approval' : quiet ? 'T3 Code has been quiet' : finished ? 'T3 Code ended a turn' : 'T3 Code needs an answer',
-        text: unresolved ? `Inspect session ${id} with dev_thread_read and imports:true. Check work and access. `
-          + 'Relink only a verified idle copy. Never replace a busy or uncertain writer. Check merges separately.'
-          : child ? `A subagent of session ${id} needs approval. Check the parent for other requests too. `
-          + 'Check dev_thread_read. An empty parent queue does not clear a child approval. '
-          + 'Check privateCardDelivered in dev_thread_coordinate status for the owner notice on this turn. '
-          + 'Do not send another notice, bypass permissions or restart the writer.'
-          : approval ? `Session ${id} needs approval. Check dev_thread_coordinate status for private delivery. `
-          + 'Do not duplicate the owner notice or bypass a permission. Continue other available work.'
-          : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
-          + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
-          + 'Do not start a second writer or schedule polling reminders.'
-          : finished && writer?.intent.unconfirmedMoveRun === writer?.lastRunId
-            ? `Session ${id} moved before a send was confirmed. Do not replay it. Check the ticket and PR `
-            + 'against the current session, then continue only the missing work. Keep private turns private.'
-          : finished ? `T3 Code reported ${finished} for a turn in session ${id}. Read the result with dev_thread_read. `
-          + 'Check the evidence against the ticket and acceptance criteria before accepting any claim of completion. '
-          + 'Use the same writer for repairs and resolve conflicts on its branch. When authorized, have it merge '
-          + 'after checks and review pass. Verify the merge and required session receipts before Done.'
-          : active ? `Check session ${id} with dev_thread_coordinate status, then question. `
-          + 'Use decide for engineering and process choices within the approved brief. Otherwise use escalate. '
-          + 'Never interrupt or replace a session to bypass a question, approval or secret.'
-          : `T3 Code needs a person in session ${id}. Notify the responsible person privately with the session link. `
-          + 'Never send credentials, grant approval or bypass a pending request.',
-      } },
+      event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(),
+        described: describeThreadWake({ id, unresolved: !!unresolved, child, approval, quiet: !!quiet, finished,
+          moved: !!writer && writer.intent.unconfirmedMoveRun === writer.lastRunId, active: !!active,
+          pull, onlyPull: pull && deliveries.length === 1 }) },
     })
-    if (outcome.outcome === 'refused') throw new Error('Ticket work changed during T3 notification')
+    if (outcome.outcome === 'refused') {
+      if (!pull || deliveries.length !== 1) throw new Error('Ticket work changed during T3 notification')
+      // A hint alone cannot roll back private routing. Leave its key available on resume.
+      await tx.agentTriggerDelivery.delete({ where: { id: delivery.id } })
+      return
+    }
     const deliveredAt = new Date()
     await tx.agentTriggerDelivery.updateMany({ where: { id: { in: deliveries.map(d => d.id) } },
       data: { status: 'delivered', deliveredAt } })

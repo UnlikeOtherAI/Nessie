@@ -1,0 +1,69 @@
+import { activeTicketTurn, type ticketTimeline } from '@nessie/mcp-manage'
+import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
+import type { TicketWriter } from '../run/dev-ticket-writer.js'
+
+// T3 reports links for the entire thread. Only prompt a lookup on a visible,
+// current writer. The publisher still has to verify the PR and pushed head.
+export function hasUnlinkedPull(writer: TicketWriter, route: TicketWorkspace,
+  page: Awaited<ReturnType<typeof ticketTimeline>>) {
+  const { thread } = page
+  if (route.isolation !== 'stock' || writer.workUnitId || writer.pendingTurn || writer.prNumber
+    || page.hasMore || thread.latestRunId !== writer.lastRunId || !activeTicketTurn(page, writer.lastRunId)
+    || thread.readOnly || !thread.worktreePath || thread.branch !== writer.branch
+    || thread.model !== writer.intent.choice.model || thread.providerInstanceId !== writer.intent.provider) return false
+  const open = thread.pullRequests?.filter(pull => pull.state === 'open')
+  if (open?.length !== 1) return false
+  const { host, repository, provider } = route.repository
+  const prefix = ('https://' + host + '/' + repository + (provider === 'github' ? '/pull/' : '/pulls/')).toLowerCase()
+  const url = open[0]!.url.toLowerCase()
+  return url.startsWith(prefix) && /^[1-9][0-9]*$/.test(url.slice(prefix.length))
+}
+
+type Observation = {
+  id: string
+  unresolved: boolean
+  child: boolean
+  approval: boolean
+  quiet: boolean
+  finished?: string
+  moved: boolean
+  active: boolean
+  pull: boolean
+  onlyPull: boolean
+}
+
+export function describeThreadWake({ id, unresolved, child, approval, quiet, finished, moved, active, pull,
+  onlyPull }: Observation) {
+  const checkPull = 'Read session ' + id + ' with dev_thread_read. Verify the open PR on the reserved branch '
+    + 'and current head. Use dev_thread_publish with pullRequestUrl and head to link it for checks and review. '
+    + 'Leave the writer running. This grants no merge or approval permission.'
+  if (onlyPull) return { summary: 'Check an unlinked pull request', text: checkPull }
+  const notice = {
+    summary: unresolved ? 'Verify a moved T3 session' : child ? 'A T3 subagent needs approval'
+      : approval ? 'T3 Code needs approval' : quiet ? 'T3 Code has been quiet' : finished ? 'T3 Code ended a turn' : 'T3 Code needs an answer',
+    text: unresolved ? `Inspect session ${id} with dev_thread_read and imports:true. Check work and access. `
+      + 'Relink only a verified idle copy. Never replace a busy or uncertain writer. Check merges separately.'
+      : child ? `A subagent of session ${id} needs approval. Check the parent for other requests too. `
+      + 'Check dev_thread_read. An empty parent queue does not clear a child approval. '
+      + 'Check privateCardDelivered in dev_thread_coordinate status for the owner notice on this turn. '
+      + 'Do not send another notice, bypass permissions or restart the writer.'
+      : approval ? `Session ${id} needs approval. Check dev_thread_coordinate status for private delivery. `
+      + 'Do not duplicate the owner notice or bypass a permission. Continue other available work.'
+      : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
+      + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
+      + 'Do not start a second writer or schedule polling reminders.'
+      : finished && moved
+        ? `Session ${id} moved before a send was confirmed. Do not replay it. Check the ticket and PR `
+        + 'against the current session, then continue only the missing work. Keep private turns private.'
+      : finished ? `T3 Code reported ${finished} for a turn in session ${id}. Read the result with dev_thread_read. `
+      + 'Check the evidence against the ticket and acceptance criteria before accepting any claim of completion. '
+      + 'Use the same writer for repairs and resolve conflicts on its branch. When authorized, have it merge '
+      + 'after checks and review pass. Verify the merge and required session receipts before Done.'
+      : active ? `Check session ${id} with dev_thread_coordinate status, then question. `
+      + 'Use decide for engineering and process choices within the approved brief. Otherwise use escalate. '
+      + 'Never interrupt or replace a session to bypass a question, approval or secret.'
+      : `T3 Code needs a person in session ${id}. Notify the responsible person privately with the session link. `
+      + 'Never send credentials, grant approval or bypass a pending request.',
+  }
+  return pull ? { ...notice, text: notice.text + ' ' + checkPull } : notice
+}
