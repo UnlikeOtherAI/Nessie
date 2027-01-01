@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Clarify ticket lookup during verification",
+  "changes": [
+    "Ticket lists tell agents which filters applied and whether the list covered only the assigned ticket.",
+    "When a check covers several tickets, the agent records the evidence on its assigned verification ticket after reading computer output.",
+    "Verification agents can check across statuses in one read and ask a board editor to file separate fixes together. Their permissions stay the same."
+  ]
+}

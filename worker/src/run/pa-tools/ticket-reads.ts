@@ -1,4 +1,4 @@
-import { getProjectTask, listProjectTasks, readStalledTickets, ticketStallSentence } from '@nessie/team-admin'
+import { getProjectTask, listProjectTasks, readStalledTickets, TICKET_STALL_SCAN_LIMIT, ticketStallSentence } from '@nessie/team-admin'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { supportTicketEvidence } from '../execute/support-triage-scope.js'
@@ -61,12 +61,20 @@ export const runTicketListTool = async (
     .filter(({ readable }) => readable)
     .map(({ ticket }) => ticket)
   const lines = await ticketLinesFor(context, member, visibleTickets)
+  const scope = privateWork ? 'assigned ticket' : 'visible project tickets'
+  const filter = stalls
+    ? `in_progress, needs attention${args.status && args.status !== 'in_progress' ? `, requested status=${args.status}` : ''}`
+    : args.status ?? 'all statuses'
+  // Always describe the bound. A signal based on the raw row count would reveal hidden work.
+  const coverage = privateWork ? '' : stalls
+    ? ` Only the ${TICKET_STALL_SCAN_LIMIT} In progress tickets with the oldest updates are checked. More recent updates may be missing.`
+    : ' Only the most recent 200 matches are considered. Older matches may be missing.'
   const output = visibleTickets.length
-    ? `Tickets (${visibleTickets.length})\n${lines.map((line, index) => {
+    ? `Tickets (${visibleTickets.length}) — ${scope}, ${filter}.${coverage}\n${lines.map((line, index) => {
         const stall = stalls?.get(visibleTickets[index]!.id)
         return stall ? `${line} — not moving: ${ticketStallSentence(stall)}` : line
       }).join('\n')}`
-    : stalls ? 'Every ticket In progress in this project is moving.' : 'No tickets in this project.'
+    : `No matches (${scope}, ${filter}).${coverage}`
   // Presenting is a second, visible act: the model reads the same list either
   // way, and a card appears only because it asked for one.
   const presented = args.present && visibleTickets.length

@@ -37,9 +37,9 @@ export const PROJECTS_CATEGORY_SKILL_GUIDE: CategorySkillGuide = {
   things: [
     { kind: 'project', text: '`projectId` ← project_list (never infer from ambient session)' },
     { kind: 'board', text: '`boardId` and `columnId` ← ticket_board_read' },
-    { kind: 'ticket', text: '`ticketId` ← ticket_search, ticket_list, ticket_create' },
+    { kind: 'ticket', text: '`ticketId` ← ticket_list. Outside assigned ticket runs, use ticket_search or ticket_create when granted.' },
     'checklist ← ticket_checklist_read, ticket_checklist_apply, ticket_checklist_step_update',
-    'dependencies ← ticket_read; add or remove with ticket_dependencies_update',
+    'dependencies ← ticket_read. Outside assigned ticket runs, edit with ticket_dependencies_update when granted.',
     'evalId ← ticket_evals_read; add, edit, tick, reorder or remove with ticket_evals_update',
     'ticket_verify_live confirms deployment and records declared live Evals for the assigned independent tester',
   ],

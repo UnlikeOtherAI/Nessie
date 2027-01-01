@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { TaskStatusSchema } from '@nessie/schemas'
 import { SYSTEM_TOOL_DEFINITIONS } from '../src/index.js'
 
 const TICKET_TOOL_IDS = [
@@ -95,6 +96,17 @@ test('Checklist is a task-owned operation family with no private template argume
     assert.equal(tool.projectDelegatedOnly, true)
     assert.equal(tool.personalAssistantOnly, true)
     assert.doesNotMatch(JSON.stringify(tool.parameters), /templateId|agentId/)
+  }
+})
+
+test('ticket discovery offers the supported filters without promising creation rights', () => {
+  for (const id of ['ticket_list', 'ticket_search']) {
+    const tool = SYSTEM_TOOL_DEFINITIONS.find(item => item.id === id)!
+    const parameters = tool.parameters as { properties: { status: { enum: string[] } } }
+    assert.deepEqual(parameters.properties.status.enum, TaskStatusSchema.options)
+  }
+  for (const id of ['ticket_board_read', 'ticket_labels_read']) {
+    assert.doesNotMatch(SYSTEM_TOOL_DEFINITIONS.find(item => item.id === id)!.description, /ticket_create/)
   }
 })
 
