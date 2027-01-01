@@ -29,19 +29,26 @@ async function waitForBlock(tx: Prisma.TransactionClient, pid: number) {
   }
 }
 
-/** Model the first lock of a sharing change (or an exclusive project writer).
- * A competing route must wait before it takes the board. */
+/** Model a competing project operation. A live check also holds its sandbox board
+ * and must be able to upgrade the project lock to create the scratch ticket. */
 export async function beforeBoardLock<T>(db: PrismaClient, projectId: string, boardId: string,
-  blocker: 'sharing' | 'writer', request: () => Promise<T>) {
+  blocker: 'sharing' | 'writer' | 'verification', request: () => Promise<T>) {
   let pending!: Promise<T>
   await db.$transaction(async tx => {
-    const lock = blocker === 'sharing' ? Prisma.sql`FOR SHARE` : Prisma.sql`FOR UPDATE`
+    const lock = blocker === 'writer' ? Prisma.sql`FOR UPDATE` : Prisma.sql`FOR SHARE`
     const [self] = await tx.$queryRaw<{ pid: number }[]>`
       SELECT pg_backend_pid() AS pid FROM projects WHERE id = ${projectId}::uuid ${lock}`
+    if (blocker === 'verification') {
+      await tx.$queryRaw`SELECT id FROM boards WHERE id = ${boardId}::uuid FOR SHARE`
+    }
     pending = request()
     pending.catch(() => undefined)
     await waitForBlock(tx, self!.pid)
-    await tx.$queryRaw`SELECT id FROM boards WHERE id = ${boardId}::uuid FOR UPDATE NOWAIT`
+    if (blocker === 'verification') {
+      await tx.$queryRaw`SELECT id FROM projects WHERE id = ${projectId}::uuid FOR UPDATE NOWAIT`
+    } else {
+      await tx.$queryRaw`SELECT id FROM boards WHERE id = ${boardId}::uuid FOR UPDATE NOWAIT`
+    }
   }, { timeout: 20_000 })
   return pending
 }

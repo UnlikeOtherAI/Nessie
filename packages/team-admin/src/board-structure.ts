@@ -326,12 +326,12 @@ export const updateBoard = async (
   if (input.isDefault && existing.managedSourceId) return { error: 'BOARD_TARGET_INVALID' }
 
   const board = await prisma.$transaction(async (tx) => {
-    // Even a rename takes the project lock in the archive trigger. Lock it before the board,
-    // in the same order as sharing and discussion writes. Switching defaults also excludes
-    // task creation until ownership of the former default's tickets has been materialised.
+    // Exclude verifiers holding SHARE on both rows before locking the board. They can then
+    // upgrade the project for their task write. Switching defaults also excludes task creation
+    // until ownership of the former default's tickets has been materialised.
     await tx.$queryRaw(Prisma.sql`
       SELECT id FROM projects WHERE id = ${projectId}::uuid
-      ${input.isDefault ? Prisma.sql`FOR UPDATE` : Prisma.sql`FOR SHARE`}`)
+      ${input.isDefault ? Prisma.sql`FOR UPDATE` : Prisma.sql`FOR NO KEY UPDATE`}`)
     if (input.isDefault) {
       const target = await tx.board.findUnique({ where: { id: boardId }, select: { managedSourceId: true } })
       if (!target || target.managedSourceId) return { error: 'BOARD_TARGET_INVALID' as const }

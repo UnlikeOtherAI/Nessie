@@ -158,7 +158,7 @@ dbTest(
     assert.equal((await setAccess('write', 'read')).statusCode, 200)
     actor = recipient
     assert.equal((await setAccess('read', 'write')).statusCode, 404)
-    const competing = <T>(blocker: 'sharing' | 'writer', start: () => Promise<T>) =>
+    const competing = <T>(blocker: 'sharing' | 'writer' | 'verification', start: () => Promise<T>) =>
       beforeBoardLock(prisma, s.sourceProjectId, s.boardId, blocker, start)
     const created = await competing('sharing', async () => write(ticket))
     assert.equal(created.statusCode, 200, created.body)
@@ -180,7 +180,8 @@ dbTest(
     assert.equal(stored.status, 'in_progress')
     assert.equal(stored.boardId, s.boardId)
     actor = source
-    assert.equal((await setAccess('contribute', 'write')).statusCode, 200)
+    const contribute = await competing('verification', async () => setAccess('contribute', 'write'))
+    assert.equal(contribute.statusCode, 200)
     actor = recipient
     const own = await write({ ...ticket, title: 'Receiving team ticket' })
     assert.equal(own.statusCode, 200, own.body)
@@ -201,9 +202,11 @@ dbTest(
       assert.equal((await comment()).statusCode, 200)
     }
     actor = source
-    const renamed = await competing('writer', () => updateBoard(prisma, s.sourceProjectId, s.boardId,
-      { name: 'Launch board' }))
-    assert.ok(!('error' in renamed))
+    for (const blocker of ['writer', 'verification'] as const) {
+      const renamed = await competing(blocker, () => updateBoard(prisma, s.sourceProjectId, s.boardId,
+        { name: 'Launch board ' + blocker }))
+      assert.ok(!('error' in renamed))
+    }
     const changed = await competing('writer', async () => setAccess('comment', 'contribute'))
     assert.equal(changed.statusCode, 200)
     actor = recipient
