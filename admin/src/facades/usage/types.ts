@@ -128,6 +128,7 @@ export type RunStageTiming = {
   runCreatedMs?: number
   runClaimedMs: number
   setupDoneMs?: number
+  deliveryUnmeasured?: true
   attempts: RunStageAttempt[]
   deliveredMs: number
 }

@@ -148,7 +148,7 @@
         "who": "Članovi, u okviru onoga čime mogu upravljati."
       },
       "cost": {
-        "covers": "Obračun tokena i troškova, budžeti i trajanja pokretanja; posebno, planovi, krediti i dopune.",
+        "covers": "Obračun tokena i troškova, budžeti i trajanja pokretanja; posebno, planovi, krediti i dopune. Nakon nastavka rada čekanje se računa do prvog pokretanja. Trajanja koja nije moguće izmjeriti se izostavljaju.",
         "family": "Troškovi i upotreba",
         "who": "Glavna knjiga: samo operateri platforme. Naplata: prijavljene osobe, u okviru onoga što servis naplate dozvoljava."
       },

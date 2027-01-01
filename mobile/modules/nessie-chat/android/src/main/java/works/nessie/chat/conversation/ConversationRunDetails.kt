@@ -161,6 +161,7 @@ private class RunTimingWords(private val copy: PageCopy) {
         if (setup != null) lines += line("setup", claimed, setup)
         val attempts = stages.rows("attempts")
         lines += attempts.map { call(it) }
+        if (stages.optBoolean("deliveryUnmeasured")) return lines
         var last = max(claimed, setup ?: claimed)
         attempts.forEach { last = max(last, it.number("resultMs") ?: 0.0) }
         lines += line("delivering", last, stages.number("deliveredMs") ?: last)

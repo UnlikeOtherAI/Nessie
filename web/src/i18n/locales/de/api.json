@@ -148,7 +148,7 @@
         "who": "Mitglieder, im Rahmen dessen, was sie verwalten können."
       },
       "cost": {
-        "covers": "Abrechnung von Token und Kosten, Budgets und Laufzeiten; getrennt davon Tarife, Credits und Aufladungen.",
+        "covers": "Abrechnung von Token und Kosten, Budgets und Laufzeiten; getrennt davon Tarife, Credits und Aufladungen. Bei einer Fortsetzung zählt die Wartezeit nur bis zum ersten Start. Nicht messbare Zeiten entfallen.",
         "family": "Kosten und Nutzung",
         "who": "Das Hauptbuch: nur Plattformbetreiber. Abrechnung: angemeldete Personen, im Rahmen dessen, was der Abrechnungsdienst ihnen erlaubt."
       },

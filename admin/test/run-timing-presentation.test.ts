@@ -83,3 +83,15 @@ test('a run with no decide hop and no finished setup starts at its own creation'
   }, format)
   assert.deepEqual(lines.map((line) => [line.id, line.durationMs]), [['queued', 50], ['delivering', 310]])
 })
+
+test('a recovery without a new result keeps the queue and prior calls but omits delivery', () => {
+  for (const attempts of [[], greeting.attempts]) {
+    const lines = runTimingLines({
+      version: 1, triggerMessageAt: greeting.triggerMessageAt, runCreatedMs: 40, runClaimedMs: 90,
+      attempts, deliveredMs: 80_000, deliveryUnmeasured: true,
+    }, format)
+    assert.equal(lines.length, 1 + attempts.length)
+    assert.equal(lines[0]?.durationMs, 50)
+    assert.ok(!lines.some(line => line.id === 'delivering'))
+  }
+})

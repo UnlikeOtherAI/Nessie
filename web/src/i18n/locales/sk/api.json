@@ -148,7 +148,7 @@
         "who": "Členovia, v rámci toho, čo môžu spravovať."
       },
       "cost": {
-        "covers": "Účtovanie tokenov a nákladov, rozpočty a časy behov; oddelene plány, kredity a dobíjanie.",
+        "covers": "Účtovanie tokenov a nákladov, rozpočty a časy behov; oddelene plány, kredity a dobíjanie. Po obnovení behu sa čas čakania počíta do prvého spustenia. Časy, ktoré sa nepodarilo zmerať, sa nezobrazia.",
         "family": "Náklady a využitie",
         "who": "Účtovná kniha: iba prevádzkovatelia platformy. Fakturácia: prihlásené osoby, v rozsahu, ktorý im fakturačná služba povoľuje."
       },

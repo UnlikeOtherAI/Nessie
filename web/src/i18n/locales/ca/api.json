@@ -148,7 +148,7 @@
         "who": "Membres, dins del que poden gestionar."
       },
       "cost": {
-        "covers": "Comptabilitat de tokens i costos, pressupostos i temps d’execució; a part, plans, crèdits i recàrregues.",
+        "covers": "Comptabilitat de tokens i costos, pressupostos i temps d’execució; a part, plans, crèdits i recàrregues. Si es reprèn l’execució, l’espera es compta fins al primer inici. S’ometen els temps que no s’han pogut mesurar.",
         "family": "Cost i ús",
         "who": "El llibre major: només operadors de la plataforma. Facturació: persones amb sessió iniciada, dins del que el servei de facturació els permet."
       },

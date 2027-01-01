@@ -148,7 +148,7 @@
         "who": "Miembros, dentro de lo que pueden gestionar."
       },
       "cost": {
-        "covers": "Contabilidad de tokens y costes, presupuestos y tiempos de ejecución; por separado, planes, créditos y recargas.",
+        "covers": "Contabilidad de tokens y costes, presupuestos y tiempos de ejecución; por separado, planes, créditos y recargas. Si se reanuda la ejecución, la espera se cuenta hasta el primer inicio. Se omiten los tiempos que no se han podido medir.",
         "family": "Coste y uso",
         "who": "El libro mayor: solo los operadores de la plataforma. Facturación: personas con sesión iniciada, dentro de lo que permita el servicio de facturación."
       },

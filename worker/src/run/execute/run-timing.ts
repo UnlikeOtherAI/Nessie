@@ -1,6 +1,5 @@
 import type { PrismaClient } from '@prisma/client'
 import type { InvocationRecord } from '@nessie/runtime'
-import type { RunStatus } from '@nessie/schemas'
 import { captureWorkerFault } from '../../instrument.js'
 
 import {
@@ -113,7 +112,7 @@ export type RunStageClock = {
   readonly invocations: InvocationRecord[]
   /** A resumed run's earlier calls: their record instant belongs to the earlier execution. */
   carryOver: (records: readonly InvocationRecord[]) => void
-  markSetupDone: (priorStatus: RunStatus) => void
+  markSetupDone: () => void
   recorded: () => RecordedInvocation[]
   setupDoneAt: () => Date | null
 }
@@ -136,11 +135,7 @@ export const createRunStageClock = (): RunStageClock => {
   return {
     invocations,
     carryOver: (records) => { for (const record of records) carried.add(record) },
-    markSetupDone: (priorStatus) => {
-      // Clients measure setup from the first pickup. A later attempt cannot
-      // reconstruct when that first setup finished.
-      if (priorStatus === 'pending') setupDoneAt ??= new Date()
-    },
+    markSetupDone: () => { setupDoneAt ??= new Date() },
     recorded: () => invocations.map((invocation) => ({ invocation, recordedAt: recordedAt.get(invocation) ?? null })),
     setupDoneAt: () => setupDoneAt,
   }
@@ -179,6 +174,7 @@ export const recordRunTimingEvents = async (
     context: Pick<RunContext, 'run' | 'task' | 'workerModelSnapshot' | 'memoryRecallLatencyMs'>
     outcome: RunTimingOutcome
     claimedAt: Date
+    resumed?: boolean
     finishedAt: Date
     triggerMessageAt: Date
     clock: RunStageClock
@@ -221,6 +217,7 @@ export const recordRunTimingEvents = async (
         decideClaimedAt: facts.run?.decideClaimedAt ?? null,
         decidedAt: facts.run?.decidedAt ?? null,
       },
+      ...(input.resumed ? { resumedAt: input.claimedAt } : {}),
       setupDoneAt: input.clock.setupDoneAt(),
       triggerMessageAt: input.triggerMessageAt,
     })

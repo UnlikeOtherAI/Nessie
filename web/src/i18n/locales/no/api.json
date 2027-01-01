@@ -148,7 +148,7 @@
         "who": "Medlemmer, innenfor det de kan administrere."
       },
       "cost": {
-        "covers": "Regnskap for tokens og kostnader, budsjetter og kjøretider; separat planer, kreditter og påfyll.",
+        "covers": "Regnskap for tokens og kostnader, budsjetter og kjøretider; separat planer, kreditter og påfyll. Når kjøringen fortsetter, regnes ventetiden bare frem til første start. Tider som ikke kunne måles, vises ikke.",
         "family": "Kostnad og bruk",
         "who": "Hovedboken: bare plattformoperatører. Fakturering: innloggede personer, innenfor det faktureringstjenesten tillater dem."
       },

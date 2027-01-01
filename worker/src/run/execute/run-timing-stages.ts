@@ -45,7 +45,9 @@ export type RunStageTiming = {
   decidedMs?: number
   runCreatedMs?: number
   runClaimedMs: number
-  /** Absent when the run ended before its setup finished. */
+  /** No timed result in the final attempt to measure delivery from. */
+  deliveryUnmeasured?: true
+  /** Absent when setup was interrupted or this worker resumed the run. */
   setupDoneMs?: number
   /** Automatic memory lookup and packing, measured even when it returned no entries. */
   memoryRecallLatencyMs?: number
@@ -228,11 +230,16 @@ export const buildRunStageTiming = (input: {
   triggerMessageAt: Date
   run: { createdAt: Date; decideClaimedAt: Date | null; decidedAt: Date | null }
   claimedAt: Date
+  resumedAt?: Date
   setupDoneAt: Date | null
   finishedAt: Date
   attempts: RunStageAttempt[]
 }): RunStageTiming => {
   const offset = offsetFrom(input.triggerMessageAt)
+  // Earlier local receipts may still be present after a handover. Only a
+  // result from this execution gives delivery a measurable starting point.
+  const resumed = input.resumedAt ? offset(input.resumedAt) : undefined
+  const unmeasured = resumed !== undefined && !input.attempts.some(call => call.resultMs >= resumed)
   return {
     version: 1,
     triggerMessageAt: input.triggerMessageAt.toISOString(),
@@ -240,7 +247,8 @@ export const buildRunStageTiming = (input: {
     ...(input.run.decidedAt ? { decidedMs: offset(input.run.decidedAt) } : {}),
     runCreatedMs: offset(input.run.createdAt),
     runClaimedMs: offset(input.claimedAt),
-    ...(input.setupDoneAt ? { setupDoneMs: offset(input.setupDoneAt) } : {}),
+    ...(!input.resumedAt && input.setupDoneAt ? { setupDoneMs: offset(input.setupDoneAt) } : {}),
+    ...(unmeasured ? { deliveryUnmeasured: true as const } : {}),
     attempts: input.attempts,
     deliveredMs: offset(input.finishedAt),
   }

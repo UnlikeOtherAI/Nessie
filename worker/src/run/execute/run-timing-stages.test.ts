@@ -125,6 +125,18 @@ test('a local call is timed from its attempt row; a cloud call from its own late
   ], 'a carried-over call has no instant here and is left out; the rest sort by dispatch')
 })
 
+test('only a result in the resumed attempt can start its delivery timer', () => {
+  const recovered = (resultMs: number) => buildRunStageTiming({
+    triggerMessageAt: origin,
+    run: { createdAt: at(10), decideClaimedAt: null, decidedAt: null },
+    claimedAt: at(40), resumedAt: at(6000), setupDoneAt: at(6100), finishedAt: at(6500),
+    attempts: [{ lane: 'local', dispatchedMs: 100, resultMs }],
+  })
+  assert.equal(recovered(500).deliveryUnmeasured, true)
+  assert.equal(recovered(6200).deliveryUnmeasured, undefined)
+  assert.equal(recovered(6200).setupDoneMs, undefined)
+})
+
 test('the stage record measures every boundary from the trigger message', () => {
   const stages = buildRunStageTiming({
     triggerMessageAt: origin,

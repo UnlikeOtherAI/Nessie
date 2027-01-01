@@ -148,7 +148,7 @@
         "who": "Leden, binnen wat zij kunnen beheren."
       },
       "cost": {
-        "covers": "Verwerking van tokens en kosten, budgetten en looptijden van runs; apart: abonnementen, credits en opwaarderingen.",
+        "covers": "Verwerking van tokens en kosten, budgetten en looptijden van runs; apart: abonnementen, credits en opwaarderingen. Bij hervatting telt de wachttijd alleen tot de eerste start. Tijdsduur die niet kon worden gemeten, wordt weggelaten.",
         "family": "Kosten en gebruik",
         "who": "Het grootboek: alleen platformbeheerders. Facturering: ingelogde personen, binnen wat de factureringsdienst hun toestaat."
       },

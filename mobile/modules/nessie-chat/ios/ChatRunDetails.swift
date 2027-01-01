@@ -222,6 +222,7 @@ struct RunTimingLine: Identifiable {
     if let setup { lines.append(line("setup", claimed, setup)) }
     let attempts = stages["attempts"].items
     lines += attempts.enumerated().map { call($0.element, $0.offset) }
+    if stages["deliveryUnmeasured"] == .flag(true) { return lines }
     let last = attempts.reduce(max(claimed, setup ?? claimed)) { max($0, value($1["resultMs"]) ?? 0) }
     lines.append(line("delivering", last, value(stages["deliveredMs"]) ?? last))
     return lines

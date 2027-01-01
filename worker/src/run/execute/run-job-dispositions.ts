@@ -26,11 +26,12 @@ import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.
  */
 export type RunJobState = {
   /**
-   * The claim→terminal baseline of `run.stages`. Null on every path that
+   * This attempt’s start, including a takeover. Null on every path that
    * returns before claiming (no model to run on, lost claim), so those non-runs
    * emit no timing.
    */
   claimedAt: Date | null
+  resumed: boolean
   deepWaterHandoffGuard: DeepWaterHandoffGuard | null
   /**
    * Started by the claim, stopped on every exit. Null on every path that
@@ -50,6 +51,7 @@ export type RunJobState = {
 
 export const createRunJobState = (): RunJobState => ({
   claimedAt: null,
+  resumed: false,
   deepWaterHandoffGuard: null,
   heartbeat: null,
   loopResult: null,
@@ -201,6 +203,7 @@ export const finishRunJob = async (
   if (state.claimedAt && state.terminalOutcome) {
     await recordRunTimingEvents(deps.prisma, {
       claimedAt: state.claimedAt,
+      resumed: state.resumed,
       clock: input.stageClock,
       context,
       finishedAt: new Date(),

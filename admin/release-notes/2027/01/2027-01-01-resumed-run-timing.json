@@ -3,6 +3,6 @@
   "audience": "internal",
   "title": "Keep the original queue wait when a worker resumes a run",
   "changes": [
-    "Run timing now measures queue wait up to the first pickup. If a worker restarts, the time spent recovering counts toward elapsed run time."
+    "Run timing now measures queue wait up to the first pickup. If a worker restarts, the time spent recovering counts toward elapsed run time. The timing breakdown omits setup or delivery when the worker cannot measure it."
   ]
 }

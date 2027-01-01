@@ -148,7 +148,7 @@
         "who": "Membri, entro ciò che possono gestire."
       },
       "cost": {
-        "covers": "Conteggio di token e costi, budget e tempi di esecuzione; a parte, piani, crediti e ricariche.",
+        "covers": "Conteggio di token e costi, budget e tempi di esecuzione; a parte, piani, crediti e ricariche. Se l’esecuzione riprende, l’attesa si calcola fino al primo avvio. Le durate che non è stato possibile misurare vengono omesse.",
         "family": "Costi e utilizzo",
         "who": "Il registro contabile: solo gli operatori della piattaforma. Fatturazione: persone che hanno effettuato l’accesso, entro ciò che il servizio di fatturazione consente loro."
       },

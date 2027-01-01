@@ -148,7 +148,7 @@
         "who": "Tagok, azon belül, amit kezelhetnek."
       },
       "cost": {
-        "covers": "Token- és költségelszámolás, költségkeretek és futásidők; külön a csomagok, kreditek és feltöltések.",
+        "covers": "Token- és költségelszámolás, költségkeretek és futásidők; külön a csomagok, kreditek és feltöltések. Folytatáskor a várakozási idő az első indításig tart. A nem mérhető időtartamok kimaradnak.",
         "family": "Költség és használat",
         "who": "A főkönyv: csak a platformüzemeltetők. Számlázás: bejelentkezett személyek, amennyire a számlázási szolgáltatás engedi."
       },

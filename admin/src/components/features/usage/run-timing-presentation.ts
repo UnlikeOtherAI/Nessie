@@ -100,6 +100,7 @@ export const runTimingLines = (stages: RunStageTiming, format: RunTimingFormat):
   lines.push(line('queued', runCreatedMs ?? 0, stages.runClaimedMs))
   if (stages.setupDoneMs !== undefined) lines.push(line('setup', stages.runClaimedMs, stages.setupDoneMs))
   stages.attempts.forEach((attempt, index) => lines.push(callLine(attempt, index, format)))
+  if (stages.deliveryUnmeasured) return lines
   const lastStep = Math.max(
     stages.runClaimedMs,
     stages.setupDoneMs ?? stages.runClaimedMs,

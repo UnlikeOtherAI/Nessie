@@ -148,7 +148,7 @@
         "who": "Membri, fi ħdan dak li jistgħu jimmaniġġjaw."
       },
       "cost": {
-        "covers": "Kontabilità tat-token u tal-ispiża, il-budgets u l-ħinijiet tal-mexxijiet; separatament, pjanijiet, krediti u żidiet.",
+        "covers": "Kontabilità tat-token u tal-ispiża, il-budgets u l-ħinijiet tal-mexxijiet; separatament, pjanijiet, krediti u żidiet. Meta tkompli l-eżekuzzjoni, il-ħin ta’ stennija jingħadd sal-ewwel bidu. Il-ħinijiet li ma setgħux jitkejlu ma jintwerewx.",
         "family": "Spiża u użu",
         "who": "Il-ledger: operaturi tal-pjattaforma biss. Billing: persuni konnessi, fi ħdan dak li s-servizz tal-billing jippermettilhom."
       },

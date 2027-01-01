@@ -101,10 +101,10 @@ test('the stage clock stamps each call as the run records it, and never a carrie
   assert.deepEqual(Object.keys(clock.invocations), ['0', '1'])
   assert.equal(structuredClone(clock.invocations).length, 2)
   assert.equal(clock.setupDoneAt(), null)
-  clock.markSetupDone('pending')
+  clock.markSetupDone()
   const setupDone = clock.setupDoneAt()
   await new Promise((resolve) => setTimeout(resolve, 5))
-  clock.markSetupDone('pending')
+  clock.markSetupDone()
   assert.equal(clock.setupDoneAt(), setupDone, 'the first mark is the one that counts')
 })
 
@@ -225,9 +225,9 @@ test('a takeover keeps the first pickup in the queue, wall time and stage measur
     run: { findUnique: async () => ({ firstClaimedAt: at(3100), decideClaimedAt: null, decidedAt: null }) },
   } as unknown as PrismaClient
   const clock = createRunStageClock()
-  clock.markSetupDone('running')
+  clock.markSetupDone()
   await recordRunTimingEvents(prisma, {
-    claimedAt: at(197_600), clock, context: runContext('cloud'),
+    claimedAt: at(197_600), resumed: true, clock, context: runContext('cloud'),
     finishedAt: at(270_600), outcome: 'completed', toolCount: 9, toolMs: 1200, triggerMessageAt: at(0),
   })
   const payload = (index: number) => (created[index] as { data: { payload: Record<string, unknown> } }).data.payload
@@ -235,6 +235,7 @@ test('a takeover keeps the first pickup in the queue, wall time and stage measur
   assert.equal(payload(0).totalMs, 267_500)
   assert.equal(payload(1).runClaimedMs, 3100)
   assert.equal('setupDoneMs' in payload(1), false)
+  assert.equal(payload(1).deliveryUnmeasured, true)
 })
 
 test('a timing failure is logged and never escapes', async () => {
