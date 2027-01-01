@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Reconcile self-opened stock pull requests on withdrawal and replacement launch",
+  "changes": [
+    "Discover and persist verified, marker-bearing open pull requests on stock ticket branches via read-only GETs during writer withdrawal (reconcilePublication) and replacement transfer (verifiedTransfer), backfilling pr_number, pr_head, and the active ticket's pull_request_url so replacement launches keep the PR marker and can transfer across Computers.",
+    "Pin replacement launch planning to the prior writer's Computer when no verified PR exists on the host, preventing prefer_available_computer from redirecting onto a peer Computer where cross-Computer transfer is impossible."
+  ]
+}

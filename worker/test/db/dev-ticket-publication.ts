@@ -127,6 +127,44 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
   }
   await withdrawal(false)
   await withdrawal(true)
+  // Self-opened stock PRs have no prAttemptAt: withdrawal reconciles them read-only without blocking release.
+  const stockWithdrawal = async (visible: boolean, conflictUrl?: string) => {
+    const rollback = new Error('rollback stock withdrawal')
+    const savedBody = state.body
+    const savedHidden = state.hidden
+    state.hidden = !visible
+    state.body = pullRequestMarker(writer)
+    await assert.rejects(db.$transaction(async tx => {
+      await tx.devTicketWriter.update({
+        where: { id: writer.id },
+        data: { withdrawnAt: new Date(), prNumber: null, prHead: null, prAttemptAt: null, publication: Prisma.DbNull },
+      })
+      await tx.agentTicketWork.update({
+        where: { id: writer.workId },
+        data: { pullRequestUrl: conflictUrl ?? null, lastPrState: null, prSeenAt: null },
+      })
+      const claim = (await readWriter(tx, writer.id))!
+      const stockPolicy: TicketWorkspace = { ...route, isolation: 'stock', revision: randomUUID() }
+      assert.ok(await reconcilePublication(tx, claim, async () => [stockPolicy], async () => request))
+      const saved = (await readWriter(tx, writer.id))!
+      const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })
+      if (visible && !conflictUrl) {
+        assert.equal(saved.prNumber, 7)
+        assert.equal(saved.prHead, state.head)
+        assert.equal(work.pullRequestUrl, url)
+      } else {
+        assert.equal(saved.prNumber, null)
+        assert.equal(work.pullRequestUrl, conflictUrl ?? null)
+      }
+      assert.equal(state.posts, 1)
+      throw rollback
+    }), error => error === rollback)
+    state.body = savedBody
+    state.hidden = savedHidden
+  }
+  await stockWithdrawal(false)
+  await stockWithdrawal(true)
+  await stockWithdrawal(true, url.replace('/7', '/99'))
   for (const change of [{ base: 'other' }, { creator: 'personal' }, { repoId: 1987 }, { body: 'unrelated' },
     { head: 'b'.repeat(40) }]) {
     const before = { ...state }
@@ -261,6 +299,72 @@ export async function checkPublication(db: PrismaClient, writer: TicketWriter, r
     // The next session on the same Computer takes over the pull request too.
     assert.deepEqual(await verifiedTransfer(db, route, writer.taskId, writer.workId, writer.generation, writer.branch,
       async () => request), handedOver)
+    // Released stock writers whose session opened a marked PR before archiving can still transfer and backfill.
+    const savedWriter = (await readWriter(db, writer.id))!
+    const savedWork = await db.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })
+    const stockTarget: TicketWorkspace = { ...target, isolation: 'stock' }
+    const stockSame: TicketWorkspace = { ...route, isolation: 'stock' }
+    const resetUnlinked = async () => {
+      await db.devTicketWriter.update({
+        where: { id: writer.id },
+        data: { prNumber: null, prHead: null, prAttemptAt: null, publication: Prisma.DbNull },
+      })
+      await db.agentTicketWork.update({
+        where: { id: writer.workId },
+        data: { pullRequestUrl: null, lastPrState: null, prSeenAt: null },
+      })
+    }
+    const savedBody = state.body
+    const savedHidden = state.hidden
+    try {
+      state.hidden = false
+      state.body = pullRequestMarker(writer)
+      await resetUnlinked()
+      assert.deepEqual(await verifiedTransfer(db, stockTarget, writer.taskId, writer.workId, writer.generation,
+        writer.branch, async () => request), handedOver)
+      const linked = (await readWriter(db, writer.id))!
+      assert.equal(linked.prNumber, 7)
+      assert.equal(linked.prHead, state.head)
+      assert.equal((await db.agentTicketWork.findUniqueOrThrow({ where: { id: writer.workId } })).pullRequestUrl, url)
+      // Same-Computer stock replacement also inherits the self-opened PR so the marker stays intact.
+      await resetUnlinked()
+      assert.deepEqual(await verifiedTransfer(db, stockSame, writer.taskId, writer.workId, writer.generation,
+        writer.branch, async () => request), handedOver)
+      // An unmarked PR blocks cross-Computer transfer, but does not deadlock same-Computer replacement.
+      await resetUnlinked()
+      state.body = 'no ticket marker'
+      await assert.rejects(verifiedTransfer(db, stockTarget, writer.taskId, writer.workId, writer.generation,
+        writer.branch, async () => request), /lacks the line/)
+      assert.equal(await verifiedTransfer(db, stockSame, writer.taskId, writer.workId, writer.generation,
+        writer.branch, async () => request), undefined)
+      // Without any PR on the host, cross-Computer transfer still fails closed and same-Computer returns undefined.
+      state.hidden = true
+      await assert.rejects(verifiedTransfer(db, stockTarget, writer.taskId, writer.workId, writer.generation,
+        writer.branch, async () => request), /changed/)
+      assert.equal(await verifiedTransfer(db, stockSame, writer.taskId, writer.workId, writer.generation,
+        writer.branch, async () => request), undefined)
+      // Dedicated isolated routes never discover self-opened PRs.
+      state.hidden = false
+      state.body = pullRequestMarker(writer)
+      await assert.rejects(verifiedTransfer(db, target, writer.taskId, writer.workId, writer.generation,
+        writer.branch, async () => assert.fail('dedicated route must not discover stock PRs')), /changed/)
+    } finally {
+      state.body = savedBody
+      state.hidden = savedHidden
+      await db.devTicketWriter.update({
+        where: { id: writer.id },
+        data: { prNumber: savedWriter.prNumber, prHead: savedWriter.prHead, prAttemptAt: savedWriter.prAttemptAt },
+      })
+      await db.agentTicketWork.update({
+        where: { id: writer.workId },
+        data: {
+          pullRequestUrl: savedWork.pullRequestUrl,
+          lastPrState: savedWork.lastPrState,
+          prSeenAt: savedWork.prSeenAt,
+          deliveryReceipt: savedWork.deliveryReceipt ?? Prisma.DbNull,
+        },
+      })
+    }
     state.branchHead = 'd'.repeat(40)
     await assert.rejects(check(), /changed/)
     assert.equal(state.posts, 1)
