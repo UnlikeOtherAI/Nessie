@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
-import { PROJECT_BRIEF_TITLE, PROJECT_KICKOFF_SKILL_SLUG } from '@nessie/team-admin'
+import { readProjectAutonomousDrive, PROJECT_BRIEF_TITLE, PROJECT_KICKOFF_SKILL_SLUG } from '@nessie/team-admin'
 
 import { projectLeadFacts } from '../../src/run/execute/project-lead-facts.js'
 import type { RunContext } from '../../src/run/execute/types.js'
@@ -32,7 +32,7 @@ runDatabaseTest('only a lead agent, on a person’s own turn, hears what its pro
     admittedSkillIds: [skill.id], agent: { id: s.agentId },
     channel: { organizationId: s.organizationId, owningTeamId: s.teamId, projectId: s.projectId, systemChannelType: null, teamId: s.teamId },
   } as unknown as RunContext
-  const turn = { confined: false, holds: () => true, liveRequester: true }
+  const turn = { requesterId: s.editorId, confined: false, holds: (_tool: string) => true, liveRequester: true }
   const facts = (over: Partial<typeof turn> = {}, ctx = context) => projectLeadFacts(prisma, ctx, { ...turn, ...over })
 
   assert.equal(await facts(), null, 'an agent nobody made a lead is told nothing')
@@ -59,4 +59,29 @@ runDatabaseTest('only a lead agent, on a person’s own turn, hears what its pro
   const withBrief = await facts() ?? ''
   assert.doesNotMatch(withBrief, /grill-me/)
   assert.match(withBrief, /not moving/)
+
+  const done = await newTask(prisma, s)
+  const other = await newTask(prisma, s)
+  await prisma.task.update({ where: { id: task.id }, data: { assigneeAgentId: s.agentId } })
+  await prisma.task.update({ where: { id: done.id }, data: { status: 'done', assigneeAgentId: s.agentId } })
+  await prisma.task.update({ where: { id: other.id }, data: { status: 'done', assigneeUserId: s.editorId } })
+  const scope = { organizationId: s.organizationId, projectId: s.projectId, agentId: s.agentId }
+  await prisma.taskEval.createMany({ data: [done.id, done.id, done.id, other.id].map((taskId, index) => ({
+    organizationId: s.organizationId, taskId, sequence: index + 1, title: 'Do not copy into prompt',
+    checkedAt: index === 2 ? new Date() : null,
+  })) })
+  const summary = await readProjectAutonomousDrive(prisma, scope)
+  assert.deepEqual(summary?.followUp, { doneWithUncheckedEvals: 1, uncheckedEvalsOnDone: 2, inProgressWithoutWork: 1 })
+  const held = await facts() ?? ''
+  assert.match(held, /In progress without live ticket work: 1/)
+  assert.match(held, /Done tickets with unchecked Evals: 1. Unchecked Evals: 2/)
+  assert.doesNotMatch(held, /Do not copy/)
+  for (const override of [{ requesterId: s.outsiderId }, { confined: true }, { liveRequester: false },
+    { holds: (tool: string) => tool !== 'ticket_evals_read' }]) {
+    assert.doesNotMatch(await facts(override) ?? '', /outside backlog pickup/)
+  }
+  await prisma.taskEval.updateMany({ where: { taskId: done.id }, data: { checkedAt: new Date() } })
+  assert.doesNotMatch(await facts() ?? '', /Done tickets with unchecked/)
+  await prisma.task.update({ where: { id: task.id }, data: { archivedAt: new Date() } })
+  assert.doesNotMatch(await facts() ?? '', /outside backlog pickup/)
 })

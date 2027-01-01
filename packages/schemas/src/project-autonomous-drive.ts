@@ -53,6 +53,11 @@ export const ProjectAutonomousDriveSummarySchema = z.object({
   activeInProgress: z.number().int().min(0),
   activeReview: z.number().int().min(0),
   unblockedBacklog: z.number().int().min(0),
+  followUp: z.object({
+    doneWithUncheckedEvals: z.number().int().min(0),
+    uncheckedEvalsOnDone: z.number().int().min(0),
+    inProgressWithoutWork: z.number().int().min(0),
+  }).strict(),
   triggerId: z.string().uuid().nullable(),
   triggerEnabled: z.boolean(),
   authorizedByUserId: z.string().uuid().nullable(),

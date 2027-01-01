@@ -11,6 +11,9 @@ import {
 
 import { projectInTeamWhere } from '@nessie/db'
 import { resolveBoardPlacement } from './board-placement.js'
+import { readProjectDriveFollowUp } from './project-drive-follow-up.js'
+
+export { readProjectDriveFollowUp }
 
 type Db = PrismaClient | Prisma.TransactionClient
 
@@ -246,7 +249,7 @@ const buildDriveSummary = async (
   const mode: ProjectAutonomousDriveMode = ProjectAutonomousDriveModeSchema.safeParse(input.drive?.mode).data ?? 'off'
   const maxParallel = mode === 'off' ? null : (input.drive?.maxParallel ?? null)
   const effectiveMaxParallel = effectiveAutonomousDriveParallel(mode, maxParallel)
-  const [liveWorks, eligible] = await Promise.all([
+  const [liveWorks, eligible, followUp] = await Promise.all([
     db.agentTicketWork.findMany({
       where: {
         organizationId: input.organizationId,
@@ -264,6 +267,9 @@ const buildDriveSummary = async (
           trigger: input.trigger,
         })
       : Promise.resolve([]),
+    readProjectDriveFollowUp(db, {
+      organizationId: input.organizationId, projectId: input.project.id, agentId: input.agent.id,
+    }),
   ])
   let activeInProgress = 0
   let activeReview = 0
@@ -282,6 +288,7 @@ const buildDriveSummary = async (
     activeInProgress,
     activeReview,
     unblockedBacklog: eligible.length,
+    followUp,
     triggerId: input.trigger?.id ?? null,
     triggerEnabled: Boolean(input.trigger?.enabled && input.trigger.status === 'active'),
     authorizedByUserId: input.drive?.authorizedByUserId ?? null,

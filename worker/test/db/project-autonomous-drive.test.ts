@@ -120,6 +120,11 @@ runDatabaseTest('per-project autonomous drive pulls unblocked backlog up to cap,
   assert.equal(readRes.success, true)
   assert.match(readRes.output, /drive=steady \(cap=1 custom\)/)
 
+  assert.doesNotMatch(readRes.output, /done_with_unchecked_evals/)
+  assert.equal((await readProjectAutonomousDrive(prisma, {
+    organizationId: s.organizationId, projectId: s.projectId, agentId: s.agentId,
+  }))?.followUp.inProgressWithoutWork, 0)
+
   const setFromTicketRes = await executeBuiltinTool('project_drive_set', { mode: 'max' }, ticketCtx)
   assert.equal(setFromTicketRes.success, false)
 
