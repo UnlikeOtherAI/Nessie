@@ -3,6 +3,14 @@ import type { TicketWorkSeamOutcome } from './ticket-work-seam.js'
 import { activeTicketTurn, t3WorkInFlight, type ticketTimeline } from '@nessie/mcp-manage'
 import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
 import type { TicketWriter } from '../run/dev-ticket-writer.js'
+import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
+
+// The caller holds the ticket wake locks for both result and PR notices.
+export async function allowsAdvisoryWake(tx: Prisma.TransactionClient, workId: string) {
+  const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: workId },
+    select: { status: true, goalMetadata: true } })
+  return goalAllowsTicketWake(workId, work.status, work.goalMetadata)
+}
 
 // T3 reports links for the entire thread. Only prompt a lookup on a visible,
 // current writer. The publisher still has to verify the PR and pushed head.
@@ -66,7 +74,7 @@ export function describeThreadWake({ id, unresolved, child, approval, quiet, fin
   if (pendingResult) return {
     summary: 'A writer returned with requests still pending',
     text: `Read the result of session ${id} with dev_thread_read. Check the ticket, PR and review evidence. `
-      + 'Continue independent verification within the brief. Check dev_thread_coordinate status before escalating. '
+      + 'Continue independent verification within the brief. A closed question in Nessie can still be pending in T3. '
       + 'Pending requests still block settlement. Do not bypass decisions, repeat private notices or restart the writer.',
   }
   const notice = {

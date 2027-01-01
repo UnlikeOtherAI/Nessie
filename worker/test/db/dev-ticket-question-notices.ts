@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { it, type TestContext } from 'node:test'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
+import { withPausedGoal } from './dev-ticket-move-guards.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
 async function noticeFixture(t: TestContext, ctx: Parent, seed: TicketWorkSeed, ownerIdentity?: UoaSessionIdentity) {
@@ -40,6 +41,11 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     assert.equal(await f.wakes(), before)
     assert.equal((await f.query()).find(row => row.id === item.id)?.status, 'closed')
     f.remote.background = false
+    await withPausedGoal(f.prisma, f.work.id, async () => {
+      await f.check()
+      assert.equal(await f.wakes(), before)
+      assert.equal((await f.prisma.devThreadLink.findUniqueOrThrow({ where })).state, 'waiting')
+    })
     f.remote.failWake = true
     await assert.rejects(f.check(), /Channel unavailable/)
     assert.equal(await f.wakes(), before)

@@ -210,9 +210,10 @@ Agent-only status and private approvals. No new controls.
   their receipts, keeping closed cards closed. Renew proof only for the same
   person, team and token epoch.
 
-A visible ordinary writer can return with questions still pending. The ticket
-agent gets one prompt to check the result and continue independent verification.
-The writer stays busy. Only the normal completion check can record the final turn.
+When an ordinary writer returns a visible result with requests pending and
+Nessie has closed a question from that turn, the active ticket agent gets one
+prompt to review the result. A paused goal waits for resume. The writer stays
+busy. Only the normal completion check can record the final turn.
 
 ### Backfill an existing ticket inventory
 
