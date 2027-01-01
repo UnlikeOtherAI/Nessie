@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Recognize ticket pull requests after a GitHub repository transfer",
+  "changes": [
+    "When T3 reports a different GitHub repository name, Nessie checks the current name using the registered repository ID before notifying the ticket agent. A matching pull request number alone cannot trigger a notification."
+  ]
+}

@@ -12,14 +12,20 @@ const unknown = () => new Error('Could not confirm every linked pull request on 
 type Links = NonNullable<Candidate['page']['thread']['pullRequests']>
 export type FollowUp = { number: number; head: string; reopenSettledAt?: string }
 
+export async function readGithubRepository(repo: TicketWorkspace['repository'], request: Request, signal?: AbortSignal) {
+  if (repo.provider !== 'github') throw unknown()
+  const live = repository.parse(await request(repositoryRoot(repo), undefined, { signal }))
+  if (String(live.id) !== repo.repositoryId) throw unknown()
+  return live
+}
+
 // T3 can retain a URL without a snapshot after a merge or repository transfer.
 // Only call the admitted publisher by numeric repository ID. An unverified link
 // never supplies an endpoint, a branch, a marker or an instruction to the agent.
 async function linkedNumbers(writer: TicketWriter, links: Links, request: Request) {
   const repo = writer.intent.repository
   if (repo.provider !== 'github' || writer.workUnitId || links.length > 12) throw unknown()
-  const live = repository.parse(await request(repositoryRoot(repo)))
-  if (String(live.id) !== repo.repositoryId) throw unknown()
+  const live = await readGithubRepository(repo, request)
   const prefixes = [repo.repository, live.full_name].map(name =>
     ('https://' + repo.host + '/' + name + '/pull/').toLowerCase())
   const pending = new Set<number>()
