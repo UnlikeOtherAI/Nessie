@@ -89,7 +89,7 @@ export function machineReportChecks(fixture: () => Fixture) {
     }
   })
 
-  it('pages 200 Computers with explicit omissions and keeps live admission facts', async () => {
+  it('pages 200 Computers with explicit omissions and keeps live admission facts', async t => {
     const { prisma, seed, setup } = fixture()
     const { organizationId, teamId, editorId, agentId } = seed
     const policy = (await prisma.agent.findUniqueOrThrow({ where: { id: agentId } })).toolPolicy
@@ -120,6 +120,9 @@ export function machineReportChecks(fixture: () => Fixture) {
         data: { toolPolicy: { ...(policy as object), [tool]: true } } })
       const dm = await ensureSharedAgentDm(prisma, { ...seed, userId: editorId })
       const turn = { ...await setup(editorId, dm), resolvedBuiltinToolIds: new Set<string>() }
+      // A slow database can outlast the 30-second load sample during pagination.
+      // Hold only Date steady. Real timeouts and the production expiry rule stay active.
+      t.mock.timers.enable({ apis: ['Date'], now: now.getTime() })
       const seen: string[] = []
       let machineOffset: number | undefined = 0
       while (machineOffset !== undefined) {
@@ -139,8 +142,16 @@ export function machineReportChecks(fixture: () => Fixture) {
       }
       assert.deepEqual(seen, ids.slice(0, 200))
       const focus = async (machineId: string) => parseReport((await runDevMachines(turn, undefined,
-        undefined, undefined, { machineId })).outputPreview).machines.map(row => row.id)
-      assert.deepEqual(await focus(ids[200]!), [ids[200]])
+        undefined, undefined, { machineId })).outputPreview).machines
+      const omitted = ids[200]!
+      t.mock.timers.tick(30_000)
+      const fresh = await focus(omitted)
+      assert.deepEqual(fresh.map(row => row.id), [omitted])
+      assert.equal(fresh[0]!.load?.cpu, 4)
+      t.mock.timers.tick(1)
+      const stale = await focus(omitted)
+      assert.deepEqual(stale.map(row => row.id), [omitted])
+      assert.equal(stale[0]!.load, null)
       assert.deepEqual(await focus(unauthorized), [])
     } finally {
       await prisma.agent.update({ where: { id: agentId }, data: { toolPolicy: policy as Record<string, boolean> } })

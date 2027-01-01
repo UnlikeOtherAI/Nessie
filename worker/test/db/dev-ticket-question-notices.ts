@@ -164,6 +164,104 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     })
   }
 
+  it('verifies a count-only PR hint on the same turn without advancing the activity cursor', async t => {
+    const { ctx, seed } = fixture()
+    const f = await noticeFixture(t, ctx, seed)
+    const { remote, sessionId } = f
+    remote.position = 5
+    remote.background = true
+    await f.check()
+    const before = await f.wakes()
+    remote.position = 6
+    remote.openPr = true
+    remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
+    remote.closedPulls = 1
+    remote.pullSummary = 'fail'
+    await withPausedGoal(f.prisma, f.work.id, async () => {
+      await f.check()
+      assert.equal(remote.summaryReads, 0)
+    })
+    await f.check()
+    assert.equal(remote.summaryReads, 1)
+    const cursor = async () => (await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: sessionId } })).pollPosition
+    assert.equal(await cursor(), 6)
+    remote.pullSummary = 'changed'
+    await f.check()
+    assert.equal(remote.summaryReads, 1, 'a failed probe backs off')
+    remote.pullTime += 20_000
+    await f.check()
+    assert.equal(remote.summaryReads, 2)
+    assert.equal(await f.wakes(), before)
+    remote.pullSummary = 'ok'
+    remote.pullTime += 20_000
+    remote.failWake = true
+    await f.check()
+    assert.equal(await f.wakes(), before)
+    remote.failWake = false
+    remote.pullTime += 19_999
+    await f.check()
+    assert.equal(remote.summaryReads, 3, 'do not probe on every poll after a refused wake')
+    remote.pullTime++
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
+    const reads = remote.summaryReads
+    remote.pullTime += 30_000
+    await f.check()
+    assert.equal(remote.summaryReads, reads, 'a delivered hint throttles further reads')
+    remote.openPr = false
+    remote.closedPulls = 2
+    remote.pullTime += 60_000
+    await f.check()
+    await f.check()
+    assert.equal(remote.summaryReads, reads + 1, 'recheck even after delivery, then reuse closed history')
+    assert.equal(await cursor(), 6)
+    assert.equal(await f.wakes(), before + 1)
+    assert.match(f.wakeNotices.at(-1)!, /dev_thread_publish with pullRequestUrl and head/)
+    assert.ok(!f.wakeNotices.at(-1)!.includes(remote.pullUrl))
+    assert.equal((await f.prisma.devTicketWriter.findUniqueOrThrow({ where: { id: sessionId } })).prNumber, null)
+  })
+
+  it('requires one open link for an unlinked pull even with older closed links', async t => {
+    const { ctx, seed } = fixture()
+    const f = await noticeFixture(t, ctx, seed)
+    const { remote } = f
+    const before = await f.wakes()
+    remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
+    remote.background = true
+    remote.position = 5
+    remote.closedPulls = 1
+    remote.pullSummary = 'ok'
+    await f.check()
+    assert.equal(remote.summaryReads, 0, 'the initial header already establishes closed history')
+    await f.check()
+    await f.check()
+    assert.equal(remote.summaryReads, 1, 'closed history is checked once')
+    remote.pullTime += 60_000
+    remote.reportedOpen = 0
+    await f.check()
+    await f.check()
+    assert.equal(remote.summaryReads, 2, 'older explicit zero is also cached')
+    remote.reportedOpen = undefined
+    remote.openPr = remote.secondOpen = true
+    await f.check()
+    await f.check()
+    assert.equal(remote.summaryReads, 3, 'two open links do not warrant a fresh read every poll')
+    remote.pullSummary = null
+    remote.secondOpen = false
+    remote.closedPulls = 1
+    remote.reportedOpen = 2
+    await f.check()
+    assert.equal(await f.wakes(), before, 'a partial list cannot establish one open PR')
+    remote.reportedOpen = 1
+    remote.malformedTotal = true
+    await f.check()
+    assert.equal(await f.wakes(), before, 'a malformed total cannot establish an open PR')
+    remote.malformedTotal = false
+    await f.check()
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
+  })
+
   it('preserves private routing when a pull-only kickoff throws after writing', async t => {
     const { ctx, seed } = fixture()
     const f = await noticeFixture(t, ctx, seed)

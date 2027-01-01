@@ -349,6 +349,10 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   assert.equal((closedCard.metadata as { approvalGate: { status: string } }).approvalGate.status, 'cancelled')
   // The read was scoped to one reply capability. Start the next model turn with a fresh source sink.
   f.ctx.consumedSources = createConsumedSourceSink()
+  // The simulated Computer has no daemon to heartbeat during the approval round trips.
+  assert.ok(writer.machineId)
+  const now = new Date()
+  await f.prisma.executor.update({ where: { id: writer.machineId }, data: { lastSeenAt: now, t3ConnectObservedAt: now } })
 
   const selection = fixtureStart(seed, f.task.id, f.environmentId).modelSelection
   const switched = await f.tool({ action: 'model', requestKey: randomUUID(), selection, reason: 'Use the admitted model' })

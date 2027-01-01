@@ -15,13 +15,20 @@ type Cursor = { beforePosition?: number; afterPosition?: number }
  * Keep the newest header when paging backwards. Count hidden rows before filtering. */
 export async function readT3Window(threadId: string, args: T3ReadWindow,
   request: (cursor: Cursor) => Promise<Page>, invalid: () => Error) {
-  const read = async (cursor: Cursor) => {
+  const read = async (cursor: Cursor): Promise<Page> => {
     const p = await request(cursor)
     if (p.thread.threadId !== threadId) throw invalid()
     if (cursor.beforePosition !== undefined || (cursor.afterPosition === undefined && p.earlierPosition != null)) {
       // A skipped prefix could contain the message that makes the next turn private.
       if (p.earlierPosition != null && p.earlierPosition !== p.items[0]?.position) throw invalid()
       if (p.items.some((item, index) => index > 0 && p.items[index - 1]!.position >= item.position)) throw invalid()
+    }
+    // T3 omits both open fields for closed-only history on the newest
+    // uncursored page. On cursor pages the same shape says nothing.
+    const t = p.thread
+    if (cursor.afterPosition === undefined && cursor.beforePosition === undefined && !p.hasMore
+      && (t.pullRequestCount ?? 0) > 0 && t.openPullRequestCount === undefined && t.pullRequests === undefined) {
+      return { ...p, thread: { ...t, openPullRequestCount: 0 } }
     }
     return p
   }
