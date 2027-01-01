@@ -20,6 +20,8 @@ export type CatalogOperation = {
   summary: string
   /** Original operation name when a provider-facing tool ID has been shortened. */
   sourceToolName?: string
+  /** Server-only routing information for a tool discovered in this catalogue. */
+  publicResearch?: import('./treg.js').ResearchMatch
   groupId?: string
   groupLabel?: string
   /** Source-labelled outcome data, distinct from operation instructions. */
@@ -223,6 +225,7 @@ export class ToolCatalog {
   }
 
   hasOperation(id: string): boolean { return this.operations.has(id) }
+  researchMatch(id: string) { return this.operations.get(id)?.publicResearch }
   isActive(id: string): boolean { return this.active.has(id) }
   operationFingerprint(id: string): string | null {
     const op = this.operations.get(id); return op ? fingerprint(op) : null

@@ -55,7 +55,7 @@ export const loadAnswerableCard = async (
   })
   if (!previous || previous.basisScopes.length > 0) return null
   const card = await prisma.agentCard.findUnique({
-    where: { messageId: previous.id },
+    where: { messageId: previous.id, tregConsentKey: null },
     select: {
       agentId: true, expiresAt: true, id: true, messageId: true, preparedActions: true,
       respondentUserIds: true, spec: true, status: true, waitRunId: true,
@@ -103,6 +103,7 @@ export const claimCardWithTypedAnswer = async (
     },
     where: {
       id: input.card.cardId,
+      tregConsentKey: null,
       OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
       responseMessageId: null,
       status: 'open',

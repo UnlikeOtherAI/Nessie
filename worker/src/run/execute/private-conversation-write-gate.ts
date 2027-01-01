@@ -1,4 +1,5 @@
 import {
+  RESEARCH_SEARCH,
   requiresDirectDisclosureAccess,
   BUILTIN_TOOL_DEFINITIONS,
   BROWSER_ACT_TOOL_ID,
@@ -180,7 +181,7 @@ export const blocksPrivateConversationWrite = (input: {
     || (releasedByRequester(input.toolName, input.operatorVerb === true) && input.requesterReadsEverySource !== true)
   )
 
-const PUBLIC_NETWORK_TOOL_IDS = new Set(['web_search', 'web_fetch', 'web_picture_save', 'http_fetch'])
+const PUBLIC_NETWORK_TOOL_IDS = new Set(['web_search', RESEARCH_SEARCH, 'web_fetch', 'web_picture_save', 'http_fetch'])
 
 /** A direct document or Dev permission supplies no external recipient. */
 export const blocksExactSpaceEgress = (input: {

@@ -87,6 +87,8 @@ export const postAgentCard = async (
      * stored beside the spec and never in it: the spec is what viewers see.
      */
     preparedActions?: PreparedCardActions
+    /** Set only by the funded Treg tool. A model-authored card cannot grant spending. */
+    tregConsentKey?: string
     /** Only the admission gate may supply this recovery binding. */
     modelReplacement?: AgentModelReplacement
     /** Canonical mail compose authority; generic card_post never supplies it. */
@@ -151,6 +153,7 @@ export const postAgentCard = async (
           ? { executorWorkspacePromotionId: input.executorWorkspacePromotionId }
           : {}),
         expiresAt: input.expiresAt,
+        ...(input.tregConsentKey ? { tregConsentKey: input.tregConsentKey } : {}),
         messageId: message.id,
         organizationId: context.channel.organizationId,
         ...(input.preparedActions

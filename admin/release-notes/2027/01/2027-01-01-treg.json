@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Find public research tools on demand",
+  "changes": [
+    "Enable Public research tools under Web. Your agent can search for free and load tools for the task, such as a weather forecast or a backlink report. You don’t need to link an account.",
+    "Before using each paid tool for the first time, your agent shows the maximum cost in prepaid Nessie credits. You can decline, approve for this session or approve future calls to that tool for your account in this team."
+  ]
+}

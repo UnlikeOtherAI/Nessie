@@ -7,8 +7,6 @@ import { isAdminActor } from '@nessie/schemas'
 import { ExecutorError } from '@nessie/executor-manage'
 import { PreparedUoaReadExpired } from '@nessie/runtime'
 import { Prisma } from '@prisma/client'
-import { type CloudBrowserConnectionProbeDeps } from '@nessie/browser-cloud'
-import type { CredentialStore } from "@nessie/dashboard";
 import { enqueueOrchestrateDecide, selectedTeamIdOf } from '@nessie/db'
 import { createPgSecretStore } from '@nessie/mcp-manage'
 import {
@@ -52,32 +50,12 @@ import { announceAgentCardResponse } from './agent-card-response-announce.js'
 import { executorReviewOf, pressExecutorReviewCard } from './agent-card-executor-review.js'
 import { applyExecutorAccessAnswer, isExecutorAccessAnswer } from './agent-card-executor-access.js'
 import { ResumeRollback } from '@nessie/team-admin'
-import type { RouteDeps } from "../routes/types.js";
 import { prepareModelReplacementAnswer, ModelReplacementAnswerError } from './agent-card-model-replacement.js'
 import { AgentPortraitCardRequestSchema } from '@nessie/schemas'
 import { PortraitCardUnavailable, preparePortraitCardResponse } from './agent-card-portrait.js'
 import { NessieSupportCardError, respondToNessieSupportCard } from './nessie-support-card.js'
-type ResponseDeps = Pick<
-  RouteDeps,
-  | "encryptionKeyRing"
-  | "fileService"
-  | "buildChannelRealtimeScopes"
-  | "mcpSecretStore"
-  | "messageMemoryCaptureConfig"
-  | "humanAuthority"
-  | "uoaAssuranceResolver"
-  | "prisma"
-  | "realtimeHub"
-> & {
-  authSecret?: string;
-  config?: RouteDeps['config'];
-  subscriptionSecrets?: RouteDeps['subscriptionSecrets'];
-  secretVault?: RouteDeps['secretVault'];
-  browserCloudClientFactory?: CloudBrowserConnectionProbeDeps["clientFactory"];
-  dashboardCredentials: CredentialStore;
-  /** Reads the live name an email signature shows. */
-  personDisplays?: RouteDeps['personDisplays'];
-};
+import type { ResponseDeps } from './agent-card-response-deps.js'
+
 export class AgentCardResponseError extends Error {
   constructor(
     readonly httpStatus: 403 | 404 | 409 | 422 | 502 | 503,
@@ -388,7 +366,7 @@ export const respondToAgentCard = async (
         resolvedAt: new Date(),
         resolvedByUserId: userId,
         status: "resolved",
-      });
+      }, undefined, input.actorContext.actionContext.sessionId);
       if (!claimed) throw new ResumeRollback("run_not_waiting");
       await applyPortrait?.(tx);
       await replaceModel?.(tx);

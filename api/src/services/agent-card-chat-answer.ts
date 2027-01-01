@@ -75,6 +75,7 @@ export const prepareWaitingCardChatAnswer = async (
       OR: [{ principalUserId: null }, { principalUserId: input.userId }] } },
   })
   const scope: Prisma.AgentCardWhereInput = {
+    tregConsentKey: null,
     agentId: agent.id, threadId: input.threadId, channelId: channel.id, organizationId: channel.organizationId,
     message: { threadId: input.threadId, deletedAt: null, basisScopes: { none: {} },
       OR: [{ rootMessageId: null }, { rootMessage: { deletedAt: null } }] },

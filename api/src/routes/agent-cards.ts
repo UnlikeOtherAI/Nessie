@@ -112,6 +112,13 @@ export const registerAgentCardRoutes = (
       if (!deps.requireUserActor(actorContext, reply)
         || !requireMailMutationRequest(request, reply, deps)) return reply;
     }
+    if (card.tregConsentKey) {
+      if (!deps.requireUserActor(actorContext, reply)) return reply;
+      if (actorContext.actionContext.agentCredentialId || actorContext.actionContext.agentId) {
+        sendApiError(reply, 403, 'CARD_NOT_RESPONDENT', 'Only the person who requested this lookup can approve it.');
+        return reply;
+      }
+    }
     // A Nessie Support report is the person's own, sent by them, never by a program acting for them.
     if (card.supportReport && !deps.requireUserActor(actorContext, reply)) return reply;
     if (card.clientsQuestionCard

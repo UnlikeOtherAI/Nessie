@@ -136,6 +136,7 @@ export const AgentsGuidePage = () => {
       <RichItems items={copy.access.items} tags={tags} />
       <p><Rich text={copy.access.check} /></p>
       <p>{copy.access.protected}</p>
+      <p id="public-research-tools">{copy.access.publicResearch}</p>
 
       <GuideSection copy={copy.clientsChannels} id="clients-channels" level={3} />
 

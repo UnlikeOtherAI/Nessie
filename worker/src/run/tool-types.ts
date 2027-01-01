@@ -263,5 +263,7 @@ export type BuiltinToolRuntimeContext = {
   }
   /** The complete run context used by the one disclosure-stamped message write. */
   runContext?: RunContext
+  researchCatalog?: import('@nessie/runtime').ToolCatalog
+  researchPrepared?: boolean
   toolCallId: string | null
 }

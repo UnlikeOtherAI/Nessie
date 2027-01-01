@@ -19,6 +19,7 @@ import type { McpToolset } from './mcp-toolset.js'
 import type { ExecutorToolset } from './executor-toolset.js'
 import { isLocalProgramInspection, localProgramTimingName, type createLocalProgramRun } from './local-program-catalog.js'
 import { summarizeToolInput } from './tool-util.js'
+import { researchCanonical, researchMatch } from './treg-catalog.js'
 import type { AgenticToolResult } from './tools.js'
 import type { ToolActorContext, ToolAuthorizationDecision } from './execute/tool-authorization.js'
 import { AGENT_SECRET_SAFETY_INSTRUCTION } from './execute/prompt.js'
@@ -262,7 +263,8 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
       // Gate before dispatch: the sub-agent's builtins and MCP calls pass the
       // same registry/policy/approval evaluation as the main loop, with the
       // authorization context rebuilt for this nested tool name.
-      const canonical = ctx.localPrograms?.canonical(toolName, toolArgs) ?? { name: toolName, args: toolArgs }
+      const canonical = researchCanonical(ctx.catalog, toolName, toolArgs)
+        ?? ctx.localPrograms?.canonical(toolName, toolArgs) ?? { name: toolName, args: toolArgs }
       const authorization = await ctx.authorizeSubAgentTool(canonical.name, canonical.args)
       if (authorization.decision !== 'allow') return refusedNestedCall(authorization, toolArgs)
       if (mcpExposedNames.has(toolName)) {
@@ -273,7 +275,7 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
         return ctx.executeExecutorTool(canonical.name, authorization.executionArgs,
           toolCallId, authorization.toolActorContext, effectSignal, expiresBy)
       }
-      if (ctx.builtinNames.has(toolName)) {
+      if (ctx.builtinNames.has(canonical.name)) {
         return ctx.executeBuiltinTool(
           toolName,
           authorization.executionArgs,
@@ -310,7 +312,7 @@ export const runInlineWorkerLoop = async (ctx: DelegateExecuteContext, run: {
       const timingName = localProgramTimingName(toolName, toolArgs, ctx.localPrograms?.calls ?? new Map())
       const activeMs = ctx.executorToolset?.timeoutMsFor(timingName)
       const canonicalName = ctx.localPrograms?.canonical(toolName, toolArgs).name ?? toolName
-      const leavesNessie = mcpExposedNames.has(toolName)
+      const leavesNessie = mcpExposedNames.has(toolName) || !!researchMatch(ctx.catalog, toolName)
         || Boolean(ctx.executorToolset?.handledNames.has(canonicalName))
       const result = ctx.wrapToolCall
         ? await ctx.wrapToolCall(toolName, toolArgs, dispatch, activeMs, leavesNessie) : await dispatch()

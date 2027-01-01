@@ -5880,6 +5880,9 @@ model AgentCard {
   portraitRequest   Json?           @map("portrait_request")
   /// Only the Nessie Support offer tool can bind a report to a card.
   supportReport     Json?           @map("support_report")
+  /// Hashes of the server-quoted Treg service scope and the approving login.
+  tregConsentKey    String?         @map("treg_consent_key")
+  tregSessionKey    String?         @map("treg_session_key")
   /// Server-only marker: a generic card can never release a Clients answer.
   clientsQuestionCard Boolean      @default(false) @map("clients_question_card")
   clientsQuestion CommsQuestion?
@@ -5925,6 +5928,7 @@ model AgentCard {
   @@index([agentId, status])
   @@index([executorAccessChangeId])
   @@index([executorWorkspacePromotionId])
+  @@index([tregConsentKey, status])
   @@map("agent_cards")
 }
 

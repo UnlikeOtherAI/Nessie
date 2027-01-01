@@ -1,3 +1,5 @@
+import { RESEARCH_SEARCH_TOOL } from './builtin-treg.js'
+import { WORKFLOW_TRANSFORM_PREVIEW } from './builtin-workflow-transform.js'
 import { AGENT_ADMIN_TOOL_DEFINITIONS } from './builtin-agent-tools.js'
 import { SYSTEM_TOOL_FEEDBACK_TOOL } from './builtin-system-tool-feedback.js'
 import { AGENT_DESIGN_TOOL_DEFINITIONS } from './builtin-agent-design-tools.js'
@@ -259,30 +261,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
     },
     safe: false,
   },
-  {
-    id: 'workflow_transform_preview',
-    category: 'workflows',
-    summary: 'Test a workflow JMESPath transform against sample JSON.',
-    label: 'Workflow Transform Preview',
-    description:
-      'Evaluate a workflow JMESPath expression against a sample JSON document and return the result. ' +
-      'Use it to author and check a `transform` step mapping (or an inline `jmespath:` value) before saving ' +
-      'the graph — the same compiler and security envelope the designer and the worker use.',
-    parameters: {
-      type: 'object',
-      properties: {
-        expression: {
-          type: 'string',
-          description: 'The JMESPath expression to evaluate',
-        },
-        sampleJson: {
-          description: 'The sample document to evaluate against (JSON value or JSON string)',
-        },
-      },
-      required: ['expression', 'sampleJson'],
-    },
-    safe: true,
-  },
+  WORKFLOW_TRANSFORM_PREVIEW,
   {
     id: 'document_read',
     category: 'knowledge',
@@ -306,6 +285,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   CAPABILITY_USE_TOOL_DEFINITION,
   AGENT_PEER_DELEGATE_TOOL_DEFINITION,
   WEB_SEARCH_TOOL_DEFINITION,
+  RESEARCH_SEARCH_TOOL,
   WEB_FETCH_TOOL_DEFINITION,
   WEB_PICTURE_SAVE_TOOL_DEFINITION,
   ...TRAVEL_TOOL_DEFINITIONS,
