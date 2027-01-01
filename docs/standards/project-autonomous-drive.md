@@ -27,3 +27,24 @@ An agent with an active board pickup trigger (`ticket_changed`) can be throttled
 3. **Computer capacity guard:** When the agent has granted Dev Computers, pulls are additionally bounded by free coding-session slots across online, non-paused Computers (`readAgentFreeDevSessionSlots`).
 4. **Deterministic unblocked selection:** Pulls only native, non-archived, unassigned (or assigned to this agent), non-epic backlog tickets (`inbox`/`backlog`/`todo`) outside pickup/end columns with zero open non-archived prerequisites (`status` not in `done` or `cancelled`) in `task_dependencies`, ordered by priority (`urgent` → `none`), position, ticket number, and creation time.
 5. **No weakening of `originRuleRefusal`:** Agent-origin board moves still never start ticket work; autonomous pulls execute server-side under a per-project advisory lock and record an audited `autonomous_drive_pickup` event and delivery.
+
+## Verification outside backlog pickup
+
+Closing a ticket ends its work reminders. An In progress label alone does not start work.
+Both cases fall outside automatic backlog pickup, even with spare capacity.
+
+The existing project drive read on Web, iOS and Android chat, REST and MCP includes
+`followUp` counts for the agent's own assignments across boards and types.
+`doneWithUncheckedEvals` counts Done tickets with unchecked ordinary Evals, and
+`uncheckedEvalsOnDone` counts those Evals. Both exclude live criteria. Their proof
+is stored on the ticket, independently of the checkbox. Read the
+[live verification result](live-verification.md) for those criteria. `inProgressWithoutWork` counts In progress
+tickets without queued, active, parked or machine-waiting work. These counts exclude
+archived, human-assigned and run-derived tickets and security projects. A zero count
+does not certify completion. The ticket-scoped chat read omits these project counts.
+
+On an authorized project conversation, the lead gets a reminder to inspect these
+gaps, reconcile existing evidence and parallelize independent checks within its
+permissions. The reminder is agent context only. It uses the existing conversation
+and ticket tools on all clients and adds no separate UI or recurring model call.
+No status, assignment, hold, pickup rule, session or Eval is changed by this read.

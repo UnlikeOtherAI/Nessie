@@ -54,6 +54,7 @@ export const runConversationFacts = async (
     liveRequester, payload, viewer, handoff: isHandoffTurn, admission,
   })
   const project = await projectLeadFacts(prisma, context, {
+    ...(liveRequester && own && !actionContext.ticketWorkId ? { requesterId: actor.actorId } : {}),
     liveRequester, confined: admission.confined || admission.clientsReply || isHandoffTurn,
     holds: (toolId) => resolvedToolIds.has(toolId)
       && (!admission.selectedOperationIds || admission.selectedOperationIds.has(toolId)),

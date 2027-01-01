@@ -30,7 +30,8 @@ const SetSchema = z.object({
   note: z.string().trim().max(400).nullable().optional(),
 }).strict()
 
-const formatSummary = (row: ProjectAutonomousDriveSummary): string => {
+const formatSummary = (row: ProjectAutonomousDriveSummary, projectView = false): string => {
+  const { inProgressWithoutWork, doneWithUncheckedEvals, uncheckedEvalsOnDone } = row.followUp
   const cap = row.mode === 'off'
     ? 'off (0 autonomous pulls)'
     : `${row.mode} (cap=${row.effectiveMaxParallel}${row.maxParallel !== null ? ' custom' : ' default'})`
@@ -40,6 +41,8 @@ const formatSummary = (row: ProjectAutonomousDriveSummary): string => {
   return `- ${row.projectName} (projectId=${row.projectId}): drive=${cap}, `
     + `in_progress=${row.activeInProgress}, review=${row.activeReview}, `
     + `unblocked_backlog=${row.unblockedBacklog}, ${trigger}`
+    + (projectView ? ` | assigned outside pickup: in_progress_without_work=${inProgressWithoutWork}, `
+      + `done_with_unchecked_evals=${doneWithUncheckedEvals}, unchecked_evals_on_done=${uncheckedEvalsOnDone}` : '')
     + (row.note ? ` | note: ${row.note}` : '')
 }
 
@@ -148,7 +151,7 @@ export const runProjectDriveGetTool = async (
     return {
       toolName: 'project_drive_get',
       inputSummary: `projectId=${targetProjectId}`,
-      outputPreview: formatSummary(summary),
+      outputPreview: formatSummary(summary, true),
     }
   }
 
@@ -166,7 +169,7 @@ export const runProjectDriveGetTool = async (
     }
   }
   const outputPreview = visible.length > 0
-    ? `Autonomous drive across ${visible.length} project(s):\n${visible.map(formatSummary).join('\n')}`
+    ? `Autonomous drive across ${visible.length} project(s):\n${visible.map(row => formatSummary(row, true)).join('\n')}`
     : 'No active projects with board ticket triggers or autonomous drive configured for this agent in the selected team.'
   return {
     toolName: 'project_drive_get',
@@ -227,7 +230,7 @@ export const runProjectDriveSetTool = async (
   context.consumedSources?.add({ scopeType: 'project', scopeId: project.id })
 
   const lines = [
-    `Updated autonomous drive: ${formatSummary(summary).replace(/^- /, '')}`,
+    `Updated autonomous drive: ${formatSummary(summary, true).replace(/^- /, '')}`,
   ]
   if (summary.effectiveMaxParallel === 0) {
     lines.push('Autonomous backlog pickup is paused. Running sessions continue unaffected.')
