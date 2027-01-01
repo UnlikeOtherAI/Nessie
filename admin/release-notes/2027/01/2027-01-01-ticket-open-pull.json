@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Follow draft pull requests during coding",
+  "changes": [
+    "When T3 reports an open pull request on a ticket’s branch, Nessie prompts the ticket agent once to verify and link it while the writer continues. The agent can follow checks and reviews before the turn ends."
+  ]
+}

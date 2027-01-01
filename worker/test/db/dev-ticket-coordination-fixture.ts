@@ -71,6 +71,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     position: null as number | null, monitor: false,
     childLists: 0, child: false, hideChild: false, runless: false, lost: false, link: undefined as string | undefined,
     activity: false, failRead: false, failChild: false, noCard: false, openPr: false,
+    pullUrl: 'https://github.com/example/demo/pull/10',
     childOrigin: undefined as string | undefined, completedChild: false, priorChild: false,
     protectedType: 'secret_request' as 'secret_request' | 'approval_request',
     beforeChildRead: undefined as undefined | (() => Promise<void>),
@@ -171,7 +172,7 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
     if (name === 't3_thread_read') return response({
       thread: { threadId, projectId: 'demo', title: 'Coordinated writer', archived: remote.archived, settled: false,
         blockedOnThreadWait: remote.blocked, link: remote.link,
-        pullRequests: remote.openPr ? [{ url: 'https://github.com/example/demo/pull/10', state: 'open' }] : [],
+        pullRequests: remote.openPr ? [{ url: remote.pullUrl, state: 'open' }] : [],
         // A background command interrupts the quiet interval without proving a reviewer exists.
         pendingBackgroundTasks: [
           ...(remote.monitor ? [{ kind: 'monitor', taskId: 'background-monitor' }] : []),
@@ -293,7 +294,9 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   const session = await prisma.devTicketCoordination.findFirst({ where: { writerId: sessionId, kind: 'session' } })
   assert.equal(session?.coordinatorRunId, kind === 'ordinary' ? undefined : run.id)
   const wakes = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } }).then(row => row.wakeCount)
+  const wakeNotices: string[] = []
   const update = () => ({ wakeTicketWork: async (tx, input) => {
+    wakeNotices.push(JSON.stringify(input.event))
     assert.ok(!JSON.stringify(input.event).includes('protected prompt text'))
     await tx.agentTicketWork.update({ where: { id: work.id }, data: { wakeCount: { increment: 1 } } })
     return { outcome: 'woken', workId: work.id }
@@ -330,5 +333,5 @@ export async function coordinationFixture(parent: Parent, seed: TicketWorkSeed, 
   }, ctx, connect, routes)
   return { prisma, work, task, sessionId, tool, assign, release, check, finish, query, interrupt, send,
     calls, remote, messages, sentAnswers, connect, routes, ctx, environmentId,
-    launch, questionKey, classificationInputs, wakes }
+    launch, questionKey, classificationInputs, wakes, wakeNotices }
 }

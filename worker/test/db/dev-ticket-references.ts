@@ -242,6 +242,43 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     }
   })
 
+  it('wakes once for an unlinked pull on the active stock writer, including during a human question', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    const { remote, prisma, sessionId } = f
+    const before = await f.wakes()
+    remote.openPr = true
+    await f.check()
+    assert.equal(await f.wakes(), before, 'link outside the registered repository')
+    remote.pullUrl = 'https://forge.example/demo/app/pulls/10'
+    remote.queued = randomUUID()
+    await f.check()
+    remote.queued = null
+    remote.hasMore = true
+    await f.check()
+    remote.hasMore = false
+    const where = { id: sessionId }
+    await prisma.devTicketWriter.update({ where, data: { prNumber: 10 } })
+    await f.check()
+    await prisma.devTicketWriter.update({ where, data: { prNumber: null } })
+    assert.equal(await f.wakes(), before, 'queued, partial and already linked observations')
+    remote.question = 'co s tim pls?'
+    remote.classification = 'unknown'
+    await f.check()
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
+    assert.match(f.wakeNotices[0]!, /dev_thread_publish with pullRequestUrl and head/)
+    assert.doesNotMatch(f.wakeNotices[0]!, /forge\.example|co s tim|needs a person/)
+    assert.equal((await prisma.devTicketWriter.findUniqueOrThrow({ where })).prNumber, null)
+    assert.ok((await f.query()).some(item => item.status === 'human' && item.approvalId))
+    remote.protectedType = 'approval_request'
+    remote.protectedItem = randomUUID()
+    await f.check()
+    assert.equal(await f.wakes(), before + 2)
+    assert.match(f.wakeNotices[1]!, /needs approval/)
+    assert.doesNotMatch(f.wakeNotices[1]!, /dev_thread_publish/)
+  })
+
   it('rearms only the automatic hourly check while one writer is demonstrably progressing', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')
