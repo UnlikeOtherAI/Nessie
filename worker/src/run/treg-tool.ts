@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import {
   attributionFromActorContext, completeLedgerAttribution, runTregLookup,
-  TREG_MAX_CREDITS, TregLookupInput, tregSessionKey,
+  readTregLookup, TREG_MAX_CREDITS, tregSessionKey,
 } from '@nessie/runtime'
 import type { Prisma } from '@prisma/client'
 import { postAgentCard } from './pa-tools/agent-card-post.js'
@@ -34,13 +34,14 @@ export const tregGrantFilter = (scope: { organizationId: string; userId: string;
 }
 
 export const runTregTool = async (
+  toolName: string,
   context: BuiltinToolRuntimeContext,
   args: Record<string, unknown>,
   services = { postAgentCard, runTregLookup },
 ): Promise<ToolExecutionResult> => {
   const { actorContext, channel, prisma, run, runContext } = context
   const { actor, actionContext } = actorContext
-  const input = TregLookupInput.parse(args)
+  const { operation, label, input } = readTregLookup(toolName, args)
   const attribution = completeLedgerAttribution(attributionFromActorContext(actorContext, {
     agentId: context.agentId, agentKind: context.agentKind, runId: run.id,
   }))
@@ -48,12 +49,12 @@ export const runTregTool = async (
   if (!runContext || !run.interactive || actor.actorType !== 'user' || actor.actorId !== userId
     || (run.resumedByUserId && run.resumedByUserId !== userId)
     || organizationId !== channel.organizationId || teamId !== (channel.owningTeamId ?? channel.teamId)) {
-    throw new Error('Treg needs a live request from the person paying in this team.')
+    throw new Error('A paid lookup needs a live request from the person paying in this team.')
   }
-  if (!context.ledgerIdentity || !context.toolCallId) throw new Error('Ledger is unavailable for Treg.')
-  const tregConsentKey = tregConsentScope(attribution, input.operation)
+  if (!context.ledgerIdentity || !context.toolCallId) throw new Error('Ledger is unavailable for this lookup.')
+  const tregConsentKey = tregConsentScope(attribution, operation)
   const scope = { organizationId, userId, tregConsentKey }
-  const summary = { toolName: 'treg_lookup', inputSummary: input.operation }
+  const summary = { toolName, inputSummary: label }
   const granted = await prisma.agentCard.findFirst({
     where: tregGrantFilter(scope, actionContext.sessionId, run.messageId), select: { id: true },
   })
@@ -73,7 +74,7 @@ export const runTregTool = async (
       const language = await personUiLanguage(prisma, userId)
       context.signal?.throwIfAborted()
       await services.postAgentCard(context, runContext, {
-        card: tregCard(language, input),
+        card: tregCard(language, { ...input, label }),
         expiresAt: new Date(Date.now() + 15 * 60_000),
         respondentUserIds: [userId], tregConsentKey,
         preparedActions: { session: prepared, account: prepared },
@@ -82,7 +83,7 @@ export const runTregTool = async (
     return { ...summary, deliveredToConversation: true,
       outputPreview: 'The approval card is in the conversation. No lookup was sent. End this turn and wait for the person to choose.' }
   }
-  const result = await services.runTregLookup(input, {
+  const result = await services.runTregLookup(toolName, input, {
     attribution, ledgerIdentity: context.ledgerIdentity, toolCallId: context.toolCallId, signal: context.signal,
   })
   return { ...summary, outputPreview: truncateToolResult(JSON.stringify(result)) }

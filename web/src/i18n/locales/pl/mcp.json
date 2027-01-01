@@ -208,7 +208,6 @@
       ],
       "goodToKnow": "Zanim agent doda notatkę, zapyta cię w rozmowie i nic nie zostanie dodane, dopóki tego nie zatwierdzisz. Notatkę dla klienta WooCommerce wysyła mu e-mailem. Hasło jest osobiste: przy połączeniu projektu lub kanału każda osoba dodaje własne."
     },
-    "treg": "Aby wyszukiwać dane publiczne, włącz Treg w narzędziach internetowych agenta. Jedno zapytanie kosztuje do 65 przedpłaconych kredytów Nessie. Przy pierwszym użyciu zezwól na usługę w tej sesji lub na swoim koncie w tym zespole albo odmów. Aby używać własnych kont, połącz Treg przez OAuth w aplikacjach. Za te zapytania płaci Twój zespół w Treg.",
     "shopifyAdmin": "W aplikacjach otwórz Shopify Admin i wybierz połączenie dla siebie. W Shopify Dev Dashboard opublikuj aplikację swojej organizacji z potrzebnymi uprawnieniami i zainstaluj ją w sklepie. W Nessie podaj subdomenę sklepu, identyfikator klienta i klucz tajny klienta. Poproś agenta o sprawdzenie uprawnień lub odczyt danych sklepu. Każdą zmianę zatwierdzasz w rozmowie.",
     "shopify": {
       "heading": "Shopify",

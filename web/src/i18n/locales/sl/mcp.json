@@ -208,7 +208,6 @@
       ],
       "goodToKnow": "Preden agent doda opombo, vas vpraša v pogovoru in nič ni dodano, dokler tega ne odobrite. Opombo za stranko ji WooCommerce pošlje po e-pošti. Geslo je osebno: pri povezavi projekta ali kanala vsak doda svojega."
     },
-    "treg": "Za iskanje po javnih podatkih vklopite Treg v spletnih orodjih agenta. Vsaka poizvedba stane do 65 predplačanih kreditov Nessie. Ob prvi uporabi storitev odobrite za to sejo ali svoj račun v tej ekipi ali jo zavrnite. Za lastne račune povežite Treg prek OAuth v aplikacijah. Te poizvedbe plača vaša ekipa v Tregu.",
     "shopifyAdmin": "Med aplikacijami odprite Shopify Admin in izberite osebno povezavo. V Shopify Dev Dashboard objavite aplikacijo svoje organizacije s potrebnimi dovoljenji in jo namestite v trgovino. V Nessie vnesite poddomeno trgovine, ID odjemalca in njegovo skrivnost. Agent lahko preveri svoja dovoljenja in prebere podatke trgovine. Vsako spremembo odobrite v pogovoru.",
     "shopify": {
       "heading": "Shopify",

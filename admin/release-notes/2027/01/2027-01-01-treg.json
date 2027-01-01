@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "audience": "system",
-  "title": "Choose how your agent uses Treg",
+  "title": "Choose which public research tools your agent can use",
   "changes": [
-    "Enable Treg in the agent’s Web tools to look up public data such as keyword volumes and product reviews. Before the first call to each service, your agent shows the price limit and asks for permission. You can say no, approve this session or approve future calls for your account in this team.",
-    "Connect your own Treg team in Apps to use its accounts and balance."
+    "In the agent’s Web tools, enable individual lookups such as Google keyword ideas, backlinks or YouTube comments. No sign-in is needed for public data.",
+    "Before using each paid tool for the first time, your agent shows the maximum cost in prepaid Nessie credits. You can decline, approve for this session or approve future calls to that tool for your account in this team."
   ]
 }

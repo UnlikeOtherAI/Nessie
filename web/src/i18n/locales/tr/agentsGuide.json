@@ -224,6 +224,7 @@
       "<strong>Clients kanalları</strong> — ajanın bu ekipte bulunduğu her Clients kanalı: türü, ajanın oradaki rolü, ajanın o kanal için talimatı olup olmadığı ve bir web sitesi sohbeti için yanıt verdiği klasörler ile bugünkü otomatik yanıtlar. Her satır, rolün ve talimatların değiştirildiği kanal sayfasını açar. Bölüm şunu da söyler: “When answering website visitors, this agent can use only the selected answer folders and the customer-reply tools.”"
     ],
     "check": "Eğer siz have UnlikeOtherAI system administrator erişim, <strong>Tools ve apps</strong> offers <strong>Kontrol edin erişim</strong> içiçinde gör what ajan ebilir reach ve why.",
+    "publicResearch": "Web araçlarında Google anahtar kelime fikirleri veya YouTube yorumları gibi her sorguyu ayrı ayrı etkinleştirin. Her sorgunun ücreti en fazla 65 ön ödemeli Nessie kredisidir. İlk kullanımda araca bu oturum veya bu ekipteki hesabınız için izin verin ya da isteği reddedin. Özel hesaplara OAuth ile ayrıca giriş yapın.",
     "protected": "Bulut tarayıcısı, proje ve diğer korumalı araçları bir kuruluş sahibi ya da yöneticisi verir. Bir DeepCRM aracı yeniden izin gerektiriyorsa izin verilene kadar kapalı kalır. Kaydederken DeepCRM bir aracı kaldırırsa araç listeden kaybolur. Web’de sayfa açıkken de anahtarın durumu güncellenir.",
     "figureAlt": "Gelişmiş’ten açılan Erişim; ajanın araçları ve bağlı uygulamaları için anahtarlarla",
     "figureCaption": "Erişim: her anahtar, basıldığı anda kaydedilir."

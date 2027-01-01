@@ -208,7 +208,6 @@
       ],
       "goodToKnow": "Než agent přidá poznámku, zeptá se vás v konverzaci a nic se nepřidá, dokud to neschválíte. Poznámku pro zákazníka mu WooCommerce pošle e-mailem. Heslo je osobní: u připojení projektu nebo kanálu si každý přidá vlastní."
     },
-    "treg": "Pro vyhledávání ve veřejných datech zapněte Treg ve webových nástrojích agenta. Jeden dotaz stojí nejvýše 65 předplacených kreditů Nessie. Při prvním použití služby ji povolte pro tuto relaci nebo pro svůj účet v tomto týmu, případně ji odmítněte. Pro vlastní účty připojte Treg přes OAuth v aplikacích. Tyto dotazy platí váš tým v Tregu.",
     "shopifyAdmin": "V Aplikacích otevřete Shopify Admin a zvolte připojení pro sebe. V Shopify Dev Dashboard vydejte aplikaci své organizace s potřebnými oprávněními a nainstalujte ji do obchodu. Do Nessie zadejte subdoménu obchodu, ID klienta a tajný klíč klienta. Agent může ověřit svá oprávnění a číst data obchodu. Každou změnu schvalujete v konverzaci.",
     "shopify": {
       "heading": "Shopify",

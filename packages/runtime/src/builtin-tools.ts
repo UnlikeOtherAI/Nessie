@@ -1,4 +1,4 @@
-import { TREG_LOOKUP_TOOL } from './builtin-treg.js'
+import { TREG_PUBLIC_TOOLS } from './builtin-treg.js'
 import { WORKFLOW_TRANSFORM_PREVIEW } from './builtin-workflow-transform.js'
 import { AGENT_ADMIN_TOOL_DEFINITIONS } from './builtin-agent-tools.js'
 import { SYSTEM_TOOL_FEEDBACK_TOOL } from './builtin-system-tool-feedback.js'
@@ -285,7 +285,7 @@ export const BUILTIN_TOOL_DEFINITIONS: BuiltinToolDefinition[] = [
   CAPABILITY_USE_TOOL_DEFINITION,
   AGENT_PEER_DELEGATE_TOOL_DEFINITION,
   WEB_SEARCH_TOOL_DEFINITION,
-  TREG_LOOKUP_TOOL,
+  ...TREG_PUBLIC_TOOLS,
   WEB_FETCH_TOOL_DEFINITION,
   WEB_PICTURE_SAVE_TOOL_DEFINITION,
   ...TRAVEL_TOOL_DEFINITIONS,

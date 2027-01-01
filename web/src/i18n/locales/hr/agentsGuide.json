@@ -224,6 +224,7 @@
       "<strong>Kanali u Clients</strong> — svaki kanal u Clients na kojem je agent u ovom timu: njegova vrsta, agentova uloga na njemu, ima li agent upute za njega, a kod chata na web-stranici mape iz kojih odgovara i današnji automatski odgovori. Svaki redak otvara stranicu kanala, gdje se mijenjaju uloga i upute. Odjeljak također kaže: „Kad odgovara posjetiteljima web-stranice, ovaj agent može koristiti samo odabrane mape s odgovorima i alate za odgovaranje kupcima.”"
     ],
     "check": "Ako imate pristup administratora sustava UnlikeOtherAI, <strong>Alati i aplikacije</strong> nude <strong>Provjeri pristup</strong> da biste vidjeli čemu agent može pristupiti i zašto.",
+    "publicResearch": "U web-alatima zasebno uključite svaku pretragu, primjerice prijedloge ključnih riječi na Googleu ili komentare na YouTubeu. Svaki upit stoji najviše 65 unaprijed plaćenih Nessie kredita. Pri prvoj upotrebi odobrite alat za ovu sesiju ili svoj račun u ovom timu ili odbijte zahtjev. Za privatne račune prijavite se zasebno putem OAuth-a.",
     "protected": "Cloud browser, projektni i ostali zaštićeni alati dodjeljuje vlasnik ili administrator organizacije. Ako je alatu iz DeepCRM-a potrebno novo dopuštenje, ostaje isključen dok ga ne dobije. Ako DeepCRM ukloni alat tijekom spremanja, on nestaje s popisa. Na webu se prekidač ažurira i dok je stranica otvorena.",
     "figureAlt": "Pristup agenta, otvoren iz Naprednog: prekidači za njegove alate i povezane aplikacije",
     "figureCaption": "Access: svaki prekidač sprema se čim ga pritisnete."

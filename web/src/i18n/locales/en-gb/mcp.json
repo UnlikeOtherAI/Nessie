@@ -208,7 +208,6 @@
       ],
       "goodToKnow": "An agent asks you in the conversation before it adds a note, and nothing is added until you approve it. WooCommerce emails a customer note to the customer. The password is personal: on a project or channel connection, each person adds their own."
     },
-    "treg": "Enable Treg in the agent’s Web tools for public data such as keyword volumes and product reviews. Each call costs up to 65 prepaid Nessie credits. On first use, approve that service for this session or for your account in this team, or choose No. To use your own accounts, connect Treg in Apps with OAuth. Your Treg team pays for those calls.",
     "shopifyAdmin": "In Apps, open Shopify Admin and choose Connect for you. In the Shopify Dev Dashboard, release your organisation’s app with the permissions you need and install it on your store. Enter the store subdomain, client ID and client secret in Nessie. Ask your agent to check its access or read store data. Approve each change in the conversation.",
     "shopify": {
       "heading": "Shopify",

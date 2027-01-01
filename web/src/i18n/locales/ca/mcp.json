@@ -208,7 +208,6 @@
       ],
       "goodToKnow": "Abans d’afegir una nota, l’agent t’ho pregunta a la conversa, i no s’afegeix res fins que ho aprovis. WooCommerce envia per correu al client la nota adreçada a ell. La contrasenya és personal: en una connexió de projecte o canal, cada persona hi afegeix la seva."
     },
-    "treg": "Activa Treg a les eines web de l’agent per consultar dades públiques. Cada consulta costa fins a 65 crèdits de prepagament de Nessie. El primer cop que facis servir cada servei, autoritza’l per a aquesta sessió o per al teu compte en aquest equip, o rebutja’l. Per fer servir comptes propis, connecta Treg amb OAuth a les aplicacions. El teu equip de Treg paga aquestes consultes.",
     "shopifyAdmin": "A Apps, obre Shopify Admin i tria la connexió personal. A Shopify Dev Dashboard, publica l’aplicació de la teva organització amb els permisos necessaris i instal·la-la a la botiga. Introdueix a Nessie el subdomini de la botiga, l’ID de client i el secret de client. Demana a l’agent que comprovi els permisos o llegeixi les dades. Aprova cada canvi a la conversa.",
     "shopify": {
       "heading": "Shopify",

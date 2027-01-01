@@ -11,7 +11,7 @@ import { runNessieReportOfferTool } from './pa-tools/nessie-report-offer.js'
 import { runNessieHelpTool, runNessieOpenPageTool } from './pa-tools/nessie-help-tools.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
 import {
-  MEMBER_GUIDANCE_ADD_TOOL_ID, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
+  TREG_PUBLIC_TOOL_IDS, MEMBER_GUIDANCE_ADD_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
 } from '@nessie/runtime'
 import { runMemberGuidanceAddTool } from './pa-tools/member-guidance.js'
 import { runNessieLink } from './nessie-link.js'
@@ -149,6 +149,9 @@ const executeBuiltinToolUncorrected = async (
   const nativeFinance = dispatchFinanceNativeTool(toolName, args, context)
   if (nativeFinance) return nativeFinance
   const inputSummary = summarizeToolInput(args)
+  if (TREG_PUBLIC_TOOL_IDS.has(toolName)) {
+    return wrapTool(inputSummary, () => runTregTool(toolName, context, args))
+  }
   const ticket = dispatchTicketTool(toolName, args, context, inputSummary)
   if (ticket) return ticket
   const platformSkillTool = dispatchPlatformSkillTool(toolName, args, context, inputSummary)
@@ -399,8 +402,6 @@ const executeBuiltinToolUncorrected = async (
         const services = await dashboard.resolveServices(context.prisma)
         return dashboard.runTool(toolName, context, args, services)
       })
-    case 'treg_lookup':
-      return wrapTool(inputSummary, () => runTregTool(context, args))
     case 'web_search': {
       const count = coercePositiveInteger(args.count)
       const page = coercePositiveInteger(args.page)

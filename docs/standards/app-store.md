@@ -38,7 +38,7 @@
 
 ## Built-in apps and private-source nudges
 
-[Treg](treg.md) separates the OAuth app for a person’s own accounts from prepaid public lookups.
+[Prepaid public lookups](treg.md) are individually granted Web tools. For private account access, use the service’s existing OAuth flow.
 
 - **Built-in rows:** `distribution: 'builtin'`, `contentOrigin: 'nessie'`, transport `{ transport: 'builtin', integration }` (+ `listing.googleCapabilities` for Google). No tools/instance (`connectApp` → `BUILTIN_APP`, `createInstance` → `MCP_INSTANCE_BUILTIN_APP`). Returned as `nessie_made` by `listStoreApps`/search/`app_search`.
 - **Covered products & routes:** Gmail, Google Calendar/Meet/Drive/Docs/Sheets/Slides, Outlook Mail/Calendar, Microsoft Teams, OneDrive, SharePoint, Microsoft Excel, Slack (`slack_conversations_list`, `slack_messages_search`, `slack_thread_read`, `slack_message_post` w/ approval; [Slack](comms-connector.md#posting-to-slack)). Connect/redirect routes to Integrations page (`AppSummaryRecord.integrationPath`, `useOpenRoute`/`useRedirect`); status via `listOwnedCommsConnectionStates`. See [Microsoft 365](microsoft-365.md), [Google Workspace](google-workspace.md#approved-capabilities), [API apps](api-apps.md) (Twilio, WhatsApp Business).

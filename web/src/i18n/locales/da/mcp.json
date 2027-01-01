@@ -208,7 +208,6 @@
       ],
       "goodToKnow": "Før en agent tilføjer en note, spørger den dig i samtalen, og intet tilføjes, før du godkender det. En kundenote sender WooCommerce til kunden pr. e-mail. Adgangskoden er personlig: på en projekt- eller kanalforbindelse tilføjer hver person sin egen."
     },
-    "treg": "Slå Treg til i agentens webværktøjer for at søge i offentlige data. Hvert opslag koster op til 65 forudbetalte Nessie-kreditter. Første gang kan du godkende tjenesten for denne session eller for din konto på dette hold eller sige nej. Til egne konti skal du forbinde Treg via OAuth i Apps. Dit Treg-hold betaler for de opslag.",
     "shopifyAdmin": "Åbn Shopify Admin under Apps, og vælg en personlig forbindelse. Udgiv din organisations app med de nødvendige tilladelser i Shopify Dev Dashboard, og installer den i butikken. Indtast butikkens underdomæne, klient-id og klienthemmelighed i Nessie. Bed agenten kontrollere sine tilladelser eller læse butiksdata. Godkend hver ændring i samtalen.",
     "shopify": {
       "heading": "Shopify",

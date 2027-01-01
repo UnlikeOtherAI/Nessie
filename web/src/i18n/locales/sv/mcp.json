@@ -208,7 +208,6 @@
       ],
       "goodToKnow": "Innan en agent lägger till en anteckning frågar den dig i konversationen, och inget läggs till förrän du godkänner det. En kundanteckning skickar WooCommerce till kunden via e-post. Lösenordet är personligt: på en projekt- eller kanalanslutning lägger varje person till sitt eget."
     },
-    "treg": "Aktivera Treg i agentens webbverktyg för att söka i offentliga uppgifter. Varje sökning kostar högst 65 förbetalda Nessie-krediter. Första gången kan du godkänna tjänsten för sessionen eller ditt konto i det här teamet, eller tacka nej. För egna konton ansluter du Treg via OAuth i Appar. Ditt Treg-team betalar för de sökningarna.",
     "shopifyAdmin": "Öppna Shopify Admin under Appar och välj att ansluta för egen del. Publicera organisationens app med de behörigheter som behövs i Shopify Dev Dashboard och installera den i butiken. Ange butikens underdomän, klient-ID och klienthemlighet i Nessie. Be agenten kontrollera sina behörigheter eller läsa butiksdata. Godkänn varje ändring i konversationen.",
     "shopify": {
       "heading": "Shopify",

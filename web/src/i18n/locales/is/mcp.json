@@ -208,7 +208,6 @@
       ],
       "goodToKnow": "Áður en fulltrúi bætir við athugasemd spyr hann þig í samtalinu og engu er bætt við fyrr en þú samþykkir. Athugasemd ætlaða viðskiptavini sendir WooCommerce honum í tölvupósti. Lykilorðið er persónulegt: á tengingu fyrir verkefni eða rás bætir hver og einn við sínu eigin."
     },
-    "treg": "Kveiktu á Treg í vefverkfærum aðstoðarmannsins til að leita í opinberum gögnum. Hver leit kostar allt að 65 fyrirframgreiddar Nessie-inneignareiningar. Við fyrstu notkun geturðu samþykkt þjónustuna fyrir þessa lotu eða reikninginn þinn í þessu teymi eða hafnað henni. Tengdu Treg með OAuth í forritum fyrir eigin reikninga. Teymið þitt í Treg greiðir fyrir þær leitir.",
     "shopifyAdmin": "Opnaðu Shopify Admin undir forritum og veldu persónulega tengingu. Gefðu út forrit fyrirtækisins með tilskildum heimildum í Shopify Dev Dashboard og settu það upp í versluninni. Sláðu inn undirlén verslunarinnar, auðkenni biðlara og leynilykil hans í Nessie. Biddu aðstoðarmanninn um að athuga heimildir sínar eða lesa gögn verslunarinnar. Samþykktu hverja breytingu í samtalinu.",
     "shopify": {
       "heading": "Shopify",

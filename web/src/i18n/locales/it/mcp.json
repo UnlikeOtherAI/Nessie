@@ -208,7 +208,6 @@
       ],
       "goodToKnow": "Prima di aggiungere una nota, un agente ti chiede conferma nella conversazione e non viene aggiunto nulla finché non approvi. WooCommerce invia per email al cliente la nota destinata a lui. La password è personale: in una connessione di progetto o canale, ognuno aggiunge la propria."
     },
-    "treg": "Attiva Treg negli strumenti web dell’agente per consultare dati pubblici. Ogni richiesta costa fino a 65 crediti Nessie prepagati. Al primo utilizzo di ogni servizio puoi autorizzarlo per questa sessione o per il tuo account in questo team, oppure rifiutare. Per i tuoi account, collega Treg tramite OAuth in App. Il tuo team Treg paga queste richieste.",
     "shopifyAdmin": "In App, apri Shopify Admin e scegli la connessione personale. In Shopify Dev Dashboard, pubblica l’app della tua organizzazione con i permessi necessari e installala nel negozio. Inserisci in Nessie il sottodominio del negozio, l’ID client e il segreto client. Chiedi all’agente di verificare i permessi o leggere i dati. Approva ogni modifica nella conversazione.",
     "shopify": {
       "heading": "Shopify",

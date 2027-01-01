@@ -208,7 +208,6 @@
       ],
       "goodToKnow": "Înainte să adauge o notă, agentul vă întreabă în conversație și nu se adaugă nimic până nu aprobați. WooCommerce trimite clientului prin e-mail nota destinată lui. Parola este personală: la o conexiune de proiect sau canal, fiecare persoană o adaugă pe a sa."
     },
-    "treg": "Activează Treg în instrumentele web ale agentului pentru a căuta date publice. Fiecare cerere costă cel mult 65 de credite Nessie preplătite. La prima utilizare a fiecărui serviciu, aprobă-l pentru această sesiune sau pentru contul tău din această echipă ori refuză. Pentru conturi proprii, conectează Treg prin OAuth în aplicații. Echipa ta Treg plătește acele cereri.",
     "shopifyAdmin": "În Aplicații, deschide Shopify Admin și alege conexiunea personală. În Shopify Dev Dashboard, publică aplicația organizației cu permisiunile necesare și instaleaz-o în magazin. Introdu în Nessie subdomeniul magazinului, ID-ul clientului și secretul clientului. Cere agentului să verifice permisiunile sau să citească datele magazinului. Aprobă fiecare modificare în conversație.",
     "shopify": {
       "heading": "Shopify",

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { TREG_LOOKUP_TOOL, TregLookupInput } from '../src/builtin-treg.js'
+import { readTregLookup, TREG_PUBLIC_TOOLS, TREG_PUBLIC_TOOL_IDS } from '../src/builtin-treg.js'
 import { BUILTIN_TOOL_DEFINITIONS, WORKFLOW_TOOL_IDS } from '../src/builtin-tools.js'
 import { runTregLookup } from '../src/treg.js'
 
-const options: Parameters<typeof runTregLookup>[1] = {
+const options: Parameters<typeof runTregLookup>[2] = {
   attribution: { actorId: 'actor', agentId: 'agent', organizationId: 'org', runId: 'run',
     teamId: 'team', userId: 'user' },
   env: { LEDGER_PROXY_TOKEN: 'fixture', LEDGER_PUBLIC_URL: 'https://ledger.example/base' },
@@ -18,17 +18,28 @@ const options: Parameters<typeof runTregLookup>[1] = {
   toolCallId: 'tool',
   transport: async () => assert.fail('unexpected egress'),
 }
-const lookup = { operation: 'google.keywords.ideas', query: 'zelený čaj', country: 'cz', limit: 3 }
+const name = 'web_google_keywords_ideas'
+const lookup = { query: 'zelený čaj', country: 'cz', limit: 3 }
 
 const args = { ...lookup, reason: 'I can find related search terms.' }
 
-test('Treg public data requires an explicit agent grant, a live requester and approval', () => {
-  assert.equal(BUILTIN_TOOL_DEFINITIONS.find(t => t.id === 'treg_lookup'), TREG_LOOKUP_TOOL)
-  assert.equal(WORKFLOW_TOOL_IDS.has('treg_lookup'), false)
-  assert.equal(TREG_LOOKUP_TOOL.requiresApproval, undefined)
-  assert.equal(TREG_LOOKUP_TOOL.requiresLiveRequester, true)
-  assert.equal(TREG_LOOKUP_TOOL.requiresExplicitGrant, true)
-  assert.equal(TREG_LOOKUP_TOOL.requiresPersonalAssistantGrant, true)
+test('public lookups are independently granted builtins with only the filters each one supports', () => {
+  assert.equal(TREG_PUBLIC_TOOL_IDS.size, 49)
+  assert.equal(new Set(TREG_PUBLIC_TOOLS.map(tool => tool.label)).size, 49)
+  assert.equal(BUILTIN_TOOL_DEFINITIONS.some(tool => tool.id === 'treg_lookup'), false)
+  for (const tool of TREG_PUBLIC_TOOLS) {
+    assert.equal(BUILTIN_TOOL_DEFINITIONS.filter(t => t.id === tool.id).length, 1)
+    assert.equal(WORKFLOW_TOOL_IDS.has(tool.id), false)
+    assert.ok(tool.requiresLiveRequester && tool.requiresExplicitGrant && tool.requiresPersonalAssistantGrant)
+    assert.equal(tool.category, 'web')
+    assert.equal('operation' in tool.parameters.properties, false)
+    assert.equal(tool.inputSchema?.safeParse({ query: 'tea', reason: args.reason }).success, true)
+    assert.throws(() => readTregLookup(tool.id, { ...args, operation: 'google.keywords.ideas' }))
+  }
+  assert.throws(() => readTregLookup('treg_lookup', args))
+  assert.throws(() => readTregLookup('web_youtube_video_comments', args))
+  assert.equal(readTregLookup('web_youtube_video_comments', { query: 'id', reason: args.reason }).operation,
+    'youtube.video.comments')
 })
 
 test('Treg keeps the signed request on Ledger and binds replay protection to the run and team', async () => {
@@ -36,7 +47,7 @@ test('Treg keeps the signed request on Ledger and binds replay protection to the
   const transport: NonNullable<typeof options.transport> = async (url, init) => {
     assert.equal(String(url), 'https://ledger.example/v1/treg/lookup')
     assert.equal(init?.redirect, 'error')
-    assert.deepEqual(JSON.parse(String(init?.body)), { ...lookup, approvedMicrocredits: '65000000' })
+    assert.deepEqual(JSON.parse(String(init?.body)), { ...lookup, operation: 'google.keywords.ideas', approvedMicrocredits: '65000000' })
     const headers = new Headers(init?.headers)
     assert.equal(headers.get('authorization'), 'Bearer fixture')
     assert.equal(headers.get('x-nessie-context'), 'signed')
@@ -48,22 +59,29 @@ test('Treg keeps the signed request on Ledger and binds replay protection to the
     return Response.json({ output: ['茶'], raw: 'discard' })
   }
   for (const teamId of ['team', 'team', 'another']) {
-    assert.deepEqual(await runTregLookup(args, { ...options, transport,
-      attribution: { ...options.attribution, teamId } }), { operation: args.operation, output: ['茶'] })
+    assert.deepEqual(await runTregLookup(name, args, { ...options, transport,
+      attribution: { ...options.attribution, teamId } }), { toolName: name, output: ['茶'] })
   }
   assert.equal(keys[0], keys[1])
   assert.notEqual(keys[1], keys[2])
+  await runTregLookup('web_google_keywords_trends', { query: lookup.query, reason: args.reason }, {
+    ...options, transport: async (_url, init) => {
+      assert.equal(JSON.parse(String(init?.body)).operation, 'google.keywords.trends')
+      assert.notEqual(new Headers(init?.headers).get('idempotency-key'), keys[0])
+      return Response.json({ output: [] })
+    },
+  })
 })
 
 test('a personal account, invalid options and incomplete identity never reach the provider', async () => {
   for (const extra of [{ operation: 'google-search-console.sites' }, { operation: '../tools' },
     { operation: 'x.user.posts' }, { headers: {} }, { account: 'other' }, { approvedMicrocredits: '0' }, { approved: true }, { limit: 21 }]) {
-    assert.equal(TregLookupInput.safeParse({ ...args, ...extra }).success, false)
+    assert.throws(() => readTregLookup(name, { ...args, ...extra }))
   }
-  await assert.rejects(runTregLookup(args, { ...options, toolCallId: null }), /signed tool call/)
-  await assert.rejects(runTregLookup(args, { ...options, ledgerIdentity: null }), /signed tool call/)
-  await assert.rejects(runTregLookup(args, { ...options, attribution: { ...options.attribution, teamId: null } }), /team_id/)
-  await assert.rejects(runTregLookup(args, { ...options, ledgerIdentity: {
+  await assert.rejects(runTregLookup(name, args, { ...options, toolCallId: null }), /signed tool call/)
+  await assert.rejects(runTregLookup(name, args, { ...options, ledgerIdentity: null }), /signed tool call/)
+  await assert.rejects(runTregLookup(name, args, { ...options, attribution: { ...options.attribution, teamId: null } }), /team_id/)
+  await assert.rejects(runTregLookup(name, args, { ...options, ledgerIdentity: {
     requestHeaders: async () => ({ 'X-Nessie-Context': 'signed' }),
   } }), /UOA identities/)
 })
@@ -71,7 +89,7 @@ test('a personal account, invalid options and incomplete identity never reach th
 test('a funding refusal, duplicate or outage stops without switching accounts or repeating a call', async () => {
   for (const status of [402, 409, 502]) {
     let calls = 0
-    await assert.rejects(runTregLookup(args, { ...options, transport: async () => {
+    await assert.rejects(runTregLookup(name, args, { ...options, transport: async () => {
       calls++
       return Response.json({}, { status })
     } }), status === 402 ? /402/ : status === 409 ? /already submitted/ : /502/)
