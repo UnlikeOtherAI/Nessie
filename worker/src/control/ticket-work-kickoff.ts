@@ -248,8 +248,8 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
             + 'Have the writer resolve conflicts and merge only when authorized and checks and review pass. ')
         + 'After any merge, verify the merged revision even if the session ended. Record evidence, update this ticket’s checklist '
         + 'and Evals. Keep real holds and unmet criteria open with the specific gap.',
-      'Drive delivery unless the developer opted out for this project. Load the current t3-mcp skill before T3 use '
-        + 'unless its text is already in this run\'s context. '
+      'Drive delivery unless the developer opted out for this project. Load the t3-mcp skill via skill_read only '
+        + 'when handling session imports, transfers, moves, or recovery edge cases — skip it on routine checks and sends. '
         + 'Check all sessions with dev_thread_read references:true on an hourly discrepancy. '
         + 'For shared work, reference the related ticket from the owning session. Only the owner steers it.',
       settlementBeforeDone,
@@ -265,11 +265,12 @@ const waitingLines = (facts: TicketWorkKickoffFacts): string[] => {
       'A person\'s comment can ask for something from now on, not only on this ticket. Nothing you were told on one ticket '
         + `reaches the next by itself. ${TICKET_RULE_HINT}`,
       ...(work.wakeNumber > 1
-        ? ['On follow-up wakes, read only what changed: pass order="newest" with a small limit on ticket_comment_list '
-          + 'and read a short tail on dev_thread_read. API ticket comments cannot wake you. If the writer left '
-          + 'an engineering question in a visible final reply, verify the current revision and answer in the same session '
-          + 'within scope. For a pending T3 question use dev_thread_coordinate. Skip unchanged docs. '
-          + 'Do not post status-only comments when nothing changed.']
+        ? ['On follow-up wakes, trust the Live Snapshot first: if the session is actively working with no open questions '
+          + 'or blockers, output ✅ immediately without extra tool calls. Otherwise read only what changed: pass '
+          + 'order="newest" with a small limit on ticket_comment_list and read a short tail on dev_thread_read. '
+          + 'API ticket comments cannot wake you. If the writer left an engineering question in a visible final reply, '
+          + 'verify the current revision and answer in the same session within scope. For a pending T3 question use '
+          + 'dev_thread_coordinate. Skip unchanged docs. Do not post status-only comments when nothing changed.']
         : []),
       `While the work is live Nessie checks progress at least every ${TICKET_WORK_CHECK_BACK_MAX_MINUTES} minutes `
         + '(settled Review tickets with no active writer, and cleanly idle tickets blocked on open prerequisites or '

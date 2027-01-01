@@ -104,7 +104,12 @@ export const runExecutionAgentLoop = async (
     hasTicketTrigger,
   })
   // A schema-budget refusal leaves the launched operations loadable.
+  // On T3 ticket.work runs, keep legacy `coding_session_*` tools loadable on
+  // demand via `tool_catalog` instead of preloading ~10 unused schemas on every
+  // turn.
+  const hasT3TicketTools = isTicketWork && catalog.hasOperation('dev_thread_read')
   const launched = launchedExecutorOperationIds(catalog, input.executorToolset.descriptors)
+    .filter((id) => !(hasT3TicketTools && id.startsWith('coding_session_')))
   if (launched.length) catalog.execute({ action: 'load', operationIds: launched })
   if (input.explicitGoalIntent) {
     // The person's button selected this one existing operation. It does not

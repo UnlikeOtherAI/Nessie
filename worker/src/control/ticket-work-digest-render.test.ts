@@ -200,7 +200,7 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
   }])
   assert.match(
     rendered,
-    /Load the current t3-mcp skill before T3 use unless its text is already in this run's context\./,
+    /Load the t3-mcp skill via skill_read only when handling session imports, transfers, moves, or recovery edge cases/,
   )
   assert.match(rendered, /verification-only work, report results without changing code or reopening other tickets/)
   assert.match(rendered, /ticket key, criterion, revision and result. Leave their Evals unchanged/)
@@ -234,7 +234,8 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
   for (const text of [held, parked, sponsored]) {
     assert.doesNotMatch(text, /wait for your confirmation|A structured T3 question cannot collect/)
   }
-  assert.match(rendered, /On follow-up wakes, read only what changed:/)
+  assert.match(rendered, /On follow-up wakes, trust the Live Snapshot first:/)
+  assert.match(rendered, /Otherwise read only what changed:/)
   assert.match(rendered, /Formal prerequisites \(dependency_unblocked\) and human replies/)
   assert.match(
     rendered,

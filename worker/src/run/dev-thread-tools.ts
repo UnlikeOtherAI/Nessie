@@ -33,6 +33,7 @@ import { settleDevThreadSend, settleRefusedSend } from './dev-thread-send-receip
 import { changeTicketReference, ticketReferences } from './dev-ticket-references.js'
 import { runDevThreadOrganize, withProjectGroup } from './dev-thread-organize.js'
 import { authorizeDevThread, hasDevTicketLaunchTool, mayGroupDevThreads } from './dev-thread-authority.js'
+import { compactLogEntries } from './dev-thread-read-compact.js'
 
 const id = z.string().uuid()
 const message = z.string().min(1).max(20_000)
@@ -51,8 +52,9 @@ const relinkArgs = linkArgs.extend({ ...importSelector, settleOnly: z.literal(tr
 const transferArgs = linkArgs.extend({ action: z.literal('settle'), retire: z.literal(true), transferRef: importRef })
 const readArgs = linkArgs.extend({
   transfers: z.literal(true).optional(), pullRequest: z.literal(true).optional(),
-  limit: z.number().int().min(1).max(100).default(15), before: z.string().optional(), after: z.string().optional(),
-  mergedEvidence: z.boolean().optional(), imports: z.boolean().optional(), ...importSelector,
+  limit: z.number().int().min(1).max(100).default(10), before: z.string().optional(), after: z.string().optional(),
+  mergedEvidence: z.boolean().optional(), imports: z.boolean().optional(), verbose: z.boolean().optional(),
+  ...importSelector,
 }).refine(input => !(input.importToken && input.importRef), 'Select only one copy.')
   .refine(input => !(input.importRef || input.importToken) || input.imports, 'Use importRef with imports:true.')
   .refine(input => !(input.imports && input.mergedEvidence), 'Check imports and merged evidence separately.')
@@ -349,8 +351,13 @@ export async function runDevThread(name: string, args: unknown, ctx: BuiltinTool
       })
       await revalidate()
       ctx.consumedSources!.addHostOutputScope(launchConversationScope(ctx.channel.id))
-      return { ...log, ...stray, ticketUsage: await readDevTicketUsage(prisma, { organizationId: link.organizationId,
-        teamId: link.teamId, projectId: link.projectId, taskId: link.taskId }) }
+      return {
+        ...log,
+        entries: compactLogEntries(log.entries, page.verbose === true),
+        ...stray,
+        ticketUsage: await readDevTicketUsage(prisma, { organizationId: link.organizationId,
+          teamId: link.teamId, projectId: link.projectId, taskId: link.taskId }),
+      }
     }
     case 'dev_thread_wait': {
       const input = linkArgs.extend({ timeoutMs: z.number().int().min(1).max(30_000).default(10_000) }).parse(args)

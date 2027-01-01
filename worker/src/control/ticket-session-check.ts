@@ -50,7 +50,9 @@ export function sessionCheckNote(facts: Facts): string {
   if (!facts.released && facts.stale) return 'No fresh T3 status for an hour. Check connectivity and the original session.'
   if (!facts.released && facts.overdue) return 'T3 reported no progress for an hour. Check the session and its '
     + 'background work. Leave productive builds, tests and reviewers running.'
-  if (!facts.released && facts.review && facts.state === 'working') return 'T3 reports active work on a ticket in Review.'
+  if (!facts.released && facts.review && facts.state === 'working' && !facts.progressing) {
+    return 'T3 reports active work on a ticket in Review.'
+  }
   return ''
 }
 
@@ -69,7 +71,7 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
       (${archivedUnsettledLinkSql})
         AND (t.assignee_agent_id = w.agent_id OR t.assignee_user_id IS NOT NULL)
         AND w.awaiting_answer_at IS NULL AS "archivedUnsettled",
-      t.assignee_user_id IS NULL AND t.status = 'in_progress' AND l.state = 'working' AND l.waiting_kind IS NULL
+      t.assignee_user_id IS NULL AND t.status IN ('in_progress', 'review') AND l.state = 'working' AND l.waiting_kind IS NULL
         AND l.last_checked_at >= now() - interval '2 minutes' AND l.updated_at >= now() - interval '15 minutes'
         AND d.withdrawn_at IS NULL AND d.released_at IS NULL AND d.last_run_id IS NOT NULL
         AND l.fenced_at IS NULL AND l.request_hint_at IS NULL AND d.work_unit_id IS NULL
@@ -79,8 +81,11 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
           AND progress.checked_at >= l.updated_at)
         AND NOT EXISTS (SELECT 1 FROM dev_ticket_writers other
           WHERE other.work_id = w.id AND other.id <> d.id AND other.released_at IS NULL)
-        AND d.pending_turn IS NULL AND d.pr_number IS NULL AND d.publication IS NULL
-        AND w.last_pr_state IS NULL AND w.awaiting_answer_at IS NULL
+        AND d.pending_turn IS NULL
+        AND ((d.pr_number IS NULL AND d.publication IS NULL AND w.last_pr_state IS NULL)
+          OR (d.pr_number IS NOT NULL
+            AND lower(COALESCE(d.feedback_state#>>'{snapshot,state}', w.last_pr_state, 'open')) NOT IN ('merged', 'closed')))
+        AND w.awaiting_answer_at IS NULL
         AND NOT EXISTS (SELECT 1 FROM dev_ticket_coordination q WHERE q.writer_id = d.id
           AND q.kind = 'question' AND q.status IN ('open','human','ready','sending'))
         AS progressing,
@@ -136,7 +141,11 @@ async function comparison(db: Prisma.TransactionClient, scope: Scope) {
   if (await sharedSessionBlocked(db, scope.workId, fence.teamId)) {
     notes.push('A shared session may be blocked. Check its owner ticket. Only that ticket can direct the writer.')
   }
-  if (!notes.length) return { note: '', healthy: facts.length === 1 && visible[0]?.progressing === true }
+  if (!notes.length) {
+    const healthy = visible.length === 1 && visible[0]?.progressing === true
+      && facts.every((row) => row.progressing || (row.released && !sessionCheckNote(row)))
+    return { note: '', healthy }
+  }
   const note = ' ' + notes.join(' ') + ' Use dev_thread_read with references:true to identify all affected sessions. '
     + 'Verify current grants. '
     + 'Resolve blockers in your brief now. Respect holds and project instructions. Escalate once if needed.'
