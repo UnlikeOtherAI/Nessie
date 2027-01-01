@@ -27,7 +27,7 @@ export async function readT3Window(threadId: string, args: T3ReadWindow,
     // uncursored page. On cursor pages the same shape says nothing.
     const t = p.thread
     if (cursor.afterPosition === undefined && cursor.beforePosition === undefined && !p.hasMore
-      && t.pullRequestCount && t.openPullRequestCount === undefined && t.pullRequests === undefined) {
+      && (t.pullRequestCount ?? 0) > 0 && t.openPullRequestCount === undefined && t.pullRequests === undefined) {
       return { ...p, thread: { ...t, openPullRequestCount: 0 } }
     }
     return p

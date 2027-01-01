@@ -334,15 +334,15 @@ export function referenceTests(fixture: () => { ctx: Parent; seed: TicketWorkSee
     const activity = () => prisma.$queryRaw<{ recent: boolean }[]>`SELECT activity_at IS NOT NULL AS recent
       FROM workflow_progress_cursors WHERE writer_id = ${sessionId}::uuid AND monitor_id = ':ticket'`
     assert.equal((await activity()).some(row => row.recent), true)
-    f.remote.position = 7
-    f.remote.pullSummary = 'fail'
-    f.remote.openPr = true
+    Object.assign(f.remote, { position: 7, malformedTotal: true, pullSummary: 'ok' })
+    await f.check()
+    assert.equal((await activity()).some(row => row.recent), false, 'malformed total cannot defer')
+    Object.assign(f.remote, { position: 8, malformedTotal: false, pullSummary: 'fail', openPr: true })
     await f.check()
     assert.equal(await rearmProgressingSession(prisma, scope, check.id, now), false, 'unlinked open PR')
     assert.equal((await activity()).some(row => row.recent), false)
-    const remote = f.remote
-    Object.assign(remote, { openPr: false, closedPulls: 1, pullSummary: 'ok', position: 8 })
-    remote.pullTime += 20_000
+    Object.assign(f.remote, { openPr: false, closedPulls: 1, pullSummary: 'ok', position: 9 })
+    f.remote.pullTime += 20_000
     await f.check()
     await Promise.all([1, 2].map(() => fireTicketWorkReminder(prisma, check.id, { now })))
     assert.equal(await f.wakes(), before)

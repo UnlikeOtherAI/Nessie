@@ -18,6 +18,7 @@ type PullStatus = 'clear' | 'possible' | 'notify'
 // T3 counts all links but lists only open PRs (up to five). Only an explicit
 // zero rules out open PRs when a positive total comes without details.
 export function pullStatus(t: PullPage['thread']): 'clear' | 'possible' {
+  if (t.pullRequestCount === -1) return 'possible'
   return t.pullRequests?.length || (t.openPullRequestCount ?? t.pullRequestCount) ? 'possible' : 'clear'
 }
 
@@ -25,11 +26,12 @@ export function pullStatus(t: PullPage['thread']): 'clear' | 'possible' {
 // cause an extra read. Only fresh evidence may notify, and only Postgres
 // knows whether the previous attempt actually committed. No URLs or text.
 export function createTicketPullInspector(now = Date.now) {
-  type Entry = { key: string; until: number; result: 'clear' | 'possible' | 'checkReceipt' }
+  type Entry = { key: string; checkedAt: number; result: 'clear' | 'possible' | 'checkReceipt' | 'retry' }
   const cache = new Map<string, Entry>()
   return async (writer: TicketWriter, route: TicketWorkspace, page: PullPage, client: DevT3Client,
     canProbe: () => Promise<boolean>, delivered: () => Promise<boolean>): Promise<PullStatus> => {
     const { thread } = page
+    if (thread.pullRequestCount === -1 || thread.openPullRequestCount === -1) return 'possible'
     if (route.isolation !== 'stock' || writer.workUnitId || writer.pendingTurn || writer.prNumber
       || page.hasMore || thread.latestRunId !== writer.lastRunId || !activeTicketTurn(page, writer.lastRunId)
       || thread.readOnly || !thread.worktreePath || thread.branch !== writer.branch
@@ -43,16 +45,19 @@ export function createTicketPullInspector(now = Date.now) {
       return classifyPull(thread, route)
     }
     const recent = cache.get(writer.id)
-    if (recent?.key === key && recent.until > now()) {
-      if (recent.result !== 'checkReceipt') return recent.result
-      if (await delivered()) return 'possible'
+    if (recent?.key === key) {
+      const age = now() - recent.checkedAt
+      if (age >= 0 && age < 60_000) {
+        if (recent.result === 'clear' || recent.result === 'possible') return recent.result
+        // A rejected wake needs fresh evidence for retry, just like a failed read.
+        if (age < 20_000 || (recent.result === 'checkReceipt' && await delivered())) return 'possible'
+      }
     }
     if (!await canProbe()) return 'possible'
     const status = await probePull(thread, route, client)
     cache.delete(writer.id)
     if (cache.size >= 1024) cache.delete(cache.keys().next().value!)
-    cache.set(writer.id, { key, until: now() + (status ? 60_000 : 20_000),
-      result: status === 'notify' ? 'checkReceipt' : status ?? 'possible' })
+    cache.set(writer.id, { key, checkedAt: now(), result: status === 'notify' ? 'checkReceipt' : status ?? 'retry' })
     return status ?? 'possible'
   }
 }
@@ -60,7 +65,7 @@ export function createTicketPullInspector(now = Date.now) {
 // Never replace the activity page, cursor or authority with this read.
 async function probePull(thread: PullPage['thread'], route: TicketWorkspace, client: DevT3Client) {
   const fresh = await client.read(thread.threadId, { limit: 1 }, 50, 4000).catch(() => null)
-  if (!fresh || fresh.hasMore) return
+  if (!fresh || fresh.hasMore || fresh.thread.openPullRequestCount === -1) return
   const next = fresh.thread
   if (next.threadId !== thread.threadId || next.projectId !== thread.projectId
     || next.latestRunId !== thread.latestRunId || next.activeRunId !== thread.activeRunId

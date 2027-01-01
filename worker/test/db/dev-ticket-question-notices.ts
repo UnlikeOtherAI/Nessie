@@ -194,8 +194,18 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     assert.equal(await f.wakes(), before)
     remote.pullSummary = 'ok'
     remote.pullTime += 20_000
+    remote.failWake = true
     await f.check()
+    assert.equal(await f.wakes(), before)
+    remote.failWake = false
+    remote.pullTime += 19_999
+    await f.check()
+    assert.equal(remote.summaryReads, 3, 'do not probe on every poll after a refused wake')
+    remote.pullTime++
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
     const reads = remote.summaryReads
+    remote.pullTime += 30_000
     await f.check()
     assert.equal(remote.summaryReads, reads, 'a delivered hint throttles further reads')
     remote.openPr = false
@@ -243,6 +253,10 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     await f.check()
     assert.equal(await f.wakes(), before, 'a partial list cannot establish one open PR')
     remote.reportedOpen = 1
+    remote.malformedTotal = true
+    await f.check()
+    assert.equal(await f.wakes(), before, 'a malformed total cannot establish an open PR')
+    remote.malformedTotal = false
     await f.check()
     await f.check()
     assert.equal(await f.wakes(), before + 1)
