@@ -3,6 +3,6 @@
   "audience": "internal",
   "title": "Run repository setup tests on Windows",
   "changes": [
-    "Windows workers now exercise the same missing GitHub CLI, split error message and closed input cases as Unix workers. Forgejo path checks tolerate the host directory separator."
+    "Repository tests check missing GitHub CLI installations and split error messages on both platforms. The test CLI exits with unread input on Windows and closes input early on Unix. Forgejo path checks accept the host directory separator."
   ]
 }

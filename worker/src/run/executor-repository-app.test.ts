@@ -20,13 +20,14 @@ test('fj keys use platform data directories or the explicit file override', () =
 })
 
 // Keep the real spawn, pipes and exit handling. Only the child gets the preload.
-async function ghFixture(t: TestContext, closeInput: boolean) {
+async function ghFixture(t: TestContext, rejectInput: boolean) {
   const dir = await mkdtemp(join(tmpdir(), 'nessie-gh-'))
-  t.after(() => rm(dir, { recursive: true, force: true }))
+  t.after(() => rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }))
   const script = join(dir, 'fixture.cjs')
   await writeFile(script, `
     const { closeSync, writeSync } = require('node:fs')
-    if (${closeInput}) closeSync(0)
+    // Windows keeps standard descriptors open. Exit with the large request unread there.
+    if (${rejectInput} && process.platform !== 'win32') closeSync(0)
     writeSync(2, '(HT')
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50)
     writeSync(2, 'TP 403)')
@@ -85,7 +86,8 @@ test('case-insensitive repository approval, interleaved one-use keys, replay and
   assert.equal(hooks.length, 2)
 })
 
-test('closed gh stdin does not obscure the HTTP refusal', async t => {
+const refusal = process.platform === 'win32' ? 'exiting with unread input' : 'closing stdin early'
+test(`gh ${refusal} does not obscure the HTTP refusal`, async t => {
   const request = await ghFixture(t, true)
   assert.deepEqual(await request('/hooks', 'POST', { data: 'x'.repeat(2_000_000) })
     .catch(repositoryRefusal), { kind: 'refused', reason: 'rights' })
