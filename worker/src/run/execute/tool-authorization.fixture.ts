@@ -93,6 +93,8 @@ const fakePrisma = (acceptedFinanceTerms = false): FakePrisma => {
         acceptedFinanceTerms ? { id: 'acceptance', acceptedAt: new Date(), termsVersion: where.termsVersion,
           termsContentSha256: where.termsContentSha256.in[0] } : null,
     },
+    // These live requests come from an agent with no active ticket pickup rules.
+    agentTrigger: { count: async () => 0 },
     guestSetup: { count: async () => 0 },
     teamSectionRule: { findMany: async () => [] },
     agentCard: { findUnique: async () => null },
