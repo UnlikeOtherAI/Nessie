@@ -29,7 +29,7 @@ const followUpFact = (counts: Awaited<ReturnType<typeof readProjectDriveFollowUp
     ...(doneWithUncheckedEvals ? [
       `Done tickets with unchecked Evals: ${doneWithUncheckedEvals}. Unchecked Evals: ${uncheckedEvalsOnDone}.`,
       'Use ticket_list (status=done) and ticket_evals_read. Reconcile existing evidence first.',
-      'Only ordinary Evals count here. Read live verification proof separately. An unchecked Eval does not prove failure.',
+      'Only ordinary Evals count here. Live criteria use separate proof. An unchecked Eval does not prove failure.',
       'Parallelize independent checks where authorized. Respect holds, human assignments and closed sessions.',
     ] : []),
     'These counts grant no permission to reopen work or start sessions. Leave them out of unrelated replies.',

@@ -120,7 +120,7 @@ export const planCapabilityWorker = (
       ? `${CAPABILITY_USE_TOOL_ID} failed: ${capabilityId} has no available group ${groupId}. `
         + 'Open the capability with tool_catalog for its group IDs.'
       : `${CAPABILITY_USE_TOOL_ID} failed: ${capabilityId} is not an available capability with operations. `
-        + 'List capabilities with tool_catalog.', true)
+        + 'Check tool_catalog on the main turn and use permitted operations there directly.', true)
   }
   const operations = [...selected, ...members.operations.filter(operation =>
     operation.descriptor.toolName === 'system_tool_feedback'
@@ -139,7 +139,7 @@ export const planCapabilityWorker = (
   const guides = members.guides.filter((guide) => guide.capabilityId === capabilityId)
   const guideText = guidePrompt(guides, groupId)
   const systemPrompt = [
-    'You are a capability worker dispatched by another agent. You hold every operation of '
+    'You are a capability worker dispatched by another agent. You hold the worker-eligible operations of '
       + (allLoaded ? `${name}, already loaded: call them directly, without loading or releasing anything. `
         : `${name}. Those that fit are already loaded: call them directly. Load any other with tool_catalog `
           + 'when you need it; loading releases the least recently used to make room. ')

@@ -290,7 +290,7 @@ export const buildModelPrompt = (
       // spent on the step after such a change; one early load is the cheap path.
       ? 'Call tools already shown directly. Use tool_catalog to find and load the operations a task needs but lacks; plan the set and load it in one call. '
         + 'Change only for new needs or capacity. Explore relevant guides before reporting an action unavailable.'
-        + (options.hasCapabilityWorkers ? ' Use capability_use for an entire group.' : '')
+        + (options.hasCapabilityWorkers ? ' Use capability_use for groups. Keep delegated project reads on the main turn.' : '')
       : '',
     options.hasPlatformSkills
       ? 'Use skill_read with skill ID and releaseId for relevant SKILL.md, linked references only as needed. '

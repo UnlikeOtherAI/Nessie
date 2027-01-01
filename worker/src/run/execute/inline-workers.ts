@@ -66,7 +66,13 @@ export const createInlineWorkerExecutor = (input: {
   wrapToolCall: NonNullable<DelegateExecuteContext['wrapToolCall']>
   createWorkerContext?: (workerKey: string) => Promise<NonNullable<DelegateExecuteContext['workerContext']>>
 }) => {
-  const definitions = input.definitions.filter((tool) => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.id))
+  // Match createSubAgentToolAuthorizer: the main turn's project, identity and live
+  // requester grants never pass to an inline worker. Filter before catalog creation
+  // so discovery and lazy loading cannot offer operations that always fail here.
+  const definitions = input.definitions.filter(tool => !INLINE_WORKER_DENIED_TOOL_IDS.has(tool.id)
+    && !tool.requiresLiveRequester
+    && (!tool.personalAssistantOnly
+      || (input.agent?.agentKind === 'personal_assistant' && !tool.identityDelegatedOnly)))
   const mcpExposedNames = new Set(input.mcpToolset.entries.map((entry) => entry.exposedName))
   const catalogInput = {
     codingSessions: input.executorToolset?.t3Tools?.catalog,

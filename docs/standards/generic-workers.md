@@ -19,6 +19,11 @@ Work conversation owns assignment; durable entry `spawn_subtask`; doorways: acti
 
 ### Capability workers
 
+Inline workers see only the builtins they can use without the main turn's live requester,
+identity or project grants. A shared project lead reads its delegated ticket evidence
+directly. A Personal Assistant retains eligible ordinary tools. Dispatch still checks
+each operation. A group with no eligible operations returns before inference.
+
 - `capability_use` (`worker/src/run/capability-worker.ts`): `runInlineWorkerLoop` over run catalog filtered to 1 capability/group. Schema room = ½ model context window (`capabilityWorkerSchemaRoom`): fitting group loads whole (prompt notes it); larger loads context tool + fitting prefix, prompting `tool_catalog` (LRU eviction). Prompt: capability brief, group brief, bounded guides, sub-agent rules. Runs on parent `RunInference.runWorker`; group load records connector disclosure sources.
 - Keyed `capability:<capabilityId>:<groupId|->` (run-scoped; durable working view appends 1 task turn for local prefix reuse; serialized per worker). Budget: `CAPABILITY_WORKER_BUDGET` (`DELEGATE_BUDGET` w/ advisory token envelope widened by typical group schemas/iter); counts against sub-agent allowance. Post-crash next call resumes durable view (never crashed loop). In `INLINE_WORKER_DENIED_TOOL_IDS`; always active beside `tool_catalog`. No roster entry, Sub-agents node, setting, or realtime event.
 
