@@ -12,8 +12,9 @@ import { linkedThreadLog } from '@nessie/mcp-manage'
 import { reconcileWithdrawnWriter } from '../../src/control/dev-ticket-reconcile.js'
 import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { ticketToolHasPrivateContent } from '../../src/run/execute/tool-events.js'
-import { readWriter } from '../../src/run/dev-ticket-writer.js'
-import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
+import { guidanceBody } from '../../src/run/dev-ticket-coordination-delivery.js'
+import { readWriter, ticketCompletionRule } from '../../src/run/dev-ticket-writer.js'
+import { coordinationFixture, ring, type Parent } from './dev-ticket-coordination-fixture.js'
 import { fixtureStart } from './dev-ticket-writer.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
@@ -32,6 +33,26 @@ async function readyWriter(parent: Parent, seed: TicketWorkSeed) {
 export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
   referenceTests(fixture)
   questionNoticeTests(fixture)
+  it('preserves the full 20,000 characters for a stock coordinated brief and tester result', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'stock-backend')
+    const architect = await f.assign('architect')
+    await architect.finish('Approved architecture')
+    await f.release(architect.item.id)
+    await f.check()
+    f.finish()
+    const tester = await f.assign('tester')
+    const session = (await f.query()).find(row => row.kind === 'session')!
+    const empty = guidanceBody('tester', '', session, ring)
+    assert.ok(empty.endsWith(ticketCompletionRule))
+    const cases = 'x'.repeat(20_000 - empty.length)
+    await tester.finish(cases)
+    await f.release(tester.item.id)
+    await f.check()
+    const delivered = String([...f.messages.values()].at(-1)?.message)
+    assert.equal(delivered.length, 20_000)
+    assert.equal(delivered, guidanceBody('tester', cases, session, ring))
+  })
   it('waits for delegated work and the complete page, then reports one end for the exact run', async () => {
     const { ctx, seed } = fixture()
     const f = await readyWriter(ctx, seed)

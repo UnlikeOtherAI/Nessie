@@ -89,6 +89,16 @@ export async function readWriter(db: Db, id: string) {
 
 export const ticketCompletionRule = 'Do not mark the ticket Done. The ticket agent checks settlement receipts.'
 
+const mergeHandoff = ' If the CTO requires their own merge confirmation, leave the PR open. '
+  + 'End your turn with the PR, head SHA and evidence. Do not open a T3 question for that confirmation. '
+  + 'Keep all human approval gates.'
+
+// Preserve previously valid briefs, including launches recovered after a restart.
+// The CTO receives the instruction independently in the ticket kickoff.
+export function withMergeHandoff(message: string, limit: number) {
+  return message.length + mergeHandoff.length <= limit ? message + mergeHandoff : message
+}
+
 /** The line that ties a pull request to its ticket and session. A replacement session keeps the first one. */
 export const pullRequestMarker = (writer: Pick<TicketWriter, 'taskId' | 'id' | 'intent'>) =>
   '<!-- nessie-ticket ' + writer.taskId + ' writer ' + (writer.intent.transfer?.marker ?? writer.id) + ' -->'

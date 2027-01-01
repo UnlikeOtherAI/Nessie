@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
+import { ticketCompletionRule, withMergeHandoff } from '../run/dev-ticket-writer.js'
 import { loadTicketWorkDigest, renderTicketWorkDigest, type TicketWorkDigest } from './ticket-work-digest.js'
 import { renderTicketWorkKickoff } from './ticket-work-kickoff.js'
 
@@ -162,6 +163,15 @@ test('renderTicketWorkDigest renders host mismatch, 12-run 20M replay, low-volum
   assert.doesNotMatch(hostMismatch, /sessionId=sess-low-vol.*highContextReplay=true/)
 })
 
+test('merge handoff guidance fits beside the PR marker without truncating the brief or settlement rule', () => {
+  const brief = 'Implement the agreed change. ' + ticketCompletionRule
+  const full = withMergeHandoff(brief, 19_700)
+  assert.ok(full.startsWith(brief))
+  assert.match(full, /leave the PR open/)
+  assert.equal(withMergeHandoff(brief, full.length), full)
+  assert.equal(withMergeHandoff(brief, full.length - 1), brief)
+})
+
 test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
   const facts = {
     ticket: { id: 't-1', title: 'Build quotes', priority: 'high', externalKey: 'IE-25', assignee: 'CTO' },
@@ -203,6 +213,8 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
     /Flag urgent risks immediately in a separate comment with awaitsAnswer=true if a person must act/,
   )
   assert.match(rendered, /repeat the question in the new comment and keep awaitsAnswer=true/)
+  assert.match(rendered, /leave the PR open and end the turn with the PR, head SHA and evidence/)
+  assert.match(rendered, /A structured T3 question cannot collect that confirmation/)
   assert.match(rendered, /Before asking a person, check the original instruction/)
   assert.match(rendered, /wait for your confirmation, decide within your existing authority/)
   assert.match(rendered, /verifying the exact head, checks and independent review/)
@@ -219,7 +231,9 @@ test('renderTicketWorkKickoff keeps t3-mcp guidance safe across wakes', () => {
   assert.doesNotMatch(sponsored, /Group new findings|ticket_list without status/)
   const parked = renderTicketWorkKickoff({ ...facts, work: { ...facts.work, status: 'parked' } }, [])
   assert.doesNotMatch(parked, /Group new findings|ticket_list without status/)
-  for (const text of [parked, sponsored]) assert.doesNotMatch(text, /wait for your confirmation/)
+  for (const text of [held, parked, sponsored]) {
+    assert.doesNotMatch(text, /wait for your confirmation|A structured T3 question cannot collect/)
+  }
   assert.match(rendered, /On follow-up wakes, read only what changed:/)
   assert.match(rendered, /Formal prerequisites \(dependency_unblocked\) and human replies/)
   assert.match(

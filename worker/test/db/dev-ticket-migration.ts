@@ -16,6 +16,7 @@ import { runDevThread } from '../../src/run/dev-thread-tools.js'
 import { digest, type TicketWorkspace } from '../../src/run/dev-ticket-workspace.js'
 import { pullRequestMarker, readWriter } from '../../src/run/dev-ticket-writer.js'
 import { computerHeartbeat, createMockHost, type MockThread } from './dev-ticket-migration-host.js'
+import { assertCompletionBrief } from './dev-ticket-writer.js'
 import { checkTransferSources } from './dev-ticket-transfer.js'
 import { checkSharedAllowance } from './dev-ticket-shared-allowance.js'
 import { checkPausedMove } from './dev-ticket-move-guards.js'
@@ -268,7 +269,7 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   assert.deepEqual(launchCall.args.workspaceStrategy, {
     type: 'worktree', branch: writerBeforeMove.branch, baseRef: 'origin/' + writerBeforeMove.branch, startFromOrigin: true,
   })
-  assert.match(String(launchCall.args.message), /Do not mark the ticket Done\. The ticket agent checks settlement receipts/)
+  assertCompletionBrief(launchCall.args.message)
   assert.ok(String(launchCall.args.message).endsWith('\n' + expectedMarker))
   assert.deepEqual(await runDevThread('dev_thread_move', moveReq, ctx, connect, routes), moved)
   assert.equal(hostB.threads.size, 1)
@@ -278,7 +279,6 @@ export async function checkTicketMigration(seed: Seed, baseCtx: Ctx) {
   await runDevThread('dev_thread_send', { sessionId, requestKey: randomUUID(), message: 'Run suite on B.' },
     ctx, connect, routes)
   assert.ok(hostB.calls.some(c => c.tool === 't3_thread_send'))
-
   // 5. Self-handoff (`t3_thread_handoff`) automatic following via read + sweep, ambiguity fail-closed, & adopt mode.
   threadB.archived = true
   // An unrelated Computer cannot turn a plain archive into an unresolved handoff.
