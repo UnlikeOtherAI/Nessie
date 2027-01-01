@@ -39,7 +39,8 @@ export function registerTicketLiveVerificationRoutes(app: FastifyInstance, deps:
   app.post('/api/v1/tasks/live-verification/sandbox-ticket', { config: { public: true } }, async (request, reply) => {
     const key = request.headers.authorization?.match(/^Bearer ([A-Za-z0-9_-]{43})$/u)?.[1]
     const accepted = typeof key === 'string' && await runSandboxTicketChallenge(prisma, key, resolveRuntimeSourceRevision())
-    return reply.code(accepted ? 204 : 404).send()
+    if (accepted === 'busy') return reply.header('x-nessie-sandbox', 'busy').code(423).send()
+    return reply.code(accepted === true ? 204 : 404).send()
   })
   const gate = createTaskActivityGate(deps)
   app.get('/api/v1/tasks/projects/:projectId/live-verification', async (request, reply) => {

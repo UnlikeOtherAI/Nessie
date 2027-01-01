@@ -219,7 +219,7 @@ for (const prefix of ['1', 'f']) {
     const keyHash = createHash('sha256').update(key).digest('hex')
     const scratchId = randomUUID()
     const revision = 'd'.repeat(40)
-    let pending: Promise<boolean> | undefined
+    let pending: ReturnType<typeof runSandboxTicketChallenge> | undefined
     try {
       await db.project.create({ data: { id: projectId, organizationId, name: 'Ticket project' } })
       const team = await db.team.create({ data: { projectId, name: 'Team' } })
@@ -235,22 +235,12 @@ for (const prefix of ['1', 'f']) {
       const flow = await db.taskEval.create({ data: { taskId: checking.id, organizationId, title: 'Scratch',
         sequence: 0, liveVerification: { method: 'sandbox_ticket' } } })
       const current = await db.task.findUniqueOrThrow({ where: { id: checking.id } })
-      await db.liveVerificationChallenge.create({ data: {
-        keyHash, taskId: checking.id, evalId: flow.id, projectId, teamId: team.id, scratchId,
+      const reserve = (hash: string, id: string) => db.liveVerificationChallenge.create({ data: {
+        keyHash: hash, taskId: checking.id, evalId: flow.id, projectId, teamId: team.id, scratchId: id,
         expiresAt: new Date(Date.now() + 60_000), deployedSha: revision,
         targetRevision: policy.liveVerificationTargetRevision, evalRevision: current.liveVerificationRevision,
       } })
-      if (peer < projectId) {
-        const back = await db.board.create({ data: { projectId, organizationId, name: 'Reciprocal', position: 0 } })
-        await db.project.update({ where: { id: peer }, data: { liveVerificationTarget: {
-          url: 'https://staging.example.test', sandbox: { projectId, boardId: back.id },
-        } } })
-        await db.$transaction(async tx => {
-          await tx.$queryRaw`SELECT id FROM projects WHERE id = ${peer}::uuid FOR UPDATE`
-          assert.equal(await runSandboxTicketChallenge(db, key, revision), false)
-        })
-        assert.equal(await db.task.count({ where: { id: scratchId } }), 0)
-      }
+      await reserve(keyHash, scratchId)
       await db.$transaction(async tx => {
         // Reproduce the move's held rows, then run the real Done trigger and a different ticket's challenge.
         await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${moving.id}::uuid FOR NO KEY UPDATE`
@@ -264,9 +254,25 @@ for (const prefix of ['1', 'f']) {
       }, { timeout: 20_000 })
       assert.equal(await pending, true)
       assert.ok((await db.task.findUniqueOrThrow({ where: { id: scratchId } })).archivedAt)
+      if (peer < projectId) {
+        const nextKey = randomBytes(32).toString('base64url')
+        const nextHash = createHash('sha256').update(nextKey).digest('hex')
+        const nextScratch = randomUUID()
+        const back = await db.board.create({ data: { projectId, organizationId, name: 'Reciprocal', position: 0 } })
+        await db.project.update({ where: { id: peer }, data: { liveVerificationTarget: {
+          url: 'https://staging.example.test', sandbox: { projectId, boardId: back.id },
+        } } })
+        await reserve(nextHash, nextScratch)
+        await db.$transaction(async tx => {
+          await tx.$queryRaw`SELECT id FROM projects WHERE id = ${peer}::uuid FOR UPDATE`
+          assert.equal(await runSandboxTicketChallenge(db, nextKey, revision), 'busy')
+          await tx.$queryRaw`SELECT id FROM projects WHERE id = ${projectId}::uuid FOR UPDATE NOWAIT`
+        }, { timeout: 15_000 })
+        assert.equal(await db.task.count({ where: { id: nextScratch } }), 0)
+      }
     } finally {
       await pending?.catch(() => undefined)
-      await db.liveVerificationChallenge.deleteMany({ where: { keyHash } })
+      await db.liveVerificationChallenge.deleteMany({ where: { projectId } })
       await db.task.deleteMany({ where: { id: scratchId, organizationId } })
       await db.project.deleteMany({ where: { id: peer, organizationId } })
       await db.organization.delete({ where: { id: organizationId } })

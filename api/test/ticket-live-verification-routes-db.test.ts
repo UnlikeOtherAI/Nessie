@@ -151,6 +151,33 @@ dbTest('project settings and deployed sandbox endpoint cannot nominate or mutate
     assert.equal(scratch.boardId, mine.board.id)
     assert.ok(scratch.archivedAt)
 
+    // Exercise automatic checks through the real route. The caller never gets the key back to retry it.
+    const responses: number[] = []
+    const automatic = () => checkTicketLiveVerification(db, {
+      taskId: ticket.id,
+      transport: async (endpoint, options) => {
+        const headers = new Headers({ 'x-nessie-source-revision': revision })
+        if (String(endpoint).endsWith('/api/health')) return new Response('healthy', { headers })
+        const key = new Headers(options?.headers).get('authorization')!.slice('Bearer '.length)
+        challengeKeys.push(createHash('sha256').update(key).digest('hex'))
+        const response = responses.length ? await fire(key) : await db.$transaction(async tx => {
+          await tx.$queryRaw`SELECT id FROM tasks WHERE id = ${ticket.id}::uuid FOR NO KEY UPDATE`
+          return await fire(key)
+        }, { timeout: 15_000 })
+        responses.push(response.statusCode)
+        if (response.headers['x-nessie-sandbox']) headers.set('x-nessie-sandbox', String(response.headers['x-nessie-sandbox']))
+        return new Response(null, { status: response.statusCode, headers })
+      },
+    })
+    const comments = () => db.taskComment.count({ where: { taskId: ticket.id } })
+    const before = await comments()
+    assert.equal(await automatic(), 'awaiting_verification')
+    assert.equal(await comments(), before)
+    assert.equal((await db.task.findUniqueOrThrow({ where: { id: ticket.id } })).status, 'review')
+    await assert.rejects(db.task.update({ where: { id: ticket.id }, data: { status: 'done' } }), /LIVE_VERIFICATION_REQUIRED/)
+    assert.equal(await automatic(), 'verified')
+    assert.deepEqual(responses, [423, 204])
+
     await db.task.update({ where: { id: ticket.id }, data: { status: 'in_progress', liveVerification: {
       state: 'failed', projectId: project.id, mergeAttestationId: receipt.id, deployedSha: revision, mergedSha: revision,
       targetRevision: project.liveVerificationTargetRevision, evalRevision: current.liveVerificationRevision,
