@@ -1,4 +1,4 @@
-import { describeThreadWake, dispatchThreadWake, hasUnlinkedPull } from './dev-thread-wake.js'
+import { allowsAdvisoryWake, describeThreadWake, dispatchThreadWake, hasUnlinkedPull, pendingResultKey } from './dev-thread-wake.js'
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
 import { areProvenStaleQuestions, readProvenStalePendingIds } from '../run/dev-ticket-stale-pending.js'
@@ -30,7 +30,6 @@ import {
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
 import type { WorkerSweepDeps } from '../worker-runtime-types.js'
-import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
 import { lockTicketDeliveryTrigger, lockTicketWake } from './ticket-wake-lock.js'
 import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
@@ -325,9 +324,11 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
   const pullCandidate = !unresolved && writer && route && coordinated?.kind !== 'session'
     && hasUnlinkedPull(writer, route, page)
+  const resultCandidate = !unresolved && coordinated?.kind === 'questions'
+    && effectiveThread.status === 'completed' && effectiveThread.pendingRequestCount
   let observedSignal = false
   await db.$transaction(async tx => {
-    if (pullCandidate) {
+    if (pullCandidate || resultCandidate) {
       await lockTicketDeliveryTrigger(tx, triggerId)
       await lockTicketWake(tx, workId, taskId)
     } else if (approvalKeys.size || requestIds.length || coordinated || progress || children.size) {
@@ -356,24 +357,24 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const observed = !unresolved && active && writer
       ? await recordCoordinationObservations(tx, writer, active, effectivePage, pending, finished)
       : requestIds
+    const resultKey = resultCandidate && writer && active?.kind === 'questions'
+      ? await pendingResultKey(tx, writer, effectivePage) : undefined
     observed.push(...approvalKeys, ...protectedKeys)
     const quiet = !unresolved && !queued && !completedPrior && writer
       && await persistProgress(tx, writer, effectivePage, progress)
     if (quiet) observed.push(quiet)
-    // recordThreadEvidence has locked the writer. Recheck publication in case
-    // the ticket agent linked it while the remote read was in flight.
+    // Recheck publication under the writer lock after the remote read.
     const pullKey = 'writer:unlinked-pull'
-    if (pullCandidate && active?.kind !== 'session'
-      && await tx.devTicketWriter.count({ where: { id, prNumber: null, pendingTurn: null } })) {
-      const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: workId },
-        select: { status: true, goalMetadata: true } })
-      if (goalAllowsTicketWake(workId, work.status, work.goalMetadata)) observed.push(pullKey)
+    const checkPull = pullCandidate && active?.kind !== 'session'
+      && await tx.devTicketWriter.count({ where: { id, prNumber: null, pendingTurn: null } })
+    if ((checkPull || resultKey) && await allowsAdvisoryWake(tx, workId)) {
+      if (checkPull) observed.push(pullKey)
+      if (resultKey) observed.push(resultKey)
     }
     if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
     observedSignal = true
     if (!observed.length) return
-    // The delivery and the work-thread wake commit together. A failed dispatch
-    // rolls back both, so the next observation can retry while it is pending.
+    // A failed dispatch rolls back the delivery too, allowing the next poll to retry.
     const payload: TicketTriggerDeliveryPayload = { eventType: 't3_request', devThreadLinkId: id,
       taskId, workId, wakeReason: 't3_request', originKind: 'system', outcome: 'follow' }
     const dedupe = (key: string) => 't3:' + createHash('sha256').update(JSON.stringify([id, key])).digest('hex')
@@ -394,7 +395,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(),
         described: describeThreadWake({ id, unresolved: !!unresolved, child, approval, quiet: !!quiet, finished,
           moved: !!writer && writer.intent.unconfirmedMoveRun === writer.lastRunId, active: !!active,
-          pull, onlyPull }) },
+          pull, onlyPull, pendingResult: !!resultKey && deliveries.some(d => d.dedupeKey === dedupe(resultKey)) }) },
     }))
     if (!sent) return
     const deliveredAt = new Date()

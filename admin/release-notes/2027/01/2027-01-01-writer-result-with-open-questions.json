@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Notify the ticket agent when a writer returns with requests pending",
+  "changes": [
+    "The ticket agent can review the visible result while decisions are outstanding. This notice does not answer a question, release the writer or count as final completion."
+  ]
+}

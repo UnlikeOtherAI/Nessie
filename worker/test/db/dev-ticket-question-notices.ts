@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import type { UoaSessionIdentity } from '@nessie/schemas'
 import { it, type TestContext } from 'node:test'
 import { coordinationFixture, type Parent } from './dev-ticket-coordination-fixture.js'
+import { withPausedGoal } from './dev-ticket-move-guards.js'
 import type { TicketWorkSeed } from './ticket-work-fixture.js'
 
 async function noticeFixture(t: TestContext, ctx: Parent, seed: TicketWorkSeed, ownerIdentity?: UoaSessionIdentity) {
@@ -22,6 +23,70 @@ async function noticeFixture(t: TestContext, ctx: Parent, seed: TicketWorkSeed, 
 }
 
 export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('reports a visible completed result once while current requests still block settlement', async t => {
+    const { ctx, seed } = fixture()
+    const f = await noticeFixture(t, ctx, seed)
+    const question = 'Má mít přesun přednost před termínem?'
+    f.remote.question = question
+    f.remote.classification = 'unknown'
+    await f.check()
+    const item = (await f.query()).find(row => row.requestId === f.questionKey(question))
+    assert.ok(item?.approvalId)
+    const before = await f.wakes()
+    const where = { id: f.sessionId }
+    const writer = () => f.prisma.devTicketWriter.findUniqueOrThrow({ where })
+    f.finish()
+    f.remote.background = true
+    await f.check()
+    assert.equal(await f.wakes(), before)
+    assert.equal((await f.query()).find(row => row.id === item.id)?.status, 'closed')
+    f.remote.background = false
+    await withPausedGoal(f.prisma, f.work.id, async () => {
+      await f.check()
+      assert.equal(await f.wakes(), before)
+      assert.equal((await f.prisma.devThreadLink.findUniqueOrThrow({ where })).state, 'waiting')
+    })
+    f.remote.failWake = true
+    await assert.rejects(f.check(), /Channel unavailable/)
+    assert.equal(await f.wakes(), before)
+    f.remote.failWake = false
+    await Promise.all([f.check(), f.check()])
+    await f.check()
+    assert.equal(await f.wakes(), before + 1)
+    const notice = f.wakeNotices.at(-1)!
+    assert.match(notice, /Pending requests still block settlement/)
+    for (const value of [question, item.requestId!, item.approvalId]) assert.ok(!notice.includes(value))
+    assert.equal((await f.prisma.devThreadLink.findUniqueOrThrow({ where })).state, 'waiting')
+    assert.notEqual((await writer()).lastWake, f.remote.latest)
+    assert.ok(!(await f.query()).some(row => row.kind === 'turn'))
+    assert.equal(f.sentAnswers.size, 0)
+    assert.equal(await f.prisma.approvalRequest.count({ where: { taskId: f.task.id } }), 1)
+    f.remote.question = null
+    await f.check()
+    await f.check()
+    assert.equal(await f.wakes(), before + 2)
+    assert.equal((await writer()).lastWake, f.remote.latest)
+    assert.equal((await f.prisma.devThreadLink.findUniqueOrThrow({ where })).state, 'idle')
+  })
+
+  it('withholds the pending result wake without a visible writer turn', async t => {
+    const { ctx, seed } = fixture()
+    const f = await noticeFixture(t, ctx, seed)
+    f.remote.question = 'Potřebujeme schválení?'
+    f.remote.classification = 'unknown'
+    await f.check()
+    const before = await f.wakes()
+    const runId = f.remote.latest
+    assert.ok(runId && (await f.query()).some(row => row.runId === runId && row.status === 'human'))
+    assert.equal(await f.prisma.$executeRaw`UPDATE dev_ticket_turns SET receipt = receipt - 'audience'
+      WHERE writer_id = ${f.sessionId}::uuid AND run_id = ${runId} AND receipt ? 'audience'`, 1)
+    f.finish()
+    await f.check()
+    await f.check()
+    assert.equal(await f.wakes(), before)
+    assert.equal(f.sentAnswers.size, 0)
+  })
+
   it('rechecks an unchanged legacy unknown once after expiry and wakes the assigned agent', async t => {
     const { ctx, seed } = fixture()
     const f = await noticeFixture(t, ctx, seed)

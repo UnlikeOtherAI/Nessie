@@ -1,8 +1,16 @@
 import type { Prisma } from '@prisma/client'
 import type { TicketWorkSeamOutcome } from './ticket-work-seam.js'
-import { activeTicketTurn, type ticketTimeline } from '@nessie/mcp-manage'
+import { activeTicketTurn, t3WorkInFlight, type ticketTimeline } from '@nessie/mcp-manage'
 import type { TicketWorkspace } from '../run/dev-ticket-workspace.js'
 import type { TicketWriter } from '../run/dev-ticket-writer.js'
+import { goalAllowsTicketWake } from './ticket-work-eligibility.js'
+
+// The caller holds the ticket wake locks for both result and PR notices.
+export async function allowsAdvisoryWake(tx: Prisma.TransactionClient, workId: string) {
+  const work = await tx.agentTicketWork.findUniqueOrThrow({ where: { id: workId },
+    select: { status: true, goalMetadata: true } })
+  return goalAllowsTicketWake(workId, work.status, work.goalMetadata)
+}
 
 // T3 reports links for the entire thread. Only prompt a lookup on a visible,
 // current writer. The publisher still has to verify the PR and pushed head.
@@ -21,6 +29,28 @@ export function hasUnlinkedPull(writer: TicketWriter, route: TicketWorkspace,
   return url.startsWith(prefix) && /^[1-9][0-9]*$/.test(url.slice(prefix.length))
 }
 
+// A result can be ready before T3 removes its requests. This is only a prompt
+// to inspect evidence. Leave the final turn receipt and all busy checks alone.
+export async function pendingResultKey(tx: Prisma.TransactionClient, writer: TicketWriter,
+  page: Awaited<ReturnType<typeof ticketTimeline>>) {
+  const { thread } = page
+  const runId = writer.lastRunId
+  if (!runId || writer.pendingTurn || writer.workUnitId || page.hasMore || !page.latestTurnVisible
+    || thread.latestRunId !== runId || thread.activeRunId !== null || thread.status !== 'completed'
+    || thread.archived || thread.settled || thread.movedTo || thread.readOnly || !thread.pendingRequestCount
+    || t3WorkInFlight(thread) || !page.recentRuns?.some(r => r.runId === runId && r.status === 'completed')) return
+  // The active-turn queue closes when the writer returns. Include rows closed
+  // by an earlier poll, but never infer a question from another turn's count.
+  const recorded = await tx.devTicketWriter.findFirst({
+    where: { id: writer.id, workId: writer.workId, generation: writer.generation,
+      lastRunId: runId, pendingTurn: null, OR: [{ lastWake: null }, { lastWake: { not: runId } }],
+      coordination: { some: { runId, generation: writer.generation, kind: 'question',
+        requestId: { not: null }, status: 'closed' } } },
+    select: { id: true },
+  })
+  if (recorded) return 'pending-result:' + runId
+}
+
 type Observation = {
   id: string
   unresolved: boolean
@@ -32,14 +62,21 @@ type Observation = {
   active: boolean
   pull: boolean
   onlyPull: boolean
+  pendingResult?: boolean
 }
 
 export function describeThreadWake({ id, unresolved, child, approval, quiet, finished, moved, active, pull,
-  onlyPull }: Observation) {
+  onlyPull, pendingResult }: Observation) {
   const checkPull = 'Read session ' + id + ' with dev_thread_read. Verify the open PR on the reserved branch '
     + 'and current head. Use dev_thread_publish with pullRequestUrl and head to link it for checks and review. '
     + 'Leave the writer running. This grants no merge or approval permission.'
   if (onlyPull) return { summary: 'Check an unlinked pull request', text: checkPull }
+  if (pendingResult) return {
+    summary: 'A writer returned with requests still pending',
+    text: `Read the result of session ${id} with dev_thread_read. Check the ticket, PR and review evidence. `
+      + 'Continue independent verification within the brief. A closed question in Nessie can still be pending in T3. '
+      + 'Pending requests still block settlement. Do not bypass decisions, repeat private notices or restart the writer.',
+  }
   const notice = {
     summary: unresolved ? 'Verify a moved T3 session' : child ? 'A T3 subagent needs approval'
       : approval ? 'T3 Code needs approval' : quiet ? 'T3 Code has been quiet' : finished ? 'T3 Code ended a turn' : 'T3 Code needs an answer',
