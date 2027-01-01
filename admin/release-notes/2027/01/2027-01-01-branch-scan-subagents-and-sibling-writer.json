@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Ignore owned shared-worktree subagents and unreleased same-ticket replacement writers during T3 branch import scans",
+  "changes": [
+    "Exclude live delegated subagents (relationshipToParent = subagent) whose ancestor chain resolves to a live non-read-only root in the same project, worktree, and branch (and when busy, only if that root is also busy) inside DevT3Client.branchThreads so active subagent reviews do not trigger false t3_invalid_response shared-worktree failures or break findBranch.",
+    "Skip a withdrawn/released ticket writer's own unreleased linked non-import sibling DevTicketWriter on the same ticket work, generation, branch, and Computer during peer import scans (when no move receipt or import attempt targets it) while keeping reopened released siblings, busy children under idle roots, stray copies, forks, orphan subagents, and shared roots fail-closed."
+  ]
+}

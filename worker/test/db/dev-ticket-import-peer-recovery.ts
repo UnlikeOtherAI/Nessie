@@ -1,14 +1,18 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
 import { devThreadAdmission } from '@nessie/executor-manage'
 import { readWriter, type TicketWriter } from '../../src/run/dev-ticket-writer.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
+import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 
 export async function checkImportPeerRecoveryRecording(
   ctx: BuiltinToolRuntimeContext,
   original: TicketWriter,
   environmentId: string,
-  inspect: () => Promise<{ status: string; incomplete: boolean }>,
+  inspect: () => Promise<{ status: string; incomplete: boolean; unavailableSources?: unknown[] }>,
+  host: ReturnType<typeof createMockHost>,
+  source: MockThread,
 ) {
   const db = ctx.prisma
   const sibling = await db.devEnvironment.findUniqueOrThrow({
@@ -119,6 +123,134 @@ export async function checkImportPeerRecoveryRecording(
     assert.equal(clean.status, 'none')
     assert.equal(clean.incomplete, false)
     assert.equal((await readWriter(db, original.id))?.intent.importScanUnavailable, undefined)
+
+    // 6. A linked same-ticket replacement writer on the peer branch with live shared-worktree
+    // subagents must scan cleanly as 'none' (reproduces IE-30 on Minis) while forks, movedTo
+    // targets, and different-generation writers still fail closed.
+    const origLink = await db.devThreadLink.findUniqueOrThrow({ where: { id: original.id } })
+    const replacementId = randomUUID()
+    const replacementRequestKey = randomUUID()
+    const replacementThreadId = 'mcp:launch:replacement-' + replacementId.slice(0, 8)
+    const sub1Id = 'thread:delegated-task:sub1-' + replacementId.slice(0, 8)
+    const sub2Id = 'thread:delegated-task:sub2-' + replacementId.slice(0, 8)
+    const forkId = 'thread:fork:' + replacementId.slice(0, 8)
+    const peerEnv = await db.devEnvironment.findUniqueOrThrow({
+      where: { id: environmentId }, select: { remoteEnvironmentId: true },
+    })
+    const replacement: MockThread = {
+      ...source, threadId: replacementThreadId, projectId: 'proj-b', worktreePath: '/wt/replacement',
+      status: 'waiting', activeRunId: null, latestRunId: 'rep-run-1', archived: false, settled: false,
+      items: [{ runId: 'rep-run-1', type: 'assistant_message', text: 'working' }],
+    }
+    const sub1: MockThread = {
+      ...replacement, threadId: sub1Id, status: 'running', activeRunId: 'sub1-run', latestRunId: 'sub1-run',
+      parentThreadId: replacementThreadId, relationshipToParent: 'subagent',
+    }
+    const sub2: MockThread = {
+      ...replacement, threadId: sub2Id, status: 'running', activeRunId: 'sub2-run', latestRunId: 'sub2-run',
+      parentThreadId: sub1Id, relationshipToParent: 'subagent',
+    }
+    host.threads.set(replacementThreadId, replacement)
+    host.threads.set(sub1Id, sub1)
+    host.threads.set(sub2Id, sub2)
+    await db.devThreadLink.create({
+      data: {
+        id: replacementId, organizationId: original.organizationId, teamId: original.teamId,
+        projectId: original.projectId, taskId: original.taskId, agentId: original.agentId,
+        requestKey: replacementRequestKey, environmentId, remoteProjectId: 'proj-b', requestDigest: 'rep',
+        threadId: replacementThreadId, runId: ctx.run.id, role: 'implementer', state: 'working',
+        title: 'Replacement', credentialDigest: origLink.credentialDigest,
+      },
+    })
+    await db.devTicketWriter.create({
+      data: {
+        id: replacementId, organizationId: original.organizationId, teamId: original.teamId,
+        projectId: original.projectId, taskId: original.taskId, agentId: original.agentId,
+        workId: original.workId, machineId, requestKey: replacementRequestKey,
+        assignmentRevision: original.assignmentRevision, generation: original.generation,
+        source: 't3', sessionId: replacementThreadId, branch: original.branch,
+        worktree: replacement.worktreePath, lastRunId: replacement.latestRunId,
+        intent: original.intent as Prisma.InputJsonValue,
+      },
+    })
+    try {
+      const siblingWithSubs = await inspect()
+      assert.equal(siblingWithSubs.status, 'none')
+      assert.equal(siblingWithSubs.incomplete, false)
+
+      // A busy subagent under an idle replacement root still fails closed with t3_invalid_response.
+      replacement.status = 'completed'
+      try {
+        const busyUnderIdle = await inspect()
+        assert.equal(busyUnderIdle.status, 'unavailable')
+        assert.equal(busyUnderIdle.incomplete, true)
+        assert.deepEqual(busyUnderIdle.unavailableSources, [
+          { environmentId, machineId, reason: 't3_invalid_response' },
+        ])
+      } finally {
+        replacement.status = 'waiting'
+      }
+
+      // A fork sharing the replacement's worktree still triggers t3_invalid_response.
+      host.threads.set(forkId, {
+        ...replacement, threadId: forkId, parentThreadId: replacementThreadId, relationshipToParent: 'fork',
+      })
+      try {
+        const forked = await inspect()
+        assert.equal(forked.status, 'unavailable')
+        assert.equal(forked.incomplete, true)
+        assert.deepEqual(forked.unavailableSources, [
+          { environmentId, machineId, reason: 't3_invalid_response' },
+        ])
+      } finally {
+        host.threads.delete(forkId)
+      }
+
+      // If source.movedTo targets the sibling, never skip it.
+      source.movedTo = { environmentId: peerEnv.remoteEnvironmentId!, threadId: replacementThreadId }
+      try {
+        const movedCollision = await inspect()
+        assert.equal(movedCollision.status, 'unavailable')
+        assert.equal(movedCollision.incomplete, true)
+        assert.deepEqual(movedCollision.unavailableSources, [
+          { environmentId, machineId, reason: 'candidate_unverified' },
+        ])
+      } finally {
+        source.movedTo = undefined
+      }
+
+      // A released sibling reopened in T3 must NOT be skipped (blocks duplicate launch).
+      await db.devTicketWriter.update({
+        where: { id: replacementId }, data: { releasedAt: endedAt },
+      })
+      try {
+        const reopenedSibling = await inspect()
+        assert.equal(reopenedSibling.status, 'unavailable')
+        assert.equal(reopenedSibling.incomplete, true)
+        assert.deepEqual(reopenedSibling.unavailableSources, [
+          { environmentId, machineId, reason: 'candidate_unverified' },
+        ])
+      } finally {
+        await db.devTicketWriter.update({ where: { id: replacementId }, data: { releasedAt: null } })
+      }
+
+      // A sibling on a different generation is NOT skipped (fails closed as candidate_unverified).
+      await db.devTicketWriter.update({
+        where: { id: replacementId }, data: { generation: original.generation + 1 },
+      })
+      const wrongGen = await inspect()
+      assert.equal(wrongGen.status, 'unavailable')
+      assert.equal(wrongGen.incomplete, true)
+      assert.deepEqual(wrongGen.unavailableSources, [
+        { environmentId, machineId, reason: 'candidate_unverified' },
+      ])
+    } finally {
+      host.threads.delete(replacementThreadId)
+      host.threads.delete(sub1Id)
+      host.threads.delete(sub2Id)
+      await db.devTicketWriter.deleteMany({ where: { id: replacementId } })
+      await db.devThreadLink.deleteMany({ where: { id: replacementId } })
+    }
   } finally {
     await db.executor.update({
       where: { id: machineId },
