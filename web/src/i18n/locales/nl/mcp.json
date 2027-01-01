@@ -208,6 +208,7 @@
       ],
       "goodToKnow": "Voordat een agent een notitie toevoegt, vraagt hij het je in het gesprek, en er wordt niets toegevoegd voordat je het goedkeurt. Een klantnotitie mailt WooCommerce naar de klant. Het wachtwoord is persoonlijk: bij een project- of kanaalverbinding voegt ieder zijn eigen wachtwoord toe."
     },
+    "treg": "Schakel Treg in bij de webtools van de agent om openbare gegevens op te zoeken. Elke zoekopdracht kost maximaal 65 vooruitbetaalde Nessie-credits. Bij het eerste gebruik kun je de dienst toestaan voor deze sessie of voor je account in dit team, of weigeren. Voor eigen accounts verbind je Treg via OAuth in Apps. Je Treg-team betaalt die aanvragen.",
     "shopifyAdmin": "Open Shopify Admin onder Apps en maak een persoonlijke verbinding. Publiceer de app van je organisatie met de benodigde rechten in het Shopify Dev Dashboard en installeer deze in je winkel. Vul in Nessie het subdomein van de winkel, de client-ID en het clientgeheim in. Vraag je agent om zijn rechten te controleren of winkelgegevens te lezen. Keur elke wijziging goed in het gesprek.",
     "shopify": {
       "heading": "Shopify",

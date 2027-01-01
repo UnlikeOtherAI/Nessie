@@ -1,0 +1,36 @@
+{
+  "catalogId": "e9d80149-bc99-49bf-a0ff-dda54c7b150f",
+  "slug": "treg",
+  "kind": "connector",
+  "name": "nessie-treg",
+  "metadata": {
+    "name": "treg",
+    "displayName": "Treg",
+    "description": "Use your own Treg team’s tools and connected accounts. Treg bills that team for paid calls.",
+    "vendor": "Treg",
+    "websiteUrl": "https://treg.to/",
+    "repositoryUrl": "https://github.com/superdesigndev/treg",
+    "documentationUrl": "https://treg.to/docs",
+    "categories": ["ai_search", "productivity"],
+    "tags": ["SEO", "social media", "analytics"]
+  },
+  "remotes": [
+    {
+      "id": "primary",
+      "transport": "http",
+      "url": "https://treg.to/mcp/",
+      "auth": {
+        "method": "oauth2",
+        "headerName": null,
+        "valuePrefix": null,
+        "hint": "Sign in to Treg and choose the team that owns the accounts and pays for calls.",
+        "scopes": ["treg:catalog", "treg:call", "treg:read"]
+      },
+      "version": null
+    }
+  ],
+  "listing": {
+    "longDescription": "Choose your Treg team when you sign in. Manage your provider connections in Treg. Calls through this app use that team’s credentials and balance. For public lookups with Nessie credits, enable Treg in the agent’s Web tools instead.",
+    "aliases": ["treg", "treg.to", "search console", "social media", "SEO"]
+  }
+}

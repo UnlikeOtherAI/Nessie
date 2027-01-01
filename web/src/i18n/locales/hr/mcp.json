@@ -208,6 +208,7 @@
       ],
       "goodToKnow": "Prije nego što doda bilješku, agent vas pita u razgovoru i ništa se ne dodaje dok ne odobrite. Bilješku za kupca WooCommerce mu šalje e-poštom. Lozinka je osobna: kod veze za projekt ili kanal svatko dodaje svoju."
     },
+    "treg": "Za pretraživanje javnih podataka uključite Treg u web alatima agenta. Svaki upit stoji do 65 unaprijed plaćenih Nessie kredita. Pri prvoj upotrebi usluge odobrite je za ovu sesiju ili za svoj račun u ovom timu ili je odbijte. Za vlastite račune povežite Treg putem OAuth-a u aplikacijama. Te upite plaća vaš tim na Tregu.",
     "shopifyAdmin": "U aplikacijama otvorite Shopify Admin i odaberite osobnu vezu. U Shopify Dev Dashboard objavite aplikaciju svoje organizacije s potrebnim dozvolama i instalirajte je u trgovinu. U Nessie unesite poddomenu trgovine, ID klijenta i tajni ključ klijenta. Zatražite od agenta da provjeri dozvole ili pročita podatke trgovine. Svaku promjenu odobravate u razgovoru.",
     "shopify": {
       "heading": "Shopify",

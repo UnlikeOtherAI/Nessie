@@ -208,6 +208,7 @@
       ],
       "goodToKnow": "Ennen kuin agentti lisää muistiinpanon, se kysyy sinulta keskustelussa, eikä mitään lisätä ennen hyväksyntääsi. Asiakkaalle tarkoitetun muistiinpanon WooCommerce lähettää hänelle sähköpostilla. Salasana on henkilökohtainen: projektin tai kanavan yhteydessä jokainen lisää omansa."
     },
+    "treg": "Ota Treg käyttöön agentin verkkotyökaluissa julkisten tietojen hakua varten. Yksi haku maksaa enintään 65 etukäteen maksettua Nessie-krediittiä. Ensimmäisellä kerralla voit hyväksyä palvelun tälle istunnolle tai tilillesi tässä tiimissä tai kieltäytyä. Jos käytät omia tilejäsi, yhdistä Treg sovelluksissa OAuthin kautta. Treg-tiimisi maksaa nämä haut.",
     "shopifyAdmin": "Avaa sovelluksista Shopify Admin ja valitse henkilökohtainen yhteys. Julkaise organisaatiosi sovellus tarvittavilla käyttöoikeuksilla Shopify Dev Dashboardissa ja asenna se kauppaasi. Anna Nessielle kaupan aliverkkotunnus, asiakastunnus ja asiakkaan salaisuus. Pyydä agenttia tarkistamaan oikeutensa tai lukemaan kaupan tietoja. Hyväksy jokainen muutos keskustelussa.",
     "shopify": {
       "heading": "Shopify",

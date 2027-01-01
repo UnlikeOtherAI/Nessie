@@ -208,6 +208,7 @@
       ],
       "goodToKnow": "Enne märkme lisamist küsib agent sinult vestluses ja midagi ei lisata enne, kui oled selle heaks kiitnud. Kliendile mõeldud märkme saadab WooCommerce talle e-postiga. Parool on isiklik: projekti või kanali ühenduse puhul lisab igaüks oma parooli."
     },
+    "treg": "Avalike andmete otsimiseks lülita Treg agendi veebitööriistades sisse. Iga päring maksab kuni 65 ettemakstud Nessie krediiti. Esmakordsel kasutamisel luba teenus selle seansi või oma konto jaoks selles tiimis või keeldu. Oma kontode kasutamiseks ühenda Treg rakenduste all OAuthi kaudu. Nende päringute eest maksab sinu Tregi tiim.",
     "shopifyAdmin": "Ava rakenduste all Shopify Admin ja vali isiklik ühendus. Avalda oma organisatsiooni rakendus vajalike õigustega Shopify Dev Dashboardis ja paigalda see poodi. Sisesta Nessies poe alamdomeen, kliendi ID ja kliendi salavõti. Palu agendil kontrollida õigusi või lugeda poe andmeid. Kinnita iga muudatus vestluses.",
     "shopify": {
       "heading": "Shopify",

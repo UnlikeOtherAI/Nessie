@@ -208,6 +208,7 @@
       ],
       "goodToKnow": "Sebelum menambahkan catatan, agen bertanya kepada Anda di percakapan, dan tidak ada yang ditambahkan sampai Anda menyetujuinya. Catatan untuk pelanggan dikirim WooCommerce kepada pelanggan lewat email. Kata sandi bersifat pribadi: pada koneksi proyek atau kanal, setiap orang menambahkan miliknya sendiri."
     },
+    "treg": "Aktifkan Treg di alat web agen untuk mencari data publik. Setiap permintaan dikenai biaya hingga 65 kredit prabayar Nessie. Saat pertama kali menggunakan layanan, izinkan untuk sesi ini atau akun Anda di tim ini, atau tolak. Untuk akun sendiri, hubungkan Treg melalui OAuth di Aplikasi. Tim Treg Anda membayar permintaan tersebut.",
     "shopifyAdmin": "Di Aplikasi, buka Shopify Admin dan pilih koneksi pribadi. Di Shopify Dev Dashboard, rilis aplikasi organisasi Anda dengan izin yang diperlukan, lalu pasang di toko. Masukkan subdomain toko, ID klien, dan rahasia klien di Nessie. Minta agen memeriksa izin atau membaca data toko. Setujui setiap perubahan di percakapan.",
     "shopify": {
       "heading": "Shopify",

@@ -181,6 +181,8 @@ export const McpPage = () => {
       <ConnectorGuide copy={copy.officialConnectors.shopify} id="shopify" />
       <h3 id="shopify-admin">Shopify Admin</h3>
       <p>{copy.officialConnectors.shopifyAdmin}</p>
+      <h3 id="treg">Treg</h3>
+      <p>{copy.officialConnectors.treg}</p>
       <ConnectorGuide copy={copy.officialConnectors.square} id="square" />
       <ConnectorGuide copy={copy.officialConnectors.quickbooksOnline} id="quickbooks-online" />
       <ConnectorGuide copy={copy.officialConnectors.mailchimp} id="mailchimp" />

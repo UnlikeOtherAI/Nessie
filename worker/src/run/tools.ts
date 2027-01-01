@@ -1,3 +1,4 @@
+import { runTregTool } from './treg-tool.js'
 import { dispatchWorkflowV2 } from './pa-tools/workflow-authoring.js'
 import { dispatchFinanceNativeTool } from './finance-native-tools.js'
 import { dispatchTicketTool } from './ticket-tool-dispatch.js'
@@ -398,6 +399,8 @@ const executeBuiltinToolUncorrected = async (
         const services = await dashboard.resolveServices(context.prisma)
         return dashboard.runTool(toolName, context, args, services)
       })
+    case 'treg_lookup':
+      return wrapTool(inputSummary, () => runTregTool(context, args))
     case 'web_search': {
       const count = coercePositiveInteger(args.count)
       const page = coercePositiveInteger(args.page)

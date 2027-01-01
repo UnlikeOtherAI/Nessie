@@ -208,6 +208,7 @@
       ],
       "goodToKnow": "Sula gcuireann gníomhaire nóta leis, fiafraíonn sé díot sa chomhrá agus ní chuirtear aon rud leis go dtí go gceadaíonn tú é. Seolann WooCommerce nóta custaiméara chuig an gcustaiméir trí ríomhphost. Is pearsanta é an pasfhocal: ar nasc tionscadail nó cainéil, cuireann gach duine a phasfhocal féin leis."
     },
+    "treg": "Cumasaigh Treg in uirlisí gréasáin an ghníomhaire chun sonraí poiblí a chuardach. Cosnaíonn gach cuardach suas le 65 chreidmheas réamhíoctha Nessie. Ar an gcéad úsáid, ceadaigh an tseirbhís don seisiún seo nó do do chuntas san fhoireann seo, nó diúltaigh di. Chun do chuntais féin a úsáid, ceangail Treg le OAuth sna haipeanna. Íocann d’fhoireann Treg as na cuardaigh sin.",
     "shopifyAdmin": "Faoi Apps, oscail Shopify Admin agus roghnaigh ceangal duit féin. Foilsigh aip d’eagraíochta leis na ceadanna riachtanacha in Shopify Dev Dashboard agus suiteáil i do shiopa í. Cuir fo-fhearann an tsiopa, aitheantas an chliaint agus rún an chliaint isteach in Nessie. Iarr ar an ngníomhaire a cheadanna a sheiceáil nó sonraí an tsiopa a léamh. Ceadaigh gach athrú sa chomhrá.",
     "shopify": {
       "heading": "Shopify",

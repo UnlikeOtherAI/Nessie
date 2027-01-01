@@ -92,6 +92,7 @@ export const loadReadableCard = async (
       portraitRequest: true,
       supportReport: true,
       clientsQuestionCard: true,
+      tregConsentKey: true,
       resumeState: true,
       resolvedActionKey: true,
       resolvedAt: true,

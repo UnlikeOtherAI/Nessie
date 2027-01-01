@@ -18,7 +18,7 @@ export const PRIVATE_TICKET_HISTORY_TOOL_IDS: ReadonlySet<string> = new Set([
 
 /** Withheld from, and refused on, a standing run. MCP tools are withheld as a toolset (`withoutMcpTools`). */
 export const TICKET_WORK_STANDING_WITHHELD_TOOL_IDS: ReadonlySet<string> = new Set([
-  'http_fetch', 'web_fetch', 'web_search',
+  'http_fetch', 'web_fetch', 'web_search', 'treg_lookup',
   'browser_open', 'browser_observe', 'browser_act', 'browser_download', 'browser_login_request', 'browser_tabs',
   'browser_secret_request', 'browser_secret_fill',
   'browser_control',

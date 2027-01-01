@@ -208,6 +208,7 @@
       ],
       "goodToKnow": "Ajan not eklemeden önce size konuşmada sorar ve siz onaylayana kadar hiçbir şey eklenmez. Müşteriye yönelik bir notu WooCommerce müşteriye e-postayla gönderir. Parola kişiseldir: proje veya kanal bağlantısında herkes kendi parolasını ekler."
     },
+    "treg": "Herkese açık verileri aramak için ajanın web araçlarında Treg’i etkinleştirin. Her sorgu en fazla 65 ön ödemeli Nessie kredisine mal olur. İlk kullanımda hizmeti bu oturum veya bu ekipteki hesabınız için onaylayın ya da reddedin. Kendi hesaplarınız için uygulamalarda Treg’i OAuth ile bağlayın. Bu sorguların ücretini Treg ekibiniz öder.",
     "shopifyAdmin": "Uygulamalar bölümünde Shopify Admin’i açın ve kendiniz için bağlanmayı seçin. Shopify Dev Dashboard’da kuruluşunuzun uygulamasını gerekli izinlerle yayımlayıp mağazanıza yükleyin. Mağazanın alt alan adını, istemci kimliğini ve istemci gizli anahtarını Nessie’ye girin. Temsilcinizden izinlerini kontrol etmesini veya mağaza verilerini okumasını isteyin. Her değişikliği sohbette onaylayın.",
     "shopify": {
       "heading": "Shopify",

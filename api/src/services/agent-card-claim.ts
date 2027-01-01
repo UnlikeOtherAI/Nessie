@@ -1,3 +1,4 @@
+import { tregSessionKey } from '@nessie/runtime'
 import type { Prisma } from '@prisma/client'
 
 export { resumeRunWaitingOnCard } from '@nessie/worker/parked-card'
@@ -18,12 +19,14 @@ export { resumeRunWaitingOnCard } from '@nessie/worker/parked-card'
  */
 export const claimOpenAgentCard = async (
   tx: Prisma.TransactionClient,
-  card: { expiresAt: Date | null; id: string; mailCompose?: unknown },
+  card: { expiresAt: Date | null; id: string; mailCompose?: unknown; tregConsentKey?: string | null },
   data: Prisma.AgentCardUncheckedUpdateManyInput,
   scope?: Prisma.AgentCardWhereInput,
+  sessionId?: string | null,
 ): Promise<boolean> => {
   const claimed = await tx.agentCard.updateMany({
-    data,
+    data: card.tregConsentKey && data.resolvedActionKey === 'session'
+      ? { ...data, tregSessionKey: tregSessionKey(sessionId) } : data,
     where: {
       id: card.id,
       status: 'open',

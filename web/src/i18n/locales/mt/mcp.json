@@ -208,6 +208,7 @@
       ],
       "goodToKnow": "Qabel ma jżid nota, l-aġent jistaqsik fil-konversazzjoni u ma jiżdied xejn sakemm tapprova. Nota għall-klijent, WooCommerce tibgħathielu bl-email. Il-password hija personali: f’konnessjoni ta’ proġett jew kanal, kull persuna żżid tagħha."
     },
+    "treg": "Attiva Treg fl-għodod tal-web tal-aġent biex tfittex data pubblika. Kull talba tiswa sa 65 kreditu mħallas minn qabel ta’ Nessie. L-ewwel darba, approva s-servizz għal din is-sessjoni jew għall-kont tiegħek f’dan it-tim, jew irrifjuta. Għall-kontijiet tiegħek stess, qabbad Treg permezz ta’ OAuth fl-apps. It-tim tiegħek ta’ Treg iħallas għal dawk it-talbiet.",
     "shopifyAdmin": "Fl-Apps, iftaħ Shopify Admin u agħżel konnessjoni personali. Fis-Shopify Dev Dashboard, ippubblika l-app tal-organizzazzjoni tiegħek bil-permessi meħtieġa u installaha fil-ħanut. F’Nessie daħħal is-sottodominju tal-ħanut, l-ID tal-klijent u s-sigriet tal-klijent. Itlob lill-aġent jiċċekkja l-permessi tiegħu jew jaqra d-data tal-ħanut. Approva kull bidla fil-konversazzjoni.",
     "shopify": {
       "heading": "Shopify",
