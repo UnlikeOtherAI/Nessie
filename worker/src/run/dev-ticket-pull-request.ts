@@ -312,7 +312,7 @@ async function recordDiscoveredStockPull(tx: Prisma.TransactionClient, writer: T
     : await tx.agentTicketWork.findFirst({
       where: {
         id: writer.workId, taskId: writer.taskId, organizationId: writer.organizationId,
-        teamId: writer.teamId, status: 'active', endedAt: null,
+        projectId: writer.projectId, status: 'active', endedAt: null,
         task: { startGeneration: writer.generation },
       },
       select,
@@ -338,7 +338,7 @@ async function recordDiscoveredStockPull(tx: Prisma.TransactionClient, writer: T
       : await tx.agentTicketWork.updateMany({
         where: {
           id: writer.workId, taskId: writer.taskId, organizationId: writer.organizationId,
-          teamId: writer.teamId, status: 'active', endedAt: null, pullRequestUrl: null,
+          projectId: writer.projectId, status: 'active', endedAt: null, pullRequestUrl: null,
           task: { startGeneration: writer.generation },
         },
         data,
