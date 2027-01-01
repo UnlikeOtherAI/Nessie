@@ -159,16 +159,16 @@ export async function launchTicketThread(ctx: BuiltinToolRuntimeContext, args: u
   if (previous) await previous.guard()
   const stopped = await stoppedCheckout(prisma, { taskId, branch,
     generation: fence.generation, machineId: route.machineId, t3ProjectId: input.t3ProjectId, id: prior?.id })
-  const launchSuffix = '\n\nCommit and push only to ' + branch + '. Nessie publishes only this branch. '
-    + 'Never create or switch branches. Merge prerequisites here.' + (route.isolation === 'stock'
+  const launchSuffix = '\n\nNessie made the branch ' + branch + ' for publication. Commit and push only there. '
+    + 'Never create or switch branches. Merge prerequisite branches into it.' + (route.isolation === 'stock'
       ? ' Sync with origin/' + route.repository.base + '. Resolve conflicts, push, retest and get independent '
         + 'review of the new head (one Neon high unless specified). After three rounds the CTO decides on further '
-        + 'focused reviews. Do not ask the user over the count. An API ticket comment cannot wake the CTO. '
-        + 'Use a structured T3 question with the revision and options for engineering decisions. Otherwise finish '
-        + 'checks and end your turn with the question and revision. Avoid optional PR watches and monitors. '
-        + 'Keep required watches even though they delay the wake. Respect budgets, holds and hard limits. '
-        + 'Batch edits and targeted tests before the full suite. Merge only if ticket and repo authorize it, '
-        + 'once checks, Evals and review pass. Report PR, reviewed SHA and merge SHA.' : '') + (stopped
+        + 'focused reviews. Never escalate on count alone. An API ticket comment cannot wake the CTO. '
+        + 'For engineering decisions, use a structured T3 question with the revision and options. If unavailable, '
+        + 'finish checks and end your turn with the question and revision. Avoid optional PR watches and monitors. '
+        + 'Keep required watches even though they delay the wake. Honor holds, budgets and hard limits. '
+        + 'Batch edits and targeted tests before full runs. When authorized by ticket and repo, merge your '
+        + 'own PR once checks, Evals and review pass. Report PR, reviewed and merge SHAs.' : '') + (stopped
     ? '\n\nAn earlier session of this ticket was stopped. You work in '
       + 'its worktree, on its branch. Read git status and the log first: unfinished work may be uncommitted. '
       + 'If the branch was pushed, fetch it and catch up. Keep what is usable.' : '')
