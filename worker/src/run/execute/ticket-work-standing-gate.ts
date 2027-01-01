@@ -35,7 +35,8 @@ export const TICKET_WORK_STANDING_REFUSAL = 'This ticket\'s work can reach its o
   + 'the web, a connector or another agent: work from the ticket, the machine and the coding session.'
 
 export const TICKET_WORK_OWN_TICKET_REFUSAL = 'This run has read the machine\'s output, so it may comment on, move, '
-  + 'transition or tick only its own ticket.'
+  + 'transition or tick only its own ticket. For verification across tickets, record shareable evidence on '
+  + 'your assigned ticket by ticket key, criterion, revision and result. Do not retry the other ticket.'
 
 /** The writes that name a ticket, admitted after host output only for the run's own. */
 const OWN_TICKET_TOOL_IDS: ReadonlySet<string> = new Set([

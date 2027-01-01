@@ -115,6 +115,9 @@ test('after host output a ticket write names only its own ticket, and the remind
   const run = context(true)
   run.consumedSources.addHostOutputScope({ scopeId: CHANNEL, scopeType: 'channel' })
   const hostContext = { actorContext: actor(), consumedSources: run.consumedSources }
+  assert.match(ticketWorkStandingRefusal({
+    args: { ticketId: OTHER_TASK }, context: run, toolName: 'ticket_evals_update',
+  }) ?? '', /record shareable evidence on your assigned ticket.*Do not retry/)
   for (const toolName of ['ticket_comment_add', 'ticket_move', 'ticket_transition',
     'ticket_checklist_apply', 'ticket_checklist_step_update', 'ticket_evals_update']) {
     assert.equal(ticketWorkStandingRefusal({ args: { ticketId: OTHER_TASK }, context: run, toolName }),
