@@ -130,7 +130,8 @@ runDatabaseTest('ticket_list needsAttention gives an agent the stalled tickets w
 
   const none = await runTicketListTool(context, { needsAttention: true })
   const coverage = ' Only the most recent 200 matches are considered. Older matches may be missing.'
-  assert.equal(none.outputPreview, 'No matches (visible project tickets, in_progress, needs attention).' + coverage)
+  const stallCoverage = ' Only the 200 In progress tickets with the oldest updates are checked. More recent updates may be missing.'
+  assert.equal(none.outputPreview, 'No matches (visible project tickets, in_progress, needs attention).' + stallCoverage)
   const incompatible = await runTicketListTool(context, { needsAttention: true, status: 'done' })
   assert.match(incompatible.outputPreview, /in_progress, needs attention, requested status=done/)
   const filtered = await runTicketListTool(context, { status: 'cancelled' })
@@ -143,6 +144,7 @@ runDatabaseTest('ticket_list needsAttention gives an agent the stalled tickets w
   await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: new Date() } })
   const listed = await runTicketListTool(context, { needsAttention: true })
   assert.match(listed.outputPreview, new RegExp(`Tickets \\(1\\)[^]*${task.id}[^]*not moving: it waits for a person to answer`))
+  assert.ok(listed.outputPreview.includes(stallCoverage))
   assert.doesNotMatch(listed.outputPreview, new RegExp(busy.task.id))
   // The plain list says nothing about stalls.
   assert.doesNotMatch((await runTicketListTool(context, {})).outputPreview, /not moving/)

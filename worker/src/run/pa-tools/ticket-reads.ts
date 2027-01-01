@@ -1,4 +1,4 @@
-import { getProjectTask, listProjectTasks, readStalledTickets, ticketStallSentence } from '@nessie/team-admin'
+import { getProjectTask, listProjectTasks, readStalledTickets, TICKET_STALL_SCAN_LIMIT, ticketStallSentence } from '@nessie/team-admin'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext, ToolExecutionResult } from '../tool-types.js'
 import { supportTicketEvidence } from '../execute/support-triage-scope.js'
@@ -66,7 +66,9 @@ export const runTicketListTool = async (
     ? `in_progress, needs attention${args.status && args.status !== 'in_progress' ? `, requested status=${args.status}` : ''}`
     : args.status ?? 'all statuses'
   // Always describe the bound. A signal based on the raw row count would reveal hidden work.
-  const coverage = privateWork ? '' : ' Only the most recent 200 matches are considered. Older matches may be missing.'
+  const coverage = privateWork ? '' : stalls
+    ? ` Only the ${TICKET_STALL_SCAN_LIMIT} In progress tickets with the oldest updates are checked. More recent updates may be missing.`
+    : ' Only the most recent 200 matches are considered. Older matches may be missing.'
   const output = visibleTickets.length
     ? `Tickets (${visibleTickets.length}) — ${scope}, ${filter}.${coverage}\n${lines.map((line, index) => {
         const stall = stalls?.get(visibleTickets[index]!.id)
