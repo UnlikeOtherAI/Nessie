@@ -11,7 +11,8 @@ import { runNessieReportOfferTool } from './pa-tools/nessie-report-offer.js'
 import { runNessieHelpTool, runNessieOpenPageTool } from './pa-tools/nessie-help-tools.js'
 import { runScheduleMessageTool } from './schedule-message-tool.js'
 import {
-  TREG_PUBLIC_TOOL_IDS, MEMBER_GUIDANCE_ADD_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
+  MEMBER_GUIDANCE_ADD_TOOL_ID, MEMORY_SAVE_TOOL_ID, MEMORY_SEARCH_TOOL_ID, MEMORY_READ_TOOL_ID,
+  TREG_PUBLIC_TOOL_IDS,
 } from '@nessie/runtime'
 import { runMemberGuidanceAddTool } from './pa-tools/member-guidance.js'
 import { runNessieLink } from './nessie-link.js'
