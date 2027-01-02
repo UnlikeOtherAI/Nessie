@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Close private cards when a ticket question ends",
+  "changes": [
+    "When a ticket question closes, Nessie cancels pending cards for all recipients, including former ticket owners. Earlier decisions stand and any outstanding T3 request still blocks settlement."
+  ]
+}

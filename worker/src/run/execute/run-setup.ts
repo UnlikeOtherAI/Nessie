@@ -46,7 +46,7 @@ import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
 import { QueueRetryAfterError, viewerSatisfiesBasis } from '@nessie/runtime'
 import { openRunRequestedReads, resolveDisclosureViewer, withRunSourceAccess } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
-import { ticketWorkRecallSkipped } from './ticket-work-setup.js'
+import { isTicketWorkRun, ticketWorkRecallSkipped } from './ticket-work-setup.js'
 import { confinedToOwnInput } from './own-input-confinement.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { browserLoginRequestPromptTools, hasCardPromptTools } from './agent-cards-prompt.js'
@@ -435,7 +435,9 @@ export const prepareRunExecution = async (
       approvalInstruction,
       emailConversation: emailContext?.block ?? null,
       checkpointNotes: checkpoint ? buildCheckpointInjection(checkpoint) : null,
-      executorReach: admission.executorReach,
+      executorReach: isTicketWorkRun(payload.actorContext) && resolvedToolIds.has('dev_thread_read')
+        ? null : admission.executorReach,
+      ticketWork: isTicketWorkRun(payload.actorContext),
       conversationPlace,
       replyPlan: buildOneOnOnePlanBlock(context.oneOnOnePlan),
       deepCrm: input.isHandoffTurn ? null : deepCrmRoutingFacts(mcpToolset, resolvedToolIds),

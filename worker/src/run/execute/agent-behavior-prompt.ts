@@ -56,6 +56,22 @@ export const AGENT_BEHAVIOR_INSTRUCTIONS: string[] = [
 ]
 
 /**
+ * Lean behavior anchor for headless `ticket.work` runs: keeps every evidence,
+ * honesty, and secret-safety invariant while omitting chat/PA/mail/payment/card
+ * rules that cannot apply on a ticket-work run.
+ */
+export const TICKET_WORK_BEHAVIOR_INSTRUCTIONS: string[] = [
+  SYSTEM_TOOL_FEEDBACK_INSTRUCTION,
+  'You have access to tools. Call their actual functions for evidence. Never invent a tool result.',
+  'A reply without tool calls ends your turn: perform the authorized work with the available tools before ending. '
+    + 'Say something is done only when a tool result confirmed it.',
+  'Copy facts from their source and attach each to its actual subject. Verify before irreversible changes.',
+  AGENT_SECRET_SAFETY_INSTRUCTION,
+  'Answer when the evidence suffices. Repeat a call only for new evidence. '
+    + 'Current explicit instructions take precedence over memory.',
+]
+
+/**
  * How an agent talks to the person it works for. One section, so its parts
  * cannot disagree: the earlier wording asked for a short answer in one
  * paragraph and for proof, limitations and unconfirmed items in six others,

@@ -100,6 +100,29 @@ test('a ticket.work run skips follow-up review after cleanly scheduling check_ba
   assert.equal(getReviewCalls(), 1)
 })
 
+test('a ticket.work run skips follow-up review on clean quiet mark or T3 handoff, but not after failures', async () => {
+  const quiet = buildLifecycle(TICKET_WORK_PURPOSE)
+  const quietDecision = await quiet.lifecycle.reviewCompletion!([], '✅', {})
+  assert.equal(quietDecision.needsFollowUp, false)
+  assert.equal(quiet.getReviewCalls(), 0, 'follow_up_review should skip clean ✅ ticket-work exit')
+
+  const handoff = buildLifecycle(TICKET_WORK_PURPOSE)
+  await handoff.lifecycle.callbacks.onToolCallEnd(
+    'dev_thread_send', { sessionId: 's1', message: 'continue' }, 'Sent', 10, true, 'send', new Date(),
+    undefined, undefined, 'call-1',
+  )
+  const handoffDecision = await handoff.lifecycle.reviewCompletion!([], 'Sent next step.', {})
+  assert.equal(handoffDecision.needsFollowUp, false)
+  assert.equal(handoff.getReviewCalls(), 0, 'follow_up_review should skip after clean dev_thread_send')
+
+  await handoff.lifecycle.callbacks.onToolCallEnd(
+    'dev_thread_publish', {}, 'failed', 10, false, 'publish', new Date(),
+    undefined, undefined, 'call-2',
+  )
+  await handoff.lifecycle.reviewCompletion!([], '✅', {})
+  assert.equal(handoff.getReviewCalls(), 1, 'non-correctable tool failure must re-enable follow_up_review even on ✅')
+})
+
 test('non-ticket runs and supervised runs still run completion review after check_back_in', async () => {
   for (const [purpose, supervised] of [[undefined, false], [TICKET_WORK_PURPOSE, true]] as const) {
     const { lifecycle, getReviewCalls } = buildLifecycle(purpose, supervised)

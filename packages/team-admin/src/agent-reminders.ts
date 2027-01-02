@@ -386,15 +386,40 @@ export const ensureTicketWorkCheckBack = async (
         })
         return updated.count === 1
       }
+      // When a live run just completed (e.g. t3_request or follow wake), slide any older
+      // automatic hourly safety-net check forward to a full 60m from now instead of letting
+      // a stale automatic reminder fire minutes after the agent already inspected the ticket.
+      if (input.runId && pending.automaticCheck && pending.note === TICKET_WORK_HOURLY_CHECK_NOTE
+        && pending.dueAt < hourlyDueAt && pending.createdByRunId !== input.runId) {
+        const run = await tx.run.findUnique({ where: { id: input.runId }, select: { status: true } })
+        if (run?.status === 'running' || run?.status === 'completed') {
+          const updated = await tx.agentReminder.updateMany({
+            where: { id: pending.id, status: 'pending', automaticCheck: true, dueAt: pending.dueAt, note: pending.note },
+            data: { dueAt: hourlyDueAt, createdByRunId: input.runId },
+          })
+          return updated.count === 1
+        }
+      }
     }
-    // Refresh the automatic fallback note when flipping between idle_review and blocked_idle,
+    // Refresh the automatic fallback note (and slide its due time out to the 12h idle window
+    // after a completed run) when entering or switching between idle_review and blocked_idle,
     // without overwriting a pending one-shot import-peer recovery instruction.
-    if (!recover && idleKind && pending.automaticCheck && pending.note !== fallbackNote
+    if (!recover && idleKind && pending.automaticCheck
       && pending.note !== TICKET_WORK_IMPORT_PEER_RECOVERED_NOTE) {
-      await tx.agentReminder.updateMany({
-        where: { id: pending.id, status: 'pending', automaticCheck: true, note: pending.note },
-        data: { note: fallbackNote },
-      })
+      const idleDueAt = new Date(+now + TICKET_WORK_IDLE_REVIEW_CHECK_BACK_MINUTES * 60_000)
+      const maySlideIdle = Boolean(input.runId && pending.dueAt < idleDueAt && pending.createdByRunId !== input.runId)
+      const idleRun = maySlideIdle
+        ? await tx.run.findUnique({ where: { id: input.runId! }, select: { status: true } }) : null
+      const slideIdle = idleRun?.status === 'running' || idleRun?.status === 'completed'
+      if (pending.note !== fallbackNote || slideIdle) {
+        await tx.agentReminder.updateMany({
+          where: { id: pending.id, status: 'pending', automaticCheck: true, note: pending.note, dueAt: pending.dueAt },
+          data: {
+            note: fallbackNote,
+            ...(slideIdle ? { dueAt: idleDueAt, createdByRunId: input.runId } : {}),
+          },
+        })
+      }
     }
     return false
   }

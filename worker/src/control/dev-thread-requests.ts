@@ -1,8 +1,8 @@
-import { allowsAdvisoryWake, describeThreadWake, dispatchThreadWake, createTicketPullInspector, pendingResultKey, pullStatus } from './dev-thread-wake.js'
+import { allowsAdvisoryWake, describeThreadWake, dispatchThreadWake, createTicketPullInspector, linkedOpenPullMatches, pendingResultKey, pullStatus } from './dev-thread-wake.js'
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
 import { areProvenStaleQuestions, readProvenStalePendingIds } from '../run/dev-ticket-stale-pending.js'
-import { coordinationSession, endChildNotices, ensureQuestionQueue,
+import { coordinationSession, endSupersededNotices, ensureQuestionQueue,
   protectedRequests, recordCoordinationObservations } from '../run/dev-ticket-coordination.js'
 import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
 import { missingPrivateNotice, notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
@@ -213,7 +213,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
         const fresh = await permitted(tx, link, candidate)
         if (!fresh || fresh.launchRevision !== current.launchRevision) return
         await currentWriter(tx, writer, link, routes, true)
-        if (await tx.devThreadLink.count({ where: fence })) await endChildNotices(tx, writer.id, 'closed')
+        if (await tx.devThreadLink.count({ where: fence })) await endSupersededNotices(tx, writer)
       })
     }
     return
@@ -364,8 +364,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const resultKey = resultCandidate && writer && active?.kind === 'questions'
       ? await pendingResultKey(tx, writer, effectivePage) : undefined
     observed.push(...approvalKeys, ...protectedKeys)
+    const blockingPull = pullState !== 'clear' && !(writer && linkedOpenPullMatches(writer, effectivePage.thread))
     const quiet = !unresolved && !queued && !completedPrior && writer
-      && await persistProgress(tx, writer, effectivePage, progress, pullState !== 'clear')
+      && await persistProgress(tx, writer, effectivePage, progress, blockingPull)
     if (quiet) observed.push(quiet)
     // Recheck publication under the writer lock after the remote read.
     const checkPull = pullCandidate && active?.kind !== 'session'

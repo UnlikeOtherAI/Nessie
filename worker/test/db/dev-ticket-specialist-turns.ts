@@ -198,18 +198,17 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
     const notices = await f.prisma.approvalRequest.findMany({ where: { context: { path: ['itemId'], equals: item.id },
       requiredApproverUserId: seed.editorId } })
     assert.equal(notices.length, 1)
-    const noticeId = notices[0]!.id
+    const { id: noticeId } = notices[0]!
     assert.equal((await readNotice(noticeId)).approval.canDecide, true)
     if (verdict === 'scope') {
       await f.prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: seed.outsiderId } })
-      const stale = await resolveApprovalRequest(f.prisma, notices[0]!.id, seed.actorContext, 'approved')
+      const stale = await resolveApprovalRequest(f.prisma, noticeId, seed.actorContext, 'approved')
       assert.ok(stale && 'error' in stale)
       assert.equal((await readNotice(noticeId)).approval.canDecide, false)
       assert.equal((await readQueue()).approvals.find(row => row.id === noticeId)?.canDecide, false)
       const refusedByMcp = await acknowledge(noticeId)
       assert.equal((refusedByMcp as { code: string }).code, 'APPROVER_REQUIRED', JSON.stringify(refusedByMcp))
-      assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: notices[0]!.id } })).status,
-        'pending')
+      assert.equal((await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: noticeId } })).status, 'pending')
       await f.prisma.task.update({ where: { id: f.task.id }, data: { ownerUserId: null } })
     } else {
       if (decision === 'decline') {
@@ -235,6 +234,8 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
     }
     f.remote.question = null
     await f.check()
+    const final = await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: noticeId } })
+    assert.equal(final.status, verdict === 'scope' ? 'expired' : decision === 'approve' ? 'approved' : 'rejected')
   }
   f.remote.protectedItem = randomUUID()
   await Promise.all([f.check(), f.check()])

@@ -1,7 +1,7 @@
 import { publishReplyDelta } from './reply-stream.js'
 import { hasInvestigation, investigationReceipts } from './investigation-receipts.js'
 import { goalWorkSettled } from './goal-loop-disposition.js'
-import type { InvocationRecord } from '@nessie/runtime'
+import { POLICY_WORK_QUIET_MARK, type InvocationRecord } from '@nessie/runtime'
 import { ContextDurabilityError } from './context-state-store.js'
 import { DEFAULT_TIME_ZONE, parseAgentId, parseRunId, type RunExecuteJobPayload } from '@nessie/schemas'
 import type { AgenticLoopInput } from '../agentic-loop-types.js'
@@ -55,11 +55,13 @@ export const createRunLoopLifecycle = (
   const { normalizeToolName } = input
   const ticketWorkRun = isTicketWorkRun(payload.actorContext)
   let continuationPending = false
-  // Set when a ticket-work run cleanly schedules its own check-back and cleared
-  // if a later tool call fails: `check_back_in` instructs the agent to end its
-  // turn now, so bouncing a quiet check-back through `follow_up_review` wastes
-  // turns and sends orchestration into unneeded tool loops.
+  // Set when a ticket-work run cleanly schedules its own check-back or hands
+  // control back to an active T3 session (cleared if any later tool call fails),
+  // and track non-correctable failures so clean silent (`✅`) or handoff exits
+  // skip the full-context `follow_up_review` replay without hiding errors.
   let ticketWorkCheckBackSet = false
+  let ticketWorkCleanHandoff = false
+  let ticketWorkHadFailure = false
   const workSettled = async (boundary?: 'effects') => {
     if (context.boardResearchWorkId) {
       const work = await deps.prisma.agentTicketWork.findFirst({ where: { id: context.boardResearchWorkId,
@@ -86,8 +88,16 @@ export const createRunLoopLifecycle = (
         return { needsFollowUp: false, reason: 'The Goal owner settled this work turn.', invocations: [] }
       }
       if (context.run.delegationAwaitingResults) return { needsFollowUp: false, reason: 'Waiting for delegated results.', invocations: [] }
-      if (ticketWorkCheckBackSet && !context.supervision) {
-        return { needsFollowUp: false, reason: 'This ticket work run scheduled its next check-back.', invocations: [] }
+      if (ticketWorkRun && !context.supervision && !ticketWorkHadFailure) {
+        if (ticketWorkCheckBackSet) {
+          return { needsFollowUp: false, reason: 'This ticket work run scheduled its next check-back.', invocations: [] }
+        }
+        if (ticketWorkCleanHandoff) {
+          return { needsFollowUp: false, reason: 'This ticket work run handed off cleanly to the coding session.', invocations: [] }
+        }
+        if (outputText.trim() === POLICY_WORK_QUIET_MARK) {
+          return { needsFollowUp: false, reason: 'This ticket work run concluded cleanly with the quiet mark.', invocations: [] }
+        }
       }
       // A design is watched while it is written: the person has already seen what was saved.
       if (isDesignerRun(context) && deps.pageDrafts?.hasSaved() && !context.supervision) {
@@ -231,9 +241,26 @@ export const createRunLoopLifecycle = (
         const offeredName = normalizeToolName(toolName)
         recordTicketProgress(context, offeredName, _argumentsValue, success)
         if (ticketWorkRun) {
-          if (!success && !outcome?.correctable) context.ticketToolFailed = true
-          if (offeredName === 'check_back_in' && success) ticketWorkCheckBackSet = true
-          else if (!success) ticketWorkCheckBackSet = false
+          if (!success && !outcome?.correctable) {
+            context.ticketToolFailed = true
+            ticketWorkHadFailure = true
+          }
+          if (offeredName === 'check_back_in' && success) {
+            ticketWorkCheckBackSet = true
+          } else if (success && (
+            offeredName === 'dev_thread_start'
+            || offeredName === 'dev_thread_send'
+            || offeredName === 'dev_thread_move'
+            || offeredName === 'dev_thread_organize'
+            || (offeredName === 'dev_thread_coordinate'
+              && typeof _argumentsValue === 'object' && _argumentsValue !== null
+              && ['decide', 'escalate'].includes(String((_argumentsValue as Record<string, unknown>).action ?? '')))
+          )) {
+            ticketWorkCleanHandoff = true
+          } else if (!success) {
+            ticketWorkCheckBackSet = false
+            ticketWorkCleanHandoff = false
+          }
         }
         if (offeredName === 'card_post') await context.cardPreviews?.discard(providerCallId)
         if (context.mailAutomation && !success && !outcome?.correctable) {

@@ -143,7 +143,7 @@ export const DEV_THREAD_TOOLS = [
       requires: { type: 'array', items: { type: 'string' } } },
     ['sessionId', 'requestKey', 'environmentId', 't3ProjectId', 'modelSelection', 'selectionReason'], false),
   tool('dev_thread_read', 'Read ticket thread', 'Read a page of activity from a linked ticket thread.',
-    'Read a page of activity from a linked ticket thread (newest first, 15 items by default; pass limit up to 100 if more context is needed). ticketUsage separates external coding harnesses (`rows`, by '
+    'Read a page of activity from a linked ticket thread (newest first, 10 items by default; compact tool/status summaries unless verbose:true; pass limit up to 100 if more context is needed). ticketUsage separates external coding harnesses (`rows`, by '
     + 'role, provider, model and effort, including discovered delegated child threads, not billed by Nessie) from Nessie\'s own agent runs (`agentRows`, by billing source `billed`/`subscription`/`local`, provider and model). A null count was not reported; with incompleteRuns or missingRuns the counts are a minimum. '
     + 'childApprovalPending is present only for an observed subagent approval. An empty parent queue or an absent '
     + 'flag cannot confirm approval. Check T3 before withdrawing an escalation. '
@@ -163,7 +163,7 @@ export const DEV_THREAD_TOOLS = [
     + 'projectGroupPending marks an open session to group once with dev_thread_group and project.',
     { sessionId, references: { type: 'boolean', enum: [true] }, imports: { type: 'boolean' }, importRef,
       pullRequest: { type: 'boolean', enum: [true] }, mergedEvidence: { type: 'boolean' },
-      transfers: { type: 'boolean', enum: [true] },
+      transfers: { type: 'boolean', enum: [true] }, verbose: { type: 'boolean' },
       before: { type: 'string' }, after: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 100 } },
     [], true),
   tool('dev_thread_wait', 'Wait for ticket thread', 'Wait up to 30 seconds for a linked ticket thread.', null,
