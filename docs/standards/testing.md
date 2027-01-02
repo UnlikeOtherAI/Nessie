@@ -52,6 +52,7 @@
   - Shared local remote cache (`rharkor/caching-for-turbo`) across jobs and `Dockerfile.app`.
   - `test` is cached in CI (`api/prisma/**` + deps + env); worker legs use `legPassKey` (`test-pass-<key>`).
   - **Guards:** Never replay cached DB test passes locally (`pnpm test` / `ci-tests.mjs` set `TURBO_FORCE` outside CI; never rely on bare `turbo run test` for DB verification). Nightly `main` runs bypass all caches (`TURBO_FORCE`).
+- **Document extraction:** `worker-test` and `worker-test-unit-tools` need a native `@kreuzberg/node` binding. Use glibc Linux (x64 or arm64), Windows x64 or macOS arm64 for these suites, including changed-file runs that select them. Check the lockfile when updating the supported hosts.
 - **Builderella snapshots:** Keep `builderella.toml` out of `capture.exclude`; recipes capturing `executor/packages` must include `executor/scripts/compile.mjs` and `executor/tsconfig.base.json`.
   The `admin-unit-test` recipe records intent-to-add entries in the job checkout so tests can list Admin paths with `git ls-files`. Tests read file contents from the checkout.
 - **Admin bundle budget:** Enforced only in Build's `Check the admin's size` step ([build-and-release.md](build-and-release.md#hosted-admin-delivery-and-the-bundle-budget)).

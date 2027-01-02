@@ -617,12 +617,18 @@ test('admin component pass keys track reverse-import dependencies and isolate si
 
   // Isolated single-domain edit invalidates ONLY finance-clients.
   const financeOnly = new Map(fileHashes)
-  financeOnly.set('admin/src/facades/finance-cash/api.ts', '1'.repeat(40))
+  financeOnly.set('admin/test/finance-cash-submit.test.ts', '1'.repeat(40))
   const updatedFinance = computeAdminComponentPassKeys({ cwd: repoRoot, entries: financeOnly })
   assert.notEqual(updatedFinance['finance-clients'], baseline['finance-clients'])
   for (const id of ADMIN_COMPONENT_IDS) {
     if (id !== 'finance-clients') assert.equal(updatedFinance[id], baseline[id], `${id} must stay identical`)
   }
+
+  // FinanceSidebarContent reads the same API as the cash workspace.
+  const cashApi = 'admin/src/facades/finance-cash/api.ts'
+  const cashChange = new Map(fileHashes).set(cashApi, '6'.repeat(40))
+  const updatedCash = computeAdminComponentPassKeys({ cwd: repoRoot, entries: cashChange })
+  assert.deepEqual(ADMIN_COMPONENT_IDS.filter(id => updatedCash[id] !== baseline[id]), ['shell-nav', 'finance-clients'])
 
   // Shared transitive dependency imported across all 6 domains invalidates every admin component.
   const sharedUtil = new Map(fileHashes)
@@ -648,8 +654,8 @@ test('admin component pass keys track reverse-import dependencies and isolate si
   }
 
   assert.deepEqual(
-    affectedAdminComponentsForSingleFile('admin/src/facades/finance-cash/api.ts', { cwd: repoRoot }),
-    ['finance-clients'],
+    affectedAdminComponentsForSingleFile(cashApi, { cwd: repoRoot }),
+    ['shell-nav', 'finance-clients'],
   )
   assert.deepEqual(
     affectedAdminComponentsForSingleFile('admin/src/lib/blob-cache.ts', { cwd: repoRoot }),
@@ -992,30 +998,11 @@ function parseBuilderellaTomlRecipes(text) {
   const recipes = new Map()
   let currentRecipe = null
   let currentStep = null
-  let arrayKey = null
-  let arrayTarget = null
-
-  const unquote = (raw) => {
-    const trimmed = raw.trim()
-    if (trimmed.startsWith('"') && trimmed.endsWith('"')) return JSON.parse(trimmed)
-    return trimmed
-  }
-
-  for (const rawLine of text.split(/\r?\n/)) {
-    const line = rawLine.trim()
-    if (!line || line.startsWith('#')) continue
-
-    if (arrayTarget) {
-      if (line === ']') {
-        arrayKey = null
-        arrayTarget = null
-      } else {
-        const cleaned = line.replace(/,\s*(?:#.*)?$/, '')
-        if (cleaned) arrayTarget.push(unquote(cleaned))
-      }
-      continue
-    }
-
+  // Only the fields under test use JSON-compatible strings, numbers and lists.
+  // Skip unrelated TOML such as inline cache tables.
+  const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith('#'))
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]
     const recipeMatch = /^\[recipes\.([a-z0-9_-]+)\]$/.exec(line)
     if (recipeMatch) {
       currentStep = null
@@ -1039,20 +1026,15 @@ function parseBuilderellaTomlRecipes(text) {
     const eq = line.indexOf('=')
     if (eq === -1) continue
     const key = line.slice(0, eq).trim()
-    const value = line.slice(eq + 1).trim()
     const target = currentStep ?? currentRecipe
-    if (!target) continue
-
+    if (!target || !['inputs', 'hosts', 'requires', 'run', 'cpu', 'memory'].includes(key)) continue
+    let value = line.slice(eq + 1).trim()
     if (value === '[') {
-      arrayKey = key
-      arrayTarget = []
-      target[arrayKey] = arrayTarget
-    } else if (value.startsWith('[') && value.endsWith(']')) {
-      const inner = value.slice(1, -1).trim()
-      target[key] = inner ? inner.split(',').map((item) => unquote(item)) : []
-    } else {
-      target[key] = unquote(value)
+      while (i + 1 < lines.length && lines[i + 1] !== ']') value += lines[++i]
+      assert.equal(lines[++i], ']', 'unterminated recipe list for ' + key)
+      value = value.replace(/,$/, '') + ']'
     }
+    target[key] = JSON.parse(value)
   }
   return recipes
 }
@@ -1080,7 +1062,9 @@ test('builderella.toml defines portable component recipes with valid literal exi
   for (const name of expected) {
     assert.ok(recipes.has(name), `missing builderella recipe ${name}`)
     const recipe = recipes.get(name)
-    assert.deepEqual(recipe.hosts, ['any'], `${name} must declare hosts = ["any"]`)
+    const readsDocuments = name === 'worker-test' || name === 'worker-test-unit-tools'
+    const hosts = readsDocuments ? ['linux-x86_64', 'linux-aarch64', 'windows-x86_64', 'macos-aarch64'] : ['any']
+    assert.deepEqual(recipe.hosts, hosts, `${name} must match supported test platforms`)
     assert.ok(Array.isArray(recipe.inputs) && recipe.inputs.length >= 1 && recipe.inputs.length <= 128,
       `${name} must declare 1..128 literal inputs (found ${recipe.inputs?.length})`)
 
@@ -1108,7 +1092,7 @@ test('builderella.toml defines portable component recipes with valid literal exi
       }
     }
 
-    const runs = recipe.steps.map((step) => step.run).filter(Boolean)
+    const runs = recipe.steps.map(({ run }) => Array.isArray(run) ? run.join(' ') : run).filter(Boolean)
     if (recipe.inputs.includes('executor/packages')) {
       for (const required of ['executor/scripts/compile.mjs', 'executor/tsconfig.base.json']) {
         assert.ok(recipe.inputs.includes(required), `${name} needs ${required} to build the executor packages`)
@@ -1122,8 +1106,15 @@ test('builderella.toml defines portable component recipes with valid literal exi
 
   for (const id of API_COMPONENT_IDS) {
     const recipe = recipes.get(`api-test-${id}`)
-    assert.ok(recipe.steps.some((step) => step.run === `pnpm --filter @nessie/api exec node scripts/run-api-component.mjs ${id}`),
-      `api-test-${id} must invoke run-api-component.mjs ${id}`)
+    const usesDatabase = id === 't3-sessions' || id === 'mcp-integrations'
+    const command = usesDatabase ? `node scripts/api-component-db.mjs ${id}`
+      : `pnpm --filter @nessie/api exec node scripts/run-api-component.mjs ${id}`
+    assert.ok(recipe.steps.some(step => step.run === command), `api-test-${id} must invoke ${command}`)
+    if (usesDatabase) {
+      assert.ok(recipe.requires.includes('docker'))
+      assert.ok(recipe.inputs.includes('scripts/api-component-db.mjs'))
+      assert.ok(recipe.inputs.includes('scripts/agent-permissions/suite-database.mjs'))
+    }
   }
 
   // The API catalog conformance test imports the same presenter as the admin.
@@ -1133,7 +1124,7 @@ test('builderella.toml defines portable component recipes with valid literal exi
 
   for (const id of WORKER_COMPONENT_IDS) {
     const recipe = recipes.get(`worker-test-${id}`)
-    assert.equal(recipe.cpu, '4', `worker-test-${id} must declare cpu = 4`)
+    assert.equal(recipe.cpu, WORKER_DB_COMPONENT_IDS.includes(id) ? 2 : 4, `worker-test-${id} CPU reservation`)
     assert.equal(recipe.memory, '8GiB', `worker-test-${id} must declare memory = "8GiB"`)
     assert.ok(recipe.steps.some((step) => step.run === `node worker/scripts/run-worker-component.mjs ${id}`),
       `worker-test-${id} must invoke run-worker-component.mjs ${id}`)
@@ -1141,8 +1132,8 @@ test('builderella.toml defines portable component recipes with valid literal exi
 
   for (const id of ADMIN_COMPONENT_IDS) {
     const recipe = recipes.get(`admin-test-${id}`)
-    assert.equal(recipe.cpu, '4', `admin-test-${id} must declare cpu = 4`)
-    assert.equal(recipe.memory, '8GiB', `admin-test-${id} must declare memory = "8GiB"`)
+    assert.equal(recipe.cpu, 2, `admin-test-${id} must declare cpu = 2`)
+    assert.equal(recipe.memory, '6GiB', `admin-test-${id} must declare memory = "6GiB"`)
     assert.ok(recipe.steps.some((step) => step.run === `node admin/scripts/run-tests.mjs unit --component=${id}`),
       `admin-test-${id} must invoke run-tests.mjs unit --component=${id}`)
   }
