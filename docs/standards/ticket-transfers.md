@@ -80,7 +80,14 @@ that branch when no move receipt or import attempt targets it (a released siblin
 fail-closed). `dev_thread_read({ imports: true })` surfaces scoped `unavailableSources`
 (`{ environmentId, machineId, reason }`, omitting IDs as `null` for `access_unavailable` peers the
 agent cannot access) and names the blocking environment(s) in `notice` without leaking raw upstream
-errors, secrets, or foreign repository metadata. On released PR-carrying writers,
+errors, secrets, or foreign repository metadata.
+
+When an import read stops at the original session before checking any peer, the ticket tool reports
+`deferred: source_open` for an unarchived session with no move, or `source_busy` for pending or uncertain work.
+Both results keep `incomplete: true`. Check the original and its settlement policy. Neither result proves
+a pairing failure or the absence of imported copies. Existing watches and settlement holds still apply.
+
+On released PR-carrying writers,
 recoverable peer outages (`offline`, `turned_off`,
 `owner_paused`, `work_paused`, `computer_unavailable`, `t3_unreachable`,
 `t3_invalid_response`, `scan_failed`) are snapshot from pre-scan executor state on

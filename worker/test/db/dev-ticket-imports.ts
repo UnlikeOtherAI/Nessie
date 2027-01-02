@@ -71,7 +71,7 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     assert.ok('candidates' in result)
     return result
   }
-  await checkDeferredImportScan(source, inspect)
+  await checkDeferredImportScan(source, host, inspect)
   source.archived = source.settled = true
   const empty = await inspect()
   assert.equal(empty.status, 'none')

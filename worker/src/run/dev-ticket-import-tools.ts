@@ -12,7 +12,8 @@ import { canResumeImport, resumeFollowUp } from './dev-ticket-follow-up.js'
 import { identity, idlePage, importReference, pullLinks } from './dev-ticket-import-proof.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
-const retry = 'Verify Computer pairing, access and import history, then inspect again. Do not launch another writer.'
+const retry = 'Import unverified. Recheck the original session and access, then read imports:true again. '
+  + 'Do not launch another writer.'
 
 const RECOVERABLE_IMPORT_REASONS = new Set<ImportSourceUnavailableReason>([
   'offline', 'turned_off', 'owner_paused', 'work_paused',

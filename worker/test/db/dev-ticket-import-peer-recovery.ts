@@ -6,13 +6,15 @@ import { readWriter, type TicketWriter } from '../../src/run/dev-ticket-writer.j
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 
-export async function checkDeferredImportScan(source: MockThread,
+export async function checkDeferredImportScan(source: MockThread, peer: ReturnType<typeof createMockHost>,
   inspect: () => Promise<{ status: string; incomplete: boolean; notice: string; candidates: unknown[] }>) {
   const queued = source.queued
   try {
     for (const pending of [false, true]) {
       source.queued = pending
+      const before = peer.calls.length
       const result = await inspect()
+      assert.equal(peer.calls.length, before)
       assert.equal(result.status, 'unavailable')
       assert.equal(result.incomplete, true)
       assert.deepEqual(result.candidates, [])
