@@ -13,13 +13,12 @@ import { threadLabelOf, withThreadLabel } from '../../src/run/execute/thread-tok
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import {
-  catalogTurn,
-  CHECKPOINT_NOTE,
-  personContext,
+  catalogTurn, CHECKPOINT_NOTE, personContext,
   startOneOnOneHarness,
   type OneOnOneHarness,
   type OneOnOneRoom,
 } from './one-on-one-run-fixture.js'
+import { registerReplySkillTests } from './reply-skill-checkpoint.fixture.js'
 import { verifySetupRetry } from './reply-setup-retry.fixture.js'
 import { expireAppConnection } from './expired-app-connection.fixture.js'
 import { runDatabaseTest } from './support.js'
@@ -491,6 +490,8 @@ runDatabaseTest('T4: Stop still keeps nothing, and wins over a pause pressed as 
     assert.equal(await h.prisma.taskEvent.count({ where: { eventType: 'run.cancelled', taskId: started.taskId } }), 1)
   }
 })
+
+registerReplySkillTests(useHarness, pressedRun)
 
 runDatabaseTest('harness teardown', async () => {
   if (!harness) return

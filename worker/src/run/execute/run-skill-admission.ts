@@ -2,6 +2,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { z } from 'zod'
 import { loadAgentAlwaysSkills, PlatformSkillError, resolveAgentSkillPolicy } from '@nessie/knowledge'
 import type { AgentSkillPolicyRecord } from '@nessie/schemas'
+import { readContextView, type StoredContextView } from './context-state-store.js'
+import { contextSourceReceiptHash } from './context-source-receipt.js'
 import type { RunContext } from './types.js'
 import { RunSkillAdmissionError } from './run-skill-error.js'
 
@@ -34,7 +36,9 @@ export const buildRunSkillSnapshot = (policy: AgentSkillPolicyRecord, parent?: S
 }
 
 /** Freeze once before any checkpoint can restore skill context; recovery reuses the durable versions. */
-export const admitRunSkills = async (prisma: PrismaClient, context: RunContext): Promise<void> => {
+export const admitRunSkills = async (
+  prisma: PrismaClient, context: RunContext, tentativePredecessor?: StoredContextView,
+): Promise<void> => {
   const row = await prisma.run.findUniqueOrThrow({ where: { id: context.run.id },
     select: { skillPolicySnapshot: true, delegationInvocationId: true } })
   let snapshot: Snapshot
@@ -55,6 +59,14 @@ export const admitRunSkills = async (prisma: PrismaClient, context: RunContext):
       select: { skillPolicySnapshot: true } })
     snapshot = RunSkillPolicySnapshotSchema.parse(winner.skillPolicySnapshot)
   } else snapshot = RunSkillPolicySnapshotSchema.parse(row.skillPolicySnapshot)
+  // A continuation can cite an earlier catalogue entry even after a new release.
+  // Its six-field hash binds both IDs. This grants no page or tool access and
+  // must never replace the new run's reader pins or flow into a fresh reply.
+  const prior = tentativePredecessor ?? (context.run.continuationOfRunId
+    ? await readContextView(prisma, context.run.continuationOfRunId) : null)
+  context.retainedSkillMetadataHashes = new Set(prior?.sourceReceipts.flatMap(receipt =>
+    receipt.source.version === '1' && receipt.source.hash === contextSourceReceiptHash(receipt)
+      ? receipt.versions.filter(v => v.kind === 'platform_skill_release').map(v => v.hash) : []))
   context.admittedSkillIds = snapshot.availableIds
   context.admittedSkillReleases = Object.fromEntries(snapshot.releases.map(row => [row.skillId, row.releaseId]))
 }

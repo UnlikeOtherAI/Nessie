@@ -236,6 +236,12 @@ test('metadata source rechecks enforce immutable pins, withdrawal and current ex
     /not admitted at this release/)
   await assert.rejects(authorizeRunSkillMetadata(f.prisma, { ...context, admittedSkillIds: undefined }, source),
     /not admitted at this release/)
+  context.admittedSkillReleases = { ...f.pins, [source.id]: randomUUID() }
+  await assert.rejects(authorizeRunSkillMetadata(f.prisma, context, source), /not admitted at this release/)
+  context.retainedSkillMetadataHashes = new Set([source.hash])
+  await authorizeRunSkillMetadata(f.prisma, context, source)
+  await assert.rejects(authorizeRunSkillMetadata(f.prisma, context, { ...source, version: randomUUID() }),
+    /metadata release was revoked or changed/)
   f.excluded.add(f.ids[0]!)
   await assert.rejects(authorizeRunSkillMetadata(f.prisma, context, source), /cannot use this skill/)
   f.excluded.clear()

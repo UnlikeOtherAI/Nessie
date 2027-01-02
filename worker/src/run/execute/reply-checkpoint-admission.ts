@@ -1,5 +1,5 @@
 import { admitNarrativeInvestigations } from './narrative-investigation.js'
-import { admitContextInvestigations } from './context-investigations.js'
+import { blockInvestigationMap, investigationsForRun } from './context-investigations.js'
 import type { PrismaClient } from '@prisma/client'
 import {
   assertRunAdmission, channelInTeamWhere, hasClaimedExpiredWait,
@@ -17,8 +17,9 @@ import { loadRunCheckpointForRun } from './checkpoint.js'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import { authorizeContextSources } from './context-source-authority.js'
 import { readContextView, ContextDurabilityError } from './context-state-store.js'
-import { receiptsForContextBlocks } from './context-source-dependencies.js'
-import { carriedRunContextBlocks, runContextScope } from './context-assignment.js'
+import { RunSkillAdmissionError } from './run-skill-error.js'
+import { admitRunSkills } from './run-skill-admission.js'
+import { runContextScope } from './context-assignment.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { resolveRunLiveEntitlements, isTemporaryRunAuthorityFailure } from '../run-live-authority.js'
 
@@ -80,18 +81,21 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
       throw new ContextDurabilityError('A Goal checkpoint requires its explicit owner resume')
     }
     const view = await readContextView(tx as PrismaClient, source.id)
-    if (view) {
-      await prepareReader()
-      await admitContextPredecessor({ prisma: tx as PrismaClient, sourceRunId: source.id,
-        successorRunId: context.run.id, scope, view, pendingClaim: true })
-      try {
-        await admitContextInvestigations(deps, payload, staged, view, carriedRunContextBlocks(view, true))
-        await authorizeContextSources(deps, payload, staged,
-          receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
-      } catch (error) {
-        if (isTemporaryRunAuthorityFailure(error)) throw error
-        throw new ContextDurabilityError('Reply predecessor sources are no longer readable')
-      }
+    if (!view) throw new ContextDurabilityError('Reply predecessor has no readable context')
+    await prepareReader()
+    await admitContextPredecessor({ prisma: tx as PrismaClient, sourceRunId: source.id,
+      successorRunId: context.run.id, scope, view, pendingClaim: true })
+    // Freeze the reply's own catalogue in the claim transaction. A lost or
+    // refused claim discards it. The executor reuses the winning snapshot.
+    await admitRunSkills(tx as PrismaClient, staged, view)
+    try {
+      // The note may cite sources no longer attached to a working block.
+      blockInvestigationMap(view, view.manifest.blocks)
+      await admitNarrativeInvestigations(deps, payload, staged, investigationsForRun(view))
+      await authorizeContextSources(deps, payload, staged, view.sourceReceipts)
+    } catch (error) {
+      if (isTemporaryRunAuthorityFailure(error)) throw error
+      throw new ContextDurabilityError('Reply predecessor sources are no longer readable')
     }
     // A live reply owns a delivery. Only a separate Continue run inherits the trigger.
     const inherited = { ...inheritRunContextFields(source, source.id), continuationOfRunId: source.id,
@@ -133,7 +137,9 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   }).catch(async error => {
     // A refused predecessor rolls back with the tentative claim. The original
     // reply still has to pass the worker's own start check before inference.
-    if (error instanceof ContextDurabilityError) return null
+    // The ordinary executor reports unavailable required skills on the fresh
+    // run. A catalogue refusal must not consume the earlier note.
+    if (error instanceof ContextDurabilityError || error instanceof RunSkillAdmissionError) return null
     if ((error instanceof IndependentRunAdmissionError || error instanceof ChannelDecisionPolicyError
       || error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'denied'
       || error instanceof GoalBudgetError && error.code === 'ROOT_STOPPED')

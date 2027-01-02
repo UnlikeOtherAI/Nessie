@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import type { PrismaClient } from '@prisma/client'
 import { DEV_SECTION_SCOPE, prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
+import { readContextView } from '../../src/run/execute/context-state-store.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { checkpointSearchEvidence } from '../checkpoint-search-evidence.fixture.js'
 import type { OneOnOneHarness, OneOnOneRoom } from './one-on-one-run-fixture.js'
@@ -95,5 +96,11 @@ export const verifySetupRetry = async (
   if (kind === 'dev') assert.ok(await h.prisma.runBasisScope.findFirst({ where: {
     runId: reply.runId, scopeType: DEV_SECTION_SCOPE, scopeId: room.teamId,
   } }))
+  if (kind === 'search') {
+    const view = await readContextView(h.prisma, reply.runId)
+    assert.ok(view?.investigations)
+    assert.ok(view.investigations.inherited.includes(source.messageId))
+    assert.ok(view.investigations.receipts.some(r => r.questionId === source.messageId))
+  }
   await h.deliver(reply.runId)
 }

@@ -154,6 +154,7 @@ export type RunContext = {
   personDisplays?: import('@nessie/team-admin').LivePersonDisplayResolver
   humanAuthorityAdmission?: import('@nessie/runtime').HumanAuthorityAdmission
   assertHumanAuthority?: () => Promise<unknown>
+  retainedSkillMetadataHashes?: ReadonlySet<string>
   admittedSkillIds?: readonly string[]
   admittedSkillReleases?: Readonly<Record<string, string>>
   publishedSkillIndex?: ReturnType<typeof import('@nessie/knowledge').formatPlatformSkillCatalogue>
