@@ -23,6 +23,33 @@ async function noticeFixture(t: TestContext, ctx: Parent, seed: TicketWorkSeed, 
 }
 
 export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
+  it('expires the prior secret card even when the next turn already needs approval', async t => {
+    const { ctx, seed } = fixture()
+    const f = await noticeFixture(t, ctx, seed)
+    const state = async (id: string) => (await f.prisma.approvalRequest.findUniqueOrThrow({ where: { id } })).status
+    f.remote.protectedItem = randomUUID()
+    await f.check()
+    const secret = (await f.query()).find(row => row.verdict === 'secret')
+    assert.ok(secret?.approvalId)
+    f.remote.queued = randomUUID()
+    await f.check()
+    assert.equal(await state(secret.approvalId), 'pending', 'a queued follow-up has not started')
+    f.remote.queued = null
+    f.remote.protectedItem = null
+    f.finish()
+    await f.send('Verify the next revision')
+    f.remote.protectedItem = randomUUID()
+    f.remote.protectedType = 'approval_request'
+    await f.check()
+    const current = (await f.query()).find(row => row.verdict === 'approval')
+    assert.ok(current?.approvalId && current.runId === f.remote.latest)
+    assert.notEqual(current.runId, secret.runId)
+    assert.equal(await state(secret.approvalId), 'expired')
+    assert.equal(await state(current.approvalId), 'pending')
+    assert.equal(current.status, 'human')
+    assert.equal(f.sentAnswers.size, 0)
+  })
+
   it('reports a visible completed result once while current requests still block settlement', async t => {
     const { ctx, seed } = fixture()
     const f = await noticeFixture(t, ctx, seed)
@@ -32,6 +59,11 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     await f.check()
     const item = (await f.query()).find(row => row.requestId === f.questionKey(question))
     assert.ok(item?.approvalId)
+    const approvalId = item.approvalId
+    const approval = () => f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
+    const alert = await f.prisma.userAlert.findFirstOrThrow({ where: { approvalRequestId: approvalId } })
+    assert.ok(alert.messageId)
+    assert.equal((await approval()).status, 'pending')
     const before = await f.wakes()
     const where = { id: f.sessionId }
     const writer = () => f.prisma.devTicketWriter.findUniqueOrThrow({ where })
@@ -40,6 +72,9 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     await f.check()
     assert.equal(await f.wakes(), before)
     assert.equal((await f.query()).find(row => row.id === item.id)?.status, 'closed')
+    assert.equal((await approval()).status, 'expired')
+    const message = await f.prisma.message.findUniqueOrThrow({ where: { id: alert.messageId } })
+    assert.equal((message.metadata as { approvalGate: { status: string } }).approvalGate.status, 'cancelled')
     f.remote.background = false
     await withPausedGoal(f.prisma, f.work.id, async () => {
       await f.check()
@@ -410,6 +445,13 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
       assert.deepEqual(await receipts('scope'), [editorId])
       assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: link })).requestHintAt, null)
       assert.equal(await prisma.approvalRequest.count({ where: { taskId: f.task.id } }), 3)
+      f.remote.question = null
+      await check()
+      const countPending = () => prisma.approvalRequest.count({ where: { taskId: f.task.id, status: 'pending' } })
+      assert.equal(await countPending(), 1, 'only the separate secret remains pending after both owner notices close')
+      f.remote.protectedItem = null
+      await check()
+      assert.equal(await countPending(), 0)
       assert.equal(f.sentAnswers.size, 0)
     } finally {
       await authority.cleanup()
