@@ -41,7 +41,8 @@ const SOURCE_NAME_CHARACTERS = 120
 /** A form's name as DeepCRM takes a source's: one line, with no control or direction characters. */
 const sourceName = (form: FormIntake['form']): string =>
   form.name.replace(/[\p{Cc}\p{Zl}\p{Zp}\u202A-\u202E\u2066-\u2069]+/gu, ' ').trim()
-    .slice(0, SOURCE_NAME_CHARACTERS).trim() || form.id
+    // A cut through an emoji would leave half a character, which DeepCRM cannot store.
+    .slice(0, SOURCE_NAME_CHARACTERS).replace(/[\uD800-\uDBFF]$/, '').trim() || form.id
 
 type IntakeArguments = {
   activity: Record<string, unknown>
@@ -78,14 +79,14 @@ const intakeArguments = (authority: DeepCrmConsentAuthority, intake: FormIntake)
 const intakeKey = (rowId: string, args: IntakeArguments): string =>
   `nessie-intake-${createHash('sha256').update(JSON.stringify([rowId, args])).digest('hex').slice(0, 40)}`
 
-/** The inputs a refusal names, by DeepCRM's own JSON pointers and slug. */
+/** The inputs a refusal names, by DeepCRM's own JSON pointers or its `attribute`. */
 const refusedInputs = (structured: Record<string, unknown> | null): string[] => {
   const issues = Array.isArray(structured?.issues) ? structured.issues as unknown[] : []
   const paths = issues.flatMap((issue) => {
     const path = issue && typeof issue === 'object' ? (issue as { path?: unknown }).path : null
     return typeof path === 'string' ? [path.replace(/^\/(?:data\/)?/, '')] : []
   })
-  return typeof structured?.slug === 'string' ? [...paths, structured.slug] : paths
+  return typeof structured?.attribute === 'string' ? [...paths, structured.attribute] : paths
 }
 
 /** The arguments without the values the refusal names; null when it names none that can be left out. */

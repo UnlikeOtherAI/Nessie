@@ -5,6 +5,9 @@ import { useTranslation } from 'react-i18next'
 export const CameThroughNote = ({ row }: { row: CommsContactListRow }) => {
   const { t } = useTranslation('commsCrm')
   if (row.kind === 'missing' || !row.forms?.length) return null
-  const words = t('lists.cameThrough', { forms: row.forms.join(', ') })
-  return <div className="truncate text-xs text-[color:var(--tx3)]" title={words}>{words}</div>
+  return (
+    <div className="mt-0.5 break-words text-xs text-[color:var(--tx3)]">
+      {t('lists.cameThrough', { forms: row.forms.join(', ') })}
+    </div>
+  )
 }

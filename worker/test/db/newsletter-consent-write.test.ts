@@ -269,13 +269,15 @@ runDatabaseTest('a value the CRM will not take is left out, and the person still
   await withNewsletter(async (fixture) => {
     const seeded = await seedDeepCrm(fixture)
     const signup = await signupOf(fixture, seeded.formId)
+    const name = `${'n'.repeat(119)}\u{1F600}`
+    await fixture.prisma.newsletterSignupForm.update({ data: { name }, where: { id: seeded.formId } })
     const crm = deepCrm((args) => {
       const refuse = (extra: Record<string, unknown>): McpToolResult =>
         ({ content: [], isError: true, structuredContent: { message: 'No.', ...extra } })
       const data = args.data as Record<string, unknown>
       if ('phone' in args) return refuse({ code: 'VALIDATION_FAILED', issues: [{ message: 'No.', path: '/phone' }] })
       if ('topic' in data) return refuse({ code: 'VALIDATION_FAILED', issues: [{ message: 'No.', path: '/data/topic' }] })
-      if ('company' in data) return refuse({ code: 'ATTRIBUTE_ARCHIVED', slug: 'company' })
+      if ('company' in data) return refuse({ attribute: 'company', code: 'ATTRIBUTE_ARCHIVED' })
       return completed({ outcome: 'created', record_id: 'person-3' })
     })
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
@@ -283,6 +285,8 @@ runDatabaseTest('a value the CRM will not take is left out, and the person still
     }), { attempt: 1 })
     assert.equal(crm.calls.length, 4)
     assert.deepEqual(crm.calls[3]?.args.data, { name: { full: 'Jana Nováková' } })
+    assert.deepEqual(crm.calls[3]?.args.source, { id: seeded.formId, kind: 'signup_form', name: 'n'.repeat(119) },
+      'a long form name is not cut through an emoji')
     assert.equal(new Set(crm.calls.map((call) => call.args.idempotency_key)).size, 4, 'each try of other values is its own')
     const row = await rowOf(fixture, signup.id)
     assert.deepEqual([row.state, row.blockedCode, row.providerRecordId], ['pending', null, 'person-3'])
