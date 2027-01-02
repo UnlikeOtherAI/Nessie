@@ -1,3 +1,4 @@
+import { runClaimableSql } from '@nessie/db'
 import { QueueRetryAfterError, type DeepWaterHandoffRunLocator, type InvocationRecord } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
@@ -8,7 +9,8 @@ import { RunDrainedError } from '../loop-resume.js'
 import { settleUnsuccessfulRunLearning } from '../memory-outcomes.js'
 import type { DocumentStreamRecorder } from './document-stream.js'
 import type { AgentPresenceRegistry } from '../pa-tools/collaboration-presence-registry.js'
-import { handBackRunExecutionForRetry, RunFencedError } from './lifecycle.js'
+import { isTemporaryRunAuthorityFailure } from '../run-live-authority.js'
+import { beforeExecutorClaim, handBackRunExecutionForRetry, RunFencedError } from './lifecycle.js'
 import { handleRunFailurePath } from './run-failure-path.js'
 import { readRunTerminalOutcome, recordRunTimingEvents, type RunStageClock } from './run-timing.js'
 import type { ThinkingRecorder } from './thinking-recorder.js'
@@ -32,6 +34,8 @@ export type RunJobState = {
    */
   claimedAt: Date | null
   resumed: boolean
+  /** Fresh setup only, cleared before the first provider dispatch or any outcome. */
+  beforeFirstDispatch: boolean
   deepWaterHandoffGuard: DeepWaterHandoffGuard | null
   /**
    * Started by the claim, stopped on every exit. Null on every path that
@@ -52,6 +56,7 @@ export type RunJobState = {
 export const createRunJobState = (): RunJobState => ({
   claimedAt: null,
   resumed: false,
+  beforeFirstDispatch: false,
   deepWaterHandoffGuard: null,
   heartbeat: null,
   loopResult: null,
@@ -143,14 +148,18 @@ export const settleRunJobError = async (
       // and tool-effect claims intact for the successor.
       state.heartbeat?.stop()
       state.heartbeat = null
-      const handedBack = await handBackRunExecutionForRetry(deps.prisma, context.run.id)
+      // Record a setup retry in the fenced release itself. If Postgres is down,
+      // the same takeover delay protects both writes and keeps the job queued.
+      const retrySetup = state.beforeFirstDispatch && isTemporaryRunAuthorityFailure(failureError)
+      const handedBack = await handBackRunExecutionForRetry(deps.prisma, context.run.id, retrySetup)
       if (!handedBack) {
-        // Admission can defer before the first claim. Leave the queue's retry
-        // intact when there is still an unclaimed pending run to execute.
-        const pending = await deps.prisma.run.count({ where: {
-          id: context.run.id, status: 'pending', executorToken: null,
-        } })
-        if (pending) throw failureError
+        // Authority can defer again between admission and reclaiming a handed-back run.
+        // A losing executor must never requeue another executor's work.
+        if (beforeExecutorClaim(context.run.id)) {
+          const [available] = await deps.prisma.$queryRaw<{ id: string }[]>`
+            SELECT id FROM runs WHERE id = ${context.run.id}::uuid AND ${runClaimableSql('runs')}`
+          if (available) throw failureError
+        }
         console.warn(
           `[worker] run ${context.run.id} was already claimed by another executor during retry`,
         )

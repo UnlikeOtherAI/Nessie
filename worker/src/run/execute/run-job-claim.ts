@@ -80,6 +80,7 @@ export const claimAndStartRunJob = async (
     )
     return null
   }
+  state.beforeFirstDispatch = claim.priorStatus === 'pending' || claim.retrySetup === true
   await initializeRunTechnicalRoot(deps, context, claim.priorStatus, claim.token)
   state.claimedAt = new Date()
   state.resumed = claim.priorStatus === 'running'

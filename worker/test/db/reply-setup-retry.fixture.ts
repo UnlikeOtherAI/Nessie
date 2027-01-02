@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import type { PrismaClient } from '@prisma/client'
-import { DEV_SECTION_SCOPE, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { DEV_SECTION_SCOPE, prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { HumanAuthorityDeferredError } from '../../src/run/human-authority.js'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import { checkpointSearchEvidence } from '../checkpoint-search-evidence.fixture.js'
@@ -44,7 +44,42 @@ export const verifySetupRetry = async (
   assert.equal(deferred.continuationOfRunId, source.runId)
   assert.equal(h.requests.length, 0)
 
-  await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 2, maxAttempts: 3 })
+  // Admit the handed-back run, then lose authority again before claiming it.
+  // A successful return here would acknowledge the only job that can resume the reply.
+  let checks = 0
+  const intermittent: HumanAuthorityAdmission['prepare'] = async (scope, options) => {
+    if (++checks === 2) return { decision: { status: 'unavailable' } }
+    return real.prepare(scope, options)
+  }
+  const retryAdmission: HumanAuthorityAdmission = Object.assign((scope: Parameters<typeof real>[0]) => real(scope),
+    { prepare: intermittent, consume: real.consume })
+  await assert.rejects(h.executeRunJob({ ...h.pipeline.deps, humanAuthorityAdmission: retryAdmission },
+    structuredClone(reply.payload), { attempt: 2, maxAttempts: 3 }),
+  error => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable')
+  assert.equal(checks, 2)
+  const unclaimed = await run()
+  assert.equal(unclaimed.status, 'running')
+  assert.equal(unclaimed.executorToken, null)
+  assert.deepEqual(unclaimed.startedAt, deferred.startedAt)
+  assert.deepEqual(unclaimed.setupRetryAt, deferred.startedAt)
+  assert.equal(h.requests.length, 0)
+
+  if (kind === 'dev') {
+    const { resolveDisclosureViewer, withRunSourceAccess } = await import('../../src/run/execute/disclosure-viewer.js')
+    let expired = false
+    const consume: HumanAuthorityAdmission['consume'] = async (...args) =>
+      expired ? { status: 'expired' } : real.consume(...args)
+    const reader = await prepareActorHumanAuthority(Object.assign((scope: Parameters<typeof real>[0]) => real(scope),
+      { prepare: real.prepare, consume }), reply.payload.actorContext)
+    assert.ok(reader.actorContext)
+    const viewer = await resolveDisclosureViewer(h.prisma, { actorContext: reader.actorContext },
+      room.organizationId, room.teamId)
+    assert.equal(viewer.kind, 'user')
+    expired = true
+    await assert.rejects(withRunSourceAccess(h.prisma, viewer, [{ scopeType: DEV_SECTION_SCOPE, scopeId: room.teamId }]),
+      error => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable')
+  }
+  await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 3, maxAttempts: 3 })
   const completed = await run()
   assert.equal(completed.status, 'completed')
   assert.equal(completed.setupRetryAt, null)

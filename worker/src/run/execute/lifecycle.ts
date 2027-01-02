@@ -139,12 +139,15 @@ export const invocationExecutorToken = (runId: string): string | null => {
 export const handBackRunExecution = async (
   prisma: PrismaClient,
   runId: string,
+  retrySetup = false,
 ): Promise<boolean> => {
   const token = currentExecutorToken(runId)
   if (!token) return false
   const released = await prisma.$executeRaw`
     UPDATE runs
-    SET executor_token = NULL, executor_heartbeat_at = NULL
+    SET executor_token = NULL, executor_heartbeat_at = NULL,
+        setup_retry_at = CASE WHEN ${retrySetup} AND context_view_revision = 0 AND context_view IS NULL
+                              THEN started_at ELSE NULL END
     WHERE id = ${runId}::uuid AND status = 'running' AND executor_token = ${token}::uuid
   `
   releaseExecutorFence(runId)
@@ -160,9 +163,10 @@ export const handBackRunExecution = async (
 export const handBackRunExecutionForRetry = async (
   prisma: PrismaClient,
   runId: string,
+  retrySetup = false,
 ): Promise<boolean> => {
   try {
-    return await handBackRunExecution(prisma, runId)
+    return await handBackRunExecution(prisma, runId, retrySetup)
   } catch (error) {
     captureWorkerFault(error, 'run', 'executor_handback_failed')
     throw new QueueRetryAfterError(

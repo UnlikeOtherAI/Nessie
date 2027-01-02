@@ -221,7 +221,7 @@ const runJobUnderFence = async (
     if (await completeModelReplacementProbe(executionDeps, payload, context, {
       metadata: message.metadata, subscription: subscriptionBinding, thinkingRecorder, invocations,
       ...(options.signal ? { signal: options.signal } : {}),
-      onPlan: (plan) => { claimedUnstarted = false; state.planContext = plan },
+      onPlan: (plan) => { claimedUnstarted = false; state.beforeFirstDispatch = false; state.planContext = plan },
     })) {
       state.terminalOutcome = 'completed'
       return
@@ -244,6 +244,7 @@ const runJobUnderFence = async (
       && !(await steeredMessageIdsOfRun(deps.prisma, context.run.id, { requireIntactClaims: true })).length
     if (resumeState) stageClock.carryOver(resumeState.invocations)
     if (claim.priorStatus === 'running' && !retrySetup) {
+      state.beforeFirstDispatch = false
       console.log(
         resumeState
           ? `[worker] resuming run ${context.run.id} from its crash checkpoint `
@@ -290,7 +291,8 @@ const runJobUnderFence = async (
       ...(options.signal ? { signal: options.signal } : {}),
       invocations, streamStarted: state.streamStarted, documentStream, executionDeps, presence, thinkingRecorder,
       steeringRequesterUserId: claim.steeringRequesterUserId,
-      onLoopResult: (result) => { state.loopResult = result },
+      onDispatch: () => { state.beforeFirstDispatch = false },
+      onLoopResult: (result) => { state.beforeFirstDispatch = false; state.loopResult = result },
       onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {

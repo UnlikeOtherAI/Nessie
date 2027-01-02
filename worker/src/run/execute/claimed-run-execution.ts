@@ -25,7 +25,6 @@ import { RUN_RESUMED_INSTRUCTION } from './run-resume-notice.js'
 import type { ExecutionDependencies, RunContext, RunPlanContext } from './types.js'
 import { organisationModelTeamId } from './organisation-model.js'
 import { resolveUtilityModel } from './utility-model.js'
-import { isTemporaryRunAuthorityFailure } from '../run-live-authority.js'
 import { resumedTriggerWords } from './trigger-words.js'
 import { checkCfoRunFinanceTermsRefusal } from './finance-terms-gate.js'
 
@@ -53,6 +52,7 @@ export const executeClaimedRun = async (
     onLoopResult: (result: LoopResult) => void
     /** Timing only: setup is done and the first model call is next (`run.stages`). */
     onSetupDone: () => void
+    onDispatch: () => void
   },
 ) => {
   const { funding: { localLane, subscriptionBinding, organizationPays }, handoffLocator,
@@ -69,15 +69,6 @@ export const executeClaimedRun = async (
     messageWords: input.messageWords,
     steeringWaiting: steeringProbeOf(deps, context, steeringRequesterUserId),
     trigger: input.trigger,
-  }).catch(async (error: unknown) => {
-    // Failure here precedes inference. Never convert a genuine crash recovery into fresh setup.
-    if (!resumeState && !recoverDurableView && isTemporaryRunAuthorityFailure(error)) {
-      await deps.prisma.$executeRaw`
-        UPDATE runs SET setup_retry_at = started_at
-        WHERE id = ${context.run.id}::uuid AND status = 'running' AND executor_token = ${claimToken}::uuid
-          AND context_view_revision = 0 AND context_view IS NULL`
-    }
-    throw error
   })
   // A resumed run continues its checkpoint's transcript, so it holds the trigger words that checkpoint sealed.
   if (resumeState) context.triggerContentDigest = resumedTriggerWords(resumeState)
@@ -129,6 +120,7 @@ export const executeClaimedRun = async (
   let control: RunControlWatch | undefined
   const inference = createRunInference(executionDeps, payload, context, {
     controlSignal: () => control?.current(),
+    onDispatch: input.onDispatch,
     local: localLane.kind === 'local'
       ? { binding: localLane.binding, runFence: claimToken }
       : null,

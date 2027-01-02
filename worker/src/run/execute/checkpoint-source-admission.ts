@@ -2,6 +2,7 @@ import { QueueRetryAfterError, viewerSatisfiesBasis, type DisclosureViewer } fro
 import type { LoadedRunCheckpoint } from './checkpoint.js'
 import { withRunSourceAccess } from './disclosure-viewer.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
+import { HumanAuthorityDeferredError } from '../human-authority.js'
 import { isTemporaryRunAuthorityFailure } from '../run-live-authority.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { investigationsForRun } from './context-investigations.js'
@@ -18,7 +19,14 @@ export const admitClaimedCheckpointSources = async (
   if (!prior) return false
   try {
     await context.assertHumanAuthority?.()
-    const resumer = await withRunSourceAccess(deps.prisma, viewer, checkpoint.basisScopes)
+  } catch (error) {
+    if (error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'denied'
+      && !context.conversationReturn) return false
+    throw error
+  }
+  // Propagate reader lookup errors. Missing access is a decision, a failed read is not.
+  const resumer = await withRunSourceAccess(deps.prisma, viewer, checkpoint.basisScopes)
+  try {
     if (!viewerSatisfiesBasis(checkpoint.basisScopes, resumer)) return false
     if (context.conversationReturn && !viewerSatisfiesBasis(checkpoint.disclosureSources.map(
       source => ({ scopeType: 'channel', scopeId: source.sourceChannelId })), resumer)) return false
