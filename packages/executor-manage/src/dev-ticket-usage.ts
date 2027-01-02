@@ -46,6 +46,7 @@ const recordRun = (tx: Prisma.TransactionClient, thread: { id: string; taskId: s
       started_at = excluded.started_at, completed_at = excluded.completed_at, observed_at = excluded.observed_at
     WHERE kept.usage_thread_id = excluded.usage_thread_id AND excluded.observed_at > kept.observed_at
       AND (kept.coverage <> 'complete' OR excluded.coverage = 'complete')
+      AND (kept.coverage <> 'partial' OR excluded.coverage IN ('partial', 'complete'))
     RETURNING (xmax = 0) AS added`
 }
 
@@ -171,21 +172,28 @@ export const exchangeDevUsage = async (tx: Prisma.TransactionClient, executorId:
       GROUP BY requested_at ORDER BY requested_at DESC LIMIT 1
     ), pending AS (
       SELECT requested_at FROM latest WHERE received_at IS NULL OR received_at < requested_at
+    ), due AS (
+      -- Verification happens per registration. A backlog at one stale
+      -- registration must not hide another registration's oldest batch.
+      SELECT thread.id, thread.environment_id, thread.thread_id, thread.requested_at,
+        row_number() OVER (PARTITION BY thread.environment_id
+          ORDER BY thread.requested_at NULLS FIRST, thread.id) AS batch_position
+      FROM dev_usage_threads thread LEFT JOIN dev_thread_links link
+        ON link.environment_id = thread.environment_id AND link.thread_id = thread.thread_id
+      WHERE thread.environment_id IN (${within}) AND CASE WHEN EXISTS (SELECT FROM pending)
+        THEN ${received} AND thread.requested_at = (SELECT requested_at FROM pending)
+        ELSE thread.requested_at IS NULL OR thread.requested_at < CASE
+        WHEN greatest(thread.changed_at, link.updated_at) > ${new Date(+now - 86_400_000)}
+        THEN ${new Date(+now - 300_000)}::timestamp ELSE ${new Date(+now - 86_400_000)}::timestamp END END
     )
-    SELECT thread.id, thread.environment_id AS "environmentId", thread.thread_id AS "threadId"
-    FROM dev_usage_threads thread LEFT JOIN dev_thread_links link
-      ON link.environment_id = thread.environment_id AND link.thread_id = thread.thread_id
-    WHERE thread.environment_id IN (${within}) AND CASE WHEN EXISTS (SELECT FROM pending)
-      THEN ${received} AND thread.requested_at = (SELECT requested_at FROM pending)
-      ELSE thread.requested_at IS NULL OR thread.requested_at < CASE
-      WHEN greatest(thread.changed_at, link.updated_at) > ${new Date(+now - 86_400_000)}
-      THEN ${new Date(+now - 300_000)}::timestamp ELSE ${new Date(+now - 86_400_000)}::timestamp END END
-    ORDER BY thread.requested_at NULLS FIRST, thread.id LIMIT 40`
+    SELECT id, environment_id AS "environmentId", thread_id AS "threadId" FROM due
+    WHERE batch_position <= ${T3_THREAD_USAGE_THREADS_MAX}
+    ORDER BY requested_at NULLS FIRST, id`
   // Respect queue order across registrations on the same Computer.
   for (const id of new Set(due.map(row => row.environmentId))) {
     const environment = environments.find(row => row.id === id)
     if (!environment || !await proven(environment)) continue
-    const threads = due.filter(row => row.environmentId === id).slice(0, T3_THREAD_USAGE_THREADS_MAX)
+    const threads = due.filter(row => row.environmentId === id)
     const ids = threads.map(row => row.id)
     await tx.devUsageThread.updateMany({ where: { id: { in: ids } }, data: { requestedAt: now } })
     return { environmentId: environment.remoteEnvironmentId, threadIds: threads.map(row => row.threadId) }
