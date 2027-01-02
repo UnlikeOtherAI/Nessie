@@ -3,7 +3,8 @@ import {
   linkedOpenPullMatches, pendingResultKey, pullStatus,
 } from './dev-thread-wake.js'
 import {
-  clearLossState, detectOutsideTurnStop, detectSessionStop, dispatchSessionLossWake, readThreadPages,
+  clearLossState, detectOutsideTurnStop, detectSessionStop, dispatchSessionLossWake,
+  permittedDevThread as permitted, readThreadPages, type DevThreadCandidate,
 } from './dev-thread-stop.js'
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
@@ -27,10 +28,9 @@ import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-worksp
 import { rememberTicketChildren } from './ticket-session-history.js'
 import { priorTicketChildren } from './ticket-child-history.js'
 import { createHash } from 'node:crypto'
-import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
-import { projectInTeamWhere } from '@nessie/db'
+import type { DevThreadLink, PrismaClient } from '@prisma/client'
 import {
-  DevT3Error, DevT3Refusal, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
+  DevT3Error, DevT3Refusal, devT3Connection, observeDevThread, t3TurnBusy,
   waitingTicketTurn, queuedBehindWriter, saveT3GroupState, ticketChildApprovals, ticketTimeline, type SecretResolver,
 } from '@nessie/mcp-manage'
 import { TicketChangedStoredConfigSchema } from '@nessie/schemas'
@@ -38,31 +38,9 @@ import { lockTicketForWork } from '@nessie/team-admin'
 import { lockTicketDeliveryTrigger, lockTicketWake } from './ticket-wake-lock.js'
 import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
 
-const LOSS_WAKE_THRESHOLD = 3
-export type DevThreadCandidate = { id: string; workId: string; instanceId: string; triggerId: string }
+export type { DevThreadCandidate } from './dev-thread-stop.js'
 
-const permitted = async (db: Prisma.TransactionClient, link: DevThreadLink, candidate: DevThreadCandidate) => {
-  const { agentId, organizationId, teamId, projectId, taskId } = link
-  const { instanceId, triggerId, workId } = candidate
-  const current = await db.agentTicketWork.findFirst({
-    where: {
-      id: workId, agentId, organizationId, projectId, taskId, triggerId, status: 'active', endedAt: null,
-      runs: { some: { id: link.runId, agentId, triggerId } },
-      trigger: { is: { enabled: true, agentId, status: 'active', type: 'ticket_changed' } },
-    },
-    select: {
-      threadId: true, runs: { where: { id: link.runId }, select: { threadId: true } },
-      trigger: { select: { config: true, targetChannelId: true, launchRevision: true } },
-    },
-  })
-  if (!current?.trigger || current.runs[0]?.threadId !== current.threadId) return
-  if (!await db.devEnvironment.count({ where: { id: link.environmentId,
-    organizationId, teamId, instanceId } })) return
-  if (!await db.task.count({ where: { id: taskId, projectId, organizationId, archivedAt: null,
-    project: { is: { deletedAt: null, ...projectInTeamWhere(teamId, null) } } } })) return
-  if (!(await devThreadGrantees(db, instanceId, organizationId)).includes(agentId)) return
-  return current.trigger
-}
+const LOSS_WAKE_THRESHOLD = 3
 
 type CoordinationSweep = {
   ring: EncryptionKeyRingInput
@@ -149,6 +127,14 @@ export async function checkDevThreadRequest(
     client = moved.client
     return true
   }
+  const recordRemoteLoss = async (error: unknown) => {
+    if (error instanceof DevT3Refusal && error.code === 'thread_not_found') {
+      await wakeSessionLoss('thread_not_found', writer?.lastRunId ?? 'none')
+    } else if (error instanceof DevT3Error) {
+      const minFailures = error.state === 'signed_out' ? undefined : LOSS_WAKE_THRESHOLD
+      await wakeSessionLoss(error.state, writer?.lastRunId ?? 'none', minFailures)
+    }
+  }
   let client!: Awaited<ReturnType<typeof connect>>['client']
   let credentialDigest = ''
   try {
@@ -157,10 +143,7 @@ export async function checkDevThreadRequest(
     credentialDigest = connection.credentialDigest
   } catch (error) {
     if (!(error instanceof DevT3Error) || !await tryFollowHandoff()) {
-      if (error instanceof DevT3Error) {
-        const minFailures = error.state === 'signed_out' ? undefined : LOSS_WAKE_THRESHOLD
-        await wakeSessionLoss(error.state, writer?.lastRunId ?? 'none', minFailures)
-      }
+      await recordRemoteLoss(error)
       throw error
     }
     credentialDigest = link.credentialDigest
@@ -178,225 +161,238 @@ export async function checkDevThreadRequest(
       realtimeTransport: coordination.realtimeTransport, childApproval }, writer, link, coordinated, routes, client)
   }
   if (coordinated && writer?.pendingTurn) return drain()
-  // Request identity and status suffice. Never include a prompt, answer, secret
-  // or command in the delivery, work thread, or worker logs.
-  let raw: Awaited<ReturnType<typeof client.read>>
-  try {
-    raw = await readThreadPages(client, link.threadId!, link.pollPosition)
-    if ((raw.thread.movedTo || raw.thread.archived || raw.thread.settled || raw.thread.readOnly)
-      && await tryFollowHandoff(raw.thread.movedTo)) {
+  // One remote observation boundary covers every T3 RPC and parser failure (read,
+  // followSession, ticketTimeline, observeDevThread, pendingQuestions, confirmation
+  // reads) while leaving DB/wake transaction errors outside transport loss tracking.
+  const observeRemote = async () => {
+    let raw: Awaited<ReturnType<typeof client.read>>
+    try {
+      raw = await readThreadPages(client, link.threadId!, link.pollPosition)
+      if ((raw.thread.movedTo || raw.thread.archived || raw.thread.settled || raw.thread.readOnly)
+        && await tryFollowHandoff(raw.thread.movedTo)) {
+        raw = await readThreadPages(client, link.threadId!, link.pollPosition)
+      }
+    } catch (error) {
+      const lost = error instanceof DevT3Error || (error instanceof DevT3Refusal && error.code === 'thread_not_found')
+      if (!lost || !await tryFollowHandoff()) throw error
       raw = await readThreadPages(client, link.threadId!, link.pollPosition)
     }
-  } catch (error) {
-    const missing = error instanceof DevT3Refusal && error.code === 'thread_not_found'
-    const lost = error instanceof DevT3Error || missing
-    if (!lost || !await tryFollowHandoff()) {
-      if (missing) await wakeSessionLoss('thread_not_found', writer?.lastRunId ?? 'none')
-      else if (error instanceof DevT3Error) {
-        const minFailures = error.state === 'signed_out' ? undefined : LOSS_WAKE_THRESHOLD
-        await wakeSessionLoss(error.state, writer?.lastRunId ?? 'none', minFailures)
+    if (!raw.thread.movedTo && !raw.thread.archived) unresolved = undefined
+    if (raw.thread.movedTo && !unresolved) {
+      const moveKey = raw.thread.movedTo.environmentId + ':' + raw.thread.movedTo.threadId
+      const outcome = await wakeSessionLoss('moved_unresolved', moveKey)
+      if (outcome === 'delivered' || outcome === 'duplicate') await clearHint()
+      return null
+    }
+    if (writer && !unresolved) Object.assign(writer, await followSession(db, client, writer, link, raw))
+    if (writer && route && !unresolved) {
+      const synced = await followThreadConfig(db, writer, link, route, raw, coordination?.ring)
+      if (synced.changed) {
+        Object.assign(writer, synced.writer)
+        link = synced.link
       }
-      throw error
     }
-    raw = await readThreadPages(client, link.threadId!, link.pollPosition)
-  }
-  if (!raw.thread.movedTo && !raw.thread.archived) unresolved = undefined
-  if (raw.thread.movedTo && !unresolved) {
-    const moveKey = raw.thread.movedTo.environmentId + ':' + raw.thread.movedTo.threadId
-    const outcome = await wakeSessionLoss('moved_unresolved', moveKey)
-    if (outcome === 'delivered' || outcome === 'duplicate') await clearHint()
-    return
-  }
-  if (writer && !unresolved) Object.assign(writer, await followSession(db, client, writer, link, raw))
-  if (writer && route && !unresolved) {
-    const synced = await followThreadConfig(db, writer, link, route, raw, coordination?.ring)
-    if (synced.changed) {
-      Object.assign(writer, synced.writer)
-      link = synced.link
+    const visibleRuns = new Set<string>()
+    const page = await ticketTimeline(db, link, raw, visibleRuns)
+    const { thread } = page
+    const fence = currentFence()
+    const queued = !!writer && !unresolved && queuedBehindWriter(page, writer.lastRunId)
+    const completedPrior = writer && !unresolved && finishedBehindQueue(writer, page)
+    if (writer?.lastRunId && (queued || thread.latestRunId !== writer.lastRunId || unresolved)) {
+      await db.$executeRaw`UPDATE workflow_progress_cursors p SET activity_at = NULL FROM dev_thread_links l
+        WHERE l.id = ${id}::uuid AND p.writer_id = l.id AND p.turn = ${writer.lastRunId}
+          AND l.request_check_at IS NOT DISTINCT FROM ${link.requestCheckAt} AND p.activity_at IS NOT NULL`
     }
-  }
-  const visibleRuns = new Set<string>()
-  const page = await ticketTimeline(db, link, raw, visibleRuns)
-  const { thread } = page
-  const fence = currentFence()
-  const queued = !!writer && !unresolved && queuedBehindWriter(page, writer.lastRunId)
-  const completedPrior = writer && !unresolved && finishedBehindQueue(writer, page)
-  // A queued follow-up can hide a wait on the active run. Even a snapshot
-  // that we cannot adopt must disqualify the last healthy check.
-  if (writer?.lastRunId && (queued || thread.latestRunId !== writer.lastRunId || unresolved)) {
-    await db.$executeRaw`UPDATE workflow_progress_cursors p SET activity_at = NULL FROM dev_thread_links l
-      WHERE l.id = ${id}::uuid AND p.writer_id = l.id AND p.turn = ${writer.lastRunId}
-        AND l.request_check_at IS NOT DISTINCT FROM ${link.requestCheckAt} AND p.activity_at IS NOT NULL`
-  }
-  if (!unresolved && writer && !queued && !completedPrior && (thread.latestRunId ?? null) !== writer.lastRunId) {
-    // A coordinated or workflow writer cannot adopt an outside turn. It can
-    // still retire the former turn's notice without reading the new activity.
-    const started = thread.activeRunId ? thread.activeRunId === thread.latestRunId
-      : page.recentRuns?.some(run => run.runId === thread.latestRunId && !!run.startedAt)
-    if (coordinated && started && thread.latestRunId && writer.lastRunId) {
-      threadEvidence(writer, page)
-      await db.$transaction(async tx => {
-        await lockTicketDeliveryTrigger(tx, triggerId)
-        await lockTicketForWork(tx, taskId)
-        const fresh = await permitted(tx, link, candidate)
-        if (!fresh || fresh.launchRevision !== current.launchRevision) return
-        await currentWriter(tx, writer, link, routes, true)
-        if (await tx.devThreadLink.count({ where: fence })) await endSupersededNotices(tx, writer)
-      })
+    if (!unresolved && writer && !queued && !completedPrior && (thread.latestRunId ?? null) !== writer.lastRunId) {
+      const started = thread.activeRunId ? thread.activeRunId === thread.latestRunId
+        : page.recentRuns?.some(run => run.runId === thread.latestRunId && !!run.startedAt)
+      if (coordinated && started && thread.latestRunId && writer.lastRunId) {
+        threadEvidence(writer, page)
+        await db.$transaction(async tx => {
+          await lockTicketDeliveryTrigger(tx, triggerId)
+          await lockTicketForWork(tx, taskId)
+          const fresh = await permitted(tx, link, candidate)
+          if (!fresh || fresh.launchRevision !== current.launchRevision) return
+          await currentWriter(tx, writer, link, routes, true)
+          if (await tx.devThreadLink.count({ where: fence })) await endSupersededNotices(tx, writer)
+        })
+      }
+      if (!writer.pendingTurn) {
+        const outsideStop = detectOutsideTurnStop(thread)
+        if (!outsideStop) {
+          await clearLossState(db, id)
+          await clearHint()
+        } else {
+          const outcome = await wakeSessionLoss(outsideStop, thread.latestRunId ?? 'none')
+          if (outcome === 'delivered' || outcome === 'duplicate') await clearHint()
+        }
+      }
+      return null
     }
-    if (!writer.pendingTurn) {
-      const outsideStop = detectOutsideTurnStop(thread)
-      if (!outsideStop) {
+    const closed = thread.settled || thread.archived
+    const stalePendingIds = !unresolved && writer && !queued && thread.pendingRequestCount > 0
+      ? await readProvenStalePendingIds(db, client, writer, thread, page.items,
+        { allowActiveRun: true, allowResolvedProtected: true })
+      : null
+    const effectiveThread = stalePendingIds ? { ...thread, pendingRequestCount: 0 } : thread
+    const effectivePage = stalePendingIds ? { ...page, thread: effectiveThread } : page
+    const awaiting = !unresolved && writer && waitingTicketTurn(effectivePage, writer.lastRunId)
+      && effectiveThread.pendingRequestCount > 0
+    let incomplete = false
+    const children = new Set<string>()
+    const approvals = writer && !unresolved
+      ? await ticketChildApprovals(client, page, writer.lastRunId, () => { incomplete = true },
+        child => children.add(child)) : []
+    const childApproval = approvals.length > 0
+    const historyOnly = queued && !childApproval && !awaiting
+    if (historyOnly && !children.size) {
+      await clearLossState(db, id)
+      return null
+    }
+    if ((awaiting || childApproval) && writer && !coordinationRecord) {
+      coordinated = await ensureQuestionQueue(db, writer, link, routes)
+    }
+    const { snapshot, groupState, requestIds } = observeDevThread(link, writer
+      ? { ...effectivePage, items: effectivePage.items.filter(item => item.runId === writer.lastRunId) }
+      : effectivePage)
+    const protectedKeys = new Set<string>()
+    const approvalProtectedKeys = new Set<string>()
+    const secretProtectedKeys = new Set<string>()
+    let deliveryPending = false
+    const notifyPrivate = async () => {
+      if (!writer || !coordinated || !coordination) return
+      await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
+        realtimeTransport: coordination.realtimeTransport, childApproval }, writer, link, coordinated, routes, client)
+        .catch(() => {
+          deliveryPending = true
+          console.warn('[worker.dev-thread] private request notice pending', { linkId: id })
+        })
+    }
+    if (writer && coordinated && coordination && (awaiting || childApproval)) {
+      const notices = protectedRequests(writer, coordinated, page, childApproval)
+      if (notices.length) {
+        const saved = await db.$transaction(async tx => {
+          await lockTicketDeliveryTrigger(tx, triggerId)
+          await lockTicketForWork(tx, taskId)
+          const fresh = await permitted(tx, link, candidate)
+          if (!fresh || fresh.launchRevision !== current.launchRevision) return false
+          await currentWriter(tx, writer, link, routes, true)
+          if ((await coordinationSession(tx, writer))?.status !== 'open'
+            || !await tx.devThreadLink.updateMany({ where: fence, data: {
+              openUrl: snapshot.openUrl, updatedAt: link.updatedAt,
+            } }).then(result => result.count)) return false
+          await tx.devTicketCoordination.createMany({ data: notices, skipDuplicates: true })
+          return true
+        })
+        if (!saved) return null
+        for (const row of notices) {
+          if (!row.key.startsWith('protected:')) continue
+          if (row.verdict === 'approval') { protectedKeys.add(row.key); approvalProtectedKeys.add(row.key) }
+          else if (row.verdict === 'secret') { protectedKeys.add(row.key); secretProtectedKeys.add(row.key) }
+        }
+        await notifyPrivate()
+      }
+    }
+    let pending: string[] = []
+    if (awaiting) {
+      try {
+        pending = await client.pendingQuestions(link.threadId!)
+      } catch (error) {
+        if (!(error instanceof DevT3Error) && !(error instanceof DevT3Refusal && error.code === 'thread_not_found')) {
+          await wakeSessionLoss('pending_questions_failed', writer?.lastRunId ?? 'none', LOSS_WAKE_THRESHOLD)
+        }
+        throw error
+      }
+    }
+    if (pending.length && writer) {
+      const confirm = await client.read(link.threadId!, { limit: 1 }, 50)
+      const sameTurn = confirm.thread.activeRunId === writer.lastRunId
+        || (!confirm.thread.activeRunId && confirm.thread.latestRunId === writer.lastRunId
+          && confirm.thread.status === 'waiting')
+      if (!sameTurn || (confirm.thread.latestRunId ?? null) !== (thread.latestRunId ?? null)
+        || !confirm.thread.pendingRequestCount) {
         await clearLossState(db, id)
-        await clearHint()
-      } else {
-        const outcome = await wakeSessionLoss(outsideStop, thread.latestRunId ?? 'none')
-        if (outcome === 'delivered' || outcome === 'duplicate') await clearHint()
+        return null
       }
     }
-    return
-  }
-  const closed = thread.settled || thread.archived
-  const stalePendingIds = !unresolved && writer && !queued && thread.pendingRequestCount > 0
-    ? await readProvenStalePendingIds(db, client, writer, thread, page.items,
-      { allowActiveRun: true, allowResolvedProtected: true })
-    : null
-  const effectiveThread = stalePendingIds ? { ...thread, pendingRequestCount: 0 } : thread
-  const effectivePage = stalePendingIds ? { ...page, thread: effectiveThread } : page
-  const awaiting = !unresolved && writer && waitingTicketTurn(effectivePage, writer.lastRunId)
-    && effectiveThread.pendingRequestCount > 0
-  let incomplete = false
-  const children = new Set<string>()
-  const approvals = writer && !unresolved
-    ? await ticketChildApprovals(client, page, writer.lastRunId, () => { incomplete = true },
-      child => children.add(child)) : []
-  const childApproval = approvals.length > 0
-  // Even a quiet reviewer needs a ticket link. Save only that relationship
-  // behind a queued message, without consuming the signal or moving the cursor.
-  const historyOnly = queued && !childApproval && !awaiting
-  if (historyOnly && !children.size) return
-  if ((awaiting || childApproval) && writer && !coordinationRecord) {
-    coordinated = await ensureQuestionQueue(db, writer, link, routes)
-  }
-  const { snapshot, groupState, requestIds } = observeDevThread(link, writer
-    ? { ...effectivePage, items: effectivePage.items.filter(item => item.runId === writer.lastRunId) } : effectivePage)
-  const protectedKeys = new Set<string>()
-  const approvalProtectedKeys = new Set<string>()
-  const secretProtectedKeys = new Set<string>()
-  let deliveryPending = false
-  // Deliver the owner's private notice before a concurrent free-text question can
-  // delay or fail inference. Re-reading a request retries only a missing receipt.
-  if (writer && coordinated && coordination && (awaiting || childApproval)) {
-    const notices = protectedRequests(writer, coordinated, page, childApproval)
-    if (notices.length) {
-      const saved = await db.$transaction(async tx => {
+    const deferredPending = coordinated && writer && pending.length
+      ? await classifyTicketQuestions(db, client, writer, link, coordinated, pending, routes, coordination?.classifier)
+      : []
+    // Commit human-routed questions and retry any missing private human cards
+    // before the wake transaction so a paused Goal never blocks private cards.
+    if (writer && coordinated && (pending.length || awaiting || childApproval)) {
+      const routedHuman = pending.length ? await db.$transaction(async tx => {
         await lockTicketDeliveryTrigger(tx, triggerId)
         await lockTicketForWork(tx, taskId)
         const fresh = await permitted(tx, link, candidate)
         if (!fresh || fresh.launchRevision !== current.launchRevision) return false
         await currentWriter(tx, writer, link, routes, true)
         if ((await coordinationSession(tx, writer))?.status !== 'open'
-          || !await tx.devThreadLink.updateMany({ where: fence, data: {
-            openUrl: snapshot.openUrl, updatedAt: link.updatedAt,
-          } }).then(result => result.count)) return false
-        await tx.devTicketCoordination.createMany({ data: notices, skipDuplicates: true })
-        return true
-      })
-      if (!saved) return
-      for (const row of notices) {
-        if (!row.key.startsWith('protected:')) continue
-        if (row.verdict === 'approval') { protectedKeys.add(row.key); approvalProtectedKeys.add(row.key) }
-        else if (row.verdict === 'secret') { protectedKeys.add(row.key); secretProtectedKeys.add(row.key) }
-      }
-      await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
-        realtimeTransport: coordination.realtimeTransport, childApproval }, writer, link, coordinated, routes, client)
-        .catch(() => {
-          deliveryPending = true
-          console.warn('[worker.dev-thread] private request notice pending', { linkId: id })
-        })
+          || !await tx.devThreadLink.count({ where: fence })) return false
+        return routeHumanQuestions(tx, writer, pending)
+      }) : false
+      if (coordination && (routedHuman || await missingPrivateNotice(db, writer))) await notifyPrivate()
+    }
+    const approvalKeys = new Set(approvals.map(key => 'child-approval:' + key))
+    if (writer && !unresolved && !queued && thread.projectId === link.remoteProjectId
+      && page.items.some(i => i.type === 'subagent')) {
+      for (const child of await client.ticketChildren(thread, page.items)) children.add(child)
+    }
+    const monitoring = effectiveThread.status === 'completed' && effectiveThread.monitorsOnly === true
+      && !effectiveThread.activeRunId && !effectiveThread.pendingRequestCount && !effectiveThread.blockedOnThreadWait
+    const canScanHistory = page.latestTurnVisible || (!closed && (!t3TurnBusy(effectiveThread) || monitoring))
+    const history = writer && !unresolved && !queued && !link.requestHintAt && !awaiting && !childApproval
+      && !raw.hasMore && link.pollPosition !== null
+      && (canScanHistory || (!closed && !isSpecialistSession && !!thread.activeRunId))
+      ? await priorTicketChildren(db, client, writer, link, raw, visibleRuns, {
+        ordinary: !isSpecialistSession, visibleOrIdle: canScanHistory,
+      }).catch(() => undefined)
+      : undefined
+    for (const childId of history?.children ?? []) children.add(childId)
+    const progress = writer && !unresolved && !queued && !completedPrior
+      ? await readProgress(db, client, writer, link, effectivePage, coordination?.humanAuthority).catch(() => null)
+      : null
+    const stopped = detectSessionStop(effectivePage, writer, { unresolved: !!unresolved, closed, hasMore: raw.hasMore })
+    const finished = stopped?.reason
+    const stopWithPending = stopped?.withPendingRequests ?? false
+    let confirmedUnlistedPending = false
+    if (awaiting && writer?.lastRunId && !pending.length && !protectedKeys.size
+      && !approvalKeys.size && !finished && !requestIds.length) {
+      const confirm = await client.read(link.threadId!, { limit: 1 }, 50)
+      confirmedUnlistedPending = confirm.thread.pendingRequestCount > 0
+        && (confirm.thread.latestRunId ?? null) === writer.lastRunId
+    }
+    if (unresolved) requestIds.splice(0, requestIds.length, 'import:' + unresolved)
+    if (finished && writer) requestIds.push((stopWithPending ? 'stop-pending:' : 'turn:') + writer.lastRunId)
+    const pullKey = 'writer:unlinked-pull'
+    const dedupe = (key: string) => 't3:' + createHash('sha256').update(JSON.stringify([id, key])).digest('hex')
+    const pullState = !unresolved && writer && route && !isSpecialistSession
+      && thread.projectId === link.remoteProjectId
+      ? await inspectTicketPull(writer, route, page, client, () => allowsAdvisoryWake(db, workId),
+        async () => !!await db.agentTriggerDelivery.count({ where: { triggerId, dedupeKey: dedupe(pullKey) } }))
+      : pullStatus(thread)
+    return {
+      raw, fence, queued, completedPrior, stalePendingIds, effectiveThread, effectivePage, awaiting, incomplete,
+      children, childApproval, historyOnly, snapshot, groupState, requestIds, protectedKeys, approvalProtectedKeys,
+      secretProtectedKeys, deliveryPending, pending, deferredPending, approvalKeys, history, progress, finished,
+      stopWithPending, confirmedUnlistedPending, pullKey, pullState,
     }
   }
-  let pending: string[] = []
-  if (awaiting) {
-    try {
-      pending = await client.pendingQuestions(link.threadId!)
-    } catch (error) {
-      await wakeSessionLoss('pending_questions_failed', writer?.lastRunId ?? 'none', LOSS_WAKE_THRESHOLD)
-      throw error
-    }
+  let obs: NonNullable<Awaited<ReturnType<typeof observeRemote>>>
+  try {
+    const result = await observeRemote()
+    if (!result) return
+    obs = result
+  } catch (error) {
+    await recordRemoteLoss(error)
+    throw error
   }
-  if (pending.length && writer) {
-    const confirm = await client.read(link.threadId!, { limit: 1 }, 50)
-    const sameTurn = confirm.thread.activeRunId === writer.lastRunId
-      || (!confirm.thread.activeRunId && confirm.thread.latestRunId === writer.lastRunId
-        && confirm.thread.status === 'waiting')
-    if (!sameTurn || (confirm.thread.latestRunId ?? null) !== (thread.latestRunId ?? null)
-      || !confirm.thread.pendingRequestCount) {
-      return
-    }
-  }
-  const deferredPending = coordinated && writer && pending.length
-    ? await classifyTicketQuestions(db, client, writer, link, coordinated, pending, routes, coordination?.classifier)
-    : []
-  // Commit human-routed questions independently before the wake transaction so a
-  // paused Goal or mixed-batch refusal can never roll back private human cards.
-  if (writer && coordinated && pending.length) {
-    const routedHuman = await db.$transaction(async tx => {
-      await lockTicketDeliveryTrigger(tx, triggerId)
-      await lockTicketForWork(tx, taskId)
-      const fresh = await permitted(tx, link, candidate)
-      if (!fresh || fresh.launchRevision !== current.launchRevision) return false
-      await currentWriter(tx, writer, link, routes, true)
-      if ((await coordinationSession(tx, writer))?.status !== 'open'
-        || !await tx.devThreadLink.count({ where: fence })) return false
-      return routeHumanQuestions(tx, writer, pending)
-    })
-    if (routedHuman && coordination) {
-      await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
-        realtimeTransport: coordination.realtimeTransport, childApproval }, writer, link, coordinated, routes, client)
-        .catch(() => {
-          deliveryPending = true
-          console.warn('[worker.dev-thread] private request notice pending', { linkId: id })
-        })
-    }
-  }
-  const approvalKeys = new Set(approvals.map(key => 'child-approval:' + key))
-  if (writer && !unresolved && !queued && thread.projectId === link.remoteProjectId
-    && page.items.some(i => i.type === 'subagent')) {
-    for (const child of await client.ticketChildren(thread, page.items)) children.add(child)
-  }
-  const monitoring = effectiveThread.status === 'completed' && effectiveThread.monitorsOnly === true
-    && !effectiveThread.activeRunId && !effectiveThread.pendingRequestCount && !effectiveThread.blockedOnThreadWait
-  const canScanHistory = page.latestTurnVisible || (!closed && (!t3TurnBusy(effectiveThread) || monitoring))
-  const history = writer && !unresolved && !queued && !link.requestHintAt && !awaiting && !childApproval
-    && !raw.hasMore && link.pollPosition !== null
-    && (canScanHistory || (!closed && !isSpecialistSession && !!thread.activeRunId))
-    ? await priorTicketChildren(db, client, writer, link, raw, visibleRuns, {
-      ordinary: !isSpecialistSession, visibleOrIdle: canScanHistory,
-    }).catch(() => undefined)
-    : undefined
-  for (const childId of history?.children ?? []) children.add(childId)
-  const progress = writer && !unresolved && !queued && !completedPrior
-    ? await readProgress(db, client, writer, link, effectivePage, coordination?.humanAuthority).catch(() => null)
-    : null
-  const stopped = detectSessionStop(effectivePage, writer, { unresolved: !!unresolved, closed, hasMore: raw.hasMore })
-  const finished = stopped?.reason
-  const stopWithPending = stopped?.withPendingRequests ?? false
-  let confirmedUnlistedPending = false
-  if (awaiting && writer?.lastRunId && !pending.length && !protectedKeys.size
-    && !approvalKeys.size && !finished && !requestIds.length) {
-    const confirm = await client.read(link.threadId!, { limit: 1 }, 50)
-    confirmedUnlistedPending = confirm.thread.pendingRequestCount > 0
-      && (confirm.thread.latestRunId ?? null) === writer.lastRunId
-  }
-  if (unresolved) requestIds.splice(0, requestIds.length, 'import:' + unresolved)
-  if (finished && writer) requestIds.push((stopWithPending ? 'stop-pending:' : 'turn:') + writer.lastRunId)
-  const pullKey = 'writer:unlinked-pull'
-  const dedupe = (key: string) => 't3:' + createHash('sha256').update(JSON.stringify([id, key])).digest('hex')
-  const pullState = !unresolved && writer && route && !isSpecialistSession && thread.projectId === link.remoteProjectId
-    ? await inspectTicketPull(writer, route, page, client, () => allowsAdvisoryWake(db, workId),
-      async () => !!await db.agentTriggerDelivery.count({ where: { triggerId, dedupeKey: dedupe(pullKey) } }))
-    : pullStatus(thread)
+  const {
+    raw, fence, queued, completedPrior, stalePendingIds, effectiveThread, effectivePage, awaiting, incomplete,
+    children, childApproval, historyOnly, snapshot, groupState, requestIds, protectedKeys, approvalProtectedKeys,
+    secretProtectedKeys, deliveryPending, pending, deferredPending, approvalKeys, history, progress, finished,
+    stopWithPending, confirmedUnlistedPending, pullKey, pullState,
+  } = obs
   const pullCandidate = pullState === 'notify'
   const resultCandidate = !unresolved && !finished
     && effectiveThread.status === 'completed' && effectiveThread.pendingRequestCount > 0
@@ -437,7 +433,10 @@ export async function checkDevThreadRequest(
         stopWithPending, deferredPending,
       })
       : [...requestIds]
-    if (withheldPending && active && requestIds.length) observed.push(...requestIds)
+    if (withheldPending && writer.lastRunId) {
+      if (active && requestIds.length) observed.push(...requestIds)
+      else if (!requestIds.length) observed.push('withheld-pending:' + writer.lastRunId)
+    }
     if (active && writer && awaiting) {
       const existingProtected = await tx.devTicketCoordination.findMany({
         where: { ...coordinationScope(writer), runId: writer.lastRunId, kind: 'question',

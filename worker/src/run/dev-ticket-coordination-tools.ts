@@ -1,7 +1,9 @@
 import { decisionCardStates } from './dev-ticket-coordination-notice.js'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { type Prisma, type DevThreadLink } from '@prisma/client'
-import { ticketTimeline, isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, waitingTicketTurn, type DevT3Client } from '@nessie/mcp-manage'
+import {
+  ticketTimeline, isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, waitingTicketTurn, type DevT3Client,
+} from '@nessie/mcp-manage'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'

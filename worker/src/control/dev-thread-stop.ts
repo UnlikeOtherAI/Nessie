@@ -1,6 +1,9 @@
 import { createHash, randomUUID } from 'node:crypto'
-import type { Prisma, PrismaClient } from '@prisma/client'
-import { t3TurnBusy, t3WorkInFlight, type DevT3Client, type DevT3ReadPage, type ticketTimeline } from '@nessie/mcp-manage'
+import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
+import { projectInTeamWhere } from '@nessie/db'
+import {
+  devThreadGrantees, t3TurnBusy, t3WorkInFlight, type DevT3Client, type DevT3ReadPage, type ticketTimeline,
+} from '@nessie/mcp-manage'
 import type { TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
 import type { TicketWriter } from '../run/dev-ticket-writer.js'
@@ -106,6 +109,33 @@ export function detectOutsideTurnStop(thread: DevT3ReadPage['thread']): string |
   return undefined
 }
 
+export type DevThreadCandidate = { id: string; workId: string; instanceId: string; triggerId: string }
+
+export const permittedDevThread = async (
+  db: Prisma.TransactionClient, link: DevThreadLink, candidate: DevThreadCandidate,
+) => {
+  const { agentId, organizationId, teamId, projectId, taskId } = link
+  const { instanceId, triggerId, workId } = candidate
+  const current = await db.agentTicketWork.findFirst({
+    where: {
+      id: workId, agentId, organizationId, projectId, taskId, triggerId, status: 'active', endedAt: null,
+      runs: { some: { id: link.runId, agentId, triggerId } },
+      trigger: { is: { enabled: true, agentId, status: 'active', type: 'ticket_changed' } },
+    },
+    select: {
+      threadId: true, runs: { where: { id: link.runId }, select: { threadId: true } },
+      trigger: { select: { config: true, targetChannelId: true, launchRevision: true } },
+    },
+  })
+  if (!current?.trigger || current.runs[0]?.threadId !== current.threadId) return
+  if (!await db.devEnvironment.count({ where: { id: link.environmentId,
+    organizationId, teamId, instanceId } })) return
+  if (!await db.task.count({ where: { id: taskId, projectId, organizationId, archivedAt: null,
+    project: { is: { deletedAt: null, ...projectInTeamWhere(teamId, null) } } } })) return
+  if (!(await devThreadGrantees(db, instanceId, organizationId)).includes(agentId)) return
+  return current.trigger
+}
+
 export async function clearLossState(db: PrismaClient | Prisma.TransactionClient, linkId: string): Promise<void> {
   await db.$executeRaw`DELETE FROM dev_thread_loss_state WHERE link_id = ${linkId}::uuid`
 }
@@ -140,15 +170,12 @@ export async function dispatchSessionLossWake(
     await lockTicketDeliveryTrigger(tx, input.triggerId)
     await lockTicketForWork(tx, input.taskId)
     if (!await input.verifyFence(tx)) return
+    const thresholded = (input.minFailures ?? 0) > 0
     const [state] = await tx.$queryRaw<Array<{ episodeId: string; failureCount: number }>>`
       INSERT INTO dev_thread_loss_state (link_id, episode_id, failure_reason, failure_count, updated_at)
-      VALUES (${input.id}::uuid, ${randomUUID()}::uuid, ${input.reason}, 1, CURRENT_TIMESTAMP)
+      VALUES (${input.id}::uuid, ${randomUUID()}::uuid, ${input.reason}, ${thresholded ? 1 : 0}, CURRENT_TIMESTAMP)
       ON CONFLICT (link_id) DO UPDATE SET
-        failure_count = CASE
-          WHEN dev_thread_loss_state.failure_reason = EXCLUDED.failure_reason
-            THEN dev_thread_loss_state.failure_count + 1
-          ELSE 1
-        END,
+        failure_count = dev_thread_loss_state.failure_count + ${thresholded ? 1 : 0},
         failure_reason = EXCLUDED.failure_reason,
         updated_at = CURRENT_TIMESTAMP
       RETURNING episode_id::text AS "episodeId", failure_count AS "failureCount"

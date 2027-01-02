@@ -189,10 +189,22 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     assert.match(notices.at(-1)!, /unreachable/)
     await assert.rejects(call(unreachableFail))
     assert.equal(wakes, 4, 'same outage episode deduplicates')
-    // Healthy check clears dev_thread_loss_state -> new episode wakes again on a subsequent outage.
+    // Healthy check clears dev_thread_loss_state -> new episode wakes again on a subsequent outage,
+    // including alternating thresholded error kinds (unreachable + invalid_response) and post-read errors.
     await call(f.connect)
-    for (let i = 0; i < 3; i++) await assert.rejects(call(async () => { throw new DevT3Error('invalid_response') }))
-    assert.equal(wakes, 5, 'persistent invalid_response after recovery wakes CTO once')
+    await assert.rejects(call(async () => { throw new DevT3Error('unreachable') }))
+    await assert.rejects(call(async () => { throw new DevT3Error('invalid_response') }))
+    // 3rd failure thrown AFTER initial read (inside observeDevThread due to mismatched projectId).
+    const mismatchClient = new DevT3Client(async () => ({
+      isError: false, content: [], structuredContent: {
+        thread: { threadId: beforeMissing.threadId!, projectId: 'other-project', title: 'Mismatch', status: 'running',
+          archived: false, settled: false, pendingRequestCount: 0, latestRunId: f.remote.latest,
+          activeRunId: f.remote.latest, providerInstanceId: 'codex', model: 'fixture', updatedAt: new Date().toISOString() },
+        items: [], hasMore: false, nextPosition: 1,
+      },
+    }), async () => {})
+    await assert.rejects(call(async () => ({ client: mismatchClient, credentialDigest: 'first' })))
+    assert.equal(wakes, 5, 'alternating + post-read DevT3Error reaches threshold 3 and wakes CTO once')
     assert.match(notices.at(-1)!, /invalid_response/)
 
     // 5. A requestHintAt on an uncoordinated writer with pendingTurn must not bypass the pending_turn guard.
@@ -205,7 +217,7 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     await f.prisma.devTicketWriter.update({ where: { id: f.sessionId }, data: { pendingTurn: null } })
   })
 
-  it('wakes CTO on live withheld-turn questions even when an open questions queue exists', async () => {
+  it('wakes CTO on live withheld-turn questions for both ordinary queues and specialist session writers', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')
     f.remote.question = 'Initial visible engineering question?'
@@ -213,13 +225,26 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     await f.check()
     const before = await f.wakes()
     const runId = f.remote.latest!
-    // Remove audience receipt so the turn becomes withheld while still active with a new question.
     await f.prisma.$executeRaw`UPDATE dev_ticket_turns SET receipt = receipt - 'audience'
       WHERE writer_id = ${f.sessionId}::uuid AND run_id = ${runId} AND receipt ? 'audience'`
     f.remote.question = 'Secret withheld-turn question?'
     await f.check()
     assert.equal(await f.wakes(), before + 1, 'live withheld turn question wakes CTO content-free')
     assert.doesNotMatch(f.wakeNotices.at(-1)!, /Secret withheld-turn/)
+
+    // Specialist `session` writer on a withheld turn (e.g. repository feedback turn with no coordination row):
+    // ticketTimeline drops all item activity so requestIds is empty; structural withheld-pending wake must still fire.
+    const spec = await coordinationFixture(ctx, seed, 'backend')
+    const beforeSpec = await spec.wakes()
+    const feedbackRunId = randomUUID()
+    spec.remote.latest = feedbackRunId
+    spec.remote.active = true
+    await spec.prisma.devTicketWriter.update({ where: { id: spec.sessionId }, data: { lastRunId: feedbackRunId } })
+    spec.remote.question = 'Secret specialist feedback question?'
+    await spec.check()
+    await spec.check()
+    assert.equal(await spec.wakes(), beforeSpec + 1, 'specialist withheld feedback turn wakes CTO once content-free')
+    assert.doesNotMatch(spec.wakeNotices.at(-1)!, /Secret specialist feedback/)
   })
 
   it('keeps watching held tickets in exchangeTicketWatch so T3 questions and stops push immediately', async () => {
