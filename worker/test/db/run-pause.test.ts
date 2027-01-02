@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 
 import { runHasCurrentStartOccurrence } from '@nessie/db'
@@ -244,56 +245,99 @@ for (const refusal of ['withdrawn start', 'stopped root', 'stopped approval', 's
   })
 }
 
+const expireParkedRun = async (prisma: PrismaClient, room: OneOnOneRoom, runId: string, taskId: string,
+  reason: 'approval_required' | 'card_response') => {
+  const { agentId, channelId, organizationId, projectId, teamId, threadId } = room
+  const expiresAt = new Date(Date.now() - 60_000)
+  if (reason === 'approval_required') {
+    const { terminalizeWaitingApprovalRunInTransaction } = await import('../../../api/src/services/approval-resume.js')
+    await prisma.$transaction(async tx => {
+      const approval = await tx.approvalRequest.create({ data: {
+        action: 'tool.invoke', agentId, channelId, continuationToken: randomUUID(), expiresAt, organizationId,
+        projectId, reason: 'Review the comparison', requesterId: agentId, runId, status: 'expired', taskId,
+        teamId, toolName: 'message_send', toolCallId: randomUUID(), argsHash: 'comparison',
+      } })
+      assert.ok(await terminalizeWaitingApprovalRunInTransaction(tx, approval.id, 'expired'))
+    })
+  } else {
+    const { endRunWaitingOnExpiredCard } = await import('../../../api/src/services/agent-card-expiry.js')
+    await prisma.$transaction(async tx => {
+      const message = await tx.message.create({ data: { agentId, content: 'Confirm?', role: 'assistant', threadId } })
+      const card = await tx.agentCard.create({ data: {
+        agentId, channelId, expiresAt, messageId: message.id, organizationId, respondentUserIds: room.people,
+        runId, spec: { schemaVersion: 1, title: 'Confirm?', blocks: [],
+          actions: [{ key: 'ok', label: 'Confirm', style: 'primary', submits: false }] },
+        status: 'expired', threadId, waitRunId: runId,
+      } })
+      assert.ok(await endRunWaitingOnExpiredCard(tx, { ...card, waitRunId: runId }))
+    })
+  }
+}
+
 for (const [reason, status] of [
   ['approval_required', 'waiting_approval'], ['card_response', 'waiting_input'],
 ] as const) {
-  runDatabaseTest(`Stop on a continuation parked for ${reason} leaves the next reply independent`, async t => {
-    const h = await useHarness()
-    const room = await h.seedRoom(t)
-    const root = await pressedRun(h, room, { pause: true })
-    await h.deliver(root.runId)
-    const continuation = await h.startRun(room, 'Continue the comparison.')
-    h.script(answerTurns('The comparison needs a decision.'))
-    await h.executeRunJob(h.pipeline.deps, continuation.payload, { attempt: 1, maxAttempts: 3 })
-    await h.deliver(continuation.runId)
-    const run = (id: string) => h.prisma.run.findUniqueOrThrow({ where: { id } })
-    const source = await run(continuation.runId)
-    assert.equal(source.continuationOfRunId, root.runId)
-    assert.equal(source.goalBudgetRootRunId, root.runId)
+  for (const outcome of ['stop', 'expired continuation', 'expired root', 'other failure'] as const) {
+    runDatabaseTest(`a reply after ${outcome} on ${reason} preserves the decision and accounting`, async t => {
+      const h = await useHarness()
+      const room = await h.seedRoom(t)
+      const root = outcome === 'expired root' ? null : await pressedRun(h, room, { pause: true })
+      if (root) await h.deliver(root.runId)
+      const parked = await h.startRun(room, 'Continue the comparison.')
+      h.script(answerTurns('The comparison needs a decision.'))
+      await h.executeRunJob(h.pipeline.deps, parked.payload, { attempt: 1, maxAttempts: 3 })
+      await h.deliver(parked.runId)
+      const run = (id: string) => h.prisma.run.findUniqueOrThrow({ where: { id } })
+      const source = await run(parked.runId)
+      const rootId = root?.runId ?? parked.runId
+      assert.equal(source.continuationOfRunId, root?.runId ?? null)
+      assert.equal(source.goalBudgetRootRunId, rootId)
+      const { persistRunCheckpoint } = await import('../../src/run/execute/checkpoint.js')
+      const checkpointId = await persistRunCheckpoint(h.prisma, {
+        agentId: room.agentId, basis: [], disclosureSources: [], generation: root ? 2 : 1, investigation: {},
+        note: 'Waiting for a decision on the comparison.', organizationId: room.organizationId, reason,
+        rootMessageId: source.replyRootMessageId, runId: source.id, sources: [],
+        taskId: parked.taskId, threadId: room.threadId,
+      })
+      await h.prisma.run.update({ where: { id: source.id }, data: { status, finishedAt: null } })
+      const expired = outcome === 'expired continuation' || outcome === 'expired root'
+      if (expired) {
+        await expireParkedRun(h.prisma, room, source.id, parked.taskId, reason)
+      } else if (outcome === 'stop') {
+        const { requestRunCancellation } = await import('../../../api/src/services/runs.js')
+        const userId = room.people[0]!
+        const stopped = await requestRunCancellation(h.prisma, { organizationId: room.organizationId,
+          teamId: room.teamId, cancelledByUserId: userId, sourceActor: personContext(room, userId), runId: source.id })
+        assert.equal(stopped.kind, 'cancelled')
+      } else {
+        await h.prisma.run.update({ where: { id: source.id }, data: { status: 'failed', finishedAt: new Date() } })
+      }
+      const ended = outcome === 'stop' ? 'cancelled' : 'failed'
+      assert.equal((await run(source.id)).status, ended)
+      const original = await run(rootId)
+      assert.equal(original.status, root ? 'completed' : 'failed')
+      assert.equal(original.cancelRequestedAt, null)
+      assert.equal(original.pauseRequestedAt, null)
+      assert.equal(await runHasCurrentStartOccurrence(h.prisma, source.id), true)
 
-    // Reproduce the parked state on the continuation, then exercise the same
-    // cancellation service as Stop. Only this run receives the cancellation.
-    const { persistRunCheckpoint } = await import('../../src/run/execute/checkpoint.js')
-    const checkpointId = await persistRunCheckpoint(h.prisma, {
-      agentId: room.agentId, basis: [], disclosureSources: [], generation: 2, investigation: {},
-      note: 'Waiting for a decision on the comparison.', organizationId: room.organizationId, reason,
-      rootMessageId: source.replyRootMessageId, runId: source.id, sources: [],
-      taskId: continuation.taskId, threadId: room.threadId,
+      const reply = await h.startRun(room, 'Please check the comparison again.')
+      h.script(answerTurns('Here is the comparison.'))
+      await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
+      const result = await run(reply.runId)
+      assert.equal(result.status, 'completed')
+      assert.equal(result.continuationOfRunId, expired ? source.id : null)
+      assert.equal(result.goalBudgetRootRunId, expired ? rootId : result.id)
+      assert.equal((await run(source.id)).status, ended)
+      const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+      assert.equal(checkpoint.consumedByRunId, expired ? result.id : null)
+      if (!root) {
+        const { reserveRootToolCall, GoalBudgetError } = await import('@nessie/team-admin')
+        await assert.rejects(reserveRootToolCall(h.prisma, { rootRunId: rootId, runId: rootId, toolCallId: 'old' }),
+          error => error instanceof GoalBudgetError && error.code === 'GOAL_NOT_ACTIVE')
+      }
+      await h.deliver(reply.runId)
     })
-    await h.prisma.run.update({ where: { id: source.id }, data: { status, finishedAt: null } })
-    const { requestRunCancellation } = await import('../../../api/src/services/runs.js')
-    const userId = room.people[0]!
-    const stopped = await requestRunCancellation(h.prisma, { organizationId: room.organizationId,
-      teamId: room.teamId, cancelledByUserId: userId, sourceActor: personContext(room, userId), runId: source.id })
-    assert.equal(stopped.kind, 'cancelled')
-    assert.equal((await run(source.id)).status, 'cancelled')
-    const original = await run(root.runId)
-    assert.equal(original.status, 'completed')
-    assert.equal(original.cancelRequestedAt, null)
-    assert.equal(original.pauseRequestedAt, null)
-    assert.equal(await runHasCurrentStartOccurrence(h.prisma, source.id), true)
-
-    const reply = await h.startRun(room, 'Start a different comparison.')
-    h.script(answerTurns('Starting a new comparison.'))
-    await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
-    const fresh = await run(reply.runId)
-    assert.equal(fresh.status, 'completed')
-    assert.equal(fresh.continuationOfRunId, null)
-    assert.equal(fresh.goalBudgetRootRunId, fresh.id)
-    const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
-    assert.equal(checkpoint.consumedByRunId, null)
-    await h.deliver(reply.runId)
-  })
+  }
 }
 
 runDatabaseTest('redelivery after a reply claims work reuses its exact continuation receipt', async t => {

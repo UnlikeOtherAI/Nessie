@@ -7,7 +7,7 @@ import {
 import { HumanAuthorityDeferredError } from '../human-authority.js'
 import { withReplyContributors } from './reply-contributor-authority.js'
 import {
-  ChannelDecisionPolicyError, GoalBudgetError, inheritRunContextFields,
+  ChannelDecisionPolicyError, GoalBudgetError, hasClaimedExpiredWait, inheritRunContextFields,
   lockRootAccountingScopeInTransaction, pinnedRunCloudModelFields, resumeOrdinaryRootPause,
 } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
@@ -111,14 +111,19 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     // Stop writes the parked run, which can be a continuation of an active
     // budget root. Lock both in stable order before accepting either one.
     await lockRootAccountingScopeInTransaction(tx, root)
-    const locked = await tx.$queryRaw<{ eligible: boolean }[]>`
-      SELECT cancel_requested_at IS NULL AND status NOT IN ('cancelled', 'failed')
+    const locked = await tx.$queryRaw<{ id: string; failed: boolean; eligible: boolean }[]>`
+      SELECT id, status = 'failed' AS failed, cancel_requested_at IS NULL AND status <> 'cancelled'
         AND goal_owner_kind IS NULL AND goal_owner_id IS NULL AND ticket_work_id IS NULL
         AND (pause_requested_at IS NULL OR ${checkpoint.reason === 'paused'}) AS eligible
       FROM runs WHERE id IN (${rootRunId}::uuid, ${source.id}::uuid)
       ORDER BY id FOR UPDATE`
     if (locked.length !== (rootRunId === source.id ? 1 : 2) || !locked.every(row => row.eligible)) {
       throw new ContextDurabilityError('The original work stopped or has a separate pause')
+    }
+    for (const row of locked) {
+      if (row.failed && !await hasClaimedExpiredWait(tx, row.id, context.run.id)) {
+        throw new ContextDurabilityError('This failure has no expired wait claimed by the reply')
+      }
     }
     if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx, rootRunId, source.id)
     return { fields: inherited, staged }

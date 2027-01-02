@@ -9,7 +9,8 @@ import type { ExecutionDependencies } from './types.js'
 export const reserveLocalInferenceUsage = async (tx: Prisma.TransactionClient,
   request: LocalInferenceAttemptRequest, rootRunId: string) => {
   const rootReservationInvocationId = rootInferenceInvocationId(request.runId, request.invocationId)
-  await reserveRootInferenceInTransaction(tx, { rootRunId, invocationId: rootReservationInvocationId,
+  await reserveRootInferenceInTransaction(tx, { rootRunId, runId: request.runId,
+    invocationId: rootReservationInvocationId,
     inputTokens: request.numCtx,
     maxOutputTokens: request.maxOutputTokens, child: request.runId !== rootRunId })
   return { rootReservationRunId: rootRunId, rootReservationInvocationId }

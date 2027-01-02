@@ -36,7 +36,7 @@ export const createAdmittedRunDecision = (
   const invocationId = rootInferenceInvocationId(context.run.id, randomUUID())
   const execution = invocationExecutionOf(context.run.id)
   const reservation = await reserveRootInference(prisma, {
-    rootRunId, invocationId, inputTokens, maxOutputTokens, execution,
+    runId: context.run.id, rootRunId, invocationId, inputTokens, maxOutputTokens, execution,
     child: Boolean(context.run.delegationInvocationId), activeMs: input.timeoutMs ?? 10_000,
   }).catch(rethrowRootBudgetAdmission)
   if (reservation.maxOutputTokens === undefined || reservation.maxOutputTokens < maxOutputTokens) {
