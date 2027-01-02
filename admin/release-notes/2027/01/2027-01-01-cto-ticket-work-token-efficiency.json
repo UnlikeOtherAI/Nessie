@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Reduce CTO ticket-work token overhead and unnecessary wakes",
+  "changes": [
+    "Rearm automatic hourly ticket checks silently while a linked open-PR writer is actively progressing and slide older automatic checks forward after live runs finish.",
+    "Skip full-context follow-up completion review on clean silent (✅) and T3 handoff ticket-work exits when no tool failed.",
+    "Compact dev_thread_read tool and status payloads by default (with verbose:true for full raw logs), avoid preloading legacy coding_session_* tools on T3 ticket runs, and omit irrelevant chat/Browserbase/card/specialist boilerplate from headless ticket-work prompts."
+  ]
+}

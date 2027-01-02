@@ -24,6 +24,19 @@ export function pullStatus(t: PullPage['thread']): 'clear' | 'possible' {
   return t.pullRequests?.length || (t.openPullRequestCount ?? t.pullRequestCount) ? 'possible' : 'clear'
 }
 
+// An already-linked single open PR on the active writer does not invalidate
+// demonstrated progress or force hourly no-op wakes while the writer keeps working.
+export function linkedOpenPullMatches(writer: Pick<TicketWriter, 'prNumber'>, t: PullPage['thread']): boolean {
+  if (!writer.prNumber || t.pullRequestCount === -1 || t.openPullRequestCount === -1) return false
+  if (t.openPullRequestCount != null && t.openPullRequestCount !== 1) return false
+  if (t.pullRequests?.length) {
+    const open = t.pullRequests.filter(pull => pull.state === 'open')
+    return open.length === 1 && t.pullRequests.length === 1
+      && open[0]!.url.toLowerCase().endsWith('/' + String(writer.prNumber))
+  }
+  return t.pullRequestCount === 1
+}
+
 // Per-sweep read-through cache. A restart or a different replica can only
 // cause an extra read. Only fresh evidence may notify, and only Postgres
 // knows whether the previous attempt actually committed. No URLs or text.

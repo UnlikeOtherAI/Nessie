@@ -415,6 +415,27 @@ test('the anchor opens with how to work and closes with how to reply, after ever
   assert.doesNotMatch(AGENT_BEHAVIOR_INSTRUCTIONS.join('\n'), /How you reply:/)
 })
 
+test('a ticket.work prompt omits chat, Browserbase, specialist and spreadsheet boilerplate while keeping safety invariants', () => {
+  const system = systemContent(buildModelPrompt([], makeContext('CTO'), 'Check ticket progress', null, {
+    ticketWork: true,
+    hasCardTool: true,
+    hasBrowserLoginRequestTool: true,
+    handoff: { hasHandoffTool: true },
+    specialists: { hasDelegate: true, hasHistoryLookup: true, hasSpawnSubtask: true, hasSpecialistDelegate: true,
+      hasSpecialistHire: true, hasSpecialistStatus: true },
+    documents: { spaceId: 'space-1', title: 'CTO — Documents', toolIds: new Set(['kb_page_read', 'sheet_create']) },
+  }))
+  assert.doesNotMatch(system, /Browserbase/)
+  assert.doesNotMatch(system, /Built-in specialists:/)
+  assert.doesNotMatch(system, /mail_present/)
+  assert.doesNotMatch(system, /Before charging money/)
+  assert.doesNotMatch(system, /sheet_create/)
+  assert.doesNotMatch(system, /How you reply:/)
+  assert.match(system, /Never invent a tool result/)
+  assert.match(system, /Never ask for, repeat, or put a secret in chat/)
+  assert.match(system, /Home space `space-1` \(CTO — Documents\)/)
+})
+
 test('a run hears its credit cap as advice, never as a limit, and an uncapped run hears nothing', () => {
   const context = makeContext('Aria')
   const contentOf = (messages: ReturnType<typeof buildModelPrompt>) =>

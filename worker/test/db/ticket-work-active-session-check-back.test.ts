@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { TICKET_WORK_ACTIVE_SESSION_CHECK_BACK_MIN_MINUTES } from '@nessie/schemas'
+import { ensureTicketWorkCheckBack, TICKET_WORK_HOURLY_CHECK_NOTE } from '@nessie/team-admin'
 
 import { executeBuiltinTool } from '../../src/run/tools.js'
 import { runDatabaseTest } from './support.js'
@@ -99,4 +100,49 @@ runDatabaseTest('check_back_in raises short polls to 30 minutes while a ticket T
   const [waitingReminder] = await prisma.agentReminder.findMany({ where: { workId: work.id, status: 'pending' } })
   const waitingMinutes = (waitingReminder!.dueAt.getTime() - beforeWaiting) / 60_000
   assert.ok(waitingMinutes > 9.9 && waitingMinutes < 10.1, `expected 10m, got ${waitingMinutes}`)
+})
+
+runDatabaseTest('ensureTicketWorkCheckBack slides older automatic hourly checks forward after a completed run', async (t) => {
+  const prisma = new PrismaClient()
+  const s = await seedTicketWork(prisma)
+  t.after(async () => {
+    await s.cleanup()
+    await prisma.$disconnect()
+  })
+
+  const task = await newTask(prisma, s)
+  await move(prisma, s, task.id, s.columns.inProgress)
+  await drainTicketJobs(prisma, s, new Set())
+  const work = await prisma.agentTicketWork.findFirstOrThrow({ where: { triggerId: s.triggerId, taskId: task.id } })
+  await finishRuns(prisma, work.threadId)
+
+  const now = new Date()
+  const fiveMinutesOut = new Date(+now + 5 * 60_000)
+  const reminder = await prisma.agentReminder.create({
+    data: {
+      agentId: s.agentId,
+      threadId: work.threadId,
+      workId: work.id,
+      automaticCheck: true,
+      dueAt: fiveMinutesOut,
+      note: TICKET_WORK_HOURLY_CHECK_NOTE,
+      status: 'pending',
+    },
+  })
+
+  // A failed run must not push the safety-net check further out.
+  const failedRun = await prisma.run.create({
+    data: { agentId: s.agentId, threadId: work.threadId, ticketWorkId: work.id, status: 'failed' },
+  })
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: failedRun.id, now }), false)
+  assert.equal((await prisma.agentReminder.findUniqueOrThrow({ where: { id: reminder.id } })).dueAt.getTime(), fiveMinutesOut.getTime())
+
+  // A completed run (e.g. t3_request wake) slides the stale automatic check to a full 60 minutes from now.
+  const completedRun = await prisma.run.create({
+    data: { agentId: s.agentId, threadId: work.threadId, ticketWorkId: work.id, status: 'completed' },
+  })
+  assert.equal(await ensureTicketWorkCheckBack(prisma, { workId: work.id, runId: completedRun.id, now }), true)
+  const slid = await prisma.agentReminder.findUniqueOrThrow({ where: { id: reminder.id } })
+  assert.equal(slid.dueAt.getTime(), +now + 60 * 60_000)
+  assert.equal(slid.createdByRunId, completedRun.id)
 })
