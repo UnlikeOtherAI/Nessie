@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
-import { PrismaClient } from '@prisma/client'
+import { leaseTestPrisma } from './lease-fixture.js'
 import { AuthorizedActionContextSchema, ExecutorCapabilityDescriptorSchema } from '@nessie/schemas'
 import {
   confirmExecutorAccessChange, ensureExecutorLogicalTools, prepareExecutorAccessChange,
@@ -11,7 +11,7 @@ import {
 const dbTest = process.env.DATABASE_URL ? test : test.skip
 
 dbTest('two agents share a private executor and revoking one preserves the other’s access', async () => {
-  const prisma = new PrismaClient()
+  const prisma = leaseTestPrisma()
   const organizationId = randomUUID()
   const userId = randomUUID()
   const teamId = randomUUID()
@@ -44,7 +44,7 @@ dbTest('two agents share a private executor and revoking one preserves the other
     await prisma.team.create({ data: { id: teamId, projectId, name: 'Machine team' } })
     await prisma.user.create({ data: { id: userId, email: `${userId}@example.test`, displayName: 'Executor admin' } })
     await prisma.organizationMember.create({ data: { organizationId, userId, role: 'member' } })
-    const tools = await ensureExecutorLogicalTools(prisma, organizationId)
+    const tools = await prisma.$transaction(tx => ensureExecutorLogicalTools(tx, organizationId))
     const toolPolicy = Object.fromEntries(operationKeys.map((key) => [tools.get(key)!, true]))
     await prisma.agent.createMany({ data: agents.map((id) => ({ id, name: id, organizationId, toolPolicy })) })
     // Match private pairing's initial roster: one human administrator, no agents.
