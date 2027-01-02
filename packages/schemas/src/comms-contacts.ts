@@ -133,10 +133,15 @@ export const CommsContactSummarySchema = z.object({
 }).strict()
 export type CommsContactSummary = z.infer<typeof CommsContactSummarySchema>
 
+/** A list view only: the names of the forms this person came through, oldest first. Absent for everybody else. */
+const CameThroughSchema = z.array(z.string()).optional()
+
 export const CommsContactListRowSchema = z.discriminatedUnion('kind', [
-  CommsContactSummarySchema.extend({ kind: z.literal('contact') }).strict(),
+  CommsContactSummarySchema.extend({ forms: CameThroughSchema, kind: z.literal('contact') }).strict(),
   // People, lifecycle and list views: a CRM record no contact is linked to.
-  z.object({ kind: z.literal('record'), record: CommsCustomerSummarySchema, seed: z.string() }).strict(),
+  z.object({
+    forms: CameThroughSchema, kind: z.literal('record'), record: CommsCustomerSummarySchema, seed: z.string(),
+  }).strict(),
   // A list view only: a member whose record this reader cannot be shown —
   // the CRM hides it from them, or does not answer. The key stays, so the
   // row can still be taken out of the list.

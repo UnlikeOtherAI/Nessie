@@ -87,11 +87,9 @@ const moment = (value: unknown): string | null => {
 }
 
 /**
- * The `at` of a write that asserts no consent of its own: a contact form's
- * record on DeepCRM, whose subject-attested consent tool is the one way to
- * write a record as the person and takes a state with every call
- * (docs/standards/contact-forms.md). Older than any act, it never replaces
- * one, and it reads as consent nobody set.
+ * The `at` that contact forms wrote on DeepCRM records until January 2027, to
+ * say that the write asserted no consent. Records still hold it, and it reads
+ * as consent nobody set.
  */
 export const NEWSLETTER_CONSENT_NO_ACT_AT = '1970-01-01T00:00:00.000Z'
 

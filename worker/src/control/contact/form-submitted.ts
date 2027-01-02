@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto'
-
 import type { PrismaClient } from '@prisma/client'
 import type { safeFetch } from '@nessie/runtime'
 import {
@@ -11,23 +9,23 @@ import {
 import { contactFormFields, publicFormAuthorityNameKeys, publicFormNameTags, publicFormTypedName } from '@nessie/team-admin'
 import { z } from 'zod'
 
-import type { DeepCrmSubjectCallFor } from '../newsletter/consent-deepcrm.js'
-import { readConsentAuthority, writeCrmConsent, type ConsentAuthority } from '../newsletter/consent-write.js'
+import type { DeepCrmSubjectCallFor } from '../newsletter/deepcrm-subject.js'
+import { readConsentAuthority, submitToCrm, type ConsentAuthority } from '../newsletter/consent-write.js'
 import { mailboxDomainOf } from '../newsletter/mailbox-send.js'
 import { newsletterSignupRetryMs } from '../newsletter/pacing.js'
 import { sendSubmissionEmail, submissionRetryError, type SubmissionEmailDeps } from './submission-email.js'
 import {
   SUBMISSION_FOR_RECORD,
   settleSubmissionRecord,
-  submissionRecordValues,
+  submissionIntake,
   type SubmissionForRecord,
 } from './submission-record.js'
 
 /**
  * One `contact.form-submitted` job (docs/standards/contact-forms.md → "After
  * a submit"): the person's CRM record written or matched, as a signup's
- * confirmation writes it — the email, and the fields that name a property —
- * and on the form's list; then the team told, through the form's notify
+ * is — the email, the fields that name a property, and the form it came
+ * through — and on the form's list; then the team told, through the form's notify
  * mailbox, with every answer and a Reply-To of the person who wrote.
  *
  * The record asserts no consent: writing in is neither agreeing to marketing
@@ -52,7 +50,6 @@ type Submission = SubmissionForRecord & {
   notifiedAt: Date | null
   notifySkipped: string | null
   organizationId: string
-  recordSettledAt: Date | null
 }
 
 const readSubmission = (prisma: PrismaClient, submissionId: string): Promise<Submission | null> =>
@@ -62,17 +59,13 @@ const readSubmission = (prisma: PrismaClient, submissionId: string): Promise<Sub
       ...SUBMISSION_FOR_RECORD,
       form: {
         select: {
-          fields: true, language: true, notifyConnectionId: true, organizationId: true, teamId: true,
-          title: true,
+          fields: true, id: true, language: true, name: true, notifyConnectionId: true, organizationId: true,
+          teamId: true, title: true,
         },
       },
-      marketing: true, notifiedAt: true, notifySkipped: true, organizationId: true, recordSettledAt: true,
+      marketing: true, notifiedAt: true, notifySkipped: true, organizationId: true,
     },
   })
-
-/** One key per submission and what it asks, so a retry of the same write is one write. */
-const recordKey = (submissionId: string, create: Record<string, unknown>): string =>
-  `nessie-contact-${createHash('sha256').update(JSON.stringify([submissionId, create])).digest('hex').slice(0, 40)}`
 
 const blockRecord = async (prisma: PrismaClient, submissionId: string, code: NewsletterSignupBlock): Promise<void> => {
   await prisma.contactFormSubmission.updateMany({
@@ -96,16 +89,7 @@ const writeRecord = async (
     })
     return 'done'
   }
-  const create = submissionRecordValues(authority, submission)
-  const answer = await writeCrmConsent(deps, authority, {
-    at: submission.createdAt.toISOString(),
-    create,
-    email: submission.email,
-    idempotencyKey: recordKey(submission.id, create),
-    recordOnly: true,
-    source: 'contact_form',
-    state: 'not_confirmed',
-  })
+  const answer = await submitToCrm(deps, authority, submissionIntake(authority, submission))
   if (answer.kind === 'unavailable') {
     if (newsletterSignupRetryMs(attempt) !== null) return 'later'
     console.warn(`[worker.contact] submission ${submission.id}: no CRM record after a day (${answer.reason})`)
@@ -116,9 +100,9 @@ const writeRecord = async (
     await blockRecord(prisma, submission.id, answer.refusal)
     return 'done'
   }
-  // Asked to make the record and answered with none: the CRM would not take what was written.
-  if (!answer.recordId) {
-    await blockRecord(prisma, submission.id, 'invalid')
+  // The email and the phone are two people's: the CRM holds it for somebody to decide, and no record is this one yet.
+  if (answer.kind === 'undecided') {
+    await blockRecord(prisma, submission.id, 'duplicate')
     return 'done'
   }
   await settleSubmissionRecord(prisma, submission, authority.id, answer.recordId)

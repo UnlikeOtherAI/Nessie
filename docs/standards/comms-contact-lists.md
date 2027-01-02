@@ -29,6 +29,11 @@ to them.
   then answers a row of kind `missing` with status `restricted` or
   `unavailable`, so a list never looks shorter than it is, and such a member
   can still be taken out.
+- **A member says which forms they came through.** Several contact and signup
+  forms can fill one list. Each row carries `forms`, the names of the forms
+  whose submissions or added signups name that record (`formsCameThrough`), and
+  the web, iOS and Android lists show it as "Came through …". The form's own
+  **Name** is the label: there is no second one to keep in step.
 - **Joining needs a readable record.** `addContactListRecords` adds only the
   records the caller's own CRM read returns as `ready`; an id it cannot read
   is left out rather than trusted. An import adds through

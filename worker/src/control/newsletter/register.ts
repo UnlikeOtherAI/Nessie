@@ -12,7 +12,7 @@ import {
 import { newsletterOrigins, type LivePersonDisplayResolver } from '@nessie/team-admin'
 
 import type { WorkerIntegrationSubscriptionDeps } from '../../worker-runtime-types.js'
-import type { DeepCrmSubjectCallFor } from './consent-deepcrm.js'
+import type { DeepCrmSubjectCallFor } from './deepcrm-subject.js'
 import { writeNewsletterConsent } from './consent-write.js'
 import { NEWSLETTER_SUBSCRIBER_EMAIL_SWEEP_INTERVAL_MS,
   NEWSLETTER_SUBSCRIBER_NOTIFICATION_SWEEP_INTERVAL_MS, NEWSLETTER_SWEEP_INTERVAL_MS } from './pacing.js'

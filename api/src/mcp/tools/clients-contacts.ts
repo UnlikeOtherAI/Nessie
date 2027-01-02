@@ -35,7 +35,7 @@ export const clientsContactTools = (): McpToolDefinition[] => [
     description:
       'List the team’s customers: CRM people joined to channel contacts, most recently seen first. '
       + 'Set `countsOnly: true` to read only total contacts, unlinked contacts and open suggestion counts. '
-      + '`q` searches by name, email or phone; `listId` reads one contact list; `view: "unlinked"` lists unlinked contacts.',
+      + '`q` searches by name, email or phone; `listId` reads one contact list, with the `forms` each person came through; `view: "unlinked"` lists unlinked contacts.',
     effect: 'read',
     inputSchema: {
       countsOnly: z.boolean().optional().describe('Return only contact, unlinked and open-suggestion counts.'),

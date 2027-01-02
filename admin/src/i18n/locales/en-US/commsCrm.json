@@ -1091,7 +1091,8 @@
     "empty": "Nobody in this list yet.",
     "gone": "This list no longer exists.",
     "openAll": "Open People",
-    "addTo": "Add people to {{list}}"
+    "addTo": "Add people to {{list}}",
+    "cameThrough": "Came through {{forms}}"
   },
   "unlinked": {
     "title": "Not in your CRM yet",

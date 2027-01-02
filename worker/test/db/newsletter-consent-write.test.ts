@@ -11,7 +11,7 @@ import {
 } from '@nessie/schemas'
 
 import { consentIdempotencyKey } from '../../src/control/newsletter/consent-crm.js'
-import type { DeepCrmSubjectCallFor } from '../../src/control/newsletter/consent-deepcrm.js'
+import type { DeepCrmSubjectCallFor } from '../../src/control/newsletter/deepcrm-subject.js'
 import { writeNewsletterConsent, type ConsentWriteDeps } from '../../src/control/newsletter/consent-write.js'
 import { withNewsletter, type NewsletterFixture } from './newsletter-fixture.js'
 import { runDatabaseTest } from './support.js'
@@ -31,6 +31,7 @@ const DEEPCRM_FIELDS: NewsletterSignupField[] = [
   field({ propertyKey: 'name', tag: 'FNAME' }),
   field({ propertyKey: 'name', tag: 'LNAME' }),
   field({ propertyKey: 'company', tag: 'COMPANY' }),
+  field({ kind: 'phone', propertyKey: 'phones', tag: 'PHONE' }),
   field({ kind: 'choice', options: [{ label: 'Beans', value: 'beans' }], propertyKey: 'topic', tag: 'TOPIC' }),
 ]
 
@@ -69,7 +70,7 @@ const signupOf = async (
   return fixture.prisma.newsletterSignup.create({ data: {
     confirmationCount: 1, email, formId, organizationId: fixture.organizationId, teamId: fixture.teamId,
     values: {
-      COMPANY: ' Acme Coffee ', EMAIL: email, FNAME: 'Jana', LNAME: 'Nováková', TOPIC: 'beans',
+      COMPANY: ' Acme Coffee ', EMAIL: email, FNAME: 'Jana', LNAME: 'Nováková', PHONE: '+420 600 000 000', TOPIC: 'beans',
       // A bot's honeypot and a tag the form has not got: neither is the CRM's.
       [newsletterSignupHoneypotName(formId)]: 'http://spam.example', NOTAFIELD: 'stray',
     },
@@ -86,12 +87,12 @@ const refusedWith = (code: string): McpToolResult =>
   ({ content: [], isError: true, structuredContent: { code, message: 'No.' } })
 
 /** DeepCRM as the worker reaches it: every call kept with the team it was made for. */
-const deepCrm = (answer: (args: Record<string, unknown>) => McpToolResult | Promise<McpToolResult>) => {
+const deepCrm = (answer: (args: Record<string, unknown>, tool: string) => McpToolResult | Promise<McpToolResult>) => {
   type Call = { args: Record<string, unknown>; team: { externalOrgId: string; externalTeamId: string }; tool: string }
   const calls: Call[] = []
   const callFor: DeepCrmSubjectCallFor = (team) => async (tool, args) => {
     calls.push({ args, team, tool })
-    return answer(args)
+    return answer(args, tool)
   }
   return { callFor, calls }
 }
@@ -122,30 +123,31 @@ runDatabaseTest('a DeepCRM signup is written as not confirmed, then on its confi
   await withNewsletter(async (fixture) => {
     const seeded = await seedDeepCrm(fixture)
     const signup = await signupOf(fixture, seeded.formId)
-    const crm = deepCrm(() => completed({
-      at: new Date().toISOString(), created: crm.calls.length === 1, previous_state: null,
-      record_id: 'person-1', state: 'not_confirmed', suppressed: false,
-    }))
+    const crm = deepCrm((_args, tool) => completed(tool === 'crm_intake_submit'
+      ? { outcome: 'created', record_id: 'person-1' }
+      : { at: new Date().toISOString(), created: false, previous_state: 'not_confirmed', record_id: 'person-1',
+          state: 'confirmed', suppressed: false }))
     const signedUp = jobOf(fixture, {
       at: '2026-10-16T10:00:00.000Z', email: signup.email, formId: seeded.formId, signupId: signup.id,
       source: 'signup_form', state: 'not_confirmed',
     })
 
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), signedUp, { attempt: 1 })
-    // DeepCRM fills its scalar or multi email attribute from the attested address.
-    const createData = { company: 'Acme Coffee', name: { full: 'Jana Nováková' }, topic: 'beans' }
-    assert.deepEqual(crm.calls, [{
+    assert.match(String(crm.calls[0]?.args.idempotency_key), /^nessie-intake-[0-9a-f]{40}$/)
+    assert.deepEqual(crm.calls.map((call) => ({ ...call, args: { ...call.args, idempotency_key: 'key' } })), [{
       args: {
-        at: '2026-10-16T10:00:00.000Z',
-        create: { data: createData },
+        activity: { kind: 'custom', occurred_at: '2026-10-16T10:00:00.000Z', subject: 'Footer' },
+        consent: { at: '2026-10-16T10:00:00.000Z', source: 'signup_form', state: 'not_confirmed' },
+        data: { company: 'Acme Coffee', name: { full: 'Jana Nováková' }, topic: 'beans' },
         email: signup.email,
-        idempotency_key: consentIdempotencyKey(signedUp),
+        idempotency_key: 'key',
         object_type: 'person',
-        source: 'signup_form',
-        state: 'not_confirmed',
+        phone: '+420 600 000 000',
+        // The form, by its name: what tells people of several forms on one list apart.
+        source: { id: seeded.formId, kind: 'signup_form', name: 'Footer' },
       },
       team: { externalOrgId: seeded.orgRef, externalTeamId: seeded.teamRef },
-      tool: 'crm_consent_set',
+      tool: 'crm_intake_submit',
     }], 'one subject call for the team\'s UOA scope, with the record made from the form\'s own fields only')
     let row = await rowOf(fixture, signup.id)
     assert.deepEqual([row.state, row.authorityId, row.providerRecordId], ['pending', seeded.authorityId, 'person-1'],
@@ -162,8 +164,10 @@ runDatabaseTest('a DeepCRM signup is written as not confirmed, then on its confi
       source: 'signup_form', state: 'confirmed',
     })
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), confirmed, { attempt: 1 })
+    assert.equal(crm.calls[1]?.tool, 'crm_consent_set')
     assert.deepEqual(crm.calls[1]?.args, {
-      at: '2026-10-16T10:05:00.000Z', create: { data: createData }, email: signup.email,
+      // The name and the email are all a consent write may make a person from.
+      at: '2026-10-16T10:05:00.000Z', create: { data: { name: { full: 'Jana Nováková' } } }, email: signup.email,
       idempotency_key: consentIdempotencyKey(confirmed), object_type: 'person', source: 'signup_form', state: 'confirmed',
     })
     row = await rowOf(fixture, signup.id)
@@ -239,8 +243,11 @@ runDatabaseTest('each refusal the CRM gives blocks the signup under its own word
       [completed({ created: false, record_id: null, state: 'confirmed' }), 'invalid'],
     ]
     for (const [answer, code] of cases) {
-      const signup = await signupOf(fixture, seeded.formId, { confirmedAt: new Date(), state: 'confirmed' })
-      const crm = deepCrm(() => answer)
+      const signup = await signupOf(fixture, seeded.formId, {
+        authorityId: seeded.authorityId, confirmedAt: new Date(), providerRecordId: null, state: 'confirmed',
+      })
+      const crm = deepCrm((_args, tool) => tool === 'crm_intake_submit'
+        ? completed({ outcome: 'pending', record_id: null }) : answer)
       await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
         email: signup.email, signupId: signup.id, source: 'signup_form', state: 'confirmed',
       }), { attempt: 1 })
@@ -258,18 +265,43 @@ runDatabaseTest('each refusal the CRM gives blocks the signup under its own word
   })
 })
 
+runDatabaseTest('a value the CRM will not take is left out, and the person still gets in', async () => {
+  await withNewsletter(async (fixture) => {
+    const seeded = await seedDeepCrm(fixture)
+    const signup = await signupOf(fixture, seeded.formId)
+    const crm = deepCrm((args) => {
+      const refuse = (extra: Record<string, unknown>): McpToolResult =>
+        ({ content: [], isError: true, structuredContent: { message: 'No.', ...extra } })
+      const data = args.data as Record<string, unknown>
+      if ('phone' in args) return refuse({ code: 'VALIDATION_FAILED', issues: [{ message: 'No.', path: '/phone' }] })
+      if ('topic' in data) return refuse({ code: 'VALIDATION_FAILED', issues: [{ message: 'No.', path: '/data/topic' }] })
+      if ('company' in data) return refuse({ code: 'ATTRIBUTE_ARCHIVED', slug: 'company' })
+      return completed({ outcome: 'created', record_id: 'person-3' })
+    })
+    await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
+      email: signup.email, signupId: signup.id, source: 'signup_form', state: 'not_confirmed',
+    }), { attempt: 1 })
+    assert.equal(crm.calls.length, 4)
+    assert.deepEqual(crm.calls[3]?.args.data, { name: { full: 'Jana Nováková' } })
+    assert.equal(new Set(crm.calls.map((call) => call.args.idempotency_key)).size, 4, 'each try of other values is its own')
+    const row = await rowOf(fixture, signup.id)
+    assert.deepEqual([row.state, row.blockedCode, row.providerRecordId], ['pending', null, 'person-3'])
+  })
+})
+
 runDatabaseTest('a form whose list is gone writes the consent and blocks the signup as having no list', async () => {
   await withNewsletter(async (fixture) => {
     const seeded = await seedDeepCrm(fixture, { listId: null })
     const signup = await signupOf(fixture, seeded.formId, { confirmedAt: new Date(), state: 'confirmed' })
-    const crm = deepCrm(() => completed({ created: true, record_id: 'person-2', state: 'confirmed' }))
+    const crm = deepCrm(() => completed({ created: true, outcome: 'created', record_id: 'person-2', state: 'confirmed' }))
     await writeNewsletterConsent(depsOf(fixture, crm.callFor), jobOf(fixture, {
       email: signup.email, signupId: signup.id, source: 'signup_form', state: 'confirmed',
     }), { attempt: 1 })
     const row = await rowOf(fixture, signup.id)
     assert.deepEqual([row.state, row.blockedCode, row.authorityId, row.providerRecordId],
       ['blocked', 'noList', seeded.authorityId, 'person-2'])
-    assert.equal(crm.calls.length, 1, 'their consent is theirs whatever became of the list')
+    assert.deepEqual(crm.calls.map((call) => call.tool), ['crm_intake_submit', 'crm_consent_set'],
+      'their consent is theirs whatever became of the list')
   })
 })
 
@@ -288,6 +320,8 @@ runDatabaseTest('a CRM that does not answer is asked again, doubling, for a day;
     await retryOf(writeNewsletterConsent(depsOf(fixture, busy.callFor), job, { attempt: 2 }))
     // A deployment that cannot sign a subject call reaches no DeepCRM at all.
     await retryOf(writeNewsletterConsent(depsOf(fixture, () => null), job, { attempt: 1 }))
+    // Nor does one whose DeepCRM does not let Nessie's app submit a form yet.
+    await retryOf(writeNewsletterConsent(depsOf(fixture, deepCrm(() => { throw new Error('401') }).callFor), job, { attempt: 1 }))
     assert.equal((await rowOf(fixture, signup.id)).state, 'confirmed', 'still waiting while it is asked again')
 
     await writeNewsletterConsent(depsOf(fixture, silent.callFor), job, { attempt: 13 })

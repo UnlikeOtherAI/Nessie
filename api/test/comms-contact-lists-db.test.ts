@@ -108,6 +108,33 @@ dbTest('members are CRM records the caller can read, added once, and shown live 
     'comms.contact_list.members_added', 'comms.contact_list.members_added', 'comms.contact_list.members_removed'])
 })
 
+dbTest('a list says which forms each person came through, by name', async (t) => {
+  const f = await setup(t)
+  const list = (await f.create('Everyone who asked')).json().data
+  await f.api.send('POST', `/api/v1/comms/contact-lists/${list.id}/members`, { recordIds: ['r1', 'r2', 'r3'] })
+  const scope = { organizationId: f.authority.organizationId, teamId: f.authority.teamId }
+  const through = { authorityId: f.authority.id, providerRecordId: 'r1', ...scope }
+  const contact = await f.prisma.contactForm.create({ data: {
+    buttonLabel: 'Send', fields: [], language: 'en-GB', listId: list.id, name: 'Website contact', title: 'Write to us', ...scope,
+  } })
+  const signup = await f.prisma.newsletterSignupForm.create({ data: {
+    fields: [], listId: list.id, name: 'Footer', title: 'News', ...scope,
+  } })
+  const day = (number: number) => new Date(Date.UTC(2026, 11, number))
+  await f.prisma.contactFormSubmission.createMany({ data: [
+    { createdAt: day(2), email: 'r1@example.test', formId: contact.id, values: {}, ...through },
+    { createdAt: day(3), email: 'r1@example.test', formId: contact.id, values: {}, ...through },
+  ] })
+  await f.prisma.newsletterSignup.createMany({ data: [
+    { createdAt: day(1), email: 'r1@example.test', formId: signup.id, state: 'added', ...through },
+    // Not confirmed: this one has not joined through the form.
+    { email: 'r2@example.test', formId: signup.id, state: 'pending', ...through, providerRecordId: 'r2' },
+  ] })
+  const page = CommsContactListResponseSchema.parse((await f.api.get(`/api/v1/comms/contacts?listId=${list.id}`)).json().data)
+  const forms = new Map(page.rows.map((row) => row.kind === 'record' ? [row.record.key.recordId, row.forms] : ['', undefined]))
+  assert.deepEqual([forms.get('r1'), forms.get('r2'), forms.get('r3')], [['Footer', 'Website contact'], undefined, undefined])
+})
+
 dbTest('a team without a CRM keeps its lists and shows no members; malformed input is refused', async (t) => {
   const f = await setup(t)
   const list = (await f.create('Prague leads')).json().data

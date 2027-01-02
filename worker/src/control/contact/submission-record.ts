@@ -2,7 +2,8 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { ContactFormValueSchema, type ContactFormValue } from '@nessie/schemas'
 import { addContactListMembers, contactFormFields, contactFormRecordInput } from '@nessie/team-admin'
 
-import { signupRecordValues, type SignupRecordAuthority } from '../newsletter/signup-record-values.js'
+import type { FormIntake } from '../newsletter/intake-deepcrm.js'
+import { formPhoneKey, signupRecordValues, type SignupRecordAuthority } from '../newsletter/signup-record-values.js'
 
 /**
  * A contact form submission's CRM record (docs/standards/contact-forms.md):
@@ -16,9 +17,11 @@ import { signupRecordValues, type SignupRecordAuthority } from '../newsletter/si
 export type SubmissionForRecord = {
   createdAt: Date
   email: string
-  form: { fields: Prisma.JsonValue }
+  form: { fields: Prisma.JsonValue; id: string; name: string }
   id: string
   listId: string | null
+  /** When the CRM step was settled, whatever became of it. */
+  recordSettledAt: Date | null
   teamId: string
   values: Prisma.JsonValue
 }
@@ -26,9 +29,10 @@ export type SubmissionForRecord = {
 export const SUBMISSION_FOR_RECORD = {
   createdAt: true,
   email: true,
-  form: { select: { fields: true } },
+  form: { select: { fields: true, id: true, name: true } },
   id: true,
   listId: true,
+  recordSettledAt: true,
   teamId: true,
   values: true,
 } satisfies Prisma.ContactFormSubmissionSelect
@@ -46,11 +50,22 @@ const valuesOf = (values: Prisma.JsonValue): Record<string, ContactFormValue> =>
 /** The record the CRM is asked to make, in the authority's own attributes. */
 export const submissionRecordValues = (
   authority: SignupRecordAuthority,
-  submission: Pick<SubmissionForRecord, 'email' | 'form' | 'values'>,
+  submission: Pick<SubmissionForRecord, 'email' | 'values'> & { form: { fields: Prisma.JsonValue } },
 ): Record<string, unknown> => {
   const input = contactFormRecordInput(contactFormFields(submission.form), valuesOf(submission.values))
   return signupRecordValues(authority, input.fields, { email: submission.email, values: input.values })
 }
+
+/** The submission as the CRM is given it. It asserts no consent: writing in neither agrees to marketing nor declines it. */
+export const submissionIntake = (authority: SignupRecordAuthority, submission: SubmissionForRecord): FormIntake => ({
+  consentAt: null,
+  data: submissionRecordValues(authority, submission),
+  email: submission.email,
+  form: { id: submission.form.id, kind: 'contact_form', name: submission.form.name },
+  occurredAt: submission.createdAt.toISOString(),
+  phoneKey: formPhoneKey(contactFormFields(submission.form)),
+  rowId: submission.id,
+})
 
 /**
  * Written or matched: the submission names the record from then on, and the

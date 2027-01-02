@@ -11,13 +11,16 @@ import { z } from 'zod'
 import {
   SUBMISSION_FOR_RECORD,
   settleSubmissionRecord,
+  submissionIntake,
   submissionRecordValues,
   type SubmissionForRecord,
 } from '../contact/submission-record.js'
 import { consentIdempotencyKey, type ConsentAnswer, type ConsentWrite } from './consent-crm.js'
-import { writeDeepCrmConsent, type DeepCrmSubjectCallFor } from './consent-deepcrm.js'
+import { writeDeepCrmConsent } from './consent-deepcrm.js'
+import type { DeepCrmSubjectCallFor } from './deepcrm-subject.js'
+import { submitFormIntake, type FormIntake, type IntakeAnswer } from './intake-deepcrm.js'
 import { newsletterSignupRetryMs } from './pacing.js'
-import { signupRecordValues } from './signup-record-values.js'
+import { formPhoneKey, signupRecordName, signupRecordValues } from './signup-record-values.js'
 
 /**
  * One `newsletter.consent-write` job: a person's marketing consent written
@@ -57,11 +60,15 @@ export type ConsentAuthority = Prisma.CommsCrmAuthorityGetPayload<{
 }>
 
 type Signup = {
+  createdAt: Date
   email: string
   fields: z.infer<typeof NewsletterSignupFieldsSchema>
+  form: { id: string; name: string }
   id: string
   listId: string | null
   organizationId: string
+  /** The CRM record the signup already made or matched. */
+  providerRecordId: string | null
   teamId: string
   /** The state the job expects the row in, and the only one it moves it from. */
   state: 'confirmed' | 'pending'
@@ -85,8 +92,9 @@ const readSignup = async (prisma: PrismaClient, job: NewsletterConsentWriteJob):
   const row = await prisma.newsletterSignup.findUnique({
     where: { id: job.signupId },
     select: {
-      email: true, id: true, organizationId: true, state: true, teamId: true, values: true,
-      form: { select: { fields: true, listId: true } },
+      createdAt: true, email: true, id: true, organizationId: true, providerRecordId: true, state: true, teamId: true,
+      values: true,
+      form: { select: { fields: true, id: true, listId: true, name: true } },
     },
   })
   if (!row || row.teamId !== job.teamId || row.email !== job.email || row.state !== expected) return null
@@ -94,8 +102,9 @@ const readSignup = async (prisma: PrismaClient, job: NewsletterConsentWriteJob):
   if (!fields.success) throw new Error(`Signup form fields of signup ${row.id} do not parse.`)
   const values = ValuesSchema.safeParse(row.values ?? {})
   return {
-    email: row.email, fields: fields.data, id: row.id, listId: row.form.listId,
-    organizationId: row.organizationId, teamId: row.teamId, state: expected,
+    createdAt: row.createdAt, email: row.email, fields: fields.data, form: { id: row.form.id, name: row.form.name },
+    id: row.id, listId: row.form.listId, organizationId: row.organizationId, providerRecordId: row.providerRecordId,
+    teamId: row.teamId, state: expected,
     values: values.success ? values.data : {},
   }
 }
@@ -107,6 +116,16 @@ export const writeCrmConsent = async (
   write: ConsentWrite,
 ): Promise<ConsentAnswer> => {
   if (authority.provider === 'deepcrm') return writeDeepCrmConsent(deps.deepCrmCall, authority, write)
+  return { kind: 'unavailable', reason: 'HubSpot is an agent connector, not CRM storage' }
+}
+
+/** What a person submitted through a form, written through DeepCRM's intake; legacy HubSpot authorities refuse. */
+export const submitToCrm = async (
+  deps: Pick<ConsentWriteDeps, 'deepCrmCall'>,
+  authority: ConsentAuthority,
+  intake: FormIntake,
+): Promise<IntakeAnswer> => {
+  if (authority.provider === 'deepcrm') return submitFormIntake(deps.deepCrmCall, authority, intake)
   return { kind: 'unavailable', reason: 'HubSpot is an agent connector, not CRM storage' }
 }
 
@@ -162,6 +181,97 @@ const addSignup = async (
   })
 }
 
+/** The signup as the CRM is given it; signing up asserts `not_confirmed`, and its confirmation is a write of its own. */
+const signupIntake = (authority: ConsentAuthority, signup: Signup, consentAt: string | null): FormIntake => ({
+  consentAt,
+  data: signupRecordValues(authority, signup.fields, { email: signup.email, values: signup.values }),
+  email: signup.email,
+  form: { id: signup.form.id, kind: 'signup_form', name: signup.form.name },
+  occurredAt: consentAt ?? signup.createdAt.toISOString(),
+  phoneKey: formPhoneKey(signup.fields),
+  rowId: signup.id,
+})
+
+/** The CRM did not answer: ask the queue to come back, or, after a day, say so and return. */
+const askAgain = (job: NewsletterConsentWriteJob, attempt: number, reason: string): void => {
+  const waitMs = newsletterSignupRetryMs(attempt)
+  if (waitMs !== null) {
+    throw new QueueRetryAfterError('The CRM did not take the consent write.', waitMs, {
+      reason: 'newsletter_consent_crm_unavailable',
+    })
+  }
+  console.warn(`[worker.newsletter] consent for team ${job.teamId} not written after a day: ${reason}`)
+}
+
+/** A signup's own write: the person made or matched, not confirmed, and named on the row that waits for the link. */
+const writeSignedUp = async (
+  deps: ConsentWriteDeps, authority: ConsentAuthority, signup: Signup, job: NewsletterConsentWriteJob, attempt: number,
+): Promise<void> => {
+  const answer = await submitToCrm(deps, authority, signupIntake(authority, signup, job.at))
+  if (answer.kind === 'unavailable') {
+    askAgain(job, attempt, answer.reason)
+    return blockSignup(deps.prisma, signup, 'unavailable')
+  }
+  if (answer.kind === 'refused') return blockSignup(deps.prisma, signup, answer.refusal)
+  // Undecided: the confirmation finds or makes the person by the address it proves.
+  if (answer.kind === 'undecided') return
+  await deps.prisma.newsletterSignup.updateMany({
+    where: { id: signup.id, state: 'pending' }, data: recordRef(authority.id, answer.recordId),
+  })
+}
+
+/** The link pressed: consent confirmed on the person, who joins the form's list. */
+const writeConfirmed = async (
+  deps: ConsentWriteDeps, authority: ConsentAuthority, signup: Signup, job: NewsletterConsentWriteJob, attempt: number,
+): Promise<void> => {
+  const { prisma } = deps
+  // Confirmed before its own write got through, which then finds the row moved on: what they typed goes first.
+  if (!signup.providerRecordId) {
+    const submitted = await submitToCrm(deps, authority, signupIntake(authority, signup, null))
+    if (submitted.kind === 'refused') return blockSignup(prisma, signup, submitted.refusal)
+    if (submitted.kind === 'unavailable') {
+      askAgain(job, attempt, submitted.reason)
+      return blockSignup(prisma, signup, 'unavailable')
+    }
+  }
+  const values = signupRecordValues(authority, signup.fields, { email: signup.email, values: signup.values })
+  const answer = await writeCrmConsent(deps, authority, consentOf(job, signupRecordName(authority, values)))
+  if (answer.kind === 'unavailable') {
+    askAgain(job, attempt, answer.reason)
+    return blockSignup(prisma, signup, 'unavailable')
+  }
+  if (answer.kind === 'refused') return blockSignup(prisma, signup, answer.refusal)
+  // Asked to make the record and answered with none: the CRM would not take what was typed.
+  if (!answer.recordId) return blockSignup(prisma, signup, 'invalid')
+  if (!signup.listId) return blockSignup(prisma, signup, 'noList', recordRef(authority.id, answer.recordId))
+  await addSignup(prisma, { ...signup, listId: signup.listId }, authority.id, answer.recordId)
+}
+
+const consentOf = (job: NewsletterConsentWriteJob, create: Record<string, unknown> | null): ConsentWrite => ({
+  at: job.at, create, email: job.email, idempotencyKey: consentIdempotencyKey(job), source: job.source, state: job.state,
+})
+
+/** Consent with no signup behind it: an unsubscribe, a subscribe again, or a contact form's confirmed tick box. */
+const writeConsentAlone = async (
+  deps: ConsentWriteDeps, authority: ConsentAuthority, submission: SubmissionForRecord | null,
+  job: NewsletterConsentWriteJob, attempt: number,
+): Promise<void> => {
+  // Confirmed before the submission's own write got through: what they typed goes first, or it would be settled without.
+  if (submission && !submission.recordSettledAt) {
+    const submitted = await submitToCrm(deps, authority, submissionIntake(authority, submission))
+    if (submitted.kind === 'unavailable') return askAgain(job, attempt, submitted.reason)
+  }
+  const create = submission ? signupRecordName(authority, submissionRecordValues(authority, submission)) : null
+  const answer = await writeCrmConsent(deps, authority, consentOf(job, create))
+  if (answer.kind === 'unavailable') return askAgain(job, attempt, answer.reason)
+  if (answer.kind === 'refused') {
+    console.warn(`[worker.newsletter] the CRM of team ${job.teamId} refused a ${job.source} consent write`
+      + ` (${answer.refusal})`)
+  } else if (submission && answer.recordId) {
+    await settleSubmissionRecord(deps.prisma, submission, authority.id, answer.recordId)
+  }
+}
+
 export const writeNewsletterConsent = async (
   deps: ConsentWriteDeps,
   job: NewsletterConsentWriteJob,
@@ -171,54 +281,13 @@ export const writeNewsletterConsent = async (
   const authority = await readConsentAuthority(prisma, job.teamId)
   if (!authority) return
   // An unsubscribe or a subscribe again writes consent alone; so would a decline that named a signup.
-  const signup = job.signupId && job.state !== 'declined' ? await readSignup(prisma, job) : null
-  if (job.signupId && job.state !== 'declined' && !signup) return
+  if (job.signupId && job.state !== 'declined') {
+    const signup = await readSignup(prisma, job)
+    if (!signup) return
+    const write = signup.state === 'pending' ? writeSignedUp : writeConfirmed
+    return write(deps, authority, signup, job, run.attempt)
+  }
   const submission = await readSubmission(prisma, job)
   if (job.submissionId && !submission) return
-
-  const create = signup
-    ? signupRecordValues(authority, signup.fields, { email: signup.email, values: signup.values })
-    : submission ? submissionRecordValues(authority, submission) : null
-  const answer = await writeCrmConsent(deps, authority, {
-    at: job.at,
-    create,
-    email: job.email,
-    idempotencyKey: consentIdempotencyKey(job),
-    source: job.source,
-    state: job.state,
-  })
-
-  if (answer.kind === 'unavailable') {
-    const waitMs = newsletterSignupRetryMs(run.attempt)
-    if (waitMs !== null) {
-      throw new QueueRetryAfterError('The CRM did not take the consent write.', waitMs, {
-        reason: 'newsletter_consent_crm_unavailable',
-      })
-    }
-    console.warn(`[worker.newsletter] consent for team ${job.teamId} not written after a day: ${answer.reason}`)
-    if (signup) await blockSignup(prisma, signup, 'unavailable')
-    return
-  }
-  if (!signup) {
-    if (submission && answer.kind === 'written' && answer.recordId) {
-      await settleSubmissionRecord(prisma, submission, authority.id, answer.recordId)
-    }
-    if (answer.kind === 'refused') {
-      console.warn(`[worker.newsletter] the CRM of team ${job.teamId} refused a ${job.source} consent write`
-        + ` (${answer.refusal})`)
-    }
-    return
-  }
-  if (answer.kind === 'refused') return blockSignup(prisma, signup, answer.refusal)
-  // Asked to make the record and answered with none: the CRM would not take what was typed.
-  if (!answer.recordId) return blockSignup(prisma, signup, 'invalid')
-  if (signup.state === 'pending') {
-    await prisma.newsletterSignup.updateMany({
-      where: { id: signup.id, state: 'pending' },
-      data: recordRef(authority.id, answer.recordId),
-    })
-    return
-  }
-  if (!signup.listId) return blockSignup(prisma, signup, 'noList', recordRef(authority.id, answer.recordId))
-  await addSignup(prisma, { ...signup, listId: signup.listId }, authority.id, answer.recordId)
+  return writeConsentAlone(deps, authority, submission, job, run.attempt)
 }

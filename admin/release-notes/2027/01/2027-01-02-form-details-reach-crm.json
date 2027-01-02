@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Form answers reach your CRM, with the form they came from",
+  "changes": [
+    "A new person who gives a phone number or answers any other field saved to your CRM is now added with those answers. Before, the CRM refused them, so the person was never added.",
+    "An answer the CRM cannot take, such as a phone number without a country code, no longer keeps the person out.",
+    "When several forms fill the same contact list, each person in the list now shows the name of the form they came through. The CRM record shows it too."
+  ]
+}

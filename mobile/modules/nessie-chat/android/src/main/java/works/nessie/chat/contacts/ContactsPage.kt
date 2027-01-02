@@ -234,7 +234,9 @@ private fun ContactDirectoryRow(
     val details = listOf(row.text("email"), row.text("phone"), row.text("lifecycle")) +
         record?.cardStrings("emails").orEmpty() + record?.cardStrings("phones").orEmpty()
     val reached = details.filter(String::isNotBlank).distinct().joinToString(" · ")
-    val detail = listOf(contactChannels(session, row), reached)
+    val forms = row.cardStrings("forms").joinToString()
+    val through = if (forms.isEmpty()) "" else session.contacts("lists.cameThrough", "forms" to forms)
+    val detail = listOf(contactChannels(session, row), reached, through)
         .filter(String::isNotEmpty).joinToString("\n")
     ContactPersonRow(session, record?.clientsLabel() ?: row.clientsLabel(), row.text("pictureUrl"), detail,
         row.rows("channels").firstOrNull()?.text("provider")) {
