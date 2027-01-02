@@ -15,12 +15,6 @@ export type ConsentWrite = {
   email: string
   /** The same for every try of one act, so a CRM that took it once takes it once. */
   idempotencyKey: string
-  /**
-   * The write asserts no consent of its own: it makes or matches the record and
-   * leaves whatever consent the person has as it is. A contact form's submission
-   * is this — writing in is not agreeing to marketing, nor declining it.
-   */
-  recordOnly?: boolean
   source: NewsletterConsentSource
   state: NewsletterConsentState
 }

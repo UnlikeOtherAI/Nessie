@@ -47,7 +47,9 @@
       "<strong>Turundusnõusoleku märkeruut</strong>, mis küsib nõusolekut turundussõnumite saatmiseks."
     ],
     "after": [
-      "<strong>Salvestatakse</strong> nimetab CRM-i välja, kuhu vastus kirjutatakse. Väli võib olla ka <strong>Hoitakse ainult sõnumiga</strong>."
+      "<strong>Salvestatakse</strong> nimetab CRM-i välja, kuhu vastus kirjutatakse. Väli võib olla ka <strong>Hoitakse ainult sõnumiga</strong>.",
+      "Kui sinu CRM ei suuda vastust vastu võtta, näiteks telefoninumbrit ilma riigikoodita, jääb vastus sõnumi juurde ning inimene lisatakse sellegipoolest CRM-i.",
+      "Kui mitu vormi lisavad inimesi samasse kontaktiloendisse, näitab loend selle vormi nime, mille kaudu iga inimene tuli."
     ]
   },
   "consent": {

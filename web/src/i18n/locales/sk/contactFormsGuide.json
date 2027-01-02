@@ -47,7 +47,9 @@
       "<strong>Zaškrtávacie políčko pre marketing</strong>, ktoré žiada o súhlas s odosielaním marketingu."
     ],
     "after": [
-      "<strong>Uložiť do</strong> uvádza pole CRM, do ktorého sa odpoveď zapíše. Pole môže byť aj <strong>Uchované len so správou</strong>."
+      "<strong>Uložiť do</strong> uvádza pole CRM, do ktorého sa odpoveď zapíše. Pole môže byť aj <strong>Uchované len so správou</strong>.",
+      "Ak vaše CRM nedokáže prijať odpoveď, napríklad telefónne číslo bez predvoľby krajiny, odpoveď zostane pri správe a osoba sa aj tak pridá.",
+      "Ak viacero formulárov pridáva ľudí do rovnakého zoznamu kontaktov, zoznam ukazuje názov formulára, cez ktorý sa každý človek dostal."
     ]
   },
   "consent": {

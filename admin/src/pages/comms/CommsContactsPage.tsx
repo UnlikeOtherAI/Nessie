@@ -12,6 +12,7 @@ import {
 } from '../../components/features/comms/contacts/ContactsTable'
 import type { CreatePersonFor } from '../../components/features/comms/contacts/CreatePersonDialog'
 import { PeopleEmpty, type PeopleEmptyReason } from '../../components/features/comms/contacts/PeopleEmpty'
+import { CameThroughNote } from '../../components/features/comms/contacts/CameThroughNote'
 import { LinkSuggestionNote, UnlinkedContactsSection } from '../../components/features/comms/contacts/UnlinkedContacts'
 
 const AddContactsDialog = lazyDoorway(
@@ -400,7 +401,7 @@ const ContactsView = ({ listId, search, view }: {
                   || (Boolean(stage) && lifecycle.isLoading) || (Boolean(listId) && lists.isLoading))}
                 note={view === 'unlinked'
                   ? (row) => row.kind === 'contact' ? <LinkSuggestionNote record={suggested.get(row.id)} /> : null
-                  : undefined}
+                  : listId ? (row) => <CameThroughNote row={row} /> : undefined}
                 rows={editingSearch || noAuthority || listGone ? [] : list.items}
                 teams={teams}
               />}

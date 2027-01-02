@@ -125,15 +125,9 @@ const writeOnHubSpot = async (connection: HubSpotConsentConnection, write: Conse
   if (contacts.length > 1) return { kind: 'refused', refusal: 'duplicate' }
   const [contact] = contacts
   if (!contact && !write.create) return { kind: 'written', recordId: null }
-  // Found, and either the write asserts no consent or a later act is already recorded: the contact stands.
-  if (contact && (write.recordOnly || (contact.consentAt !== null && contact.consentAt > Date.parse(write.at)))) {
+  // Found, and a later act is already recorded: the contact stands.
+  if (contact && contact.consentAt !== null && contact.consentAt > Date.parse(write.at)) {
     return { kind: 'written', recordId: contact.id }
-  }
-  if (!contact && write.recordOnly) {
-    const made = record(await request(connection, 'POST', '/crm/v3/objects/contacts', {
-      properties: stringValues(write.create ?? {}),
-    }))
-    return typeof made.id === 'string' ? { kind: 'written', recordId: made.id } : { kind: 'refused', refusal: 'invalid' }
   }
   await ensureConsentProperties(connection)
   if (contact) {

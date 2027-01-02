@@ -11,8 +11,8 @@ export type SignupRecordAuthority = {
  * The record a signup asks the CRM to make, from what the person typed, by
  * each field's property (docs/standards/newsletter-signup-forms.md). A
  * property two fields name — a given and a family name — takes their values
- * joined in field order. DeepCRM's subject-attested consent call sets the
- * email itself, in the shape its schema requires; HubSpot takes it here.
+ * joined in field order. DeepCRM takes the email as an argument of its own;
+ * HubSpot takes it here.
  * Only the form's own fields are read, so nothing else a submit carried —
  * the honeypot among it — reaches the CRM.
  *
@@ -51,3 +51,20 @@ export const signupRecordValues = (
   }
   return data
 }
+
+/**
+ * The name alone. A consent write makes a person from a name and the email and
+ * refuses anything more (DeepCRM's `crm_consent_set`); what else they typed
+ * goes with the submission itself (`intake-deepcrm.ts`).
+ */
+export const signupRecordName = (
+  authority: SignupRecordAuthority,
+  data: Readonly<Record<string, unknown>>,
+): Record<string, unknown> => {
+  const key = authority.displayNameAttribute
+  return key !== null && key in data ? { [key]: data[key] } : {}
+}
+
+/** The property a form's phone is written to, which DeepCRM takes as an argument of its own. */
+export const formPhoneKey = (fields: ReadonlyArray<{ kind: string; propertyKey: string | null }>): string | null =>
+  fields.find((field) => field.kind === 'phone' && field.propertyKey !== null)?.propertyKey ?? null

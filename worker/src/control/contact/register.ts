@@ -3,7 +3,7 @@ import { CONTACT_FORM_MARKETING_CONFIRMATION_TOPIC, CONTACT_FORM_SUBMITTED_TOPIC
 import { newsletterOrigins } from '@nessie/team-admin'
 
 import type { WorkerIntegrationSubscriptionDeps } from '../../worker-runtime-types.js'
-import type { DeepCrmSubjectCallFor } from '../newsletter/consent-deepcrm.js'
+import type { DeepCrmSubjectCallFor } from '../newsletter/deepcrm-subject.js'
 import { handleContactFormSubmitted } from './form-submitted.js'
 import { sendContactFormMarketingConfirmation } from './marketing-confirmation.js'
 

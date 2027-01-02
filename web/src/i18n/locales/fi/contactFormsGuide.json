@@ -47,7 +47,9 @@
       "<strong>Markkinointivalintaruutu</strong>, joka pyytää suostumusta markkinointiin."
     ],
     "after": [
-      "<strong>Tallennetaan kenttään</strong> nimeää CRM-kentän, johon vastaus kirjoitetaan. Kenttä voi myös olla <strong>Säilytetään vain viestin yhteydessä</strong>."
+      "<strong>Tallennetaan kenttään</strong> nimeää CRM-kentän, johon vastaus kirjoitetaan. Kenttä voi myös olla <strong>Säilytetään vain viestin yhteydessä</strong>.",
+      "Jos CRM-järjestelmäsi ei pysty vastaanottamaan vastausta, esimerkiksi puhelinnumeroa ilman maatunnusta, vastaus jää viestin yhteyteen ja henkilö lisätään silti CRM:ään.",
+      "Jos useat lomakkeet lisäävät ihmisiä samaan yhteystietoluetteloon, luettelossa näkyy sen lomakkeen nimi, jonka kautta kukin henkilö tuli."
     ]
   },
   "consent": {

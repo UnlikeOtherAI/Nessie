@@ -47,7 +47,9 @@
       "<strong>Kuti me shenjë për marketing</strong>, që kërkon pëlqimin për të dërguar marketing."
     ],
     "after": [
-      "<strong>Ruhet te</strong> emëron fushën e CRM-it ku shkruhet një përgjigje. Një fushë mund të jetë edhe <strong>Mbahet vetëm me mesazhin</strong>."
+      "<strong>Ruhet te</strong> emëron fushën e CRM-it ku shkruhet një përgjigje. Një fushë mund të jetë edhe <strong>Mbahet vetëm me mesazhin</strong>.",
+      "Nëse CRM-ja jote nuk mund të pranojë një përgjigje, si p.sh. një numër telefoni pa prefiksin e shtetit, përgjigja mbetet me mesazhin dhe personi shtohet gjithsesi.",
+      "Nëse disa formularë shtojnë njerëz në të njëjtën listë kontaktesh, lista tregon emrin e formularit përmes të cilit ka ardhur secili person."
     ]
   },
   "consent": {

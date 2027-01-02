@@ -312,6 +312,11 @@ struct ContactsDirectory: View {
             Text(contactsChannels(row)).font(.caption).foregroundStyle(.secondary)
           }
           if !detail.isEmpty { Text(detail.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary) }
+          let forms = row["forms"].items.map(\.text)
+          if !forms.isEmpty {
+            Text(contactsFill("lists.cameThrough", ["forms": forms.joined(separator: ", ")]))
+              .font(.caption).foregroundStyle(.secondary)
+          }
           if let match = suggestions.first(where:{ $0["contact"].id == row.id && $0["kind"].text == "link" }) {
             Text(contactsText("assignment.suggested") + " · " + match["record"].label).font(.caption)
           }

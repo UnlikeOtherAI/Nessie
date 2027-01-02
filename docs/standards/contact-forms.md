@@ -121,11 +121,17 @@ settles two steps on the row, so a retry does only what is left:
 - **The record.** DeepCRM is the only CRM store; a team with no authority
   keeps the submission and nobody's record. The record is made or matched
   from the email and the fields that name a property, as a signup's is
-  (`submissionRecordValues`), and the write asserts no consent. DeepCRM's
-  subject-attested `crm_consent_set` tool is called with
-  `not_confirmed` at the epoch (`NEWSLETTER_CONSENT_NO_ACT_AT`), which DeepCRM
-  never lets replace a stored act and which Nessie reads as consent nobody
-  set. The written or matched record is named on the submission and joins the
+  (`submissionIntake`), through DeepCRM's subject-attested `crm_intake_submit`
+  (`intake-deepcrm.ts`), which asserts no consent. DeepCRM makes the person, or
+  pairs them with the one person who has that email or phone: it fills what was
+  empty, adds a new email or phone beside the old, and replaces nothing. The
+  form's id and name go along as the source, so the CRM record and its
+  activity say which form somebody came through; the message itself does not go.
+  A value DeepCRM refuses (a phone with no country code, an archived field) is
+  left out and stays on the submission, and the rest is submitted. An email and
+  a phone that belong to different people are held in DeepCRM for somebody to
+  decide, and the submission is `duplicate` until then. Never write a mapped
+  field with `crm_consent_set`: it takes a name and an email only. The written or matched record is named on the submission and joins the
   submission's list, whatever the form points at by then, through `addContactListMembers`, in one transaction
   (`settleSubmissionRecord`). A refusal is kept as `recordBlockedCode`
   (`approvalRequired`, `denied`, `duplicate`, `invalid`); a CRM that does not
@@ -142,9 +148,10 @@ settles two steps on the row, so a retry does only what is left:
   which form, every answer under its label, a choice by its label, and
   whether they asked for news. It does not wait for the CRM.
 
-A confirmed marketing box's consent write makes the record from the
-submission when nobody has the address yet, and names it and joins the list
-the same way.
+A confirmed marketing box's consent write (`crm_consent_set`) makes the record
+from the name and the email when nobody has the address yet, and names it and
+joins the list the same way. If the submission's own write has not got through
+by then, it goes first.
 
 ## The emails
 

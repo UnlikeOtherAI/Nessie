@@ -47,7 +47,9 @@
       "<strong>Marketing check box</strong>, which asks for consent to send marketing."
     ],
     "after": [
-      "<strong>Saved to</strong> names the CRM field an answer is written to. A field can also be <strong>Kept with the message only</strong>."
+      "<strong>Saved to</strong> names the CRM field an answer is written to. A field can also be <strong>Kept with the message only</strong>.",
+      "If your CRM can’t take an answer, such as a phone number without a country code, the answer stays with the message and the person is still added.",
+      "If several forms add people to the same contact list, the list shows the name of the form each person came through."
     ]
   },
   "consent": {

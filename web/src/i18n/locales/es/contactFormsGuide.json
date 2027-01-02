@@ -47,7 +47,9 @@
       "<strong>Casilla de marketing</strong>, que pide consentimiento para enviar marketing."
     ],
     "after": [
-      "<strong>Se guarda en</strong> indica el campo del CRM donde se escribe una respuesta. Un campo también puede estar <strong>Solo se guarda con el mensaje</strong>."
+      "<strong>Se guarda en</strong> indica el campo del CRM donde se escribe una respuesta. Un campo también puede estar <strong>Solo se guarda con el mensaje</strong>.",
+      "Si tu CRM no puede aceptar una respuesta, como un número de teléfono sin código de país, la respuesta se queda con el mensaje y la persona se añade igualmente a tu CRM.",
+      "Si varios formularios añaden personas a la misma lista de contactos, la lista muestra el nombre del formulario por el que ha llegado cada persona."
     ]
   },
   "consent": {

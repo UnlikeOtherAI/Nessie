@@ -47,7 +47,9 @@
       "<strong>Selectievakje voor marketing</strong>, dat toestemming vraagt om marketing te sturen."
     ],
     "after": [
-      "<strong>Opgeslagen in</strong> noemt het CRM-veld waarnaar een antwoord wordt geschreven. Een veld kan ook <strong>Alleen bewaard bij het bericht</strong> zijn."
+      "<strong>Opgeslagen in</strong> noemt het CRM-veld waarnaar een antwoord wordt geschreven. Een veld kan ook <strong>Alleen bewaard bij het bericht</strong> zijn.",
+      "Als je CRM een antwoord niet kan verwerken, zoals een telefoonnummer zonder landcode, blijft het antwoord bij het bericht en wordt de persoon toch toegevoegd.",
+      "Als meerdere formulieren mensen toevoegen aan dezelfde contactlijst, toont de lijst de naam van het formulier waarmee elke persoon binnenkwam."
     ]
   },
   "consent": {

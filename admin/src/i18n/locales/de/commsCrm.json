@@ -1091,7 +1091,8 @@
     "empty": "In dieser Liste ist noch niemand.",
     "gone": "Diese Liste gibt es nicht mehr.",
     "openAll": "Personen öffnen",
-    "addTo": "Personen zu {{list}} hinzufügen"
+    "addTo": "Personen zu {{list}} hinzufügen",
+    "cameThrough": "Über das Formular {{forms}}"
   },
   "unlinked": {
     "title": "Noch nicht im CRM",

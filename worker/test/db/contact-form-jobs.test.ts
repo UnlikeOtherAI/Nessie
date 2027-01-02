@@ -5,13 +5,13 @@ import { Prisma } from '@prisma/client'
 import { SmtpError, type OutboundEmail } from '@nessie/agent-mail'
 import type { McpToolResult } from '@nessie/mcp-client'
 import { QueueRetryAfterError } from '@nessie/runtime'
-import { NEWSLETTER_CONSENT_NO_ACT_AT, type ContactFormField } from '@nessie/schemas'
+import { type ContactFormField } from '@nessie/schemas'
 import { confirmContactFormMarketing, verifyContactFormMarketingToken } from '@nessie/team-admin'
 
 import { handleContactFormSubmitted, type FormSubmittedDeps } from '../../src/control/contact/form-submitted.js'
 import { sendContactFormMarketingConfirmation } from '../../src/control/contact/marketing-confirmation.js'
 import { forgetOldContactFormSubmissions, lapseContactFormMarketing } from '../../src/control/contact/sweep.js'
-import type { DeepCrmSubjectCallFor } from '../../src/control/newsletter/consent-deepcrm.js'
+import type { DeepCrmSubjectCallFor } from '../../src/control/newsletter/deepcrm-subject.js'
 import { writeNewsletterConsent } from '../../src/control/newsletter/consent-write.js'
 import type { MailboxMessageDeliver } from '../../src/control/newsletter/mailbox-send.js'
 import {
@@ -122,24 +122,21 @@ runDatabaseTest('a submission writes or matches its record, asserting no consent
     const authority = await deepCrmAuthority(fixture)
     const form = await formOf(fixture)
     const submission = await submissionOf(fixture, form.id, { marketing: 'pending' })
-    const crm = deepCrm(() => completed({
-      at: NEWSLETTER_CONSENT_NO_ACT_AT, created: true, previous_state: null, record_id: 'person-1',
-      state: 'not_confirmed', suppressed: false,
-    }))
+    const crm = deepCrm(() => completed({ outcome: 'created', record_id: 'person-1' }))
     const server = mailServer()
     await handleContactFormSubmitted(depsOf(fixture, crm, server),
       { submissionId: submission.id, teamId: fixture.teamId }, { attempt: 1 })
 
     assert.equal(crm.calls.length, 1)
     const [call] = crm.calls
-    assert.equal(call?.tool, 'crm_consent_set')
+    assert.equal(call?.tool, 'crm_intake_submit')
     assert.deepEqual({ ...call?.args, idempotency_key: 'key' }, {
-      // The epoch, which never replaces an act the person made, and the state DeepCRM defaults to.
-      at: NEWSLETTER_CONSENT_NO_ACT_AT,
-      create: { data: { name: { full: 'Jana Nováková' }, phone: '+420 600 000 000' } },
-      email: submission.email, idempotency_key: 'key', object_type: 'person', source: 'contact_form',
-      state: 'not_confirmed',
-    })
+      // The form's name, and no word of the message: an answer that names no CRM property stays in Nessie.
+      activity: { kind: 'message', occurred_at: submission.createdAt.toISOString(), subject: 'Contact us' },
+      data: { name: { full: 'Jana Nováková' } },
+      email: submission.email, idempotency_key: 'key', object_type: 'person', phone: '+420 600 000 000',
+      source: { id: form.id, kind: 'contact_form', name: 'Contact us' },
+    }, 'and it asserts no consent')
     const row = await rowOf(fixture, submission.id)
     assert.deepEqual([row.authorityId, row.providerRecordId, row.recordBlockedCode], [authority.id, 'person-1', null])
     assert.ok(row.recordSettledAt)
@@ -191,10 +188,7 @@ runDatabaseTest('contact marketing confirmed before record settlement creates on
     assert.equal(await fixture.prisma.newsletterSubscriberEvent.count({
       where: { contactSubmissionId: submission.id },
     }), 0, 'confirmation alone is not a new list membership')
-    const crm = deepCrm(() => completed({
-      at: NEWSLETTER_CONSENT_NO_ACT_AT, created: true, previous_state: null,
-      record_id: 'person-before-settle', state: 'confirmed', suppressed: false,
-    }))
+    const crm = deepCrm(() => completed({ outcome: 'created', record_id: 'person-before-settle' }))
     const server = mailServer()
     const job = { submissionId: submission.id, teamId: fixture.teamId }
     await handleContactFormSubmitted(depsOf(fixture, crm, server), job, { attempt: 1 })
@@ -260,6 +254,13 @@ runDatabaseTest('a refusal, a team with no CRM and a form with no mailbox each k
     assert.equal(crm.calls.length, 0)
 
     await deepCrmAuthority(fixture)
+    // The email is one person's and the phone another's: the CRM waits for somebody to say who wrote.
+    const unsure = await submissionOf(fixture, silent.id)
+    await handleContactFormSubmitted(
+      depsOf(fixture, deepCrm(() => completed({ outcome: 'pending', record_id: null })), server),
+      { submissionId: unsure.id, teamId: fixture.teamId }, { attempt: 1 })
+    const waiting = await rowOf(fixture, unsure.id)
+    assert.deepEqual([waiting.recordBlockedCode, waiting.providerRecordId], ['duplicate', null])
     const refusing = deepCrm(() => ({ content: [], isError: true, structuredContent: { code: 'DUPLICATE_FOUND', message: 'No.' } }))
     const form = await formOf(fixture)
     const twice = await submissionOf(fixture, form.id)
@@ -378,12 +379,15 @@ runDatabaseTest('a pressed link writes consent from contact_form and makes the r
       at, email: submission.email, source: 'contact_form', state: 'confirmed', submissionId: submission.id,
       teamId: fixture.teamId,
     }, { attempt: 1 })
-    const [call] = crm.calls
+    // The link was pressed before the submission's own write got through, so what they typed goes first.
+    const [submitted, call] = crm.calls
+    assert.deepEqual([submitted?.tool, submitted?.args.phone, call?.tool],
+      ['crm_intake_submit', '+420 600 000 000', 'crm_consent_set'])
     assert.equal(call?.args.state, 'confirmed')
     assert.equal(call?.args.source, 'contact_form')
     assert.equal(call?.args.at, at)
     assert.deepEqual(call?.args.create, {
-      data: { name: { full: 'Jana Nováková' }, phone: '+420 600 000 000' },
+      data: { name: { full: 'Jana Nováková' } },
     })
     const row = await rowOf(fixture, submission.id)
     assert.deepEqual([row.authorityId, row.providerRecordId], [authority.id, 'person-9'])
@@ -397,7 +401,7 @@ runDatabaseTest('a pressed link writes consent from contact_form and makes the r
       resolveSecret: async () => null }, {
       at, email: other.email, source: 'contact_form', state: 'confirmed', submissionId: other.id, teamId: fixture.teamId,
     }, { attempt: 1 })
-    assert.equal(crm.calls.length, 1)
+    assert.equal(crm.calls.length, 2)
   })
 })
 

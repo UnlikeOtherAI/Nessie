@@ -47,7 +47,9 @@
       "<strong>Casetă de bifare pentru marketing</strong>, care cere acordul de a trimite marketing."
     ],
     "after": [
-      "<strong>Salvat în</strong> numește câmpul din CRM în care se scrie un răspuns. Un câmp poate fi și <strong>Păstrat doar cu mesajul</strong>."
+      "<strong>Salvat în</strong> numește câmpul din CRM în care se scrie un răspuns. Un câmp poate fi și <strong>Păstrat doar cu mesajul</strong>.",
+      "Dacă CRM-ul dvs. nu poate prelua un răspuns, de exemplu un număr de telefon fără prefixul țării, răspunsul rămâne alături de mesaj, iar persoana este adăugată oricum.",
+      "Dacă mai multe formulare adaugă persoane în aceeași listă de contacte, lista arată numele formularului prin care a ajuns fiecare persoană."
     ]
   },
   "consent": {

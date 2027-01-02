@@ -218,6 +218,7 @@ export const contactsApp = (prisma: PrismaClient, seed: ContactsSeed, crm: StubC
     personDisplays: createLivePersonDisplayResolver(),
     prisma,
     encryptionKeyRing: 'isolated-test-encryption-key',
+    realtimeHub: { publishWs: async () => undefined },
     requireActorContext: () => current,
     requireUserActor: () => true,
     parseHeaderValue: (value: string | undefined) => value,

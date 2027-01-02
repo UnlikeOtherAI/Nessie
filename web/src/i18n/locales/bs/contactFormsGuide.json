@@ -47,7 +47,9 @@
       "<strong>Polje za potvrdu marketinga</strong>, koje traži saglasnost za slanje marketinga."
     ],
     "after": [
-      "<strong>Sačuva se u</strong> imenuje polje CRM-a u koje se odgovor upisuje. Polje može biti i <strong>Čuva se samo uz poruku</strong>."
+      "<strong>Sačuva se u</strong> imenuje polje CRM-a u koje se odgovor upisuje. Polje može biti i <strong>Čuva se samo uz poruku</strong>.",
+      "Ako vaš CRM ne može prihvatiti odgovor, na primjer broj telefona bez pozivnog broja zemlje, odgovor ostaje uz poruku, a osoba se i dalje dodaje u CRM.",
+      "Ako više formulara dodaje osobe na istu listu kontakata, lista prikazuje naziv formulara preko kojeg je svaka osoba došla."
     ]
   },
   "consent": {

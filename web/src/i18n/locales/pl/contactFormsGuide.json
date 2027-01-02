@@ -47,7 +47,9 @@
       "<strong>Pole zgody marketingowej</strong>, które prosi o zgodę na wysyłanie materiałów marketingowych."
     ],
     "after": [
-      "<strong>Zapisz w</strong> nazywa pole CRM, do którego trafia odpowiedź. Pole może też być <strong>Zachowane tylko przy wiadomości</strong>."
+      "<strong>Zapisz w</strong> nazywa pole CRM, do którego trafia odpowiedź. Pole może też być <strong>Zachowane tylko przy wiadomości</strong>.",
+      "Jeśli Twój CRM nie może przyjąć odpowiedzi, na przykład numeru telefonu bez kierunkowego kraju, odpowiedź zostaje przy wiadomości, a osoba i tak zostaje dodana.",
+      "Jeśli kilka formularzy dodaje osoby do tej samej listy kontaktów, lista pokazuje nazwę formularza, przez który dana osoba trafiła."
     ]
   },
   "consent": {

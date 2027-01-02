@@ -47,7 +47,9 @@
       "<strong>Potvrdni okvir za marketing</strong>, koji traži pristanak za slanje marketinga."
     ],
     "after": [
-      "<strong>Sprema se u</strong> navodi polje CRM-a u koje se piše odgovor. Polje može biti i <strong>Čuva se samo uz poruku</strong>."
+      "<strong>Sprema se u</strong> navodi polje CRM-a u koje se piše odgovor. Polje može biti i <strong>Čuva se samo uz poruku</strong>.",
+      "Ako vaš CRM ne može prihvatiti odgovor, primjerice telefonski broj bez pozivnog broja zemlje, odgovor ostaje uz poruku, a osoba se svejedno dodaje u CRM.",
+      "Ako više obrazaca dodaje osobe na isti popis kontakata, popis prikazuje naziv obrasca kroz koji je svaka osoba došla."
     ]
   },
   "consent": {

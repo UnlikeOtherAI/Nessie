@@ -47,7 +47,9 @@
       "<strong>Rinkodaros varnelės langelis</strong>, kuris prašo sutikimo siųsti rinkodaros pranešimus."
     ],
     "after": [
-      "<strong>Įrašoma į</strong> nurodo CRM lauką, į kurį įrašomas atsakymas. Lauką taip pat galima nustatyti kaip <strong>Saugoma tik su žinute</strong>."
+      "<strong>Įrašoma į</strong> nurodo CRM lauką, į kurį įrašomas atsakymas. Lauką taip pat galima nustatyti kaip <strong>Saugoma tik su žinute</strong>.",
+      "Jei jūsų CRM negali priimti atsakymo, pavyzdžiui, telefono numerio be šalies kodo, atsakymas lieka su žinute, o asmuo vis tiek pridedamas.",
+      "Jei kelios formos prideda žmones prie to paties kontaktų sąrašo, sąraše rodomas formos, per kurią asmuo atėjo, pavadinimas."
     ]
   },
   "consent": {

@@ -47,7 +47,9 @@
       "<strong>Potrditveno polje za trženje</strong>, ki zahteva soglasje za pošiljanje tržnih sporočil."
     ],
     "after": [
-      "<strong>Shrani v</strong> imenuje polje CRM, v katerega se zapiše odgovor. Polje je lahko tudi <strong>Hrani samo s sporočilom</strong>."
+      "<strong>Shrani v</strong> imenuje polje CRM, v katerega se zapiše odgovor. Polje je lahko tudi <strong>Hrani samo s sporočilom</strong>.",
+      "Če vaš CRM ne more sprejeti odgovora, na primer telefonske številke brez klicne kode države, odgovor ostane s sporočilom, oseba pa se vseeno doda.",
+      "Če več obrazcev dodaja osebe na isti seznam stikov, seznam prikazuje ime obrazca, prek katerega je posamezna oseba prišla."
     ]
   },
   "consent": {

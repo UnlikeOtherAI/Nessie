@@ -1105,7 +1105,8 @@
     "empty": "V tomto seznamu zatím nikdo není.",
     "gone": "Tento seznam už neexistuje.",
     "openAll": "Otevřít Lidi",
-    "addTo": "Přidat lidi do seznamu {{list}}"
+    "addTo": "Přidat lidi do seznamu {{list}}",
+    "cameThrough": "Přes formulář {{forms}}"
   },
   "unlinked": {
     "title": "Zatím nejsou v CRM",
