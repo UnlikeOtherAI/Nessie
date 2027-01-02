@@ -132,6 +132,15 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
     }
   }
   const scan = await discoverImports(deps)
+  if ('deferred' in scan && scan.deferred) {
+    return { sessionId: deps.writer.id, candidates: [], incomplete: true, status: 'unavailable',
+      deferred: scan.deferred,
+      notice: (scan.deferred === 'source_busy'
+        ? 'The original session has pending or unconfirmed work. Recheck its status when idle.'
+        : 'The original session is neither archived nor marked as moved. Check its work and settlement policy first.')
+        + ' No other Computer was checked. This result gives no evidence of a connection issue or missing copies. '
+        + 'Do not request pairing changes, launch another writer or bypass a ticket hold on this evidence.' }
+  }
   const chosen = ref ? referencedCopy(scan, ref) : selectImport(scan, deps.writer.intent.importToken)
   const candidates = []
   for (const c of scan.candidates) {

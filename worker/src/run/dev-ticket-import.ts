@@ -212,8 +212,13 @@ export async function discoverImports(deps: Discovery, pendingMove?: { environme
     || movedTo.environmentId !== pendingMove.environmentId || movedTo.threadId !== pendingMove.threadId)) {
     return denied
   }
-  const watchOnly = (!movedTo && !source.archived) || busyOrPendingRun(original)
-  if (watchOnly && !outstanding.size) return { ...denied, movedTo }
+  const busy = busyOrPendingRun(original)
+  const watchOnly = (!movedTo && !source.archived) || busy
+  if (watchOnly && !outstanding.size) {
+    // No peer was queried. An incomplete scan here says nothing about pairing or access.
+    if (source.threadId !== link.threadId || source.projectId !== link.remoteProjectId) return denied
+    return { ...denied, movedTo, deferred: busy ? 'source_busy' as const : 'source_open' as const }
+  }
   const routes = await readRoutes(writer)
   const environments = await db.devEnvironment.findMany({ where: {
     organizationId, teamId, id: { not: link.environmentId }, instanceId: { not: null }, machineId: { not: null },

@@ -6,6 +6,24 @@ import { readWriter, type TicketWriter } from '../../src/run/dev-ticket-writer.j
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
 
+export async function checkDeferredImportScan(source: MockThread,
+  inspect: () => Promise<{ status: string; incomplete: boolean; notice: string; candidates: unknown[] }>) {
+  const queued = source.queued
+  try {
+    for (const pending of [false, true]) {
+      source.queued = pending
+      const result = await inspect()
+      assert.equal(result.status, 'unavailable')
+      assert.equal(result.incomplete, true)
+      assert.deepEqual(result.candidates, [])
+      assert.equal('unavailableSources' in result, false)
+      assert.equal('deferred' in result && result.deferred, pending ? 'source_busy' : 'source_open')
+      assert.match(result.notice, /No other Computer was checked/)
+      assert.doesNotMatch(result.notice, /Verify Computer pairing/)
+    }
+  } finally { source.queued = queued }
+}
+
 export async function checkImportPeerRecoveryRecording(
   ctx: BuiltinToolRuntimeContext,
   original: TicketWriter,

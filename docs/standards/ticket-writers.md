@@ -93,6 +93,11 @@ writer, incompatible policy or unverified PR. Never replay a send or reuse appro
 
 ## Settlement of verified copies
 
+When an import read stops at the original session before checking any peer, the ticket tool reports
+`deferred: source_open` for an unarchived session with no move, or `source_busy` for pending or uncertain work.
+Both results keep `incomplete: true`. Check the original and its settlement policy. Neither result proves
+a pairing failure or the absence of imported copies. Existing watches and settlement holds still apply.
+
 For a released writer whose original was settled after a confirmed merge, the assigned ticket agent reads
 `dev_thread_read({ sessionId, imports: true })` and selects the verified idle copy. It requests settlement with
 `dev_thread_recover({ sessionId, importRef, settleOnly: true })` using the original session ID and the copy's

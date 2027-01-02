@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Explain why a ticket session check stopped before checking other Computers",
+  "changes": [
+    "The ticket agent can distinguish an open or busy original session from a Computer connection problem. A deferred check still leaves imported copies unverified."
+  ]
+}
