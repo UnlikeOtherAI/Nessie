@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { readTicketBaseHead } from './dev-ticket-base-head.js'
 import { readRepositoryFeedback } from './repository-feedback-read.js'
 import { writerPullRequestUrl } from './repository-feedback-changes.js'
 import type { Request } from './dev-ticket-pull-request.js'
@@ -6,20 +7,13 @@ import { repositoryRoot } from './dev-ticket-workspace.js'
 import type { TicketWriter } from './dev-ticket-writer.js'
 
 const sha = z.string().regex(/^[a-f0-9]{40,64}$/)
-const branch = z.object({ name: z.string(), commit: z.object({ sha }) })
 const comparison = z.object({ status: z.enum(['identical', 'ahead', 'behind', 'diverged']),
   base_commit: z.object({ sha }), merge_base_commit: z.object({ sha }) })
 
 export async function mergeAncestry(writer: TicketWriter, request: Request,
   commits: Array<{ number: number; mergeCommit: string }>) {
-  const repo = writer.intent.repository
-  const root = repositoryRoot(repo)
-  const tip = async () => {
-    if (repo.provider !== 'github') return null
-    const ref = branch.safeParse(await request(root + '/branches/' + encodeURIComponent(repo.base))
-      .catch(() => null)).data
-    return ref?.name === repo.base ? ref.commit.sha : null
-  }
+  const root = repositoryRoot(writer.intent.repository)
+  const tip = () => readTicketBaseHead(writer, request)
   const baseHead = await tip()
   const included = async (commit: string) => {
     if (!baseHead) return null
