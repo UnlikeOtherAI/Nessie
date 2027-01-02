@@ -117,7 +117,9 @@ export const seedLeaseWorld = async (
   const channel = await prisma.channel.create({
     data: { label: 'c', slug: `c-${randomUUID()}`, organizationId, projectId: project.id, teamId: team.id },
   })
-  const tools = await ensureExecutorLogicalTools(prisma, organizationId)
+  // Seed the registry on one connection. Parallel suites otherwise expand every
+  // fixture's pool at once when the tool upserts fan out across the Docker bridge.
+  const tools = await prisma.$transaction(tx => ensureExecutorLogicalTools(tx, organizationId))
   await prisma.agent.create({
     data: {
       id: agentId, name: 'CTO', organizationId,
