@@ -1,6 +1,6 @@
 import type { PrismaClient } from '@prisma/client'
 import {
-  resolveLiveEntitlementDecision, consumeActorHumanAuthority,
+  resolveLiveEntitlementDecision, consumeBoundActorHumanAuthority,
   type LiveEntitlements,
   type ResolveLiveEntitlementsDeps,
   type ResolveLiveEntitlementsInput,
@@ -19,6 +19,10 @@ export class RunAuthorityUnavailableError extends FatalToolExecutionError {
   }
 }
 
+export const isTemporaryRunAuthorityFailure = (error: unknown): boolean =>
+  error instanceof RunAuthorityUnavailableError
+  || error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable'
+
 /** The one worker-run boundary for a human's current org/team authority. */
 export const resolveRunLiveEntitlements = async (
   prisma: PrismaClient,
@@ -36,9 +40,10 @@ export const resolveRunLiveEntitlements = async (
     const source = presenceSourceFor(actor)
     const prepared = source
       ? await consumePresencePeople(prisma, source)
-      : await consumeActorHumanAuthority(prisma, actor)
-    if (prepared.status === 'allowed') return prepared.entitlements
-    throw new HumanAuthorityDeferredError(prepared.status === 'unavailable' ? 'unavailable' : 'denied')
+      : await consumeBoundActorHumanAuthority(prisma, actor)
+    if (prepared?.status === 'allowed') return prepared.entitlements
+    throw new HumanAuthorityDeferredError(
+      prepared?.status === 'unavailable' || prepared?.status === 'expired' ? 'unavailable' : 'denied')
   }
   const decision = await resolveLiveEntitlementDecision(prisma, input, deps)
   if (decision.status === 'unavailable') throw new RunAuthorityUnavailableError()

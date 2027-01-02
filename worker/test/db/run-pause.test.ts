@@ -2,6 +2,9 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 
+import { prepareActorHumanAuthority, type HumanAuthorityAdmission } from '@nessie/runtime'
+import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
+import { admitClaimedCheckpointSources } from '../../src/run/execute/checkpoint-source-admission.js'
 import { runHasCurrentStartOccurrence } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { resumeSuspendedRun, type GoalBudgetState } from '@nessie/team-admin'
@@ -375,12 +378,41 @@ runDatabaseTest('redelivery after a reply claims work reuses its exact continuat
   assert.equal(note.consumedByRunId, null)
   assert.equal(context.run.continuationOfRunId, null)
   unavailable = false
+  const refresh = context.assertHumanAuthority
+  // Renewal succeeds, but the receipt times out when saved sources are read.
+  const real = localFixtureAdmission(h.prisma)
+  let consumed = false
+  const expiring: HumanAuthorityAdmission = Object.assign((scope: Parameters<typeof real>[0]) => real(scope), {
+    prepare: real.prepare, consume: async () => {
+      consumed = true
+      return { status: 'expired' as const }
+    },
+  })
+  context.assertHumanAuthority = async () => {
+    const prepared = await prepareActorHumanAuthority(expiring, first.actorContext)
+    assert(prepared.actorContext)
+    first.actorContext = prepared.actorContext
+  }
+  await assert.rejects(admitReplyCheckpoint(h.pipeline.deps, first, context),
+    error => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable')
+  assert.ok(consumed)
+  assert.equal((await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: note.id } })).consumedByRunId, null)
+  assert.equal(context.run.continuationOfRunId, null)
+  context.assertHumanAuthority = refresh
+  await refresh()
   await admitReplyCheckpoint(h.pipeline.deps, first, context)
   assert.equal(context.run.continuationOfRunId, started.runId)
   const receipt = () => h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })
   const claimed = await receipt()
   assert.ok(claimed.nestedLineage)
   assert.equal(claimed.writePermit, null)
+  // Once committed, an outage must retry this same claim. An unbound actor cannot read the note.
+  unavailable = true
+  await assert.rejects(admitClaimedCheckpointSources(h.pipeline.deps, first, context, started.runId),
+    error => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable')
+  assert.equal(await admitClaimedCheckpointSources(h.pipeline.deps, structuredClone(first),
+    { ...context, assertHumanAuthority: async () => undefined }, started.runId), false)
+  assert.deepEqual(await receipt(), claimed)
   // Discard the first worker's in-memory context and dispatch the same job again.
   h.script(answerTurns('Continuing after the restart.'))
   await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 2, maxAttempts: 3 })

@@ -20,7 +20,7 @@ import { readContextView, ContextDurabilityError } from './context-state-store.j
 import { receiptsForContextBlocks } from './context-source-dependencies.js'
 import { carriedRunContextBlocks, runContextScope } from './context-assignment.js'
 import type { ExecutionDependencies, RunContext } from './types.js'
-import { resolveRunLiveEntitlements, RunAuthorityUnavailableError } from '../run-live-authority.js'
+import { resolveRunLiveEntitlements, isTemporaryRunAuthorityFailure } from '../run-live-authority.js'
 
 /** A live reply resumes the exact claimed predecessor before funding or setup can spend. */
 export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
@@ -89,8 +89,7 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
         await authorizeContextSources(deps, payload, staged,
           receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
       } catch (error) {
-        if (error instanceof RunAuthorityUnavailableError
-          || error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable') throw error
+        if (isTemporaryRunAuthorityFailure(error)) throw error
         throw new ContextDurabilityError('Reply predecessor sources are no longer readable')
       }
     }

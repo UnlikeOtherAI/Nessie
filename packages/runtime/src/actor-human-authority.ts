@@ -57,10 +57,16 @@ export const prepareActorHumanAuthority = async (
 /** Under-lock use performs only same-factory receipt consumption and custody checks. */
 export const consumeActorHumanAuthority = async (
   prisma: HumanAuthorityAdmissionDb, actor: AuthorizedActionContext,
-): Promise<HumanAuthorityDecision | { status: 'expired' }> => {
+): Promise<HumanAuthorityDecision | { status: 'expired' }> =>
+  await consumeBoundActorHumanAuthority(prisma, actor) ?? { status: 'expired' }
+
+/** A missing or changed binding cannot be retried as a short-lived proof timeout. */
+export const consumeBoundActorHumanAuthority = async (
+  prisma: HumanAuthorityAdmissionDb, actor: AuthorizedActionContext,
+): Promise<HumanAuthorityDecision | { status: 'expired' } | null> => {
   const carrier = (actor as CarriedActor)[authorityCarrier]
   const scope = scopeOf(actor)
-  if (!carrier || !scope || bindingOf(actor, scope) !== carrier.binding) return { status: 'expired' }
+  if (!carrier || !scope || bindingOf(actor, scope) !== carrier.binding) return null
   return carrier.admission.consume(prisma, scope, carrier.receipt)
 }
 
