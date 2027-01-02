@@ -214,6 +214,9 @@ When an ordinary writer returns a visible result with requests pending and
 Nessie has closed a question from that turn, the active ticket agent gets one
 prompt to review the result. A paused goal waits for resume. The writer stays
 busy. Only the normal completion check can record the final turn.
+Closing or stopping a question expires its pending Nessie notices for every
+recipient in the same transaction. Prior decisions and delivery receipts stay
+intact. Closing a card never answers the underlying T3 request.
 
 ### Backfill an existing ticket inventory
 

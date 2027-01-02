@@ -6,7 +6,7 @@ import { goalAllowsTicketWake } from '../control/ticket-work-run.js'
 import { rememberSessionMove } from '../control/ticket-session-history.js'
 import { deliveryReceipt } from './ticket-work-delivery.js'
 import { carriedT3Group, rememberMovedGroup } from './dev-project-group.js'
-import { coordinationScope, endChildNotices } from './dev-ticket-coordination.js'
+import { coordinationScope, endCoordinationItems } from './dev-ticket-coordination.js'
 import { confirmImport, discoverImports, observeActiveImports, sameRepository, selectImport,
   type Candidate, type Discovery } from './dev-ticket-import.js'
 import { idlePage, type Page } from './dev-ticket-import-proof.js'
@@ -87,9 +87,8 @@ export async function rebindTicketSession(
     if (await tx.devTicketCoordination.count({ where: { ...scope, OR: [
       { status: { in: ['ready', 'sending'] } }, { leaseUntil: { gt: new Date() } },
     ] } })) throw new Error('Finish the queued ticket answer before moving the session.')
-    await endChildNotices(tx, writer.id, 'closed')
-    await tx.devTicketCoordination.updateMany({ where: { ...scope, kind: 'question',
-      status: { in: ['open', 'classified', 'human'] } }, data: { status: 'closed' } })
+    await endCoordinationItems(tx, { ...scope, kind: 'question',
+      status: { in: ['open', 'classified', 'human'] } }, { status: 'closed' })
     const sameMachine = target.env.machineId === writer.machineId
     const admission = await devThreadAdmission(tx, encryption, envRow, writer.taskId, ownerUserId, {
       id: link.id, active: sameMachine && liveDevThreadStates.some(s => s === link.state),

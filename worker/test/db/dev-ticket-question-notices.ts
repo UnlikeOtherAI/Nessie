@@ -32,6 +32,11 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     await f.check()
     const item = (await f.query()).find(row => row.requestId === f.questionKey(question))
     assert.ok(item?.approvalId)
+    const approvalId = item.approvalId
+    const approval = () => f.prisma.approvalRequest.findUniqueOrThrow({ where: { id: approvalId } })
+    const alert = await f.prisma.userAlert.findFirstOrThrow({ where: { approvalRequestId: approvalId } })
+    assert.ok(alert.messageId)
+    assert.equal((await approval()).status, 'pending')
     const before = await f.wakes()
     const where = { id: f.sessionId }
     const writer = () => f.prisma.devTicketWriter.findUniqueOrThrow({ where })
@@ -40,6 +45,9 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     await f.check()
     assert.equal(await f.wakes(), before)
     assert.equal((await f.query()).find(row => row.id === item.id)?.status, 'closed')
+    assert.equal((await approval()).status, 'expired')
+    const message = await f.prisma.message.findUniqueOrThrow({ where: { id: alert.messageId } })
+    assert.equal((message.metadata as { approvalGate: { status: string } }).approvalGate.status, 'cancelled')
     f.remote.background = false
     await withPausedGoal(f.prisma, f.work.id, async () => {
       await f.check()
@@ -410,6 +418,13 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
       assert.deepEqual(await receipts('scope'), [editorId])
       assert.equal((await prisma.devThreadLink.findUniqueOrThrow({ where: link })).requestHintAt, null)
       assert.equal(await prisma.approvalRequest.count({ where: { taskId: f.task.id } }), 3)
+      f.remote.question = null
+      await check()
+      const countPending = () => prisma.approvalRequest.count({ where: { taskId: f.task.id, status: 'pending' } })
+      assert.equal(await countPending(), 1, 'only the separate secret remains pending after both owner notices close')
+      f.remote.protectedItem = null
+      await check()
+      assert.equal(await countPending(), 0)
       assert.equal(f.sentAnswers.size, 0)
     } finally {
       await authority.cleanup()

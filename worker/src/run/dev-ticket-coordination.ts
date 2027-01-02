@@ -105,22 +105,31 @@ export async function validateCoordinator(db: CoordinationDb, session: Coordinat
 
 export const childNoticePrefix = 'child-approval:'
 
-// Close the actionable card in the same transaction as its coordination item.
-// A concurrent acknowledgement wins if it has already left pending.
-export async function endChildNotices(tx: Prisma.TransactionClient, writerId: string,
-  status: 'closed' | 'stopped', keepRun?: string) {
-  const ended = await tx.devTicketCoordination.updateManyAndReturn({ where: {
-    writerId, kind: 'question', status: 'human', verdict: 'approval', key: { startsWith: childNoticePrefix },
-    ...(keepRun ? { runId: { not: keepRun } } : {}),
-  }, data: { status }, select: { id: true, approvalId: true, organizationId: true, teamId: true, projectId: true } })
+// A closed item cannot be acknowledged. End every pending copy, including
+// notices issued to a previous ticket owner. Preserve decisions already made.
+export async function endCoordinationItems(tx: Prisma.TransactionClient,
+  where: Prisma.DevTicketCoordinationWhereInput & { writerId: string },
+  data: Prisma.DevTicketCoordinationUpdateManyMutationInput & { status: 'closed' | 'stopped' }) {
+  const ended = await tx.devTicketCoordination.updateManyAndReturn({ where, data,
+    select: { id: true, kind: true, approvalId: true, organizationId: true, teamId: true, projectId: true } })
   for (const row of ended) {
-    if (!row.approvalId) continue
-    const expired = await tx.approvalRequest.updateMany({ where: {
-      id: row.approvalId, organizationId: row.organizationId, teamId: row.teamId, projectId: row.projectId,
-      action: APPROVAL_ACTIONS.ticketCodingDecision, status: 'pending', context: { path: ['itemId'], equals: row.id },
-    }, data: { status: 'expired' } })
-    if (expired.count) await updateApprovalCardsStatus(tx, { approvalId: row.approvalId, status: 'cancelled' })
+    if (row.kind !== 'question' || !row.approvalId) continue
+    const expired = await tx.approvalRequest.updateManyAndReturn({ where: {
+      organizationId: row.organizationId, teamId: row.teamId, projectId: row.projectId,
+      action: APPROVAL_ACTIONS.ticketCodingDecision, status: 'pending',
+      context: { path: ['itemId'], equals: row.id },
+      AND: [{ context: { path: ['sessionId'], equals: where.writerId } }],
+    }, data: { status: 'expired' }, select: { id: true } })
+    for (const card of expired) {
+      await updateApprovalCardsStatus(tx, { approvalId: card.id, status: 'cancelled' })
+    }
   }
+}
+
+export function endSupersededNotices(tx: Prisma.TransactionClient, writer: TicketWriter) {
+  return endCoordinationItems(tx, {
+    ...coordinationScope(writer), kind: 'question', status: 'human', runId: writer.lastRunId,
+  }, { status: 'closed' })
 }
 
 type ObservedPage = Awaited<ReturnType<typeof ticketTimeline>>
@@ -170,25 +179,27 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
     }, data: { status: 'human' } })
   }
   if (terminal && runId) rows.push({ ...base, key: 'turn:' + runId, kind: 'turn', status: terminal, runId })
-  if (runId) await tx.devTicketCoordination.updateMany({ where: {
+  if (runId) await endCoordinationItems(tx, {
     ...scope, kind: 'question', requestId: { not: null }, status: { in: ['open', 'classified', 'human', 'ready'] },
     OR: [{ runId: { not: runId } }, { requestId: { notIn: pending } }],
-  }, data: { status: 'closed', sealed: Prisma.DbNull } })
+  }, { status: 'closed', sealed: Prisma.DbNull })
   // An empty parent queue or a failed child scan is not evidence of resolution.
-  if (runId) await endChildNotices(tx, writer.id, 'closed', terminal ? undefined : runId)
-  if (page.thread.pendingRequestCount === 0) await tx.devTicketCoordination.updateMany({ where: {
+  if (runId) await endCoordinationItems(tx, {
+    ...scope, kind: 'question', status: 'human', verdict: 'approval', key: { startsWith: childNoticePrefix },
+    ...(!terminal ? { runId: { not: runId } } : {}),
+  }, { status: 'closed' })
+  if (page.thread.pendingRequestCount === 0) await endCoordinationItems(tx, {
     ...scope, kind: 'question', requestId: null, status: 'human', key: { startsWith: 'protected:' },
-  }, data: { status: 'closed' } })
+  }, { status: 'closed' })
   if (!rows.length) return classifiedKeys
   return [...classifiedKeys, ...(await tx.devTicketCoordination.createManyAndReturn({ data: rows, skipDuplicates: true,
     select: { key: true, kind: true } })).filter(row => row.kind === 'turn').map(row => row.key)]
 }
 
 export async function stopCoordination(tx: Prisma.TransactionClient, writer: TicketWriter, requestKey: string) {
-  await endChildNotices(tx, writer.id, 'stopped')
-  await tx.devTicketCoordination.updateMany({ where: {
+  await endCoordinationItems(tx, {
     ...coordinationScope(writer), status: { in: ['open', 'classified', 'human', 'ready', 'sending'] },
-  }, data: { status: 'stopped', sealed: Prisma.DbNull } })
+  }, { status: 'stopped', sealed: Prisma.DbNull })
   await tx.devTicketCoordination.updateMany({ where: {
     ...coordinationScope(writer), kind: 'session', requestId: null,
   }, data: { requestId: requestKey } })
@@ -196,8 +207,7 @@ export async function stopCoordination(tx: Prisma.TransactionClient, writer: Tic
 
 /** These rows belong to one reservation, even when the work generation is reused. */
 export async function retireCoordination(tx: Prisma.TransactionClient, writerId: string) {
-  await endChildNotices(tx, writerId, 'stopped')
-  await tx.devTicketCoordination.updateMany({ where: { writerId,
+  await endCoordinationItems(tx, { writerId,
     status: { in: ['open', 'classified', 'human', 'ready', 'sending', 'stopped'] },
-  }, data: { status: 'stopped', sealed: Prisma.DbNull, leaseUntil: null, requestId: null } })
+  }, { status: 'stopped', sealed: Prisma.DbNull, leaseUntil: null, requestId: null })
 }
