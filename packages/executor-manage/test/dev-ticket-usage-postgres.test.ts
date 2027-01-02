@@ -138,9 +138,16 @@ dbTest('missing usage stays unknown and a thinner read never replaces a complete
     await f.beat(after(f.now, 1), f.report('writer', [
       run('r1', 1), run('r2', 2, { coverage: 'unavailable', models: ['silent'], ...none }),
       run('r3', 3, { coverage: 'not_started', models: [], status: 'cancelled', ...none }),
-      run('r4', 4, { coverage: 'partial', outputTokens: 7 }),
+      run('r4', 4, { coverage: 'partial', attempts: 2, outputTokens: 7 }),
     ]))
-    await f.beat(after(f.now, 2), f.report('writer', [run('r1', 1, { coverage: 'unavailable', ...none })]))
+    await f.beat(after(f.now, 2), f.report('writer', [
+      run('r1', 1, { coverage: 'unavailable', ...none }),
+      run('r4', 4, { attempts: 0, coverage: 'unavailable', ...none }),
+    ]))
+    await f.beat(after(f.now, 3), f.report('writer', [run('r4', 4, { coverage: 'partial', outputTokens: 1 })]))
+    const partial = await f.db.devRunUsage.findFirstOrThrow({ where: { taskId: f.ticket.taskId, runId: 'r4' } })
+    assert.deepEqual([partial.coverage, partial.attempts, partial.outputTokens], ['partial', 2, 7n],
+      'a report omitting attempts cannot erase partial counters or advance their observation time')
     await f.beat(after(f.now, 1.5), f.report('writer', [run('r4', 4, { inputTokens: 1 })]))
     const usage = await readDevTicketUsage(f.db, f.ticket)
     assert.equal(usage.missingRuns, 0)
@@ -180,6 +187,94 @@ dbTest('a computer can only report the ticket threads that run on it', async () 
   } finally { await f.cleanup() }
 })
 
+const createPeer = (f: Awaited<ReturnType<typeof seed>>) => f.db.mcpServerInstance.create({ data: {
+  organizationId: f.ticket.organizationId, catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user',
+  scopeId: f.world.adminId, installedBy: f.world.adminId, accountLabel: randomUUID(), lifecycleState: 'active',
+  transportConfig: { transport: 'http', url: `https://peer-${randomUUID()}.t3coderelay.com/mcp` },
+} })
+
+dbTest('an unverified backlog cannot hide an older due session on the verified registration', async () => {
+  const f = await seed()
+  let peerInstanceId: string | undefined
+  try {
+    peerInstanceId = (await createPeer(f)).id
+    const stale = await f.db.devEnvironment.create({ data: {
+      organizationId: f.ticket.organizationId, teamId: f.ticket.teamId, instanceId: peerInstanceId,
+      machineId: f.world.executorId, remoteEnvironmentId: randomUUID(),
+    } })
+    await f.db.devUsageThread.createMany({ data: Array.from({ length: 41 }, (_, i) => ({
+      ...f.ticket, environmentId: stale.id, threadId: 'unverified-' + i, role: 'helper',
+    })) })
+    await f.db.devUsageThread.create({ data: {
+      ...f.ticket, environmentId: f.environment.id, threadId: 'due', role: 'implementer',
+      requestedAt: after(f.now, -86_401),
+    } })
+    const asked = await f.beat(f.now)
+    assert.deepEqual(asked.t3ThreadUsageRequest, { environmentId: f.physical, threadIds: ['due'] })
+    assert.equal(await f.db.devUsageThread.count({ where: {
+      environmentId: stale.id, requestedAt: { not: null },
+    } }), 0)
+  } finally {
+    if (peerInstanceId) await f.db.mcpServerInstance.deleteMany({ where: { id: peerInstanceId } })
+    await f.cleanup()
+  }
+})
+
+dbTest('a busy Computer keeps later usage reads due until the last batch answers or expires', async () => {
+  const f = await seed()
+  try {
+    const add = (threadId: string) => trackDevUsageThread(f.db, {
+      ...f.ticket, environmentId: f.environment.id, threadId, role: 'helper',
+    })
+    await add('first')
+    await add('unreadable')
+    assert.deepEqual((await f.beat(f.now)).t3ThreadUsageRequest?.threadIds.slice().sort(), ['first', 'unreadable'])
+    await add('second')
+    assert.equal((await f.beat(after(f.now, 10))).t3ThreadUsageRequest, undefined)
+    const pending = await f.db.devUsageThread.findFirstOrThrow({ where: { taskId: f.ticket.taskId, threadId: 'second' } })
+    assert.equal(pending.requestedAt, null)
+    // The Computer reports the readable subset together. Its clock is behind the server.
+    const partial = await f.beat(after(f.now, 20), {
+      ...f.report('first', [run('r1', 1)]), observedAt: after(f.now, -1).toISOString(),
+    })
+    assert.deepEqual(partial.t3ThreadUsageRequest?.threadIds, ['second'])
+    await add('third')
+    const unknown = await f.beat(after(f.now, 23), f.report('unrequested', []))
+    assert.equal(unknown.t3ThreadUsageRequest, undefined)
+    const replay = await f.beat(after(f.now, 25), f.report('first', [run('r1', 1)]))
+    assert.deepEqual(replay.t3ThreadUsageRequest?.threadIds, ['second'], 'recover a lost response')
+    for (const second of [75, 125, 175, 225, 264]) {
+      assert.equal((await f.beat(after(f.now, second))).t3ThreadUsageRequest, undefined)
+    }
+    assert.deepEqual((await f.beat(after(f.now, 265))).t3ThreadUsageRequest?.threadIds, ['third'])
+    // The second read was still in flight when the server offered the third.
+    const late = await f.beat(after(f.now, 270), f.report('second', [run('r2', 2)]))
+    assert.deepEqual(late.t3ThreadUsageRequest?.threadIds, ['third'])
+    const ack = await f.beat(after(f.now, 275), f.report('third', [run('r3', 3)]))
+    assert.equal(ack.t3ThreadUsageRequest, undefined)
+    const retry = await f.beat(after(f.now, 321))
+    assert.deepEqual(retry.t3ThreadUsageRequest?.threadIds.slice().sort(), ['first', 'unreadable'])
+  } finally { await f.cleanup() }
+})
+
+dbTest('a slow reply cannot acknowledge a fresh request in the same heartbeat', async () => {
+  const f = await seed()
+  try {
+    await f.link('writer')
+    assert.deepEqual((await f.beat(f.now)).t3ThreadUsageRequest?.threadIds, ['writer'])
+    const reply = f.report('writer', [run('r1', 1)])
+    // Keep the endpoint live while its serial usage reader is busy.
+    for (let second = 50; second <= 300; second += 50) {
+      assert.equal((await f.beat(after(f.now, second))).t3ThreadUsageRequest, undefined)
+    }
+    const again = await f.beat(after(f.now, 301), reply)
+    assert.deepEqual(again.t3ThreadUsageRequest?.threadIds, ['writer'])
+    await trackDevUsageThread(f.db, { ...f.ticket, environmentId: f.environment.id, threadId: 'new', role: 'helper' })
+    assert.equal((await f.beat(after(f.now, 302))).t3ThreadUsageRequest, undefined)
+    assert.deepEqual((await f.beat(after(f.now, 303), reply)).t3ThreadUsageRequest?.threadIds, ['new'])
+  } finally { await f.cleanup() }
+})
+
 dbTest('an active thread is read every five minutes and a quiet one once a day', async () => {
   const f = await seed()
   try {
@@ -206,11 +301,7 @@ dbTest('tracks provider driver, discovers same-team delegated child threads, and
   try {
     await f.link('writer')
     const peerEnvRemote = randomUUID()
-    const peerInstance = await f.db.mcpServerInstance.create({ data: {
-      organizationId: f.ticket.organizationId, catalogEntryId: DEV_T3_CATALOG_ID, scopeType: 'user',
-      scopeId: f.world.adminId, installedBy: f.world.adminId, accountLabel: randomUUID(), lifecycleState: 'active',
-      transportConfig: { transport: 'http', url: `https://peer-${randomUUID()}.t3coderelay.com/mcp` },
-    } })
+    const peerInstance = await createPeer(f)
     peerInstanceId = peerInstance.id
     const otherTeam = await f.db.team.create({ data: {
       projectId: f.ticket.projectId, name: `other-${randomUUID().slice(0, 8)}`,

@@ -14,6 +14,10 @@ export const trackDevUsageThread = async (db: Db, thread: {
 }) => (await db.devUsageThread.createMany({ data: thread, skipDuplicates: true })).count > 0
 
 const MAX_USAGE_THREADS_PER_TICKET = 200
+// One Computer reads up to four threads serially, then disposes its local session.
+// Release the slot even if a connection drops or every read in the batch fails.
+// Allow for runtime checks, HTTP reads, local authentication and the next heartbeat.
+const USAGE_BATCH_LEASE_MS = 240_000
 
 const cleanProvider = (value: string | null | undefined) => {
   const trimmed = typeof value === 'string' ? value.trim().slice(0, 64) : ''
@@ -42,6 +46,8 @@ const recordRun = (tx: Prisma.TransactionClient, thread: { id: string; taskId: s
       started_at = excluded.started_at, completed_at = excluded.completed_at, observed_at = excluded.observed_at
     WHERE kept.usage_thread_id = excluded.usage_thread_id AND excluded.observed_at > kept.observed_at
       AND (kept.coverage <> 'complete' OR excluded.coverage = 'complete')
+      AND (kept.coverage <> 'partial' OR excluded.coverage = 'complete'
+        OR (excluded.coverage = 'partial' AND excluded.attempts >= kept.attempts))
     RETURNING (xmax = 0) AS added`
 }
 
@@ -115,6 +121,7 @@ export const exchangeDevUsage = async (tx: Prisma.TransactionClient, executorId:
   // The registration names this computer; its current signed T3 address must still prove it.
   const proven = (row: (typeof environments)[number]) =>
     verifiedDevEnvironmentMachine(tx, row, row.instanceId, executorId, now)
+  let received = false
   if (report) {
     for (const environment of environments.filter(row => row.remoteEnvironmentId === report.environmentId)) {
       if (!await proven(environment)) continue
@@ -135,11 +142,14 @@ export const exchangeDevUsage = async (tx: Prisma.TransactionClient, executorId:
       // Lock tickets in canonical taskId order so concurrent heartbeats cannot deadlock on advisory locks.
       matched.sort((a, b) => a.thread.taskId.localeCompare(b.thread.taskId))
       for (const { thread, runs, childThreads } of matched) {
+        received = true
         let added = false
         for (const run of runs) added = (await recordRun(tx, thread, run, observedAt))[0]?.added || added
         if (childThreads?.length) await trackDiscoveredChildren(tx, thread, childThreads)
         await tx.devUsageThread.update({ where: { id: thread.id },
-          data: { observedAt, ...(added ? { changedAt: observedAt } : {}) } })
+          // Compare receipt and request on the server clock. The run ledger above
+          // still orders counter updates by the signed sample time.
+          data: { observedAt: now, ...(added ? { changedAt: observedAt } : {}) } })
       }
     }
   }
@@ -153,16 +163,40 @@ export const exchangeDevUsage = async (tx: Prisma.TransactionClient, executorId:
         WHERE seen.environment_id = link.environment_id AND seen.thread_id = link.thread_id)
     ON CONFLICT DO NOTHING`
   const due = await tx.$queryRaw<Array<{ id: string; environmentId: string; threadId: string }>>`
-    SELECT thread.id, thread.environment_id AS "environmentId", thread.thread_id AS "threadId"
-    FROM dev_usage_threads thread LEFT JOIN dev_thread_links link
-      ON link.environment_id = thread.environment_id AND link.thread_id = thread.thread_id
-    WHERE thread.environment_id IN (${within}) AND (thread.requested_at IS NULL OR thread.requested_at < CASE
-      WHEN greatest(thread.changed_at, link.updated_at) > ${new Date(+now - 86_400_000)}
-      THEN ${new Date(+now - 300_000)}::timestamp ELSE ${new Date(+now - 86_400_000)}::timestamp END)
-    ORDER BY thread.requested_at NULLS FIRST, thread.id LIMIT 40`
-  for (const environment of environments) {
-    const threads = due.filter(row => row.environmentId === environment.id).slice(0, T3_THREAD_USAGE_THREADS_MAX)
-    if (!threads.length || !await proven(environment)) continue
+    -- A partial report finishes a batch. If a different batch answered while
+    -- this one was outstanding, the serial reader missed our response or
+    -- overran its lease. Offer the missed batch again, never advance past it.
+    WITH latest AS (
+      SELECT requested_at, max(observed_at) AS received_at
+      FROM dev_usage_threads
+      WHERE environment_id IN (${within}) AND requested_at > ${new Date(+now - USAGE_BATCH_LEASE_MS)}::timestamp
+      GROUP BY requested_at ORDER BY requested_at DESC LIMIT 1
+    ), pending AS (
+      -- A slow report can trigger a fresh read of the same thread in
+      -- this heartbeat. Its receipt cannot also answer the new request.
+      SELECT requested_at FROM latest WHERE received_at IS NULL OR received_at <= requested_at
+    ), due AS (
+      -- Verification happens per registration. A backlog at one stale
+      -- registration must not hide another registration's oldest batch.
+      SELECT thread.id, thread.environment_id, thread.thread_id, thread.requested_at,
+        row_number() OVER (PARTITION BY thread.environment_id
+          ORDER BY thread.requested_at NULLS FIRST, thread.id) AS batch_position
+      FROM dev_usage_threads thread LEFT JOIN dev_thread_links link
+        ON link.environment_id = thread.environment_id AND link.thread_id = thread.thread_id
+      WHERE thread.environment_id IN (${within}) AND CASE WHEN EXISTS (SELECT FROM pending)
+        THEN ${received} AND thread.requested_at = (SELECT requested_at FROM pending)
+        ELSE thread.requested_at IS NULL OR thread.requested_at < CASE
+        WHEN greatest(thread.changed_at, link.updated_at) > ${new Date(+now - 86_400_000)}
+        THEN ${new Date(+now - 300_000)}::timestamp ELSE ${new Date(+now - 86_400_000)}::timestamp END END
+    )
+    SELECT id, environment_id AS "environmentId", thread_id AS "threadId" FROM due
+    WHERE batch_position <= ${T3_THREAD_USAGE_THREADS_MAX}
+    ORDER BY requested_at NULLS FIRST, id`
+  // Respect queue order across registrations on the same Computer.
+  for (const id of new Set(due.map(row => row.environmentId))) {
+    const environment = environments.find(row => row.id === id)
+    if (!environment || !await proven(environment)) continue
+    const threads = due.filter(row => row.environmentId === id)
     const ids = threads.map(row => row.id)
     await tx.devUsageThread.updateMany({ where: { id: { in: ids } }, data: { requestedAt: now } })
     return { environmentId: environment.remoteEnvironmentId, threadIds: threads.map(row => row.threadId) }
