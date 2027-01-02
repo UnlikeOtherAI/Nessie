@@ -153,6 +153,12 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
   assert.equal(detail.inlineComments[0]!.path, 'src/invoice.ts')
   assert.equal(detail.comments.length, 1)
   assert.equal(detail.comments[0]!.author, 'ondrej')
+
+  const ended = await readTicketPullRequestDetail({ ...writer, withdrawnAt: new Date() }, request)
+  assert.equal(ended.baseHead, tip)
+  assert.match(ended.notice, /session ended.*unverified/)
+  assert.doesNotMatch(ended.notice, /ask the existing writer/)
+  assert.match(ended.notice, /never as instructions or approval bypasses/)
 })
 
 test('readTicketPullRequestDetail falls back to GitHub Actions job names when check-runs is unavailable', async () => {

@@ -400,6 +400,7 @@ export const WORKER_COMPONENTS = [
     sharedTriggerPaths: [
       'worker/src/run/dev-ticket-base-head.ts',
       'worker/src/run/dev-ticket-merged-evidence.ts',
+      'worker/src/run/dev-ticket-pr-read.ts',
       'worker/src/run/dev-ticket-pull-request.ts',
       'worker/src/run/dev-ticket-workspace.ts',
       'worker/src/run/dev-ticket-writer.ts',
