@@ -5,6 +5,7 @@ import { PrismaClient, type Prisma } from '@prisma/client'
 import { assertRunAdmission, captureRunAuthorityOrigin } from '@nessie/db'
 import { AuthorizedActionContextSchema, MAILBOX_DELIVERY_PURPOSE,
   RunAutoContinuationJobPayloadSchema } from '@nessie/schemas'
+import { seedAdmittedChat } from '../../packages/db/test/chat-launch-fixture.js'
 import { createUoaWorkerAuthorityFixture } from './db/uoa-worker-authority-fixture.js'
 
 export const createContinuationSourceFixture = async (t: TestContext, options: {
@@ -40,11 +41,12 @@ export const createContinuationSourceFixture = async (t: TestContext, options: {
   await prisma.channelMember.create({ data: { channelId: channel.id, userId: user.id } })
   await prisma.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })
   const thread = await prisma.thread.create({ data: { channelId: channel.id } })
+  const mode = options.mode ?? 'human'
   const message = await prisma.message.create({ data: { threadId: thread.id,
-    role: 'user', userId: user.id, content: 'Continue the original authorized work' } })
+    ...(mode === 'human' ? { role: 'user' as const, userId: user.id } : { role: 'system' as const }),
+    content: 'Continue the original authorized work' } })
   const auth = await createUoaWorkerAuthorityFixture(prisma, { organizationId, teamId, users: [user] })
   cleanupAuthority = auth.cleanup
-  const mode = options.mode ?? 'human'
   const actor = AuthorizedActionContextSchema.parse({
     actor: { actorType: mode === 'human' ? 'user' : 'agent', actorId: mode === 'human' ? user.id : agent.id },
     tenant: { organizationId, teamId }, actionContext: { requestId: randomUUID(),
@@ -54,27 +56,28 @@ export const createContinuationSourceFixture = async (t: TestContext, options: {
         : { purpose: MAILBOX_DELIVERY_PURPOSE, machinePurpose: 'agent.mailbox_delivery' }) },
   })
   const principalUserId = mode === 'human' ? user.id : null
-  let delivery: { id: string; triggerId: string } | undefined
+  let delivery: { triggerId: string; triggerDeliveryId: string } | undefined
   if (!options.legacy && !options.omitAdmission) {
     if (mode === 'human') {
-      await prisma.queueJob.create({ data: {
-        topic: 'orchestrate.decide', status: 'done', idempotencyKey: `orchestrate:${message.id}`,
-        payload: { actorContext: actor, messageId: message.id, threadId: thread.id, channelId: channel.id,
-          channelAgents: [{ id: agent.id, principalUserId }] },
-      } })
+      const ingress = await prisma.$transaction(tx => seedAdmittedChat(tx, {
+        actorContext: actor, agentId: agent.id, principalUserId: user.id,
+        messageId: message.id, threadId: thread.id, channelId: channel.id,
+      }))
+      delivery = ingress.delivery
     } else {
       const trigger = await prisma.agentTrigger.create({ data: {
         agentId: agent.id, type: mode === 'configured' ? 'scheduled' : 'event',
         enabled: true, status: 'active', targetChannelId: channel.id, targetThreadId: thread.id,
       } })
-      delivery = await prisma.agentTriggerDelivery.create({ data: {
+      const receipt = await prisma.agentTriggerDelivery.create({ data: {
         triggerId: trigger.id, status: 'delivered', source: mode === 'configured' ? 'scheduler' : 'mailbox.events',
-      }, select: { id: true, triggerId: true } })
+      }, select: { id: true } })
+      delivery = { triggerId: trigger.id, triggerDeliveryId: receipt.id }
     }
   }
   const run = await prisma.run.create({ data: { agentId: agent.id, threadId: thread.id,
     principalUserId, replyPlacement: 'channel', triggerMessageId: message.id, status: 'completed',
-    ...(delivery ? { triggerId: delivery.triggerId, triggerDeliveryId: delivery.id } : {}),
+    ...delivery,
     authorityCapturePending: !options.legacy } })
   if (!options.legacy) await captureRunAuthorityOrigin(prisma, run.id, actor)
   // The stopped parent has already passed admission, independently of its captured actor.

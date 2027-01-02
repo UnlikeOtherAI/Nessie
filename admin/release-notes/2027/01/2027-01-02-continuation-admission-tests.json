@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check how agents resume work after a pause",
+  "changes": [
+    "The continuation and specialist tests now record who started each conversation. They distinguish a person's request from an automated trigger before testing whether the agent can resume work."
+  ]
+}

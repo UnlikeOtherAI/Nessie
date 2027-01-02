@@ -1,4 +1,5 @@
-import { admitFixtureChatRun } from '../../../packages/db/test/admitted-chat-run.js'
+import { assertRunAdmission } from '@nessie/db'
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -25,11 +26,18 @@ async function seed(t: Parameters<typeof specialistAuthorityFixture>[0]) {
   const run = await f.prisma.run.create({ data: {
     agentId: f.coordinator.id, threadId: thread.id, triggerMessageId: message.id, status: 'running',
   } })
-  await admitFixtureChatRun(f.prisma, run.id)
+  const requester = f.actor(requesterProof)
+  f.queuedKeys.push(`orchestrate:${message.id}`)
+  await f.prisma.$transaction(async tx => {
+    const source = { actorContext: requester, agentId: f.coordinator.id, channelId: channel.id,
+      messageId: message.id, threadId: thread.id, runId: run.id }
+    await seedAdmittedChat(tx, source)
+    await assertRunAdmission(tx, source)
+  })
   const record = await f.prisma.agentDelegation.create({ data: { organizationId: f.org.id, rootRunId: run.id,
     parentRunId: run.id, coordinatorAgentId: f.coordinator.id, targetAgentId: f.target.id, requestingUserId: f.user.id,
     relationshipId: row.id, kind: 'specialist', correlationKey: randomUUID(), depth: 1, brief: 'Review source',
-    actorContext: captureHumanAuthorityReference(f.actor(requesterProof)), returnThreadId: thread.id } })
+    actorContext: captureHumanAuthorityReference(requester), returnThreadId: thread.id } })
   f.queuedKeys.push(`specialist-assignment:${record.id}`)
   return { ...f, record, requesterProof, editorProof }
 }
