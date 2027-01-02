@@ -1,3 +1,4 @@
+import { withTransaction } from '../workflow-transaction.js'
 import { Prisma } from '@prisma/client'
 import { occurrenceThreadSql } from '@nessie/team-admin/agent-source-conversation'
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
@@ -14,7 +15,7 @@ import { admitSharedPresence, clearPresenceSource } from './shared-presence-auth
 export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string,
   onVoiceHandoff?: () => void): Promise<void> => {
   const publishers = await prepareNestedEventPublishers(deps, runId)
-  if (publishers) await deps.prisma.$transaction(publishers)
+  if (publishers) await withTransaction(deps.prisma, publishers)
   if (await assertConversationVoiceAuthority(deps, runId)) onVoiceHandoff?.()
   await assertNestedSponsoredAuthority(deps, runId)
   // The root run is in the thread its occurrence was given (D1), not wherever the rule reports now.

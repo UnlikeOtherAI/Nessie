@@ -1,3 +1,4 @@
+import { withTransaction } from '../workflow-transaction.js'
 import { isDeepStrictEqual } from 'node:util'
 import { privateTriggerOwnerOf, triggerVisibilityOf } from '@nessie/db'
 import { manualInvokerIsCurrent } from './manual-trigger-invoker.js'
@@ -165,7 +166,7 @@ export const revalidateUnattendedTriggerRunAdmission = async (
   if (!matchesExecutionOrigin(actor, agentId, admission.executionOrigin)) return 'cancelled'
   const publisher = delivery.source?.startsWith('event:')
     ? await prepareOpenEventPublisher(delivery.eventPublisher, humanAuthorityAdmission) : undefined
-  const stillCurrent = await prisma.$transaction(async tx => await lockTriggerFireScope(tx, target, admission, {
+  const stillCurrent = await withTransaction(prisma, async tx => await lockTriggerFireScope(tx, target, admission, {
     source: delivery.source ?? '', dedupeKey: delivery.dedupeKey ?? undefined, payload: delivery.payload, retry: true,
   }) && (!publisher || await publisher.canCommit(tx)))
   return stillCurrent ? 'admitted' : 'cancelled'

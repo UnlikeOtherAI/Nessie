@@ -198,33 +198,39 @@ runDatabaseTest('T4: Continue resumes a paused run from its checkpoint', async (
   await h.deliver(continuation.runId)
 })
 
-runDatabaseTest('a withdrawn start leaves the paused checkpoint unclaimed on reply', async (t) => {
-  const h = await useHarness()
-  const room = await h.seedRoom(t)
-  const started = await pressedRun(h, room, { pause: true })
-  await h.deliver(started.runId)
-  const source = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
-  assert.ok(source.triggerDeliveryId)
-  await h.prisma.agentTriggerDelivery.update({ where: { id: source.triggerDeliveryId }, data: { status: 'skipped' } })
-  assert.equal(await runHasCurrentStartOccurrence(h.prisma, source.id), false)
-  for (const question of ['Carry on, please.', 'Start another comparison.']) {
-    const reply = await h.startRun(room, question)
-    const original = await h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })
-    assert.equal(original.nestedLineage, null)
-    assert.equal(await runHasCurrentStartOccurrence(h.prisma, reply.runId), true)
-    h.script(answerTurns('What should I compare?'))
-    await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
-    const fresh = await h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
-    assert.equal(fresh.status, 'completed')
-    assert.equal(fresh.continuationOfRunId, null)
-    assert.equal(fresh.goalBudgetRootRunId, fresh.id)
-    const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: source.id } })
-    assert.equal(checkpoint.consumedByRunId, null)
-    const proof = await h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })
-    assert.deepEqual(proof, original)
-    await h.deliver(reply.runId)
-  }
-})
+for (const refusal of ['withdrawn start', 'stopped root']) {
+  runDatabaseTest(`a ${refusal} leaves the paused checkpoint unclaimed on reply`, async t => {
+    const h = await useHarness()
+    const room = await h.seedRoom(t)
+    const started = await pressedRun(h, room, { pause: true })
+    await h.deliver(started.runId)
+    const source = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+    assert.ok(source.triggerDeliveryId)
+    if (refusal === 'stopped root') {
+      await flag(h.prisma, source.id, { cancel: true }, room.people[0]!)
+    } else {
+      await h.prisma.agentTriggerDelivery.update({ where: { id: source.triggerDeliveryId }, data: { status: 'skipped' } })
+    }
+    assert.equal(await runHasCurrentStartOccurrence(h.prisma, source.id), refusal === 'stopped root')
+    for (const question of ['Carry on, please.', 'Start another comparison.']) {
+      const reply = await h.startRun(room, question)
+      const original = await h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })
+      assert.equal(original.nestedLineage, null)
+      assert.equal(await runHasCurrentStartOccurrence(h.prisma, reply.runId), true)
+      h.script(answerTurns('What should I compare?'))
+      await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
+      const fresh = await h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
+      assert.equal(fresh.status, 'completed')
+      assert.equal(fresh.continuationOfRunId, null)
+      assert.equal(fresh.goalBudgetRootRunId, fresh.id)
+      const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: source.id } })
+      assert.equal(checkpoint.consumedByRunId, null)
+      const proof = await h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })
+      assert.deepEqual(proof, original)
+      await h.deliver(reply.runId)
+    }
+  })
+}
 
 runDatabaseTest('redelivery after a reply claims work reuses its exact continuation receipt', async t => {
   const h = await useHarness()

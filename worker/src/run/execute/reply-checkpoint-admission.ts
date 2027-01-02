@@ -4,7 +4,11 @@ import type { PrismaClient } from '@prisma/client'
 import {
   assertRunAdmission, channelInTeamWhere, IndependentRunAdmissionError, runHasCurrentStartOccurrence,
 } from '@nessie/db'
-import { inheritRunContextFields, pinnedRunCloudModelFields, resumeOrdinaryRootPause } from '@nessie/team-admin'
+import { HumanAuthorityDeferredError } from '../human-authority.js'
+import { withReplyContributors } from './reply-contributor-authority.js'
+import {
+  ChannelDecisionPolicyError, GoalBudgetError, inheritRunContextFields, pinnedRunCloudModelFields, resumeOrdinaryRootPause,
+} from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { admitContextPredecessor } from './context-predecessor-admission.js'
 import { loadRunCheckpointForRun } from './checkpoint.js'
@@ -31,8 +35,9 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
     context.channel.owningTeamId ?? context.channel.teamId, entitlements)
   if (viewer.kind === 'denied') return
-  const staged = { ...context }
-  const fields = await deps.prisma.$transaction(async tx => {
+  let candidate: string | undefined
+  const result = await withReplyContributors(deps, payload.actorContext, context.run.id, async (tx, check) => {
+    const staged = { ...context }
     const admitted = await tx.run.findUniqueOrThrow({ where: { id: context.run.id }, select: {
       status: true, triggerId: true, triggerDeliveryId: true, ticketWorkId: true,
       resumedFromAgentCard: { select: { responseMessageId: true } },
@@ -49,6 +54,8 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
       runId: context.run.id, threadId: context.run.threadId, ordinaryReplyOnly: true,
     })
     if (!checkpoint) return null
+    if (candidate && candidate !== checkpoint.id) throw new ContextDurabilityError('Reply checkpoint changed')
+    candidate = checkpoint.id
     const scope = runContextScope(payload, context)
     const source = await tx.run.findFirstOrThrow({ where: { id: checkpoint.sourceRunId,
       agentId: context.agent.id, principalUserId: context.run.principalUserId ?? null,
@@ -99,17 +106,21 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     // deliveries before committing the claim, without opening another queue permit.
     await assertRunAdmission(tx, payload, undefined, null)
     if (!await runHasCurrentStartOccurrence(tx, context.run.id)) throw new IndependentRunAdmissionError()
+    await check()
     if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx, rootRunId, source.id)
-    return inherited
+    return { fields: inherited, staged }
   }).catch(async error => {
     // A refused predecessor rolls back with the tentative claim. The original
     // reply still has to pass the worker's own start check before inference.
     if (error instanceof ContextDurabilityError) return null
-    if (error instanceof IndependentRunAdmissionError
+    if ((error instanceof IndependentRunAdmissionError || error instanceof ChannelDecisionPolicyError
+      || error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'denied'
+      || error instanceof GoalBudgetError && error.code === 'ROOT_STOPPED')
       && await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) return null
     throw error
   })
-  if (fields) {
+  if (result) {
+    const { fields, staged } = result
     Object.assign(context.run, fields)
     context.investigationCitations = staged.investigationCitations
     context.inheritedInvestigationReceipts = staged.inheritedInvestigationReceipts

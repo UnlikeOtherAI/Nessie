@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { resumeSuspendedRun } from '@nessie/team-admin'
+import { runHasCurrentStartOccurrence } from '@nessie/db'
 import { RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 import { startRoomHarness, type Room, type RoomHarness } from './room-run-harness.js'
@@ -339,9 +340,10 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
     })
   })
 
-  const stopScheduledRun = async (s: Fixture) => {
+  const stopScheduledRun = async (s: Fixture, manual = false) => {
     const { persistRunCheckpoint } = await import('../../src/run/execute/checkpoint.js')
-    const stopped = await fire(s, 'Researching today\'s joke took longer than planned.')
+    const text = 'Research took longer than planned.'
+    const stopped = manual ? await harness.runNow(s, s.aliceId, text) : await fire(s, text)
     const stoppedJob = await prisma.queueJob.findFirstOrThrow({
       where: { topic: 'run.execute', payload: { path: ['runId'], equals: stopped.runId } },
     })
@@ -363,6 +365,42 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
     })
     return { stopped, checkpointId, source }
   }
+
+  await t.test('a team Run now checkpoint waits for its invoker to regain room access', async st => {
+    await withFixture(st, async s => {
+      const { checkpointId, stopped } = await stopScheduledRun(s, true)
+      const member = { channelId: s.roomId, userId: s.aliceId }
+      assert.equal((await prisma.channelMember.deleteMany({ where: member })).count, 1)
+      for (const question of ['What can we check?', 'What comes next?']) {
+        assert.equal(await runHasCurrentStartOccurrence(prisma, stopped.runId), true)
+        const reply = await ask(s, { asUserId: s.bobId, question, replyPlacement: 'channel', text: 'A fresh answer.' })
+        const current = await prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
+        assert.equal(current.continuationOfRunId, null)
+        assert.equal(await consumedBy(checkpointId), null)
+        assert.ok(!reply.sent.includes(NOTE))
+      }
+      await prisma.channelMember.create({ data: member })
+      const resumed = await ask(s, { asUserId: s.bobId, question: 'Continue.',
+        replyPlacement: 'channel', text: 'Here is the result.', beforeExecute: async runId => {
+          const { createUoaHumanAdmission } = await import('@nessie/runtime')
+          const { HumanAuthorityDeferredError } = await import('../../src/run/human-authority.js')
+          const admission = createUoaHumanAdmission(prisma)
+          const prepare = admission.prepare.bind(admission)
+          admission.prepare = async (scope, options) => scope.userId === s.aliceId
+            ? { decision: { status: 'unavailable' } } : prepare(scope, options)
+          await assert.rejects(harness.dispatch(runId, { humanAuthorityAdmission: admission }),
+            error => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable')
+          assert.equal(await consumedBy(checkpointId), null)
+          const pending = await prisma.run.findUniqueOrThrow({ where: { id: runId } })
+          assert.equal(pending.status, 'pending')
+          assert.equal(pending.continuationOfRunId, null)
+          const proof = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId } })
+          assert.equal(proof.nestedLineage, null)
+        } })
+      assert.equal(await consumedBy(checkpointId), resumed.runId)
+      assert.ok(resumed.sent.includes(NOTE))
+    })
+  })
 
   for (const disabled of [false, true]) {
     await t.test(`a reply respects a ${disabled ? 'disabled' : 'current'} schedule's checkpoint`, async st => {
