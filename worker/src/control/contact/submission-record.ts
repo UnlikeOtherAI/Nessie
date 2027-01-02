@@ -56,7 +56,7 @@ export const submissionRecordValues = (
   return signupRecordValues(authority, input.fields, { email: submission.email, values: input.values })
 }
 
-/** The submission as the CRM is given it. It asserts no consent: writing in neither agrees to marketing nor declines it. */
+/** The submission as the CRM is given it. It asserts no consent: writing in is no answer about marketing. */
 export const submissionIntake = (authority: SignupRecordAuthority, submission: SubmissionForRecord): FormIntake => ({
   consentAt: null,
   data: submissionRecordValues(authority, submission),

@@ -181,7 +181,7 @@ const addSignup = async (
   })
 }
 
-/** The signup as the CRM is given it; signing up asserts `not_confirmed`, and its confirmation is a write of its own. */
+/** The signup as the CRM is given it: it asserts `not_confirmed`, and its confirmation is a write of its own. */
 const signupIntake = (authority: ConsentAuthority, signup: Signup, consentAt: string | null): FormIntake => ({
   consentAt,
   data: signupRecordValues(authority, signup.fields, { email: signup.email, values: signup.values }),
@@ -248,7 +248,8 @@ const writeConfirmed = async (
 }
 
 const consentOf = (job: NewsletterConsentWriteJob, create: Record<string, unknown> | null): ConsentWrite => ({
-  at: job.at, create, email: job.email, idempotencyKey: consentIdempotencyKey(job), source: job.source, state: job.state,
+  at: job.at, create, email: job.email, idempotencyKey: consentIdempotencyKey(job),
+  source: job.source, state: job.state,
 })
 
 /** Consent with no signup behind it: an unsubscribe, a subscribe again, or a contact form's confirmed tick box. */
@@ -256,7 +257,7 @@ const writeConsentAlone = async (
   deps: ConsentWriteDeps, authority: ConsentAuthority, submission: SubmissionForRecord | null,
   job: NewsletterConsentWriteJob, attempt: number,
 ): Promise<void> => {
-  // Confirmed before the submission's own write got through: what they typed goes first, or it would be settled without.
+  // Confirmed before the submission's own write got through: what they typed goes first, or it would be left out.
   if (submission && !submission.recordSettledAt) {
     const submitted = await submitToCrm(deps, authority, submissionIntake(authority, submission))
     if (submitted.kind === 'unavailable') return askAgain(job, attempt, submitted.reason)
