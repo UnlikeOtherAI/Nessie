@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Recover missing T3 run counts in ticket usage reports",
+  "changes": [
+    "Nessie now builds against the Computer revision that can fill gaps in a ticket’s run history after it verifies the session with T3. Recovery requires an updated Computer with matching local history.",
+    "The same revision lets Windows resume a session after an incomplete transcript write and retries saving late model details when a reader briefly locks the launch receipt."
+  ]
+}
