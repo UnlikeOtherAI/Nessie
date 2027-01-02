@@ -198,7 +198,8 @@ lost session stop (`completed`, `failed`, `cancelled`, `interrupted`, `rolled_ba
 `closed`, `read_only`, `idle`, terminal stop with pending requests, `thread_not_found`,
 `signed_out`, `credential_changed`, `moved_unresolved`, sustained `unreachable`, or an
 outside hard stop) triggers the assigned ticket agent via a deduplicated `t3_request`
-trigger delivery (`dev-thread-requests.ts`, `dev-thread-stop.ts`, `dev-thread-sweep.ts`,
-4s fallback sweep with bounded multi-page draining). Private human decision notices keep
-their exact disclosure and approval fences: content-free trigger wakes never quote hidden
-question text, secrets, request IDs, or approval IDs.
+trigger delivery (`dev-thread-requests.ts`, `dev-thread-check.ts`, `dev-thread-stop.ts`,
+10s fallback sweep with bounded multi-page draining and episode-keyed loss wakes). Private
+human decision notices keep their exact disclosure and approval fences: content-free
+trigger wakes never quote hidden question text, secrets, request IDs, or approval IDs, and
+a paused Goal or temporary wake failure never rolls back human routing or private cards.

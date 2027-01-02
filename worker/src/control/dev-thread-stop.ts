@@ -64,9 +64,9 @@ export function detectSessionStop(
   if (t3WorkInFlight(thread)) return undefined
   const run = page.recentRuns?.find(r => r.runId === runId)
   const runStatus = run && TERMINAL_RUN_STATUSES.has(run.status) ? run.status : undefined
-  const sameOrNoLatest = thread.latestRunId === runId || thread.latestRunId == null
-  const threadTerminal = !thread.activeRunId && sameOrNoLatest && TERMINAL_THREAD_STATUSES.has(thread.status)
-    ? thread.status : undefined
+  // Only fall back to thread status when the recorded run is absent from recentRuns.
+  const threadTerminal = !run && !thread.activeRunId && thread.latestRunId === runId
+    && TERMINAL_THREAD_STATUSES.has(thread.status) ? thread.status : undefined
 
   if (!t3TurnBusy(thread)) {
     if (options.hasMore) {
@@ -84,7 +84,7 @@ export function detectSessionStop(
     if (runStatus && HARD_STOP_STATUSES.has(runStatus)) return { reason: runStatus, withPendingRequests: true }
     if (options.closed) return { reason: 'closed', withPendingRequests: true }
     if (thread.readOnly) return { reason: 'read_only', withPendingRequests: true }
-    if (sameOrNoLatest && (HARD_STOP_STATUSES.has(thread.status) || thread.status === 'idle')) {
+    if (!run && thread.latestRunId === runId && (HARD_STOP_STATUSES.has(thread.status) || thread.status === 'idle')) {
       return { reason: thread.status, withPendingRequests: true }
     }
   }
@@ -106,6 +106,13 @@ export function detectOutsideTurnStop(thread: DevT3ReadPage['thread']): string |
   return undefined
 }
 
+/**
+ * Wake-only notification for transport loss, credential rotation, unresolved moves,
+ * or outside hard stops. Never mutates devThreadLink state or timestamps (leaving
+ * terminal state and retirement strictly to the reconciler and healthy polls).
+ * Deduplicated per loss episode (`episode` = last healthy check timestamp) so a
+ * recovery followed by a later outage in the same run produces a fresh wake.
+ */
 export async function dispatchSessionLossWake(
   db: PrismaClient,
   input: {
@@ -117,26 +124,20 @@ export async function dispatchSessionLossWake(
     launchRevision: number
     prepared: TicketWorkTrigger
     seam: TicketWorkSeam
+    episode: string
     dedupePart: string
     reason: string
-    verifyPermitted: (tx: Prisma.TransactionClient) => Promise<boolean>
-    updateState?: 'failed' | 'closed' | 'unknown'
+    verifyFence: (tx: Prisma.TransactionClient) => Promise<boolean>
   },
-): Promise<boolean> {
+): Promise<'delivered' | 'duplicate' | 'skipped'> {
   const dedupeKey = 't3:' + createHash('sha256')
-    .update(JSON.stringify([input.id, 'session-lost:' + input.dedupePart + ':' + input.reason]))
+    .update(JSON.stringify([input.id, 'session-lost:' + input.episode + ':' + input.dedupePart + ':' + input.reason]))
     .digest('hex')
-  let delivered = false
+  let outcome: 'delivered' | 'duplicate' | 'skipped' = 'skipped'
   await db.$transaction(async tx => {
     await lockTicketDeliveryTrigger(tx, input.triggerId)
     await lockTicketForWork(tx, input.taskId)
-    if (!await input.verifyPermitted(tx)) return
-    if (input.updateState) {
-      await tx.devThreadLink.updateMany({
-        where: { id: input.id, fencedAt: null },
-        data: { state: input.updateState, lastCheckedAt: new Date() },
-      })
-    }
+    if (!await input.verifyFence(tx)) return
     const payload: TicketTriggerDeliveryPayload = {
       eventType: 't3_request', devThreadLinkId: input.id,
       taskId: input.taskId, workId: input.workId, wakeReason: 't3_request',
@@ -150,8 +151,11 @@ export async function dispatchSessionLossWake(
       skipDuplicates: true,
       select: { id: true },
     })
-    if (!delivery) return
-    const sent = await dispatchThreadWake(tx, delivery.id, false, () => input.seam.wakeTicketWork(tx, {
+    if (!delivery) {
+      outcome = 'duplicate'
+      return
+    }
+    const sent = await dispatchThreadWake(tx, [delivery.id], false, () => input.seam.wakeTicketWork(tx, {
       trigger: input.prepared, task: { id: input.taskId, projectId: input.projectId },
       workId: input.workId, deliveryId: delivery.id,
       reason: 't3_request', machineLess: false, resumes: false, untrusted: false,
@@ -167,7 +171,7 @@ export async function dispatchSessionLossWake(
     const deliveredAt = new Date()
     await tx.agentTriggerDelivery.update({ where: { id: delivery.id }, data: { status: 'delivered', deliveredAt } })
     await tx.agentTrigger.update({ where: { id: input.triggerId }, data: { lastFiredAt: deliveredAt } })
-    delivered = true
+    outcome = 'delivered'
   })
-  return delivered
+  return outcome
 }

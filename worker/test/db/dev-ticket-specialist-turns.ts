@@ -239,11 +239,11 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   }
   f.remote.protectedItem = randomUUID()
   await Promise.all([f.check(), f.check()])
-  assert.equal(await f.wakes(), before + 1, 'protected questions do not wake the coordinator')
+  assert.equal(await f.wakes(), before + 6, 'human-routed questions and secret requests wake the coordinator once each')
+  assert.ok(f.wakeNotices.every(n => !/co s tim pls|Přidáme placený|neu subscripton|different subscription|protected prompt text/.test(n)))
   const secret = (await f.query()).find(item => item.verdict === 'secret')
   assert.ok(secret?.approvalId)
-  assert.equal(await f.prisma.approvalRequest.count({ where: { id: secret.approvalId,
-    requiredApproverUserId: seed.editorId } }), 1)
+  assert.equal(await f.prisma.approvalRequest.count({ where: { id: secret.approvalId, requiredApproverUserId: seed.editorId } }), 1)
   const notices = await f.prisma.userAlert.findMany({ where: { approvalRequestId: secret.approvalId } })
   assert.equal(notices.length, 1)
   assert.equal(notices[0]?.userId, seed.editorId)
@@ -263,7 +263,7 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   f.remote.childOrigin = 'earlier-private-run'
   assert.ok(!('childApprovalPending' in await readApproval()))
   await f.check()
-  assert.equal(await f.wakes(), before + 1, 'a pending reviewer from another turn cannot wake this turn')
+  assert.equal(await f.wakes(), before + 6, 'a pending reviewer from another turn cannot wake this turn')
   assert.ok(!(await f.query()).some(row => row.verdict === 'approval'))
   f.remote.childOrigin = undefined
   // Already handled older items must not take the whole notification batch.
@@ -280,14 +280,14 @@ async function checkTicketSpecialistTurns(parent: Parent, seed: TicketWorkSeed) 
   f.remote.link = 't3-thread://v1/session'
   await f.check()
   await f.check()
-  assert.equal(await f.wakes(), before + 2, 'one redacted wake even when the parent has no pending request')
+  assert.equal(await f.wakes(), before + 7, 'one redacted wake even when the parent has no pending request')
   assert.ok(!f.calls.some(c => c.name === 't3_thread_read' && c.args.threadId === 'fork'))
   f.remote.active = false
   f.remote.background = true
   f.remote.runless = true
   await f.check()
   await f.check()
-  assert.equal(await f.wakes(), before + 3, 'runless reviewer while the visible parent waits')
+  assert.equal(await f.wakes(), before + 8, 'runless reviewer while the visible parent waits')
   assert.ok('childApprovalPending' in await readApproval(), 'visible parent waiting on a runless reviewer')
   const childNotices = (await f.query()).filter(row => row.verdict === 'approval')
   assert.equal(childNotices.length, 1, 'one owner notice for all approvals on the same parent turn')

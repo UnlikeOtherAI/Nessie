@@ -181,16 +181,27 @@ export function describeThreadWake({ id, unresolved, child, approval, secret, hu
       + 'Continue independent verification within the brief. A closed question in Nessie can still be pending in T3. '
       + 'Pending requests still block settlement. Do not bypass decisions, repeat private notices or restart the writer.',
   }
+  const pendingGateDetail = child ? ' A subagent request is also pending.'
+    : approval ? ' An approval request is also pending.'
+    : secret ? ' A secret request is also pending.'
+    : humanQuestion ? ' A human-routed question is also pending.'
+    : pendingQuestion ? ' A pending question is also awaiting inspection.'
+    : ''
   const notice = {
-    summary: unresolved ? 'Verify a moved T3 session' : child ? 'A T3 subagent needs attention'
+    summary: unresolved ? 'Verify a moved T3 session'
+      : finished && stopWithPending ? 'T3 Code stopped with requests still pending'
+      : child ? 'A T3 subagent needs attention'
       : approval ? 'T3 Code needs approval' : secret ? 'T3 Code needs a secret'
       : humanQuestion ? 'T3 Code asked a question routed to a person'
       : pendingQuestion ? 'T3 Code has a pending question'
       : quiet ? 'T3 Code has been quiet'
-      : finished && stopWithPending ? 'T3 Code stopped with requests still pending'
       : finished ? 'T3 Code ended a turn' : 'T3 Code needs an answer',
     text: unresolved ? `Inspect session ${id} with dev_thread_read and imports:true. Check work and access. `
       + 'Relink only a verified idle copy. Never replace a busy or uncertain writer. Check merges separately.'
+      : finished && stopWithPending
+        ? `T3 Code reported ${finished} for a turn in session ${id} while requests remain pending.${pendingGateDetail} `
+        + `Read session ${id} with dev_thread_read and check dev_thread_coordinate status. Pending requests still `
+        + 'block settlement. Do not bypass decisions, duplicate private notices or discard unverified work.'
       : child ? `A subagent of session ${id} needs approval or input. Check the parent for other requests too. `
       + 'Check dev_thread_read. An empty parent queue does not clear a child request. '
       + 'Check privateCardDelivered in dev_thread_coordinate status for the owner notice on this turn. '
@@ -208,10 +219,6 @@ export function describeThreadWake({ id, unresolved, child, approval, secret, hu
       : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
       + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
       + 'Do not start a second writer or schedule polling reminders.'
-      : finished && stopWithPending
-        ? `T3 Code reported ${finished} for a turn in session ${id} while requests remain pending. Read session ${id} `
-        + 'with dev_thread_read and check dev_thread_coordinate status. Pending requests still block settlement. '
-        + 'Do not bypass decisions, duplicate private notices or discard unverified work.'
       : finished && moved
         ? `Session ${id} moved before a send was confirmed. Do not replay it. Check the ticket and PR `
         + 'against the current session, then continue only the missing work. Keep private turns private.'
@@ -228,25 +235,25 @@ export function describeThreadWake({ id, unresolved, child, approval, secret, hu
   return pull ? { ...notice, text: notice.text + ' ' + checkPull } : notice
 }
 
-// A PR hint is advisory. Undo its kickoff and release just its newly inserted
-// delivery key on failure. Keep the observation and private question routing.
-export async function dispatchThreadWake(tx: Prisma.TransactionClient, deliveryId: string,
-  onlyPull: boolean, wake: () => Promise<TicketWorkSeamOutcome>) {
-  if (!onlyPull) {
+// Advisory wakes (PR hints and human-routed/protected observation notices) must never
+// roll back the observation or private human decision routing on a paused Goal or wake error.
+export async function dispatchThreadWake(tx: Prisma.TransactionClient, deliveryIds: readonly string[],
+  preserveObservation: boolean, wake: () => Promise<TicketWorkSeamOutcome>) {
+  if (!preserveObservation) {
     if ((await wake()).outcome === 'refused') throw new Error('Ticket work changed during T3 notification')
     return true
   }
-  await tx.$executeRaw`SAVEPOINT ticket_pull_hint`
+  await tx.$executeRaw`SAVEPOINT ticket_advisory_wake`
   let sent = false
   try {
     sent = (await wake()).outcome !== 'refused'
   } catch {
-    console.warn('[worker.dev-thread] unlinked PR wake deferred', { deliveryId })
+    console.warn('[worker.dev-thread] advisory ticket wake deferred', { deliveryId: deliveryIds[0] })
   }
   if (!sent) {
-    await tx.$executeRaw`ROLLBACK TO SAVEPOINT ticket_pull_hint`
-    await tx.agentTriggerDelivery.delete({ where: { id: deliveryId } })
+    await tx.$executeRaw`ROLLBACK TO SAVEPOINT ticket_advisory_wake`
+    await tx.agentTriggerDelivery.deleteMany({ where: { id: { in: [...deliveryIds] } } })
   }
-  await tx.$executeRaw`RELEASE SAVEPOINT ticket_pull_hint`
+  await tx.$executeRaw`RELEASE SAVEPOINT ticket_advisory_wake`
   return sent
 }

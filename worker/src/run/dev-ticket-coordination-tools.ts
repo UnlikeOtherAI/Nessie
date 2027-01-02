@@ -1,7 +1,7 @@
 import { decisionCardStates } from './dev-ticket-coordination-notice.js'
 import { redactDetectedSecrets } from '@nessie/schemas'
 import { type Prisma, type DevThreadLink } from '@prisma/client'
-import { activeTicketTurn, ticketTimeline, isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
+import { ticketTimeline, isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, waitingTicketTurn, type DevT3Client } from '@nessie/mcp-manage'
 import { z } from 'zod'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 import { currentWriter, type TicketWriter } from './dev-ticket-writer.js'
@@ -251,7 +251,7 @@ export async function coordinateTicketThread(ctx: BuiltinToolRuntimeContext, wri
     throw new Error('This request is not an eligible engineering question.')
   }
   const page = await ticketTimeline(prisma, link, await client.read(link.threadId, { limit: 1 }, 50))
-  if (!activeTicketTurn(page, item.runId) || !page.thread.pendingRequestCount
+  if (!waitingTicketTurn(page, item.runId) || !page.thread.pendingRequestCount
     || !(await client.pendingQuestions(link.threadId)).includes(item.requestId)) {
     throw new Error('The original question is no longer pending.')
   }

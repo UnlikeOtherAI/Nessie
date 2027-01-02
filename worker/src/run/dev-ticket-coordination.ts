@@ -156,7 +156,8 @@ export function protectedRequests(writer: TicketWriter, session: CoordinationRow
 }
 
 export async function recordCoordinationObservations(tx: Prisma.TransactionClient, writer: TicketWriter,
-  session: CoordinationRow, page: ObservedPage, pending: string[], terminal?: string) {
+  session: CoordinationRow, page: ObservedPage, pending: string[], terminal?: string,
+  options?: { stopWithPending?: boolean; deferredPending?: readonly string[] }) {
   if (session.status !== 'open') return []
   const scope = coordinationScope(writer)
   const base = { ...scope, coordinatorRunId: session.coordinatorRunId }
@@ -175,27 +176,33 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
     })
     classifiedKeys.push(...eligible.map(row => row.key))
     // Older workers left uncertain requests open. Route those to a person
-    // too, without reclassifying them or consuming a concurrent technical verdict,
-    // and wake the ticket agent with a content-free human-decision notice.
-    const humanRouted = await tx.devTicketCoordination.updateManyAndReturn({ where: {
+    // too, without reclassifying them or consuming a concurrent technical verdict.
+    await tx.devTicketCoordination.updateMany({ where: {
       ...where, status: { in: ['classified', 'open'] }, verdict: { in: ['scope', 'spend', 'unknown'] },
-    }, data: { status: 'human' }, select: { id: true, requestId: true } })
-    classifiedKeys.push(...humanRouted.map(row => 'human-question:' + (row.requestId ?? row.id)))
-    // If classification failed or deferred, still wake the ticket agent immediately
-    // with a content-free pending notice so no pending question goes silent.
+    }, data: { status: 'human' } })
+    const now = new Date()
+    const deferredSet = new Set(options?.deferredPending ?? [])
     const currentRows = await tx.devTicketCoordination.findMany({
       where: { ...scope, runId, kind: 'question', requestId: { in: pending } },
-      select: { requestId: true, status: true, verdict: true },
+      select: { id: true, requestId: true, status: true, verdict: true, leaseUntil: true },
     })
     const byRequestId = new Map(currentRows.map(row => [row.requestId, row]))
     for (const requestId of pending) {
       const row = byRequestId.get(requestId)
-      if (!row || (row.status === 'open' && !row.verdict)) {
+      if (row?.status === 'human') {
+        classifiedKeys.push('human-question:' + (row.requestId ?? row.id))
+      } else if (deferredSet.has(requestId) || !row
+        || (row.status === 'open' && !row.verdict && (!row.leaseUntil || row.leaseUntil <= now))) {
+        // Only emit question-pending when this check observed a classification failure
+        // or no active classification lease holds the row (prevents concurrent double wakes).
         classifiedKeys.push('question-pending:' + requestId)
       }
     }
   }
-  if (terminal && runId) rows.push({ ...base, key: 'turn:' + runId, kind: 'turn', status: terminal, runId })
+  if (terminal && runId) {
+    if (options?.stopWithPending) classifiedKeys.push('stop-pending:' + runId)
+    else rows.push({ ...base, key: 'turn:' + runId, kind: 'turn', status: terminal, runId })
+  }
   if (runId) await endCoordinationItems(tx, {
     ...scope, kind: 'question', requestId: { not: null }, status: { in: ['open', 'classified', 'human', 'ready'] },
     OR: [{ runId: { not: runId } }, { requestId: { notIn: pending } }],

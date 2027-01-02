@@ -1,5 +1,5 @@
 import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
-import { activeTicketTurn, ticketTimeline, isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, type DevT3Client } from '@nessie/mcp-manage'
+import { ticketTimeline, isTicketAudienceLineage, ticketAudienceLineage, t3TurnBusy, waitingTicketTurn, type DevT3Client } from '@nessie/mcp-manage'
 import { devThreadAdmission } from '@nessie/executor-manage'
 import type { EncryptionKeyRingInput, HumanAuthorityAdmission } from '@nessie/runtime'
 import { z } from 'zod'
@@ -118,7 +118,7 @@ export async function deliverTicketCoordination(input: Delivery) {
   }
   if (!availableWriter(writer, page)) return
   if (!writer.pendingTurn && (answer
-    ? !activeTicketTurn(await ticketTimeline(prisma, link, page), writer.lastRunId)
+    ? !waitingTicketTurn(await ticketTimeline(prisma, link, page), writer.lastRunId)
     : (page.thread.latestRunId ?? null) !== writer.lastRunId)) return
   const effectiveThread = !answer && !writer.pendingTurn
     ? await clearProvenStalePending(prisma, client, writer, page.thread, page.items)
@@ -178,7 +178,7 @@ export async function deliverTicketCoordination(input: Delivery) {
       const observed = await client.read(link.threadId, { limit: 1 }, 50)
       if (!availableWriter(writer, observed)) return
       noLongerPending = !observed.thread.pendingRequestCount
-        || !activeTicketTurn(await ticketTimeline(prisma, link, observed), item.runId)
+        || !waitingTicketTurn(await ticketTimeline(prisma, link, observed), item.runId)
         || !(await client.pendingQuestions(link.threadId)).includes(requestId!)
       if (!noLongerPending) {
         const question = await client.readQuestion(link.threadId, requestId!)
