@@ -199,13 +199,21 @@ dbTest('a busy Computer keeps later usage reads due until the last batch answers
     })
     assert.deepEqual(partial.t3ThreadUsageRequest?.threadIds, ['second'])
     await add('third')
+    const unknown = await f.beat(after(f.now, 23), f.report('unrequested', []))
+    assert.equal(unknown.t3ThreadUsageRequest, undefined)
     const replay = await f.beat(after(f.now, 25), f.report('first', [run('r1', 1)]))
-    assert.equal(replay.t3ThreadUsageRequest, undefined, 'an older batch cannot release the current read')
-    for (const second of [60, 109]) assert.equal((await f.beat(after(f.now, second))).t3ThreadUsageRequest, undefined)
-    assert.deepEqual((await f.beat(after(f.now, 110))).t3ThreadUsageRequest?.threadIds, ['third'])
-    for (const second of [160, 210, 260, 290]) await f.beat(after(f.now, second))
+    assert.deepEqual(replay.t3ThreadUsageRequest?.threadIds, ['second'], 'recover a lost response')
+    for (const second of [75, 125, 175, 225, 264]) {
+      assert.equal((await f.beat(after(f.now, second))).t3ThreadUsageRequest, undefined)
+    }
+    assert.deepEqual((await f.beat(after(f.now, 265))).t3ThreadUsageRequest?.threadIds, ['third'])
+    // The second read was still in flight when the server offered the third.
+    const late = await f.beat(after(f.now, 270), f.report('second', [run('r2', 2)]))
+    assert.deepEqual(late.t3ThreadUsageRequest?.threadIds, ['third'])
+    const ack = await f.beat(after(f.now, 275), f.report('third', [run('r3', 3)]))
+    assert.equal(ack.t3ThreadUsageRequest, undefined)
     const retry = await f.beat(after(f.now, 321))
-    assert.deepEqual(retry.t3ThreadUsageRequest?.threadIds.slice().sort(), ['first', 'second', 'unreadable'])
+    assert.deepEqual(retry.t3ThreadUsageRequest?.threadIds.slice().sort(), ['first', 'unreadable'])
   } finally { await f.cleanup() }
 })
 

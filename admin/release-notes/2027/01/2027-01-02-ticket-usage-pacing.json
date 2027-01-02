@@ -3,6 +3,6 @@
   "audience": "internal",
   "title": "Keep ticket usage checks queued while a Computer is busy",
   "changes": [
-    "Nessie waits for the current usage report before asking a Computer to read more sessions. If the report never arrives, polling resumes after 90 seconds."
+    "Nessie waits for the current usage report before asking a Computer to read more sessions. If the report never arrives, polling resumes after four minutes."
   ]
 }
