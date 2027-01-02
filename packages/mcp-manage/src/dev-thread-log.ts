@@ -180,6 +180,14 @@ export function activeTicketTurn(page: Awaited<ReturnType<typeof ticketTimeline>
     && !t.movedTo && (t.latestRunId === runId || queuedBehindWriter(page, runId))
 }
 
+// A waiting turn can still hold a pending request after T3 clears activeRunId.
+export function waitingTicketTurn(page: Awaited<ReturnType<typeof ticketTimeline>>, runId: string | null) {
+  if (activeTicketTurn(page, runId)) return true
+  const t = page.thread
+  return !!runId && page.latestTurnVisible && !t.activeRunId && t.latestRunId === runId
+    && t.pendingRequestCount > 0 && !t.archived && !t.settled && !t.movedTo
+}
+
 // A zero parent count says nothing about delegated reviewers. Use the same visibility
 // fence on agent reads and event delivery. A bounded scan can prove presence only.
 export async function ticketChildApprovals(client: DevT3Client, page: Awaited<ReturnType<typeof ticketTimeline>>,

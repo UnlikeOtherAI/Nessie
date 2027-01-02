@@ -107,6 +107,29 @@ test('renderTicketWorkDigest formats evals, PR state, spend, replay, and redacts
   assert.match(text, /pullRequest:true.*baseHead/)
 })
 
+test('renderTicketWorkDigest formats structural questionBreakdown and waitingKind without exposing text', () => {
+  const text = renderTicketWorkDigest({
+    ...emptyDigest,
+    sessions: [
+      {
+        sessionId: 'sess-q',
+        state: 'waiting',
+        waitingKind: 'question',
+        branch: 't3/ie-77',
+        model: 'gpt-6.2-sol',
+        prNumber: null,
+        prHead: null,
+        pendingTurn: false,
+        released: false,
+        openQuestions: 3,
+        questionBreakdown: { engineering: 1, human: ['scope', 'secret'], pending: 0 },
+      },
+    ],
+  }).join('\n')
+  assert.match(text, /state=waiting\(question\)/)
+  assert.match(text, /openQuestions=3 \(1 engineering, 2 human:scope\/secret\)/)
+})
+
 test('renderTicketWorkDigest renders host mismatch, 12-run 20M replay, low-volume, and unknown spend', () => {
   const hostMismatch = renderTicketWorkDigest({
     ...emptyDigest,

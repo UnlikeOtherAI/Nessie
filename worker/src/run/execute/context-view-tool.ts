@@ -28,8 +28,10 @@ const evidenceRoute = z.object({ assignmentId: z.string().uuid().optional(),
 export const EvidenceDirectoryPage = evidenceRoute.extend({
   cursor: z.string().uuid().optional(), limit: pageLimit(16),
 })
+export const EVIDENCE_PAGE_MAX_CHARS = 16_000
+
 export const EvidencePage = evidenceRoute.extend({
-  offset: z.number().int().nonnegative().default(0), limit: pageLimit(4000),
+  offset: z.number().int().nonnegative().default(0), limit: pageLimit(EVIDENCE_PAGE_MAX_CHARS),
 })
 
 export const inspectContextPage = (view: StoredContextView, args: Record<string, unknown>) => {
@@ -75,7 +77,7 @@ export const contextViewDescriptor = (managed: boolean): ToolSchemaDescriptor =>
     }, additionalProperties: false } },
     rules: { type: 'string', maxLength: PLAN_RULES_CHARS },
     cursor: { type: 'string' }, evidenceId: { type: 'string' }, assignmentId: { type: 'string' }, parentEvidenceId: { type: 'string' }, expectedRevision: { type: 'integer' },
-    offset: { type: 'integer', minimum: 0 }, sourceOffset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: 4000 },
+    offset: { type: 'integer', minimum: 0 }, sourceOffset: { type: 'integer', minimum: 0 }, limit: { type: 'integer', minimum: 1, maximum: EVIDENCE_PAGE_MAX_CHARS },
     blocks: { type: 'array', items: { type: 'object', properties: {
       type: { type: 'string', enum: ['retain', 'note', 'span'] }, id: { type: 'string' },
       content: { type: 'string' }, sourceId: { type: 'string' }, start: { type: 'integer' }, end: { type: 'integer' },

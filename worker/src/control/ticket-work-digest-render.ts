@@ -153,9 +153,19 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
         ? `PR #${s.prNumber}${s.prHead ? ` @${s.prHead.slice(0, 9)}` : ''}`
           + `${s.feedbackHead && s.feedbackHead !== s.prHead ? ` (host=@${s.feedbackHead.slice(0, 9)})` : ''}`
         : null
+      const questionDetail = (() => {
+        if (s.openQuestions <= 0) return null
+        const b = s.questionBreakdown
+        if (!b) return `openQuestions=${s.openQuestions}`
+        const detail: string[] = []
+        if (b.engineering > 0) detail.push(`${b.engineering} engineering`)
+        if (b.human.length > 0) detail.push(`${b.human.length} human:${[...new Set(b.human)].join('/')}`)
+        if (b.pending > 0) detail.push(`${b.pending} pending`)
+        return detail.length > 0 ? `openQuestions=${s.openQuestions} (${detail.join(', ')})` : `openQuestions=${s.openQuestions}`
+      })()
       const parts = [
         `sessionId=${s.sessionId}`,
-        `state=${s.state}`,
+        `state=${s.state}${s.waitingKind && s.waitingKind !== 'pending' ? `(${s.waitingKind})` : ''}`,
         ...(s.model ? [`model=${s.model}`] : []),
         ...(s.branch ? [`branch=${s.branch}`] : []),
         ...(prPart ? [prPart] : []),
@@ -174,7 +184,7 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
             ? ['importSettlement=pending']
             : []),
         ...(s.transferPending ? ['transferSettlement=pending'] : []),
-        ...(s.openQuestions > 0 ? [`openQuestions=${s.openQuestions}`] : []),
+        ...(questionDetail ? [questionDetail] : []),
         ...(s.snoozedUntil ? [`snoozedUntil=${shortTime(new Date(s.snoozedUntil))}`] : []),
       ]
       lines.push(`- ${parts.join(', ')}`)

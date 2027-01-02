@@ -1,4 +1,5 @@
 import { allowsAdvisoryWake, describeThreadWake, dispatchThreadWake, createTicketPullInspector, linkedOpenPullMatches, pendingResultKey, pullStatus } from './dev-thread-wake.js'
+import { detectOutsideTurnStop, detectSessionStop, dispatchSessionLossWake, readThreadPages } from './dev-thread-stop.js'
 import { readProgress, persistProgress } from './workflow-progress.js'
 import { classifyTicketQuestions } from '../run/dev-ticket-question-classifier.js'
 import { areProvenStaleQuestions, readProvenStalePendingIds } from '../run/dev-ticket-stale-pending.js'
@@ -7,79 +8,33 @@ import { coordinationSession, endSupersededNotices, ensureQuestionQueue,
 import { checkQueuedContribution, deliverTicketCoordination } from '../run/dev-ticket-coordination-delivery.js'
 import { missingPrivateNotice, notifyTicketDecisions } from '../run/dev-ticket-coordination-notice.js'
 import type { DecisionModelClient, EncryptionKeyRingInput, HumanAuthorityAdmission, PgRealtimeTransport } from '@nessie/runtime'
-import { retrySetupCards } from '../run/execute/approval-suspend.js'
 import { followSession } from '../run/dev-ticket-follow.js'
 import { followThreadConfig } from '../run/dev-ticket-config.js'
 import { followHandedOffSession } from '../run/dev-ticket-handoff.js'
 import { currentWriter, finishedBehindQueue, readWriter, recordThreadEvidence,
   threadEvidence } from '../run/dev-ticket-writer.js'
 import { ticketWorkspaces, type WorkspaceReader } from '../run/dev-ticket-workspace.js'
-import { reconcileTicketImports } from './ticket-import-settlement.js'
 import { rememberTicketChildren } from './ticket-session-history.js'
 import { priorTicketChildren } from './ticket-child-history.js'
-import { reconcileTicketWriters } from './dev-ticket-reconcile.js'
-import { z } from 'zod'
 import { createHash } from 'node:crypto'
-import { Prisma, type DevThreadLink, type PrismaClient } from '@prisma/client'
+import type { DevThreadLink, Prisma, PrismaClient } from '@prisma/client'
 import { projectInTeamWhere } from '@nessie/db'
-import { liveDevThreadStates } from '@nessie/executor-manage'
 import {
-  createMcpSecretResolver, DevT3Error, DevT3Refusal, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
-  activeTicketTurn, queuedBehindWriter, saveT3GroupState, ticketChildApprovals, ticketTimeline, type SecretResolver,
+  DevT3Error, DevT3Refusal, devT3Connection, devThreadGrantees, observeDevThread, t3TurnBusy,
+  waitingTicketTurn, queuedBehindWriter, saveT3GroupState, ticketChildApprovals, ticketTimeline, type SecretResolver,
 } from '@nessie/mcp-manage'
 import { TicketChangedStoredConfigSchema, type TicketTriggerDeliveryPayload } from '@nessie/schemas'
 import { lockTicketForWork } from '@nessie/team-admin'
-import type { WorkerSweepDeps } from '../worker-runtime-types.js'
 import { lockTicketDeliveryTrigger, lockTicketWake } from './ticket-wake-lock.js'
-import { createTicketWorkSeam } from './ticket-work.js'
 import type { TicketWorkSeam, TicketWorkTrigger } from './ticket-work-seam.js'
 
-const intervalMs = 10_000
-type Candidate = { id: string; workId: string; instanceId: string; triggerId: string }
+export { claimDevThreadChecks, startDevThreadRequests } from './dev-thread-sweep.js'
 
-// Only the work record that launched this thread can receive its requests. An
-// interactive PA thread, or a new assignment of the same ticket, is not a match.
-// A null claim time makes a check eligible now, but only a durable hint, a
-// changed turn or pending coordination can wake an idle specialist session.
-export const claimDevThreadChecks = (db: PrismaClient, now: Date, workId?: string,
-  signal?: string) => db.$queryRaw<Candidate[]>`
-  WITH due AS (
-    SELECT l.id, w.id AS work_id, e.instance_id, w.trigger_id
-    FROM dev_thread_links l
-    JOIN dev_environments e ON e.id = l.environment_id AND e.organization_id = l.organization_id
-      AND e.team_id = l.team_id AND e.instance_id IS NOT NULL
-    JOIN runs r ON r.id = l.run_id AND r.agent_id = l.agent_id
-    JOIN agent_ticket_work w ON w.id = r.ticket_work_id AND w.thread_id = r.thread_id
-      AND w.agent_id = l.agent_id AND w.task_id = l.task_id AND w.project_id = l.project_id
-      AND w.organization_id = l.organization_id AND w.status = 'active' AND w.ended_at IS NULL
-    JOIN agent_triggers t ON t.id = w.trigger_id AND t.agent_id = w.agent_id AND t.id = r.trigger_id
-      AND t.enabled AND t.status = 'active' AND t.type = 'ticket_changed'
-    LEFT JOIN dev_ticket_writers dw ON dw.id = l.id
-    WHERE l.thread_id IS NOT NULL AND dw.withdrawn_at IS NULL AND dw.released_at IS NULL
-      AND ((dw.pending_turn IS NULL AND (l.request_hint_at IS NOT NULL
-        OR l.state IN (${Prisma.join(liveDevThreadStates)})
-        OR dw.last_wake IS DISTINCT FROM dw.last_run_id
-        OR (l.state = 'idle' AND dw.id IS NOT NULL
-          AND NOT EXISTS (SELECT 1 FROM dev_ticket_coordination assigned
-            WHERE assigned.writer_id = l.id AND assigned.kind = 'session')
-          AND (l.request_check_at IS NULL OR l.request_check_at < ${new Date(now.getTime() - 60_000)}))))
-        OR EXISTS (
-          SELECT 1 FROM dev_ticket_coordination c
-          WHERE c.writer_id = l.id AND c.team_id = l.team_id AND c.work_id = w.id
-            AND c.kind IN ('session', 'questions') AND c.status = 'open'
-            AND (dw.pending_turn IS NOT NULL OR EXISTS (
-              SELECT 1 FROM dev_ticket_coordination q WHERE q.writer_id = c.writer_id
-                AND q.generation = c.generation AND q.status IN ('ready', 'sending')))))
-      ${workId ? Prisma.sql`AND w.id = ${workId}::uuid` : Prisma.empty}
-      ${signal ? Prisma.sql`AND l.id = ${signal}::uuid AND l.request_check_at IS NULL AND l.request_hint_at IS NOT NULL` : Prisma.empty}
-      AND (l.request_check_at IS NULL OR l.request_check_at <= ${new Date(now.getTime() - intervalMs)})
-    ORDER BY l.request_check_at NULLS FIRST, l.id LIMIT 8 FOR UPDATE OF l SKIP LOCKED
-  )
-  UPDATE dev_thread_links l SET request_check_at = ${now} FROM due WHERE l.id = due.id
-  RETURNING l.id, due.work_id AS "workId", due.instance_id AS "instanceId", due.trigger_id AS "triggerId"
-`
+const UNREACHABLE_WAKE_THRESHOLD = 3
+const UNREACHABLE_STALE_MS = 45_000
+export type DevThreadCandidate = { id: string; workId: string; instanceId: string; triggerId: string }
 
-const permitted = async (db: Prisma.TransactionClient, link: DevThreadLink, candidate: Candidate) => {
+const permitted = async (db: Prisma.TransactionClient, link: DevThreadLink, candidate: DevThreadCandidate) => {
   const { agentId, organizationId, teamId, projectId, taskId } = link
   const { instanceId, triggerId, workId } = candidate
   const current = await db.agentTicketWork.findFirst({
@@ -103,9 +58,10 @@ type CoordinationSweep = {
   classifier?: DecisionModelClient
   humanAuthority?: HumanAuthorityAdmission
   realtimeTransport?: PgRealtimeTransport
+  unreachableCount?: number
 }
 
-export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: Candidate, resolver: SecretResolver,
+export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: DevThreadCandidate, resolver: SecretResolver,
   seam: TicketWorkSeam, connect = devT3Connection, routes: WorkspaceReader = ticketWorkspaces(db),
   coordination?: CoordinationSweep, inspectTicketPull = createTicketPullInspector()) {
   let candidate = initialCandidate
@@ -124,10 +80,21 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const writer = await readWriter(db, id)
   let route = writer ? await currentWriter(db, writer, link, routes) : undefined
   let coordinated = writer && await coordinationSession(db, writer)
-  if (coordinated && coordinated.status !== 'open') return
+  // Stopped coordination must not blind the monitor to an unreleased writer's stops or questions.
+  if (coordinated && coordinated.status !== 'open') coordinated = null
   if (coordinated && writer && coordination) await checkQueuedContribution({
     prisma: db, writer, link, session: coordinated, humanAuthority: coordination.humanAuthority,
   })
+  const wakeSessionLoss = async (reason: string, dedupePart = writer?.lastRunId ?? 'none',
+    updateState?: 'failed' | 'closed' | 'unknown') => {
+    await dispatchSessionLossWake(db, {
+      id, workId, taskId, projectId, triggerId, launchRevision: current.launchRevision, prepared, seam,
+      dedupePart, reason, updateState,
+      verifyPermitted: async tx => (await permitted(tx, link, candidate))?.launchRevision === current.launchRevision,
+    }).catch(() => undefined)
+  }
+  const shouldWakeUnreachable = () => (coordination?.unreachableCount ?? 0) >= UNREACHABLE_WAKE_THRESHOLD
+    || (link.lastCheckedAt !== null && Date.now() - link.lastCheckedAt.getTime() >= UNREACHABLE_STALE_MS)
   let unresolved: string | undefined
   const tryFollowHandoff = async (destination?: { environmentId: string; threadId: string } | null) => {
     if (!writer || coordinated?.kind === 'session' || !route || !coordination?.ring) return false
@@ -150,10 +117,18 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     client = connection.client
     credentialDigest = connection.credentialDigest
   } catch (error) {
-    if (!(error instanceof DevT3Error) || !await tryFollowHandoff()) throw error
+    if (!(error instanceof DevT3Error) || !await tryFollowHandoff()) {
+      if (error instanceof DevT3Error && (error.state === 'signed_out' || shouldWakeUnreachable())) {
+        await wakeSessionLoss(error.state, writer?.lastRunId ?? 'none', 'unknown')
+      }
+      throw error
+    }
     credentialDigest = link.credentialDigest
   }
-  if (writer && credentialDigest !== link.credentialDigest) return
+  if (writer && credentialDigest !== link.credentialDigest) {
+    await wakeSessionLoss('credential_changed', writer.lastRunId ?? 'none', 'unknown')
+    return
+  }
   const drain = async (childApproval = false) => {
     if (!writer || !coordinated || !coordination) return
     await deliverTicketCoordination({ prisma: db, writer, link, session: coordinated,
@@ -166,18 +141,28 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   // or command in the delivery, work thread, or worker logs.
   let raw: Awaited<ReturnType<typeof client.read>>
   try {
-    raw = await client.read(link.threadId!, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
+    raw = await readThreadPages(client, link.threadId!, link.pollPosition)
     if ((raw.thread.movedTo || raw.thread.archived || raw.thread.settled || raw.thread.readOnly)
       && await tryFollowHandoff(raw.thread.movedTo)) {
-      raw = await client.read(link.threadId!, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
+      raw = await readThreadPages(client, link.threadId!, link.pollPosition)
     }
   } catch (error) {
-    const lost = error instanceof DevT3Error || (error instanceof DevT3Refusal && error.code === 'thread_not_found')
-    if (!lost || !await tryFollowHandoff()) throw error
-    raw = await client.read(link.threadId!, { limit: 100, afterPosition: link.pollPosition ?? undefined }, 50)
+    const missing = error instanceof DevT3Refusal && error.code === 'thread_not_found'
+    const lost = error instanceof DevT3Error || missing
+    if (!lost || !await tryFollowHandoff()) {
+      if (missing) await wakeSessionLoss('thread_not_found', writer?.lastRunId ?? 'none', 'closed')
+      else if (error instanceof DevT3Error && (error.state === 'signed_out' || shouldWakeUnreachable())) {
+        await wakeSessionLoss(error.state, writer?.lastRunId ?? 'none', 'unknown')
+      }
+      throw error
+    }
+    raw = await readThreadPages(client, link.threadId!, link.pollPosition)
   }
   if (!raw.thread.movedTo && !raw.thread.archived) unresolved = undefined
-  if (raw.thread.movedTo && !unresolved) return
+  if (raw.thread.movedTo && !unresolved) {
+    await wakeSessionLoss('moved_unresolved', raw.thread.movedTo.environmentId + ':' + raw.thread.movedTo.threadId)
+    return
+  }
   if (writer && !unresolved) Object.assign(writer, await followSession(db, client, writer, link, raw))
   if (writer && route && !unresolved) {
     const synced = await followThreadConfig(db, writer, link, route, raw, coordination?.ring)
@@ -216,6 +201,11 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
         if (await tx.devThreadLink.count({ where: fence })) await endSupersededNotices(tx, writer)
       })
     }
+    const outsideStop = detectOutsideTurnStop(thread)
+    if (outsideStop) {
+      await wakeSessionLoss(outsideStop, thread.latestRunId ?? 'none',
+        outsideStop === 'closed' ? 'closed' : outsideStop === 'outside_failed' ? 'failed' : undefined)
+    }
     return
   }
   const closed = thread.settled || thread.archived
@@ -225,7 +215,7 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     : null
   const effectiveThread = stalePendingIds ? { ...thread, pendingRequestCount: 0 } : thread
   const effectivePage = stalePendingIds ? { ...page, thread: effectiveThread } : page
-  const awaiting = !unresolved && writer && activeTicketTurn(effectivePage, writer.lastRunId)
+  const awaiting = !unresolved && writer && waitingTicketTurn(effectivePage, writer.lastRunId)
     && effectiveThread.pendingRequestCount > 0
   let incomplete = false
   const children = new Set<string>()
@@ -243,6 +233,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const { snapshot, groupState, requestIds } = observeDevThread(link, writer
     ? { ...effectivePage, items: effectivePage.items.filter(item => item.runId === writer.lastRunId) } : effectivePage)
   const protectedKeys: string[] = []
+  const approvalProtectedKeys: string[] = []
+  const secretProtectedKeys: string[] = []
   let deliveryPending = false
   // Deliver the owner's private notice before a concurrent free-text question can
   // delay or fail inference. Re-reading a request retries only a missing receipt.
@@ -264,7 +256,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       })
       if (!saved) return
       for (const row of notices) {
-        if (row.verdict === 'approval' && row.key.startsWith('protected:')) protectedKeys.push(row.key)
+        if (!row.key.startsWith('protected:')) continue
+        if (row.verdict === 'approval') { protectedKeys.push(row.key); approvalProtectedKeys.push(row.key) }
+        else if (row.verdict === 'secret') { protectedKeys.push(row.key); secretProtectedKeys.push(row.key) }
       }
       await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
         realtimeTransport: coordination.realtimeTransport, childApproval }, writer, link, coordinated, routes, client)
@@ -279,8 +273,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     ? await client.pendingQuestions(link.threadId!) : []
   if (pending.length && writer) {
     const confirm = await client.read(link.threadId!, { limit: 1 }, 50)
-    if (confirm.thread.activeRunId !== writer.lastRunId
-      || (confirm.thread.latestRunId ?? null) !== (thread.latestRunId ?? null)
+    const sameTurn = confirm.thread.activeRunId === writer.lastRunId
+      || (!confirm.thread.activeRunId && confirm.thread.latestRunId === writer.lastRunId)
+    if (!sameTurn || (confirm.thread.latestRunId ?? null) !== (thread.latestRunId ?? null)
       || !confirm.thread.pendingRequestCount) {
       return
     }
@@ -312,15 +307,13 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
   const progress = writer && !unresolved && !queued && !completedPrior
     ? await readProgress(db, client, writer, link, effectivePage, coordination?.humanAuthority).catch(() => null)
     : null
-  // A completed parent can still have children doing real work. Only the
-  // current writer's final receipt (or explicit closure) ends supervision.
-  const finished = !unresolved && !raw.hasMore && writer?.lastRunId && !t3TurnBusy(effectiveThread)
-    ? page.recentRuns?.find(r => r.runId === writer.lastRunId
-      && ['completed', 'failed', 'cancelled', 'interrupted', 'rolled_back'].includes(r.status))?.status
-        ?? (closed ? 'closed' : undefined)
-    : undefined
+  // A completed parent can still have children doing real work. Any terminal stop,
+  // crash, cancellation, closure, read-only transition or idle drop ends supervision.
+  const stopped = detectSessionStop(effectivePage, writer, { unresolved: !!unresolved, closed, hasMore: raw.hasMore })
+  const finished = stopped?.reason
+  const stopWithPending = stopped?.withPendingRequests ?? false
   if (unresolved) requestIds.splice(0, requestIds.length, 'import:' + unresolved)
-  if (finished && writer) requestIds.push('turn:' + writer.lastRunId)
+  if (finished && writer) requestIds.push((stopWithPending ? 'stop-pending:' : 'turn:') + writer.lastRunId)
   const pullKey = 'writer:unlinked-pull'
   const dedupe = (key: string) => 't3:' + createHash('sha256').update(JSON.stringify([id, key])).digest('hex')
   const pullState = !unresolved && writer && route && coordinated?.kind !== 'session' && thread.projectId === link.remoteProjectId
@@ -328,8 +321,8 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       async () => !!await db.agentTriggerDelivery.count({ where: { triggerId, dedupeKey: dedupe(pullKey) } }))
     : pullStatus(thread)
   const pullCandidate = pullState === 'notify'
-  const resultCandidate = !unresolved && coordinated?.kind === 'questions'
-    && effectiveThread.status === 'completed' && effectiveThread.pendingRequestCount
+  const resultCandidate = !unresolved && !finished
+    && effectiveThread.status === 'completed' && effectiveThread.pendingRequestCount > 0
   let observedSignal = false
   await db.$transaction(async tx => {
     if (pullCandidate || resultCandidate) {
@@ -361,8 +354,17 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     const observed = !unresolved && active && writer
       ? await recordCoordinationObservations(tx, writer, active, effectivePage, pending, finished)
       : requestIds
-    const resultKey = resultCandidate && writer && active?.kind === 'questions'
-      ? await pendingResultKey(tx, writer, effectivePage) : undefined
+    // Fallback when T3 reports pendingRequestCount > 0 on our visible turn but the
+    // request activity fell before pollPosition or uses an unenumerated request kind.
+    if (awaiting && writer?.lastRunId && !pending.length && !protectedKeys.length
+      && !approvalKeys.size && !finished && !observed.length) {
+      const existing = await tx.devTicketCoordination.count({
+        where: { writerId: writer.id, workId: writer.workId, generation: writer.generation,
+          runId: writer.lastRunId, kind: 'question', status: { in: ['open', 'human', 'classified'] } },
+      })
+      if (!existing) observed.push('pending-request:' + writer.lastRunId + ':' + effectiveThread.pendingRequestCount)
+    }
+    const resultKey = resultCandidate && writer ? await pendingResultKey(tx, writer, effectivePage) : undefined
     observed.push(...approvalKeys, ...protectedKeys)
     const blockingPull = pullState !== 'clear' && !(writer && linkedOpenPullMatches(writer, effectivePage.thread))
     const quiet = !unresolved && !queued && !completedPrior && writer
@@ -375,7 +377,9 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
       if (checkPull) observed.push(pullKey)
       if (resultKey) observed.push(resultKey)
     }
-    if (finished) await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
+    if (finished && !stopWithPending) {
+      await tx.$executeRaw`UPDATE dev_ticket_writers SET last_wake = last_run_id WHERE id = ${id}::uuid`
+    }
     observedSignal = true
     if (!observed.length) return
     // A failed dispatch rolls back the delivery too, allowing the next poll to retry.
@@ -388,17 +392,23 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     })
     const [delivery] = deliveries
     if (!delivery) return
-    const pull = deliveries.some(d => d.dedupeKey === dedupe(pullKey))
-    const child = [...approvalKeys].some(key => deliveries.some(d => d.dedupeKey === dedupe(key)))
-    const approval = protectedKeys.some(key => deliveries.some(d => d.dedupeKey === dedupe(key)))
+    const deliveredSet = new Set(deliveries.map(d => d.dedupeKey))
+    const pull = deliveredSet.has(dedupe(pullKey))
+    const child = [...approvalKeys].some(key => deliveredSet.has(dedupe(key)))
+    const approval = approvalProtectedKeys.some(key => deliveredSet.has(dedupe(key)))
+    const secret = secretProtectedKeys.some(key => deliveredSet.has(dedupe(key)))
+    const humanQuestion = observed.some(key => key.startsWith('human-question:') && deliveredSet.has(dedupe(key)))
+    const pendingQuestion = observed.some(key =>
+      (key.startsWith('question-pending:') || key.startsWith('pending-request:')) && deliveredSet.has(dedupe(key)))
     const onlyPull = pull && deliveries.length === 1
     const sent = await dispatchThreadWake(tx, delivery.id, onlyPull, () => seam.wakeTicketWork(tx, {
       trigger: prepared, task: { id: taskId, projectId }, workId, deliveryId: delivery.id,
       reason: 't3_request', machineLess: false, resumes: false, untrusted: false,
       event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(),
-        described: describeThreadWake({ id, unresolved: !!unresolved, child, approval, quiet: !!quiet, finished,
+        described: describeThreadWake({ id, unresolved: !!unresolved, child, approval, secret, humanQuestion,
+          pendingQuestion, quiet: !!quiet, finished, stopWithPending,
           moved: !!writer && writer.intent.unconfirmedMoveRun === writer.lastRunId, active: !!active,
-          pull, onlyPull, pendingResult: !!resultKey && deliveries.some(d => d.dedupeKey === dedupe(resultKey)) }) },
+          pull, onlyPull, pendingResult: !!resultKey && deliveredSet.has(dedupe(resultKey)) }) },
     }))
     if (!sent) return
     const deliveredAt = new Date()
@@ -414,87 +424,5 @@ export async function checkDevThreadRequest(db: PrismaClient, initialCandidate: 
     await db.$executeRaw`UPDATE dev_thread_links SET request_hint_at = NULL
       WHERE id = ${id}::uuid AND thread_id = ${link.threadId}
         AND request_hint_at = ${link.requestHintAt} AND request_check_at IS NOT DISTINCT FROM ${link.requestCheckAt}`
-  }
-}
-
-export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
-  'prisma' | 'pgListener' | 'encryptionKeyRing' | 'abortSignal' | 'humanAuthorityAdmission' | 'realtimeTransport' | 'modelClient'>) {
-  const { prisma, abortSignal } = deps
-  const resolver = createMcpSecretResolver(prisma, deps.encryptionKeyRing)
-  const seam = createTicketWorkSeam(prisma, deps.humanAuthorityAdmission)
-  let running = false
-  let queued = false
-  let stopped = false
-  // Maintenance can wait on a remote Computer. A permission request must not queue behind it.
-  const maintenance = (run: () => Promise<unknown>, label: string) => {
-    let busy = false
-    return () => {
-      if (busy || stopped || abortSignal.aborted) return
-      busy = true
-      void run().catch(() => console.warn('[worker.dev-thread] ' + label + ' pending'))
-        .finally(() => { busy = false })
-    }
-  }
-  const imports = maintenance(() => reconcileTicketImports(prisma, resolver, deps.encryptionKeyRing), 'imports')
-  const writers = maintenance(() => reconcileTicketWriters(prisma, resolver, deps.encryptionKeyRing), 'writers')
-  const cards = maintenance(() => retrySetupCards(deps), 'setup cards')
-  const inspectTicketPull = createTicketPullInspector()
-  const check = async (row: Candidate) => {
-    try { await checkDevThreadRequest(prisma, row, resolver, seam, devT3Connection, ticketWorkspaces(prisma), {
-      ring: deps.encryptionKeyRing, classifier: deps.modelClient.decisionModel,
-      humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport,
-    }, inspectTicketPull) }
-    catch (error) {
-      console.warn('[worker.dev-thread] request check failed', { linkId: row.id,
-        reason: error instanceof DevT3Error ? error.state : error instanceof Error ? error.name : 'unknown' })
-    }
-  }
-  // Reserve independent slots for notifications. A slow poll cannot hold up a
-  // different writer. The row claim coalesces duplicate signals across workers.
-  const signals = new Set<string>()
-  let checking = 0
-  const pump = () => {
-    while (!stopped && !abortSignal.aborted && checking < 8 && signals.size) {
-      const id = signals.values().next().value!
-      signals.delete(id)
-      checking++
-      void claimDevThreadChecks(prisma, new Date(), undefined, id)
-        .then(([row]) => row && check(row))
-        .catch(() => console.warn('[worker.dev-thread] request notification pending'))
-        .finally(() => { checking--; pump() })
-    }
-  }
-  const signal = (id: string) => {
-    if (signals.size >= 512 || !z.string().uuid().safeParse(id).success) return
-    signals.add(id)
-    pump()
-  }
-  const tick = async () => {
-    if (stopped || abortSignal.aborted) return
-    if (running) { queued = true; return }
-    running = true
-    try {
-      const batch = await claimDevThreadChecks(prisma, new Date())
-      await Promise.all(batch.map(check))
-    } catch {
-      console.warn('[worker.dev-thread] unable to claim request checks')
-    } finally {
-      running = false
-      if (queued) { queued = false; void tick() }
-    }
-  }
-  const wake = () => { void tick() }
-  const unsubscribe = deps.pgListener.subscribe('nessie_t3_ticket_request', signal, { onReconnect: wake })
-  const timer = setInterval(() => {
-    wake()
-    writers()
-    imports()
-    cards()
-  }, intervalMs)
-  timer.unref()
-  return () => {
-    stopped = true
-    clearInterval(timer)
-    unsubscribe()
   }
 }

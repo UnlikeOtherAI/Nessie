@@ -191,3 +191,14 @@ strictly after the latest started run in validated `recentRuns` with a terminal 
 current-turn commands, `subagent` tasks, `monitor` tasks, `background_task` entries,
 unknown task shapes, unknown or still-active prior runs, omitted or ambiguous `recentRuns`,
 unstarted failed heads, and non-terminal statuses all stay fail-closed.
+
+Every pending T3 question, approval, secret, child subagent request (`approval_request`,
+`user_input_request`, `secret_request`), failed question classification, and terminal or
+lost session stop (`completed`, `failed`, `cancelled`, `interrupted`, `rolled_back`,
+`closed`, `read_only`, `idle`, terminal stop with pending requests, `thread_not_found`,
+`signed_out`, `credential_changed`, `moved_unresolved`, sustained `unreachable`, or an
+outside hard stop) triggers the assigned ticket agent via a deduplicated `t3_request`
+trigger delivery (`dev-thread-requests.ts`, `dev-thread-stop.ts`, `dev-thread-sweep.ts`,
+4s fallback sweep with bounded multi-page draining). Private human decision notices keep
+their exact disclosure and approval fences: content-free trigger wakes never quote hidden
+question text, secrets, request IDs, or approval IDs.

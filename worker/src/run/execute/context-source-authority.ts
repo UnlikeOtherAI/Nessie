@@ -27,14 +27,36 @@ export class ContextSourceDenied extends Error {}
 export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt =>
   sourceReceiptFromSink(`run-source:${context.run.id}`, context.consumedSources)
 
-/** Re-resolve current UOA/team reach for each provider boundary; a saved source is no grant. */
-export const authorizeContextSources = async (
-  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
-  receipts: readonly ContextSourceReceipt[],
-  onAuthorizedRole?: (role: string | null) => void,
-): Promise<void> => {
-  // A provider or native tool may outlive the previous admission receipt.
-  // Renew the same captured human before consuming its current entitlement proof.
+const VERSION_CHECK_CONCURRENCY = 8
+
+async function runBounded<T>(items: readonly T[], concurrency: number, fn: (item: T) => Promise<void>): Promise<void> {
+  if (items.length === 0) return
+  if (items.length === 1) { await fn(items[0]!); return }
+  let index = 0
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (index < items.length) {
+      const current = index++
+      await fn(items[current]!)
+    }
+  })
+  await Promise.all(workers)
+}
+
+export type ContextAuthoritySession = {
+  authorize: (receipts: readonly ContextSourceReceipt[], onAuthorizedRole?: (role: string | null) => void) => Promise<void>
+}
+
+/**
+ * Resolve live UOA entitlements, disclosure viewer, and knowledge space viewer once
+ * for a single tool/provider boundary, deduplicating repeated version & space lookups
+ * across cumulative receipts within that exact call.
+ */
+export const createContextAuthoritySession = async (
+  deps: ExecutionDependencies,
+  payload: RunExecuteJobPayload,
+  context: RunContext,
+  initialBasis?: readonly ContextSourceReceipt['basis'][number][],
+): Promise<ContextAuthoritySession> => {
   await context.assertHumanAuthority?.()
   const principalContext = { actorContext: payload.actorContext, agentId: context.agent.id }
   const effectiveUserId = resolveEffectiveUserId(principalContext)
@@ -45,145 +67,215 @@ export const authorizeContextSources = async (
   }) : undefined
   const teamId = context.channel.owningTeamId ?? context.channel.teamId
   const dev = { scopeType: DEV_SECTION_SCOPE, scopeId: teamId }
-  const needsDev = receipts.some(receipt => receipt.basis.some(scope =>
-    scope.scopeType === dev.scopeType && scope.scopeId === teamId))
-  // A carried brief or checkpoint may cite a project, mailbox or connector
-  // outside the default membership list even when it contains no Dev data.
-  const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
-    teamId, liveEntitlements, effectiveUserId ? receipts.flatMap(receipt => receipt.basis) : undefined)
-  if (viewer.kind === 'denied') throw new ContextSourceDenied('Context authority was revoked')
-  // A team trigger can continue using its own admitted tool result. This never
-  // gives an agent Dev access to a transcript, a delegated brief or another run.
-  const ownBuildRead = needsDev && viewer.kind === 'agent' && viewer.agentId === context.agent.id
-    && context.run.triggerId && context.run.triggerDeliveryId
-    && viewer.scopes.some(scope => scope.scopeType === 'team' && scope.scopeId === teamId)
-    && (await readTeamSectionPolicy(deps.prisma, teamId)).defaults.includes('dev')
-    ? { ...viewer, scopes: [...viewer.scopes, dev] } : null
-  const spaceViewer = await loadSpaceViewer(deps.prisma, context.channel.organizationId,
-    // Revalidate as the same principal that admitted the knowledge read. The
-    // requesting person's private space is not the bot's own document home.
-    buildSpaceViewerPrincipal(principalContext), {
-      effectiveUserId,
-      liveEntitlements,
-      teamId,
-    })
   const provider = createNativeKnowledgeProvider(deps.prisma)
-  // The run sink is cumulative. Validate each receipt's hash and audience,
-  // but check an identical skill version only once per authorization pass.
-  const checkedSkills = new Set<string>()
-  for (const receipt of receipts) {
-    await authorizeGoalRevisionReceipt(deps, payload, context, receipt)
-    const basis = BasisScopeSchema.array().parse(receipt.basis)
-    const privateSources = PrivateConversationSourceSchema.array().parse(receipt.privateSources)
-    // Unknown authors constrain disclosure; reading still requires current access to every source channel.
-    if (receipt.source.version !== '1'
-      || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
-      || privateSources.some(source =>
-        !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {
-      throw new Error('A retained context source was revoked or cannot be traced')
+  const spaceCache = new Map<string, ReturnType<typeof provider.getSpace>>()
+  const getSpace = (spaceId: string) => {
+    let cached = spaceCache.get(spaceId)
+    if (!cached) {
+      cached = provider.getSpace(context.channel.organizationId, spaceId)
+      spaceCache.set(spaceId, cached)
     }
-    const shared = receipt.versions.filter(source => source.sharedIntoChannelId)
-    const sharedMessages = shared.length ? await deps.prisma.message.findMany({ where: {
-      id: { in: shared.map(source => source.id) }, thread: { channelId: context.channel.id },
-    }, include: { basisScopes: true, disclosureSources: true } }) : []
-    const grants = shared.length ? await resolveRoomSharedMessages(deps.prisma, {
-      channelId: context.channel.id, organizationId: context.channel.organizationId,
-      sourceActor: payload.actorContext,
-      ...(context.conversationReturn ? { onGranterProofUnavailable: onProofUnavailable } : {}),
-      messages: sharedMessages.map(message => ({ agentId: message.agentId, basis: message.basisScopes,
-        disclosureSources: message.disclosureSources, messageId: message.id })),
-    }) : new Map<string, string>()
-    if (shared.some(source => source.sharedIntoChannelId !== context.channel.id
-      || grants.get(source.id) !== source.sharedByUserId
-      || hashJsonValue(sharedMessages.find(message => message.id === source.id)?.content) !== source.hash)) {
-      throw new ContextSourceDenied('A retained conversation share was revoked')
-    }
-    const impliedByShares = new Set(receipt.sharedScopes.map(scope => `${scope.scopeType}:${scope.scopeId}`))
-    const pageShareIds = new Set(receipt.versions.flatMap(source =>
-      source.kind === 'knowledge_version' && source.knowledgePageShare ? [source.knowledgePageShare.id] : []))
-    // Only a version-bound share can be satisfied below. Other basis rows still require ordinary viewer reach.
-    const ordinaryBasis = basis.filter(scope =>
-      scope.scopeType !== 'knowledge_page_share' || !pageShareIds.has(scope.scopeId))
-    const sourceViewer = ownBuildRead && receipt.source.id === `run-source:${context.run.id}:${receipt.source.hash}`
-      ? ownBuildRead : viewer
-    if (!viewerSatisfiesBasis(ordinaryBasis, sourceViewer, shared.length ? impliedByShares : new Set())) {
-      throw new ContextSourceDenied('A retained context source was revoked or cannot be traced')
-    }
-    for (const source of receipt.versions ?? []) {
-      if (source.kind === 'finance_native') {
-        await authorizeNativeFinanceSource(deps, payload, context, source)
-        continue
-      }
-      if (source.kind === 'thought' || source.kind === 'remember_revision') {
-        await authorizeMemorySource(deps, payload, context, source)
-        continue
-      }
-      if (source.kind === 'email_message') {
-        await authorizeEmailSourceReceipt(deps.prisma, payload, context, source)
-        continue
-      }
-      if (source.kind === 'platform_skill_release' || source.kind === 'platform_skill_version') {
-        const key = JSON.stringify([source.kind, source.id, source.version, source.hash])
-        if (checkedSkills.has(key)) continue
-        if (source.kind === 'platform_skill_release') {
-          await authorizeRunSkillMetadata(deps.prisma, context, source)
-          checkedSkills.add(key)
-          continue
-        }
-        await authorizePublishedPlatformSkillVersion(deps.prisma, source)
-        const version = await deps.prisma.platformSkillVersion.findUnique({ where: { id: source.id },
-          select: { page: { select: { skillId: true } } } })
-        if (!version) throw new Error('A retained platform skill is unavailable')
-        if (context.admittedSkillReleases
-          && context.admittedSkillReleases[version.page.skillId] !== source.version) {
-          throw new Error('A retained platform skill was not admitted at this release')
-        }
-        await assertAgentSkillAllowed(deps.prisma, context.agent.id, version.page.skillId, context.admittedSkillIds)
-        checkedSkills.add(key)
-        continue
-      }
-      if (source.kind === 'message' && !source.sharedIntoChannelId) {
-        const message = await deps.prisma.message.findFirst({ where: { id: source.id, deletedAt: null,
-          thread: { channel: { organizationId: context.channel.organizationId,
-            ...channelInTeamWhere(context.channel.owningTeamId ?? context.channel.teamId, null) } } },
-        include: { basisScopes: true, disclosureSources: true } })
-        if (!message || hashJsonValue(message.content) !== source.hash
-          || partitionByDisclosure([message], viewer).visible.length !== 1) {
-          throw new ContextSourceDenied('An admitted conversation source was revoked or changed')
-        }
-        continue
-      }
-      if (source.kind !== 'knowledge_version') continue
-      const row = await deps.prisma.knowledgePageVersion.findUnique({ where: { id: source.id },
-        include: { page: true, basisScopes: true, disclosureSources: true } })
-      const space = row && await provider.getSpace(context.channel.organizationId, row.page.spaceId)
-      let releasedBody = false
-      if (source.disclosureGrantId && row) {
-        if (context.emailTriggerReply && context.emailTriggerReply.scope.projectId !== row.page.projectId) {
-          throw new Error('An admitted project body is outside this reviewed email scope')
-        }
-        const readRelease = await preparePublishedBodyDisclosureRead(deps.prisma, {
-          organizationId: context.channel.organizationId, versionId: source.id, viewer,
-        })
-        const release = await readRelease(deps.prisma)
-        if (release?.id !== source.disclosureGrantId) throw new Error('An admitted document body share was revoked')
-        releasedBody = true
-      }
-      const share = source.knowledgePageShare
-      const liveShare = share && row && space && !row.page.deletedAt && viewer.kind === 'user'
-        ? await currentDirectPageShare(deps.prisma, payload.actorContext, spaceViewer, space,
-          { ...row.page, deletedAt: null })
-        : null
-      const homeReadable = share ? liveShare?.id === share.id && liveShare.teamId === share.teamId
-        && source.knowledgeSpaceId === space?.id
-        && basis.some(scope => scope.scopeType === 'knowledge_page_share' && scope.scopeId === share.id)
-        : space && canReadSpace(space, spaceViewer)
-      if (!row || !space || row.page.deletedAt || !homeReadable
-        || source.knowledgeSpaceId !== undefined && row.page.spaceId !== source.knowledgeSpaceId
-        || String(row.versionNumber) !== source.version
-        || !knowledgeVersionBodyHolds(row, source)
-        || !releasedBody && !canReadKnowledgePageVersion(row, viewer)) throw new Error('An admitted document version was revoked')
-    }
+    return cached
   }
-  onAuthorizedRole?.(spaceViewer.organizationRole)
+  const checkedSkills = new Set<string>()
+  const checkedMessages = new Set<string>()
+  const checkedKnowledge = new Set<string>()
+  const checkedOther = new Set<string>()
+  let cachedSpaceViewer: Awaited<ReturnType<typeof loadSpaceViewer>> | undefined
+  let cachedOwnBuildRead: Promise<Awaited<ReturnType<typeof resolveDisclosureViewer>> | null> | undefined
+  let cachedViewerKey: string | undefined
+  let cachedViewer: Awaited<ReturnType<typeof resolveDisclosureViewer>> | undefined
+
+  const resolveViewerFor = async (receipts: readonly ContextSourceReceipt[]) => {
+    const extraBasis = effectiveUserId
+      ? (initialBasis ? [...initialBasis, ...receipts.flatMap(r => r.basis)] : receipts.flatMap(r => r.basis))
+      : undefined
+    const key = extraBasis ? hashJsonValue(extraBasis) : ''
+    if (cachedViewer && cachedViewerKey === key && cachedSpaceViewer) {
+      return { viewer: cachedViewer, spaceViewer: cachedSpaceViewer }
+    }
+    const [viewer, spaceViewer] = await Promise.all([
+      resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId, teamId, liveEntitlements, extraBasis),
+      cachedSpaceViewer
+        ? Promise.resolve(cachedSpaceViewer)
+        : loadSpaceViewer(deps.prisma, context.channel.organizationId, buildSpaceViewerPrincipal(principalContext), {
+            effectiveUserId, liveEntitlements, teamId,
+          }),
+    ])
+    cachedViewer = viewer
+    cachedViewerKey = key
+    cachedSpaceViewer = spaceViewer
+    return { viewer, spaceViewer }
+  }
+
+  const resolveOwnBuildRead = (viewer: Awaited<ReturnType<typeof resolveDisclosureViewer>>) => {
+    if (!cachedOwnBuildRead) {
+      cachedOwnBuildRead = (async () => (
+        viewer.kind === 'agent' && viewer.agentId === context.agent.id
+        && context.run.triggerId && context.run.triggerDeliveryId
+        && viewer.scopes.some(scope => scope.scopeType === 'team' && scope.scopeId === teamId)
+        && (await readTeamSectionPolicy(deps.prisma, teamId)).defaults.includes('dev')
+          ? { ...viewer, scopes: [...viewer.scopes, dev] } : null
+      ))()
+    }
+    return cachedOwnBuildRead
+  }
+
+  const authorize = async (
+    receipts: readonly ContextSourceReceipt[],
+    onAuthorizedRole?: (role: string | null) => void,
+  ): Promise<void> => {
+    const { viewer, spaceViewer } = await resolveViewerFor(receipts)
+    if (viewer.kind === 'denied') throw new ContextSourceDenied('Context authority was revoked')
+    const needsDev = receipts.some(receipt => receipt.basis.some(scope =>
+      scope.scopeType === dev.scopeType && scope.scopeId === teamId))
+    const ownBuildRead = needsDev ? await resolveOwnBuildRead(viewer) : null
+
+    for (const receipt of receipts) {
+      await authorizeGoalRevisionReceipt(deps, payload, context, receipt)
+      const basis = BasisScopeSchema.array().parse(receipt.basis)
+      const privateSources = PrivateConversationSourceSchema.array().parse(receipt.privateSources)
+      // Unknown authors constrain disclosure; reading still requires current access to every source channel.
+      if (receipt.source.version !== '1'
+        || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
+        || privateSources.some(source =>
+          !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {
+        throw new Error('A retained context source was revoked or cannot be traced')
+      }
+      const shared = receipt.versions.filter(source => source.sharedIntoChannelId)
+      const sharedMessages = shared.length ? await deps.prisma.message.findMany({ where: {
+        id: { in: shared.map(source => source.id) }, thread: { channelId: context.channel.id },
+      }, include: { basisScopes: true, disclosureSources: true } }) : []
+      const grants = shared.length ? await resolveRoomSharedMessages(deps.prisma, {
+        channelId: context.channel.id, organizationId: context.channel.organizationId,
+        sourceActor: payload.actorContext,
+        ...(context.conversationReturn ? { onGranterProofUnavailable: onProofUnavailable } : {}),
+        messages: sharedMessages.map(message => ({ agentId: message.agentId, basis: message.basisScopes,
+          disclosureSources: message.disclosureSources, messageId: message.id })),
+      }) : new Map<string, string>()
+      if (shared.some(source => source.sharedIntoChannelId !== context.channel.id
+        || grants.get(source.id) !== source.sharedByUserId
+        || hashJsonValue(sharedMessages.find(message => message.id === source.id)?.content) !== source.hash)) {
+        throw new ContextSourceDenied('A retained conversation share was revoked')
+      }
+      const impliedByShares = new Set(receipt.sharedScopes.map(scope => `${scope.scopeType}:${scope.scopeId}`))
+      const pageShareIds = new Set(receipt.versions.flatMap(source =>
+        source.kind === 'knowledge_version' && source.knowledgePageShare ? [source.knowledgePageShare.id] : []))
+      // Only a version-bound share can be satisfied below. Other basis rows still require ordinary viewer reach.
+      const ordinaryBasis = basis.filter(scope =>
+        scope.scopeType !== 'knowledge_page_share' || !pageShareIds.has(scope.scopeId))
+      const sourceViewer = ownBuildRead && receipt.source.id === `run-source:${context.run.id}:${receipt.source.hash}`
+        ? ownBuildRead : viewer
+      if (!viewerSatisfiesBasis(ordinaryBasis, sourceViewer, shared.length ? impliedByShares : new Set())) {
+        throw new ContextSourceDenied('A retained context source was revoked or cannot be traced')
+      }
+      const versions = receipt.versions ?? []
+      await runBounded(versions, VERSION_CHECK_CONCURRENCY, async source => {
+        if (source.kind === 'finance_native') {
+          const key = hashJsonValue(source)
+          if (checkedOther.has(key)) return
+          await authorizeNativeFinanceSource(deps, payload, context, source)
+          checkedOther.add(key)
+          return
+        }
+        if (source.kind === 'thought' || source.kind === 'remember_revision') {
+          const key = hashJsonValue(source)
+          if (checkedOther.has(key)) return
+          await authorizeMemorySource(deps, payload, context, source)
+          checkedOther.add(key)
+          return
+        }
+        if (source.kind === 'email_message') {
+          const key = hashJsonValue(source)
+          if (checkedOther.has(key)) return
+          await authorizeEmailSourceReceipt(deps.prisma, payload, context, source)
+          checkedOther.add(key)
+          return
+        }
+        if (source.kind === 'platform_skill_release' || source.kind === 'platform_skill_version') {
+          const key = JSON.stringify([source.kind, source.id, source.version, source.hash])
+          if (checkedSkills.has(key)) return
+          if (source.kind === 'platform_skill_release') {
+            await authorizeRunSkillMetadata(deps.prisma, context, source)
+            checkedSkills.add(key)
+            return
+          }
+          await authorizePublishedPlatformSkillVersion(deps.prisma, source)
+          const version = await deps.prisma.platformSkillVersion.findUnique({ where: { id: source.id },
+            select: { page: { select: { skillId: true } } } })
+          if (!version) throw new Error('A retained platform skill is unavailable')
+          if (context.admittedSkillReleases
+            && context.admittedSkillReleases[version.page.skillId] !== source.version) {
+            throw new Error('A retained platform skill was not admitted at this release')
+          }
+          await assertAgentSkillAllowed(deps.prisma, context.agent.id, version.page.skillId, context.admittedSkillIds)
+          checkedSkills.add(key)
+          return
+        }
+        if (source.kind === 'message' && !source.sharedIntoChannelId) {
+          const key = JSON.stringify([source.id, source.hash, cachedViewerKey ?? ''])
+          if (checkedMessages.has(key)) return
+          const message = await deps.prisma.message.findFirst({ where: { id: source.id, deletedAt: null,
+            thread: { channel: { organizationId: context.channel.organizationId,
+              ...channelInTeamWhere(context.channel.owningTeamId ?? context.channel.teamId, null) } } },
+          include: { basisScopes: true, disclosureSources: true } })
+          if (!message || hashJsonValue(message.content) !== source.hash
+            || partitionByDisclosure([message], viewer).visible.length !== 1) {
+            throw new ContextSourceDenied('An admitted conversation source was revoked or changed')
+          }
+          checkedMessages.add(key)
+          return
+        }
+        if (source.kind !== 'knowledge_version') return
+        const share = source.knowledgePageShare
+        const hasShareBasis = Boolean(share && basis.some(scope =>
+          scope.scopeType === 'knowledge_page_share' && scope.scopeId === share.id))
+        const key = JSON.stringify([source.id, source.version, source.hash, source.knowledgeSpaceId ?? null,
+          source.disclosureGrantId ?? null, share?.id ?? null, share?.teamId ?? null, hasShareBasis,
+          cachedViewerKey ?? ''])
+        if (checkedKnowledge.has(key)) return
+        const row = await deps.prisma.knowledgePageVersion.findUnique({ where: { id: source.id },
+          include: { page: true, basisScopes: true, disclosureSources: true } })
+        const space = row && await getSpace(row.page.spaceId)
+        let releasedBody = false
+        if (source.disclosureGrantId && row) {
+          if (context.emailTriggerReply && context.emailTriggerReply.scope.projectId !== row.page.projectId) {
+            throw new Error('An admitted project body is outside this reviewed email scope')
+          }
+          const readRelease = await preparePublishedBodyDisclosureRead(deps.prisma, {
+            organizationId: context.channel.organizationId, versionId: source.id, viewer,
+          })
+          const release = await readRelease(deps.prisma)
+          if (release?.id !== source.disclosureGrantId) throw new Error('An admitted document body share was revoked')
+          releasedBody = true
+        }
+        const liveShare = share && row && space && !row.page.deletedAt && viewer.kind === 'user'
+          ? await currentDirectPageShare(deps.prisma, payload.actorContext, spaceViewer, space,
+            { ...row.page, deletedAt: null })
+          : null
+        const homeReadable = share ? liveShare?.id === share.id && liveShare.teamId === share.teamId
+          && source.knowledgeSpaceId === space?.id && hasShareBasis
+          : space && canReadSpace(space, spaceViewer)
+        if (!row || !space || row.page.deletedAt || !homeReadable
+          || source.knowledgeSpaceId !== undefined && row.page.spaceId !== source.knowledgeSpaceId
+          || String(row.versionNumber) !== source.version
+          || !knowledgeVersionBodyHolds(row, source)
+          || !releasedBody && !canReadKnowledgePageVersion(row, viewer)) throw new Error('An admitted document version was revoked')
+        checkedKnowledge.add(key)
+      })
+    }
+    onAuthorizedRole?.(spaceViewer.organizationRole)
+  }
+
+  return { authorize }
+}
+
+/** Re-resolve current UOA/team reach for each provider boundary; a saved source is no grant. */
+export const authorizeContextSources = async (
+  deps: ExecutionDependencies, payload: RunExecuteJobPayload, context: RunContext,
+  receipts: readonly ContextSourceReceipt[],
+  onAuthorizedRole?: (role: string | null) => void,
+): Promise<void> => {
+  const session = await createContextAuthoritySession(deps, payload, context)
+  await session.authorize(receipts, onAuthorizedRole)
 }

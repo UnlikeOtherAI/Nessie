@@ -75,6 +75,12 @@ export type TicketWorkDigest = {
     importSettledSha?: string | null
     transferPending?: boolean
     openQuestions: number
+    questionBreakdown?: {
+      engineering: number
+      human: string[]
+      pending: number
+    }
+    waitingKind?: string | null
     snoozedUntil?: string | null
     usage?: SessionUsageDigest | null
   }>

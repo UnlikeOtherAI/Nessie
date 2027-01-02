@@ -50,10 +50,10 @@ export async function exchangeTicketWatch(tx: Prisma.TransactionClient, machineI
       AND (t.team_id IS NULL OR t.team_id = d.team_id) AND t.archived_at IS NULL AND t.assignee_user_id IS NULL
       AND (t.assignee_agent_id IS NULL OR t.assignee_agent_id = d.agent_id)
     WHERE e.machine_id = ${machineId}::uuid AND e.remote_environment_id IS NOT NULL
-      AND w.status = 'active' AND w.ended_at IS NULL AND w.delivery_receipt->>'hold' IS NULL
+      AND w.status = 'active' AND w.ended_at IS NULL
       AND d.released_at IS NULL AND d.withdrawn_at IS NULL AND d.pending_turn IS NULL
       AND (w.start_generation IS NULL OR w.start_generation = d.generation)
-      AND l.fenced_at IS NULL AND l.state NOT IN ('closed', 'failed')
+      AND l.fenced_at IS NULL AND l.state <> 'closed'
     ORDER BY l.started_at DESC, l.id LIMIT ${T3_TICKET_WATCH_LIMIT}`
   const verified = new Map<string, boolean>()
   const allowed: Binding[] = []

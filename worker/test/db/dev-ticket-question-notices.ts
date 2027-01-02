@@ -129,6 +129,8 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     f.remote.question = 'Win čeká, pustíme stejný testy na Linuxu pls?'
     f.remote.classification = 'unknown'
     await f.check()
+    assert.equal(await f.wakes(), before + 1, 'human-routed unknown questions still wake the assigned agent via trigger')
+    assert.ok(!f.wakeNotices.at(-1)!.includes(f.remote.question), 'human-routed wake must never expose hidden question text')
     const item = (await f.query()).find(row => row.kind === 'question')
     assert.ok(item?.approvalId && item.questionDigest)
     const where = { id: item.id }
@@ -145,7 +147,7 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
     assert.equal(current.approvalId, null)
     assert.equal(current.questionDigest, item.questionDigest)
     assert.equal(f.classificationInputs.length, 2)
-    assert.equal(await f.wakes(), before + 1)
+    assert.equal(await f.wakes(), before + 2)
     assert.equal(f.sentAnswers.size, 0)
     await f.tool({ action: 'question', itemId: item.id })
     await f.tool({ action: 'escalate', itemId: item.id })
@@ -180,7 +182,8 @@ export function questionNoticeTests(fixture: () => { ctx: Parent; seed: TicketWo
       assert.equal(current.status, 'human')
       assert.equal(current.questionPolicy, 2)
       assert.equal(f.classificationInputs.length, 2)
-      assert.equal(await f.wakes(), before)
+      assert.equal(await f.wakes(), before + 1, 'wakes once with content-free human-question notice and never double-wakes')
+      assert.ok(!f.wakeNotices.at(-1)!.includes(f.remote.question!))
       assert.equal(f.sentAnswers.size, 0)
       await assert.rejects(f.tool({ action: 'question', itemId: item.id }), /not an eligible/)
       if (verdict === 'engineering') {
