@@ -142,7 +142,11 @@ export async function checkDevThreadRequest(
     client = connection.client
     credentialDigest = connection.credentialDigest
   } catch (error) {
-    if (!(error instanceof DevT3Error) || !await tryFollowHandoff()) {
+    let moved = false
+    if (error instanceof DevT3Error) {
+      try { moved = await tryFollowHandoff() } catch { moved = false }
+    }
+    if (!moved) {
       await recordRemoteLoss(error)
       throw error
     }
@@ -160,7 +164,9 @@ export async function checkDevThreadRequest(
     await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
       realtimeTransport: coordination.realtimeTransport, childApproval }, writer, link, coordinated, routes, client)
   }
-  if (coordinated && writer?.pendingTurn) return drain()
+  if (coordinated && writer?.pendingTurn) {
+    try { return await drain() } catch (error) { await recordRemoteLoss(error); throw error }
+  }
   // One remote observation boundary covers every T3 RPC and parser failure (read,
   // followSession, ticketTimeline, observeDevThread, pendingQuestions, confirmation
   // reads) while leaving DB/wake transaction errors outside transport loss tracking.
@@ -174,7 +180,11 @@ export async function checkDevThreadRequest(
       }
     } catch (error) {
       const lost = error instanceof DevT3Error || (error instanceof DevT3Refusal && error.code === 'thread_not_found')
-      if (!lost || !await tryFollowHandoff()) throw error
+      let moved = false
+      if (lost) {
+        try { moved = await tryFollowHandoff() } catch { moved = false }
+      }
+      if (!moved) throw error
       raw = await readThreadPages(client, link.threadId!, link.pollPosition)
     }
     if (!raw.thread.movedTo && !raw.thread.archived) unresolved = undefined
@@ -433,9 +443,10 @@ export async function checkDevThreadRequest(
         stopWithPending, deferredPending,
       })
       : [...requestIds]
-    if (withheldPending && writer.lastRunId) {
+    const withheldPendingKey = writer?.lastRunId ? 'withheld-pending:' + writer.lastRunId : undefined
+    if (withheldPending && withheldPendingKey) {
       if (active && requestIds.length) observed.push(...requestIds)
-      else if (!requestIds.length) observed.push('withheld-pending:' + writer.lastRunId)
+      observed.push(withheldPendingKey)
     }
     if (active && writer && awaiting) {
       const existingProtected = await tx.devTicketCoordination.findMany({

@@ -185,9 +185,10 @@ export async function dispatchSessionLossWake(
       outcome = 'below_threshold'
       return
     }
+    const dedupeReason = thresholded ? 'thresholded_failure' : input.reason
     const dedupeKey = 't3:' + createHash('sha256')
       .update(JSON.stringify([input.id, 'session-lost:' + state.episodeId + ':' + input.dedupePart + ':'
-        + input.reason]))
+        + dedupeReason]))
       .digest('hex')
     const payload: TicketTriggerDeliveryPayload = {
       eventType: 't3_request', devThreadLinkId: input.id,

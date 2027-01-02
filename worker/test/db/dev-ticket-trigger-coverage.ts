@@ -206,6 +206,9 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     await assert.rejects(call(async () => ({ client: mismatchClient, credentialDigest: 'first' })))
     assert.equal(wakes, 5, 'alternating + post-read DevT3Error reaches threshold 3 and wakes CTO once')
     assert.match(notices.at(-1)!, /invalid_response/)
+    // Further alternating thresholded errors within the same outage episode must not double-wake.
+    await assert.rejects(call(unreachableFail))
+    assert.equal(wakes, 5, 'alternating thresholded errors share one episode dedupe key')
 
     // 5. A requestHintAt on an uncoordinated writer with pendingTurn must not bypass the pending_turn guard.
     await f.prisma.devTicketWriter.update({ where: { id: f.sessionId }, data: { pendingTurn: randomUUID() } })
@@ -228,8 +231,13 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     await f.prisma.$executeRaw`UPDATE dev_ticket_turns SET receipt = receipt - 'audience'
       WHERE writer_id = ${f.sessionId}::uuid AND run_id = ${runId} AND receipt ? 'audience'`
     f.remote.question = 'Secret withheld-turn question?'
+    f.remote.position = 2
+    // Honour afterPosition so poll 2 after pollPosition advances returns no items and must not double-wake.
+    f.remote.historyPage = (_tid, args) =>
+      typeof args.afterPosition === 'number' && args.afterPosition >= 2 ? { items: [] } : {}
     await f.check()
-    assert.equal(await f.wakes(), before + 1, 'live withheld turn question wakes CTO content-free')
+    await f.check()
+    assert.equal(await f.wakes(), before + 1, 'live withheld turn question wakes CTO once content-free')
     assert.doesNotMatch(f.wakeNotices.at(-1)!, /Secret withheld-turn/)
 
     // Specialist `session` writer on a withheld turn (e.g. repository feedback turn with no coordination row):

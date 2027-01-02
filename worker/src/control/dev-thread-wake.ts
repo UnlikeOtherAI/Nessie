@@ -264,6 +264,7 @@ const isAdvisoryWakeKey = (key: string, pullKey: string) => key === pullKey
   || key.startsWith('human-question:')
   || key.startsWith('question-pending:')
   || key.startsWith('pending-request:')
+  || key.startsWith('withheld-pending:')
   || key.startsWith('protected:')
 
 export async function deliverThreadWakeBatch(tx: Prisma.TransactionClient, input: {
