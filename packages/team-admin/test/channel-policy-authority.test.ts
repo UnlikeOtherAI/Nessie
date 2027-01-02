@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync } from 'node:crypto'
 import test from 'node:test'
+import { QueueRetryAfterError } from '@nessie/runtime'
 import { AuthorizedActionContextSchema } from '@nessie/schemas'
 import { captureChannelPolicyAuthorizer, resolveChannelPolicyAuthorizer } from '../src/channel-policy-authority.js'
 
@@ -111,4 +112,13 @@ test('local deactivation, cross-channel replay, removed binding and another PA p
   await assert.rejects(resolveChannelPolicyAuthorizer(makePrisma(), {
     ...scope, authorizer: captured(), target: { agentId: OTHER, principalUserId: OTHER },
   }, deps()), /another person/)
+})
+
+test('a claim without a prepared policy proof retries without contacting the identity service', async () => {
+  let contacted = false
+  await assert.rejects(resolveChannelPolicyAuthorizer(makePrisma(), { ...scope, authorizer: captured() }, {
+    ...deps(), consumePreparedActor: true,
+    fetchImpl: async () => { contacted = true; throw new Error('Unexpected live read during a claim') },
+  }), QueueRetryAfterError)
+  assert.equal(contacted, false)
 })

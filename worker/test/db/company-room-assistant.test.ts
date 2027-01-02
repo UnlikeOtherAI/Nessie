@@ -83,12 +83,15 @@ runDatabaseTest('an assistant in a company\'s room answers its owner and a colle
   const candidate = { id: assistantId, name: 'Personal Assistant', role: 'assistant', systemPrompt: null,
     principalUserId: ownerId, presenceBindingId }
   const thread = await prisma.thread.create({ data: { channelId } })
-  const ask = async (userId: string, content: string, beforePickup?: () => Promise<unknown>) => {
+  const ask = async (userId: string, content: string, beforePickup?: () => Promise<unknown>,
+    rootMessageId?: string | null) => {
     const reply = `Hotovo, ${randomUUID()}`
     scenario = parseScenario({ name: 'room-assistant',
       turns: Array.from({ length: 6 }, () => ({ text: reply, latencyMs: 0 })) })
     const actorContext = await signedIn(userId)
-    const message = await prisma.message.create({ data: { content, role: 'user', threadId: thread.id, userId } })
+    const message = await prisma.message.create({ data: {
+      content, role: 'user', threadId: thread.id, userId, rootMessageId: rootMessageId ?? null,
+    } })
     const decide = OrchestrateDecideJobPayloadSchema.parse({ actorContext, channelId, content,
       messageId: message.id, role: 'user', threadId: thread.id, channelAgents: [candidate],
       agentMentions: [{ type: 'agent', agentId: assistantId, principalUserId: ownerId }] })
@@ -108,15 +111,31 @@ runDatabaseTest('an assistant in a company\'s room answers its owner and a colle
     // In a room an assistant posts as its owner, marked with the assistant that wrote it.
     const replies = await prisma.message.findMany({ where: { threadId: thread.id, content: reply,
       metadata: { path: ['delegatedByAgentId'], equals: assistantId } }, select: { onBehalfOfUserId: true } })
-    return { status, replies }
+    return { runId: run.id, answer: { status, replies } }
   }
   const answered = { status: 'completed', replies: [{ onBehalfOfUserId: ownerId }] }
 
-  assert.deepEqual(await ask(ownerId, 'hele co je dneska potreba dodelat?'), answered)
-  assert.deepEqual(await ask(colleagueId, 'can u check whats left for today pls'), answered)
+  assert.deepEqual((await ask(ownerId, 'hele co je dneska potreba dodelat?')).answer, answered)
+  const first = await ask(colleagueId, 'can u check whats left for today pls')
+  assert.deepEqual(first.answer, answered)
+
+  // A claim adds an earlier delivery to the presence proof. The first attempt
+  // must already be able to read the room and speak for the same owner.
+  const { persistRunCheckpoint } = await import('../../src/run/execute/checkpoint.js')
+  const prior = await prisma.run.findUniqueOrThrow({ where: { id: first.runId } })
+  const task = await prisma.task.findFirstOrThrow({ where: { runId: prior.id } })
+  await persistRunCheckpoint(prisma, {
+    agentId: assistantId, basis: [], disclosureSources: [], generation: 1, investigation: {},
+    note: 'One item left on the list.', organizationId, reason: 'token_limit',
+    rootMessageId: prior.replyRootMessageId, runId: prior.id, sources: [], taskId: task.id, threadId: thread.id,
+  })
+  const next = await ask(colleagueId, 'ok and that last item?', undefined, prior.replyRootMessageId)
+  assert.deepEqual(next.answer, answered)
+  const claim = await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: prior.id } })
+  assert.equal(claim.consumedByRunId, next.runId)
 
   // Leaving the room withdraws the assistant, even from a question already waiting.
-  const left = await ask(ownerId, 'a co zitra?', () =>
+  const { answer: left } = await ask(ownerId, 'a co zitra?', () =>
     prisma.channelMember.deleteMany({ where: { channelId, userId: ownerId } }))
   assert.deepEqual(left, { status: 'cancelled', replies: [] })
 })

@@ -48,7 +48,7 @@ export const reservePersonalInferenceAttempt = async (
   })
   const rootReservationRunId = pin.personalAuthority.rootRunId
   const rootReservationInvocationId = rootInferenceInvocationId(request.runId, request.invocationId)
-  await reserveRootInferenceInTransaction(tx, { rootRunId: rootReservationRunId,
+  await reserveRootInferenceInTransaction(tx, { rootRunId: rootReservationRunId, runId: request.runId,
     invocationId: rootReservationInvocationId,
     inputTokens: new TextEncoder().encode(JSON.stringify({
       messages: request.messages, tools: request.tools,

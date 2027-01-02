@@ -189,12 +189,13 @@ export const personContext = (room: OneOnOneRoom, userId: string): AuthorizedAct
 } as AuthorizedActionContext)
 
 export const startOneOnOneHarness = async () => {
-  const { createMockLlmServer, parseScenario } = await import('@nessie/mock-llm')
+  const { createMockLlmServer, parseScenario, turnIndexForMessages } = await import('@nessie/mock-llm')
   let turns: ScriptedTurn[] = [{ text: 'Nothing to say.' }]
-  const scenarioOf = () => parseScenario({
+  let singleAnswer = false
+  const scenarioOf = (history = 0) => parseScenario({
     defaults: { latencyMs: 0, model: 'mock-model' },
     name: 'one-on-one-run',
-    turns: turns.map((turn) => ({
+    turns: (singleAnswer ? Array.from({ length: history + 1 }, () => turns[0]!) : turns).map((turn) => ({
       latencyMs: turn.latencyMs ?? 0,
       text: turn.text,
       ...(turn.toolCalls ? { toolCalls: turn.toolCalls } : {}),
@@ -202,7 +203,7 @@ export const startOneOnOneHarness = async () => {
     })),
   })
   const mock = await createMockLlmServer({
-    mainScenarioResolver: scenarioOf,
+    mainScenarioResolver: ({ messages }) => scenarioOf(turnIndexForMessages([...messages])),
     scenario: scenarioOf(),
     utilityResponder: () => CHECKPOINT_NOTE,
   })
@@ -257,8 +258,10 @@ export const startOneOnOneHarness = async () => {
     sse,
 
     /** The model's turns for the next run, and what to do before each main request. */
-    script: (next: ScriptedTurn[], hook: ((body: string, index: number) => Promise<void>) | null = null) => {
-      turns = next
+    script: (next: ScriptedTurn[] | string, hook: ((body: string, index: number) => Promise<void>) | null = null) => {
+      // A single answer has no scripted history. Place it at the actual transcript offset.
+      singleAnswer = typeof next === 'string'
+      turns = typeof next === 'string' ? [{ text: next }] : next
       beforeMain = hook
       requests.length = 0
       inferenceRequests.length = 0

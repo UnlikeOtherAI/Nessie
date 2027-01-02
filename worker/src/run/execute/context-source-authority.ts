@@ -65,6 +65,9 @@ export const authorizeContextSources = async (
       teamId,
     })
   const provider = createNativeKnowledgeProvider(deps.prisma)
+  // The run sink is cumulative. Validate each receipt's hash and audience,
+  // but check an identical skill version only once per authorization pass.
+  const checkedSkills = new Set<string>()
   for (const receipt of receipts) {
     await authorizeGoalRevisionReceipt(deps, payload, context, receipt)
     const basis = BasisScopeSchema.array().parse(receipt.basis)
@@ -109,15 +112,18 @@ export const authorizeContextSources = async (
         await authorizeMemorySource(deps, payload, context, source)
         continue
       }
-      if (source.kind === 'platform_skill_release') {
-        await authorizeRunSkillMetadata(deps.prisma, context, source)
-        continue
-      }
       if (source.kind === 'email_message') {
         await authorizeEmailSourceReceipt(deps.prisma, payload, context, source)
         continue
       }
-      if (source.kind === 'platform_skill_version') {
+      if (source.kind === 'platform_skill_release' || source.kind === 'platform_skill_version') {
+        const key = JSON.stringify([source.kind, source.id, source.version, source.hash])
+        if (checkedSkills.has(key)) continue
+        if (source.kind === 'platform_skill_release') {
+          await authorizeRunSkillMetadata(deps.prisma, context, source)
+          checkedSkills.add(key)
+          continue
+        }
         await authorizePublishedPlatformSkillVersion(deps.prisma, source)
         const version = await deps.prisma.platformSkillVersion.findUnique({ where: { id: source.id },
           select: { page: { select: { skillId: true } } } })
@@ -127,6 +133,7 @@ export const authorizeContextSources = async (
           throw new Error('A retained platform skill was not admitted at this release')
         }
         await assertAgentSkillAllowed(deps.prisma, context.agent.id, version.page.skillId, context.admittedSkillIds)
+        checkedSkills.add(key)
         continue
       }
       if (source.kind === 'message' && !source.sharedIntoChannelId) {

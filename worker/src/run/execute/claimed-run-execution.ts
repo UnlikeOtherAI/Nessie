@@ -52,6 +52,7 @@ export const executeClaimedRun = async (
     onLoopResult: (result: LoopResult) => void
     /** Timing only: setup is done and the first model call is next (`run.stages`). */
     onSetupDone: () => void
+    onDispatch: () => void
   },
 ) => {
   const { funding: { localLane, subscriptionBinding, organizationPays }, handoffLocator,
@@ -119,6 +120,7 @@ export const executeClaimedRun = async (
   let control: RunControlWatch | undefined
   const inference = createRunInference(executionDeps, payload, context, {
     controlSignal: () => control?.current(),
+    onDispatch: input.onDispatch,
     local: localLane.kind === 'local'
       ? { binding: localLane.binding, runFence: claimToken }
       : null,

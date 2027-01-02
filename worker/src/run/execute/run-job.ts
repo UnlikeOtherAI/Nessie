@@ -2,7 +2,7 @@ import { recoverReturnError } from '../delegation/return-recovery.js'
 import { DelegationReadDenied } from '../delegation/records.js'
 import { stopConversationReturn } from '../delegation/stop-return.js'
 import { InvestigationUnavailableError } from './investigation-note.js'
-import { IndependentRunAdmissionError, runHasCurrentStartOccurrence } from '@nessie/db'
+import { IndependentRunAdmissionError, runHasCurrentStartOccurrence, steeredMessageIdsOfRun } from '@nessie/db'
 import { RunFundingChanged } from './subscription-binding.js'
 import { TicketQuestionClaimBusy } from './ticket-question-claim.js'
 import { admitNarrativeInvestigations, readNarrativeAncestry } from './narrative-investigation.js'
@@ -221,7 +221,7 @@ const runJobUnderFence = async (
     if (await completeModelReplacementProbe(executionDeps, payload, context, {
       metadata: message.metadata, subscription: subscriptionBinding, thinkingRecorder, invocations,
       ...(options.signal ? { signal: options.signal } : {}),
-      onPlan: (plan) => { claimedUnstarted = false; state.planContext = plan },
+      onPlan: (plan) => { claimedUnstarted = false; state.beforeFirstDispatch = false; state.planContext = plan },
     })) {
       state.terminalOutcome = 'completed'
       return
@@ -238,8 +238,13 @@ const runJobUnderFence = async (
     const resumeState = claim.priorStatus === 'running'
       ? await loadCrashCheckpoint(deps.prisma, context.run.id, deps.atRestEncryptionKeyRing)
       : null
+    // Only a fenced setup hand-back can resume without a transcript. A snapshot or
+    // a mid-run steering claim always requires the existing strict replay checks.
+    const retrySetup = claim.retrySetup && !resumeState
+      && !(await steeredMessageIdsOfRun(deps.prisma, context.run.id, { requireIntactClaims: true })).length
     if (resumeState) stageClock.carryOver(resumeState.invocations)
-    if (claim.priorStatus === 'running') {
+    if (claim.priorStatus === 'running' && !retrySetup) {
+      state.beforeFirstDispatch = false
       console.log(
         resumeState
           ? `[worker] resuming run ${context.run.id} from its crash checkpoint `
@@ -282,11 +287,12 @@ const runJobUnderFence = async (
       funding, handoffLocator, deepWaterHandoffGuard: state.deepWaterHandoffGuard, ...request, planContext,
       trigger: { id: payload.messageId, rootMessageId: message.rootMessageId, createdAt: message.createdAt },
       claimToken: claim.token, resumeState,
-      recoverDurableView: claim.priorStatus === 'running' && !resumeState,
+      recoverDurableView: claim.priorStatus === 'running' && !resumeState && !retrySetup,
       ...(options.signal ? { signal: options.signal } : {}),
       invocations, streamStarted: state.streamStarted, documentStream, executionDeps, presence, thinkingRecorder,
       steeringRequesterUserId: claim.steeringRequesterUserId,
-      onLoopResult: (result) => { state.loopResult = result },
+      onDispatch: () => { state.beforeFirstDispatch = false },
+      onLoopResult: (result) => { state.beforeFirstDispatch = false; state.loopResult = result },
       onSetupDone: stageClock.markSetupDone,
     })
   } catch (caughtError) {

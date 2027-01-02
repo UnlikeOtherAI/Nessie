@@ -36,6 +36,26 @@ runDatabaseTest('takeover keeps an older worker’s pickup and refreshes only th
   assert.notDeepEqual(run.startedAt, original)
 })
 
+runDatabaseTest('only a matching setup hand-back with no working view permits fresh setup', async t => {
+  const prisma = barrierClient()
+  const seed = await seedLiveness(prisma)
+  t.after(async () => { await seed.cleanup(); await prisma.$disconnect() })
+  const startedAt = new Date('2026-05-01T12:34:56.789Z')
+  for (const condition of ['absent', 'older', 'view', 'revision', 'matching']) {
+    const id = await createRun(prisma, seed, { status: 'running', heartbeatAgoSeconds: 180 })
+    await prisma.run.update({ where: { id }, data: {
+      startedAt,
+      setupRetryAt: condition === 'absent' ? null : condition === 'older' ? new Date(startedAt.getTime() - 1) : startedAt,
+      ...(condition === 'view' ? { contextView: { revision: 1 } } : {}),
+      contextViewRevision: condition === 'revision' ? 1 : 0,
+    } })
+    const result = await claimRunExecution(prisma, id, randomUUID())
+    assert.ok(result.claimed)
+    assert.equal(result.retrySetup, condition === 'matching' ? true : undefined, condition)
+    assert.equal((await prisma.run.findUniqueOrThrow({ where: { id } })).setupRetryAt, null)
+  }
+})
+
 runDatabaseTest('claims a pending run, takes a silent one over, and refuses every other state', async (t) => {
   const prisma = barrierClient()
   const seed = await seedLiveness(prisma)

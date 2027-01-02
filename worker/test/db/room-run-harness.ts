@@ -6,7 +6,7 @@ import { Prisma, type PrismaClient } from '@prisma/client'
 import { enqueueRunExecution } from '@nessie/db'
 import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import type { MockScenario } from '@nessie/mock-llm'
-import { RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { AuthorizedActionContextSchema, RunCompletionFollowupJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
 
 // A public room with an agent and its owner's schedule, driven end to end
 // through the real trigger fire and run executor with only inference pointed
@@ -261,6 +261,25 @@ export const startRoomHarness = async (options: {
     /** A fresh room for one test, removed with it. The first name owns the agent and the schedule. */
     seedRoom: (t: Cleanable, names: readonly [string, ...string[]]) => seedRoom(prisma, t, names),
 
+    runNow: async (s: Room, invoker: string, text: string) => {
+      const { dispatchAgentTrigger } = await import('../../../api/src/services/trigger-dispatch.js')
+      const { organizationId, projectId, teamId, triggerId } = s
+      await prisma.agentTrigger.update({ where: { id: triggerId }, data: { config: {
+        authorizerOrigin: s.config.launchOrigin, authorUserId: s.ownerId, prompt: s.config.prompt,
+      } } })
+      await prisma.policyRule.create({ data: { organizationId, scope: 'organization', scopeId: organizationId,
+        resourceType: 'agent', action: 'invoke', effect: 'allow', createdBy: s.ownerId,
+        bindings: { create: { actorType: 'user', actorId: invoker } } } })
+      const fired = await dispatchAgentTrigger(prisma, { source: 'manual', triggerId, prompt: s.config.prompt,
+        actorContext: AuthorizedActionContextSchema.parse({
+          actor: { actorType: 'user', actorId: invoker, roles: ['member'] },
+          tenant: { organizationId, projectId, teamId }, actionContext: { requestId: triggerId },
+        }) })
+      assert.equal(fired.kind, 'queued')
+      assert.ok(fired.runId)
+      return execute(fired.runId, text)
+    },
+
     /** The fire the scheduler makes, admission and all. */
     fire: async (room: Room, text: string) => {
       const trigger = await prisma.agentTrigger.findUniqueOrThrow({ where: { id: room.triggerId } })
@@ -295,6 +314,7 @@ export const startRoomHarness = async (options: {
       cloudModelPin?: { provider: string; model: string }
       expectedStatus?: 'completed' | 'failed' | 'cancelled'
       asUserId: string
+      beforeExecute?: (runId: string) => Promise<void>
       question: string
       replyPlacement?: 'channel'
       text: string
@@ -351,6 +371,7 @@ export const startRoomHarness = async (options: {
         await seedAdmittedChat(tx, { ...payload, channelId: room.roomId })
         await enqueueRunExecution(tx, payload)
       })
+      await input.beforeExecute?.(run.id)
       return execute(run.id, input.text, input.expectedStatus, input.toolCalls, input.toolCallTurns)
     },
 

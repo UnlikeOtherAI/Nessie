@@ -1,7 +1,21 @@
 import type { PrismaClient } from '@prisma/client'
+import type { RunContext } from './types.js'
 import type { ContextScope } from '@deep/agent'
 import { channelInTeamWhere } from '@nessie/db'
 import { ContextDurabilityError, type StoredContextView } from './context-state-store.js'
+
+// Discovery receipts follow the very same predecessor as protected blocks.
+// Delegation still limits the run's new reads even when a continuation takes precedence.
+export const contextLineage = async (prisma: PrismaClient, context: RunContext,
+  run: Pick<RunContext['run'], 'delegationInvocationId' | 'continuationOfRunId' | 'restartOfRunId'> = context.run) => {
+  const delegation = run.delegationInvocationId ? await prisma.agentDelegation.findUniqueOrThrow({
+    where: { id: run.delegationInvocationId, targetAgentId: context.agent.id,
+      organizationId: context.channel.organizationId },
+    select: { parentRunId: true, parentRun: { select: { skillPolicySnapshot: true } } },
+  }) : null
+  const parentId = run.continuationOfRunId ?? run.restartOfRunId ?? delegation?.parentRunId
+  return { parentId: parentId === context.run.id ? null : parentId, delegation }
+}
 
 /** A manifest principal is provenance; only a persisted, source-authorized shared handover may rebase it. */
 export const admitContextPredecessor = async (input: {

@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient, type Run } from '@prisma/client'
 import { z } from 'zod'
 import { GoalLimitsSchema, type GoalLimits } from '@nessie/schemas'
+import { hasClaimedExpiredWait } from '@nessie/db'
 import { parseGoalMetadata, goalView } from './goal-policy.js'
 import { reserveRunInvocation, settleRunInvocation, liveRunInvocationIds, closeExpiredRunInvocation,
   adoptAbandonedRunInvocations, type RunInvocationExecution } from './run-invocation-ownership.js'
@@ -184,6 +185,10 @@ export const initializeRootBudget = async (prisma: PrismaClient, input: {
     data: { goalBudgetState: budget as Prisma.InputJsonValue, goalBudgetRootRunId: root.id } })
 })
 
+const ordinaryRootStopped = async (tx: Prisma.TransactionClient, root: Run, runId?: string) =>
+  Boolean(root.cancelRequestedAt) || root.status === 'cancelled'
+    || root.status === 'failed' && !await hasClaimedExpiredWait(tx, root.id, runId)
+
 /** A claimed human pause resume reopens the same ordinary envelope without changing usage. */
 export const resumeOrdinaryRootPause = async (tx: Prisma.TransactionClient, rootRunId: string,
   sourceRunId: string): Promise<void> => {
@@ -199,7 +204,7 @@ export const resumeOrdinaryRootPause = async (tx: Prisma.TransactionClient, root
     if (!source || source.delegationInvocationId || !source.continuationOfRunId) return
     current = source.continuationOfRunId
   }
-  if (root.cancelRequestedAt || ['cancelled', 'failed'].includes(root.status)) {
+  if (await ordinaryRootStopped(tx, root, sourceRunId)) {
     throw new GoalBudgetError('ROOT_STOPPED', 'Stopped root work cannot resume through a pause checkpoint')
   }
   if (root.pauseRequestedAt) await tx.run.update({ where: { id: root.id },
@@ -207,7 +212,7 @@ export const resumeOrdinaryRootPause = async (tx: Prisma.TransactionClient, root
 }
 
 export type RootInferenceReservationInput = {
-  rootRunId: string; invocationId: string; inputTokens: number; maxOutputTokens?: number;
+  runId?: string; rootRunId: string; invocationId: string; inputTokens: number; maxOutputTokens?: number;
   toolCalls?: number; activeMs?: number; child?: boolean; initialLimits?: GoalLimits; initialUsage?: RootUsage;
   execution?: RunInvocationExecution
 }
@@ -220,9 +225,11 @@ export const reserveRootInferenceInTransaction = async (
     input.initialUsage)
   const previous = budget.reservations.find((r) => r.invocationId === input.invocationId)
   if (previous) throw new GoalBudgetError('GOAL_INVOCATION_REPLAY', 'A dispatched invocation cannot be spent twice')
+  const spendingId = input.runId && (!input.execution || input.execution.runId === input.runId)
+    && input.invocationId.startsWith(rootInferenceInvocationId(input.runId, '')) ? input.runId : undefined
   const state = owner && metadata ? goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work',
-    id: owner.id }, owner.status, metadata).state : root.cancelRequestedAt || root.pauseRequestedAt
-    || ['cancelled', 'failed'].includes(root.status) ? 'blocked' : 'active'
+    id: owner.id }, owner.status, metadata).state : root.pauseRequestedAt
+    || await ordinaryRootStopped(tx, root, spendingId) ? 'blocked' : 'active'
   if (state !== 'active') throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal spending is suspended')
   // Stored cumulative limits and unknown liabilities are advice and metering, never a refusal.
   const boundedInput = z.number().int().nonnegative().parse(input.inputTokens)
@@ -329,10 +336,11 @@ export const reserveRootToolCall = async (prisma: PrismaClient, input: {
 withRootBudgetTransaction(prisma, async (tx) => {
   const { root, budget, owner, metadata } = await lockedRoot(tx, input.rootRunId)
   const invocationId = `tool:${input.runId}:${input.toolCallId}`
+  const spendingId = !input.execution || input.execution.runId === input.runId ? input.runId : undefined
   if (owner && metadata ? goalView({ kind: root.goalOwnerKind as 'outcome_job' | 'ticket_work',
     id: owner.id }, owner.status,
-      metadata).state !== 'active' : Boolean(root.cancelRequestedAt || root.pauseRequestedAt)
-      || ['cancelled', 'failed'].includes(root.status)) {
+      metadata).state !== 'active' : root.pauseRequestedAt
+      || await ordinaryRootStopped(tx, root, spendingId)) {
     throw new GoalBudgetError('GOAL_NOT_ACTIVE', 'Goal tool dispatch is suspended')
   }
   const previous = budget.reservations.find((r) => r.invocationId === invocationId)

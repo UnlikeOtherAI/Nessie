@@ -50,7 +50,9 @@ export const authorizeRunSkillMetadata = async (
   prisma: PrismaClient, context: RunContext, source: AdmittedSourceVersion,
 ): Promise<void> => {
   if (!context.admittedSkillIds?.includes(source.id)
-    || context.admittedSkillReleases?.[source.id] !== source.version) {
+    || !context.admittedSkillReleases?.[source.id]
+    || (context.admittedSkillReleases[source.id] !== source.version
+      && !context.retainedSkillMetadataHashes?.has(source.hash))) {
     throw new Error('Retained skill metadata was not admitted at this release')
   }
   await authorizePublishedPlatformSkillMetadata(prisma, source)

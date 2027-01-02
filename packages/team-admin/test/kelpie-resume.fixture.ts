@@ -102,6 +102,6 @@ export const kelpieResumeFixture = async (t: TestContext, makeHook = createKelpi
       'the successor proof is independently live and healthy')
     return successorId
   }
-  return { ...f, task, proofId, job, scope, complete, park, wake, createSuccessorProof, enqueueWaiter,
+  return { ...f, task, proofId, job, scope, hook, complete, park, wake, createSuccessorProof, enqueueWaiter,
     withdraw: () => { activeMember = false }, setAvailable: (value: boolean) => { available = value } }
 }

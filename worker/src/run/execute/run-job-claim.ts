@@ -23,6 +23,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 export type HeldRunClaim = {
   /** `running` means a takeover from a silent executor: resume, never restart. */
   priorStatus: RunStatus
+  retrySetup?: true
   /** Who the run takes steers from mid-run, as the claim stored it. */
   steeringRequesterUserId: string | null
   token: string
@@ -79,6 +80,7 @@ export const claimAndStartRunJob = async (
     )
     return null
   }
+  state.beforeFirstDispatch = claim.priorStatus === 'pending' || claim.retrySetup === true
   await initializeRunTechnicalRoot(deps, context, claim.priorStatus, claim.token)
   state.claimedAt = new Date()
   state.resumed = claim.priorStatus === 'running'
@@ -110,5 +112,6 @@ export const claimAndStartRunJob = async (
     steeringRequesterUserId,
     threadId: parseThreadId(context.run.threadId),
   })
-  return { priorStatus: claim.priorStatus, steeringRequesterUserId, token: claim.token }
+  return { priorStatus: claim.priorStatus, steeringRequesterUserId, token: claim.token,
+    ...(claim.retrySetup ? { retrySetup: true } : {}) }
 }

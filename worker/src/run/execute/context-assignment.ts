@@ -2,7 +2,7 @@ import { admitContextInvestigations, blockInvestigationMap } from './context-inv
 import { admitContextBlock, hashContextContent, hashJsonValue, type ContextBlock, type ContextScope } from '@deep/agent'
 import { loadGoalAssignment, loadInheritedGoalAssignment } from '@nessie/team-admin'
 import { CLIENTS_REPLY_PURPOSE, type RunExecuteJobPayload } from '@nessie/schemas'
-import { admitContextPredecessor } from './context-predecessor-admission.js'
+import { admitContextPredecessor, contextLineage } from './context-predecessor-admission.js'
 import { goalRevisionReceipt } from './context-goal-archive.js'
 import { authorizeContextSources } from './context-source-authority.js'
 import { receiptsForContextBlocks } from './context-source-dependencies.js'
@@ -99,11 +99,8 @@ const isUnstartedLocalRestart = async (deps: ExecutionDependencies,
 export const inheritProtectedRunContext = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext,
   activeGoal?: NonNullable<Awaited<ReturnType<typeof readRunGoalAssignment>>> | null) => {
-  const delegation = context.run.delegationInvocationId ? await deps.prisma.agentDelegation.findFirstOrThrow({
-    where: { id: context.run.delegationInvocationId, targetAgentId: context.agent.id,
-      organizationId: context.channel.organizationId }, select: { parentRunId: true } }) : null
-  const parentId = context.run.continuationOfRunId ?? context.run.restartOfRunId ?? delegation?.parentRunId
-  if (!parentId || parentId === context.run.id) return null
+  const { parentId } = await contextLineage(deps.prisma, context)
+  if (!parentId) return null
   const inherited = await readContextView(deps.prisma, parentId)
   if (!inherited) {
     if (!activeGoal && payload.actorContext?.actionContext.purpose === CLIENTS_REPLY_PURPOSE

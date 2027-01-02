@@ -43,6 +43,7 @@ Home: **Admin → Advanced → Skills** (`/admin/advanced/skills`), shared Docum
 - When both readers survive tool policy + capability scope, prompt gets thin catalogue page (same 6 fields, policy-aware reader; missing admission never opens unscoped catalogue; reviewed email-reply confinement gets neither index nor doorway).
 - Index JSON budget: `min(8000 chars, 1/16 estimated input char window)`. Whole entries + pagination; if empty envelope won't fit, keep ordinary reader doorway only (separate from always-loaded ¼ budget).
 - `platform_skill_release` binds exposed index/catalogue metadata; `platform_skill_version` binds read docs/roots. Source gate rechecks pub, review, policy, pins. Repo edits don't alter published releases.
+- A reply freezes its own skill policy in the checkpoint claim transaction. Check the entire saved note's sources before consuming the checkpoint. Continuations, restarts and delegates can retain the exact discovery metadata hash from the same predecessor as their protected blocks after republication. Current access, review and withdrawal checks still apply. New discovery and document reads use the continuation's admitted release. Historical metadata never authorizes a document.
 
 ## Shipped source material
 

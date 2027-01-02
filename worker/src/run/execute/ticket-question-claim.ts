@@ -69,6 +69,7 @@ export const claimRunJobExecution = async (
   if (!claim.claimed) return { claim: { ...claim, token: null } }
   registerExecutorFence(runId, token, claim.priorStatus)
   if (run) context.run.triggerDeliveryId = run.triggerDeliveryId
-  return { claim: { claimed: true, priorStatus: claim.priorStatus, token },
+  return { claim: { claimed: true, priorStatus: claim.priorStatus, token,
+    ...(claim.retrySetup ? { retrySetup: true } : {}) },
     ...(run?.triggerMessage ? { kickoff: run.triggerMessage } : {}) }
 }

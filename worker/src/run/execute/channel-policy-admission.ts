@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { viewerSatisfiesBasis } from '@nessie/runtime'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
-import { ChannelDecisionPolicyError, resolveChannelPolicyAuthorizer } from '@nessie/team-admin'
+import { ChannelDecisionPolicyError, resolveChannelPolicyAuthority } from '@nessie/team-admin'
 import { resolveDisclosureViewer } from './disclosure-viewer.js'
 import type { RunContext } from './types.js'
 import { isWordless } from './working-marker.js'
@@ -31,20 +31,22 @@ export const revalidateChannelPolicyRun = async <T extends PolicyInvocation>(
   prisma: PrismaClient,
   payload: T,
   context: Pick<RunContext, 'channel' | 'consumedSources'>,
+  consumePreparedActor = false,
 ): Promise<T> => {
   if (payload.actorContext.actionContext.purpose !== 'channel.policy') return payload
-  const actorContext = await resolveChannelPolicyAuthorizer(prisma, {
+  const { actorContext, entitlements } = await resolveChannelPolicyAuthority(prisma, {
     authorizer: payload.actorContext,
     channelId: context.channel.id,
     organizationId: context.channel.organizationId,
     target: { agentId: payload.agentId, principalUserId: payload.principalUserId },
-  })
+  }, { consumePreparedActor })
   // The attempt refreshes its opaque human receipt on this actor object. The
   // policy resolver parses a copy and returns the current membership role.
   payload.actorContext.actor.roles = actorContext.actor.roles
   const viewer = await resolveDisclosureViewer(
     prisma, payload, context.channel.organizationId,
     resolveRunTeamId({ actorContext: payload.actorContext, channel: context.channel }),
+    entitlements,
   )
   if (!viewerSatisfiesBasis(context.consumedSources.list(), viewer)) {
     throw new ChannelDecisionPolicyError('The decision policy authorizer can no longer read its saved context')

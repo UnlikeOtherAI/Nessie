@@ -139,6 +139,8 @@ export const assertRunAdmission = async (
     interactive?: boolean | undefined
   },
   pendingSeq?: bigint,
+  // A live reply can acquire a checkpoint after its queue permit was already consumed.
+  writePermit: 'queue' | null = 'queue',
 ): Promise<void> => {
   const actor = input.actorContext?.actor
   const actorId = actor?.actorType === 'user' ? actor.actorId : null
@@ -191,7 +193,7 @@ export const assertRunAdmission = async (
     || !admit(result?.allowed === true, input.runId)) {
     throw new IndependentRunAdmissionError()
   }
-  await recordRunAdmission(db, input.runId, result?.allowed === true)
+  await recordRunAdmission(db, input.runId, result?.allowed === true, writePermit)
 }
 
 // Shared with the sweep so rejected rows cannot fill its bounded candidate list.
@@ -278,7 +280,7 @@ export const readPendingRunAdmissions = async (
 }
 
 export const recordRunAdmission = async (
-  db: Reader, runId: string, verified: boolean, writeTarget: 'queue' | 'task_set_attempt' = 'queue',
+  db: Reader, runId: string, verified: boolean, writeTarget: 'queue' | 'task_set_attempt' | null = 'queue',
   taskSetItemId?: string,
 ): Promise<void> => {
   const recorded = await db.$queryRaw<{ run_id: string }[]>(Prisma.sql`

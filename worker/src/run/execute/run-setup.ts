@@ -1,11 +1,9 @@
+import { ContextDurabilityError } from './context-state-store.js'
+import { admitClaimedCheckpointSources } from './checkpoint-source-admission.js'
 import { mergeInvestigationCitations } from './investigation-receipts.js'
-import { investigationsForRun } from './context-investigations.js'
-import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import { sentryTriagePrompt } from './sentry-triage-scope.js'
 import { CFO_SLUG } from '@nessie/team-admin'
 import { isDesignerRun } from './design-turn.js'
-import { readContextView } from './context-state-store.js'
-import { authorizeContextSources } from './context-source-authority.js'
 import { createWorkerPersonReader } from '../person-displays.js'
 import { loadRunAlwaysSkills } from './run-skill-admission.js'
 import { loadRunSkillIndex } from './run-skill-index.js'
@@ -23,7 +21,7 @@ import {
 } from '@nessie/runtime'
 import { APPROVAL_ACTIONS, type RunExecuteJobPayload } from '@nessie/schemas'
 import { fileServiceFor } from '../file-service.js'
-import { resolveRunLiveEntitlements, RunAuthorityUnavailableError } from '../run-live-authority.js'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import { DelegationReadDenied } from '../delegation/records.js'
 import { deepCrmRoutingFacts } from './deepcrm-routing.js'
 import type { DeepWaterHandoffGuard } from '../deepwater-handoff-guard.js'
@@ -43,8 +41,7 @@ import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
 import { measurePromptSections } from './run-timing-stages.js'
 import type { ProviderMessage } from '@nessie/runtime'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
-import { QueueRetryAfterError, viewerSatisfiesBasis } from '@nessie/runtime'
-import { openRunRequestedReads, resolveDisclosureViewer, withRunSourceAccess } from './disclosure-viewer.js'
+import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { isTicketWorkRun, ticketWorkRecallSkipped } from './ticket-work-setup.js'
 import { confinedToOwnInput } from './own-input-confinement.js'
@@ -358,35 +355,18 @@ export const prepareRunExecution = async (
   // Withheld: the person resuming cannot reach the sources, so the run must not
   // answer them from it. Admitted: inherit, so the continuation's own reply is
   // restricted the way the interrupted one was.
-  const resumer = loadedCheckpoint
-    ? await withRunSourceAccess(deps.prisma, viewer, loadedCheckpoint.basisScopes) : viewer
-  let checkpoint = loadedCheckpoint
-  if (checkpoint && !viewerSatisfiesBasis(checkpoint.basisScopes, resumer)) checkpoint = null
-  if (checkpoint && context.conversationReturn && !viewerSatisfiesBasis(checkpoint.disclosureSources.map(
-    source => ({ scopeType: 'channel', scopeId: source.sourceChannelId })), resumer)) checkpoint = null
-  if (checkpoint) {
-    // A narrative checkpoint may quote archived results as well as the current working view.
-    // Its old scope stamp alone cannot prove a forgotten memory is still readable.
-    const prior = await readContextView(deps.prisma, checkpoint.sourceRunId)
-    if (!prior) checkpoint = null
-    else {
-      try {
-        await admitNarrativeInvestigations(deps, payload, context, investigationsForRun(prior))
-        await authorizeContextSources(deps, payload, context, prior.sourceReceipts)
-        for (const receipt of prior.sourceReceipts) for (const version of receipt.versions) {
-          context.consumedSources.recordAdmittedVersion?.(version)
-        }
-      } catch (error) {
-        if (context.conversationReturn && (error instanceof QueueRetryAfterError
-          || error instanceof RunAuthorityUnavailableError)) throw error
-        checkpoint = null
-      }
-    }
-  }
+  const checkpoint = loadedCheckpoint && await admitClaimedCheckpointSources(
+    deps, payload, context, loadedCheckpoint, viewer,
+  ) ? loadedCheckpoint : null
   // A fresh turn may omit unreadable notes. The return is completing that
   // exact work, so it must stop before inference if its evidence cannot pass.
   if (context.conversationReturn && loadedCheckpoint && !checkpoint) {
     throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
+  }
+  // A committed continuation also inherits the predecessor's working blocks.
+  // It cannot proceed as a fresh reply without the checkpoint's restrictions.
+  if (loadedCheckpoint && !checkpoint && context.run.continuationOfRunId === loadedCheckpoint.sourceRunId) {
+    throw new ContextDurabilityError('The claimed checkpoint is no longer readable')
   }
   // Its note may also quote local program output, which its basis cannot say
   // (`loadCheckpointHostOutputScopes`); admitting it re-stamps that too.

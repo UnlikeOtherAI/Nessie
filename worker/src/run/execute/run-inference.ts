@@ -66,6 +66,7 @@ export const createRunInference = (
      * listens to it, so a person's Stop or Pause ends the call in flight.
      */
     controlSignal?: () => AbortSignal | undefined
+    onDispatch?: () => void
     // Durable thought log for the main turn: the recorder persists each
     // coalesced reasoning chunk and publishes the matching `stream.reasoning`
     // event with that chunk's id (one publish per flush, never per token).
@@ -137,6 +138,7 @@ export const createRunInference = (
   ): Promise<InferenceResult> => {
     signal?.throwIfAborted()
     await context.assertHumanAuthority?.()
+    options.onDispatch?.()
     // Keep the provider's streaming transport and idle clock. Only the final, rechecked
     // reply may expose selected evidence; intermediate text and tool bytes stay private.
     const publishFrames = streaming && !hasInvestigation(context) && !context.liveFramesWithheld
