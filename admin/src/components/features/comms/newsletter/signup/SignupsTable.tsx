@@ -5,6 +5,7 @@ import type { ContextMenuItem } from '../../../../overlays/ContextMenu'
 import { Pill } from '../../../../primitives/Pill'
 import { ActionMenuButton } from '../../../../shared/ActionMenuButton'
 import { DataTable } from '../../../../shared/DataTable'
+import { PublicFormLocationText } from '../../public-forms/PublicFormLocation'
 import { formatMoment } from '../newsletter-format'
 import { SIGNUP_STATE_TONE, signupName } from './signup-model'
 
@@ -87,9 +88,10 @@ export const SignupsTable = ({ loading = false, onOpenRecord, onRemove, onResend
             <div className="min-w-0">
               <div className="truncate font-medium">{signupName(row)}</div>
               {row.name ? <div className="truncate text-xs text-[color:var(--tx2)]">{row.email}</div> : null}
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)] @3xl:hidden">
+              <div className="mt-1 flex w-0 min-w-full flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[color:var(--tx3)] @3xl:hidden">
                 {state(row)}
                 <span>{detail(row)}</span>
+                <PublicFormLocationText row={row} />
                 {row.flags.length > 0 ? <span className="text-[color:var(--warning-text)]">{flags(row)}</span> : null}
               </div>
             </div>
@@ -117,7 +119,14 @@ export const SignupsTable = ({ loading = false, onOpenRecord, onRemove, onResend
           header: t('forms.signups.from'),
           hideWhenNarrow: true,
           key: 'source',
-          render: (row) => <span className="text-[color:var(--tx2)]">{source(row)}</span>,
+          render: (row) => (
+            <div className="grid gap-1 text-[color:var(--tx2)]">
+              <span>{source(row)}</span>
+              <div className="grid gap-1 text-xs text-[color:var(--tx3)] empty:hidden">
+                <PublicFormLocationText row={row} />
+              </div>
+            </div>
+          ),
         },
         {
           compact: true,

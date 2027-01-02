@@ -1557,6 +1557,14 @@
       "channel": {
         "title": "Show under Channels",
         "help": "Lists the website the form is live on in Clients › Channels. Off by default, because people who sign up have not asked to be contacted."
+      },
+      "location": {
+        "title": "Location",
+        "help": "Both are off by default. If you turn one on, say so in your privacy notice.",
+        "record": "Record approximate location",
+        "recordHelp": "Keeps the city, region and country a person was probably in, looked up from their IP address. A location is deleted after a year.",
+        "ipAddress": "Record IP address",
+        "ipAddressHelp": "Keeps the address the form was sent from. It stays as long as the message or signup does."
       }
     },
     "fields": {
@@ -1725,6 +1733,11 @@
       "liveMore_one": "Live on {{site}} and {{count}} more site, seen {{when}}",
       "liveMore_other": "Live on {{site}} and {{count}} more sites, seen {{when}}",
       "none": "Not on a website yet"
+    },
+    "location": {
+      "known": "Approximate location: {{place}}",
+      "unknown": "Approximate location: unknown",
+      "ipAddress": "IP address: {{address}}"
     }
   },
   "resume": {

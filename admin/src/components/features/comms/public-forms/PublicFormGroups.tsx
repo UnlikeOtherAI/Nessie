@@ -145,6 +145,41 @@ export const PublicFormProtectionGroup = ({ challenge, disabled, onSave }: {
   )
 }
 
+/** What the form records: roughly where the sender was, and the IP address itself. Each is off until turned on. */
+export const PublicFormLocationGroup = ({ disabled, onSave, recordIpAddress, recordLocation }: {
+  disabled: boolean
+  onSave: (patch: { recordIpAddress?: boolean; recordLocation?: boolean }) => Promise<unknown>
+  recordIpAddress: boolean
+  recordLocation: boolean
+}) => {
+  const { t } = useTranslation('commsNewsletter')
+  const refusal = useNewsletterRefusal()
+  return (
+    <SettingsGroup description={t('forms.setup.location.help')} title={t('forms.setup.location.title')}>
+      <SettingsRow description={t('forms.setup.location.recordHelp')} title={t('forms.setup.location.record')}>
+        <SavedSwitch
+          checked={recordLocation}
+          disabled={disabled}
+          errorFallback={t('errors.notSaved')}
+          formatError={refusal}
+          label={t('forms.setup.location.record')}
+          onSave={(checked) => onSave({ recordLocation: checked })}
+        />
+      </SettingsRow>
+      <SettingsRow description={t('forms.setup.location.ipAddressHelp')} title={t('forms.setup.location.ipAddress')}>
+        <SavedSwitch
+          checked={recordIpAddress}
+          disabled={disabled}
+          errorFallback={t('errors.notSaved')}
+          formatError={refusal}
+          label={t('forms.setup.location.ipAddress')}
+          onSave={(checked) => onSave({ recordIpAddress: checked })}
+        />
+      </SettingsRow>
+    </SettingsGroup>
+  )
+}
+
 /** What the "where they land" group says: after a signup form's confirmation link, or after a contact form's send. */
 export type PublicFormAfterWords = { help: string; page: string; redirect: string; title: string; where: string }
 
@@ -208,7 +243,7 @@ export type PublicFormSetupWords = {
   }
 }
 
-/** Shared two-column Setup layout (Where, Words, Fields, Look, Protection, After + sticky Preview) for public forms. */
+/** Public forms' two-column Setup (Where, Words, Fields, Look, Protection, Location, After + sticky Preview). */
 export const PublicFormSetupLayout = ({
   afterFooter,
   defaults,
@@ -238,6 +273,8 @@ export const PublicFormSetupLayout = ({
     description: string
     language: UiLanguage
     listId: string | null
+    recordIpAddress: boolean
+    recordLocation: boolean
     redirectUrl: string | null
     style: NewsletterSignupFormStyle
     successMessage: string
@@ -253,6 +290,8 @@ export const PublicFormSetupLayout = ({
     description?: string
     language?: UiLanguage
     listId?: string
+    recordIpAddress?: boolean
+    recordLocation?: boolean
     redirectUrl?: string | null
     style?: NewsletterSignupFormStyle
     successMessage?: string
@@ -340,6 +379,8 @@ export const PublicFormSetupLayout = ({
         <PublicFormLookGroup onSave={(style) => onSaveCommon({ style })} style={form.style} />
         <PublicFormProtectionGroup challenge={form.challenge} disabled={pending}
           onSave={(challenge) => onSaveCommon({ challenge })} />
+        <PublicFormLocationGroup disabled={pending} onSave={onSaveCommon} recordIpAddress={form.recordIpAddress}
+          recordLocation={form.recordLocation} />
         <PublicFormAfterGroup
           footer={afterFooter}
           onSave={(redirectUrl) => onSaveCommon({ redirectUrl })}

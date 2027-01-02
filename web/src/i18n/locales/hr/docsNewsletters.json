@@ -183,7 +183,8 @@
     ],
     "after": [
       "Svaka prijava potvrđuje se e-poštom prije nego što se računa, pa nitko ne može biti dodan tako da netko drugi upiše njegovu adresu. Kartica <strong>Prijave</strong> prikazuje svaku, označava jednokratne ili sumnjive prijave i može ponovno poslati potvrdu. Ako poveznica za potvrdu istekne, posjetitelji mogu odabrati naslov obrasca kako bi ga ponovno otvorili dok još prima odgovore.",
-      "Proširite blokiranu prijavu da biste vidjeli razlog blokiranja."
+      "Proširite blokiranu prijavu da biste vidjeli razlog blokiranja.",
+      "Da vidite otprilike odakle se ljudi prijavljuju, uključite <strong>Zabilježi približnu lokaciju</strong> pod <strong>Lokacija</strong> na kartici <strong>Obrazac</strong>. Isključeno je prema zadanim postavkama, a svaka se lokacija briše godinu dana nakon prijave. <strong>Zabilježi IP adresu</strong>, na istom mjestu, čuva samu adresu dok god prijava postoji. <recordLocations>Zabilježi odakle dolaze poruke</recordLocations> objašnjava što se čuva i što reći posjetiteljima."
     ]
   },
   "subscriberAlerts": {

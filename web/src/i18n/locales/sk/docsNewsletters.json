@@ -183,7 +183,8 @@
     ],
     "after": [
       "Každé prihlásenie sa pred započítaním potvrdí e-mailom, takže nikoho nepridá niekto, kto zadá jeho adresu. Karta <strong>Prihlásenia</strong> ukazuje každé z nich, označuje jednorazové alebo podozrivé a môže potvrdzovací e-mail poslať znova. Ak platnosť potvrdzovacieho odkazu vyprší, návštevníci môžu formulár znovu otvoriť kliknutím na jeho názov, kým ešte prijíma odpovede.",
-      "Rozbaľte zablokované prihlásenie na odber a zistite dôvod zablokovania."
+      "Rozbaľte zablokované prihlásenie na odber a zistite dôvod zablokovania.",
+      "Ak chcete vidieť, zhruba odkiaľ sa ľudia prihlasujú, zapnite <strong>Ukladať približnú polohu</strong> v časti <strong>Poloha</strong> na karte <strong>Formulár</strong>. Je predvolene vypnuté a každá poloha sa vymaže rok po prihlásení. <strong>Ukladať IP adresu</strong> v tej istej časti uchováva samotnú IP adresu, kým trvá prihlásenie. <recordLocations>Ukladať, odkiaľ prichádzajú správy</recordLocations> vysvetľuje, čo sa uchováva a čo povedať návštevníkom."
     ]
   },
   "subscriberAlerts": {

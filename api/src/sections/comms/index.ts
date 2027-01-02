@@ -64,6 +64,7 @@ import { registerTeamCalendarRoutes } from '../../routes/team-calendar.js'
 import { registerTelephoneProfileRoutes } from '../../routes/telephone-profile.js'
 import { registerWebsiteChatPublicRoutes } from '../../routes/website-chat-public.js'
 import { registerWebsiteChatScriptRoute } from '../../routes/website-chat-script.js'
+import { registerCityDatabase } from '../../services/comms/public-forms/city-database.js'
 import type { FastifyInstance } from 'fastify'
 import type { SectionContext } from '../context.js'
 
@@ -87,7 +88,7 @@ export function registerSection(app: FastifyInstance, context: Context): void {
   registerCommsTranslationRoutes(app, deps, translation)
   registerCommsConversationTicketRoutes(app, deps)
   registerCommsNewsletterRoutes(app, deps)
-  registerNewsletterPublicRoutes(app, deps)
+  registerNewsletterPublicRoutes(app, deps, { locate: registerCityDatabase(app, deps.prisma).locate })
   registerNewsletterEmbedRoute(app)
   registerWebsiteChatPublicRoutes(app, { ...deps, modelConfig: deps.config.model })
   registerWebsiteChatScriptRoute(app)

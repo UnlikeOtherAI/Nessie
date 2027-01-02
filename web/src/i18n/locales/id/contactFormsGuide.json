@@ -86,6 +86,24 @@
       "Email ke kotak surat tim mencantumkan setiap jawaban, dan membalasnya menulis kepada orang tersebut."
     ]
   },
+  "location": {
+    "title": "Catat asal pesan",
+    "text": [
+      "Formulir dapat mencatat kota, wilayah, dan negara tempat pesan kemungkinan berasal. Fitur ini nonaktif sampai Anda mengaktifkannya untuk formulir tersebut."
+    ],
+    "steps": [
+      "Di tab <strong>Formulir</strong>, temukan <strong>Lokasi</strong> lalu aktifkan <strong>Catat perkiraan lokasi</strong>.",
+      "Perbarui kebijakan privasi di situs web Anda. Nyatakan bahwa Anda memperkirakan lokasi dari alamat IP pengunjung, alasan Anda membutuhkannya, dan bahwa Anda menyimpannya hingga satu tahun.",
+      "Buka pesan untuk melihat <strong>Perkiraan lokasi</strong>-nya."
+    ],
+    "after": [
+      "Lokasi merupakan perkiraan. VPN, jaringan seluler, atau jaringan perusahaan bisa membuatnya keliru. Jika Nessie tidak dapat mengetahui asal pesan, lokasi ditampilkan sebagai tidak diketahui.",
+      "Nessie mencari alamat tersebut di server miliknya sendiri. Nessie tidak mengirim alamat itu ke layanan lain. Baik lokasi maupun alamat tidak disalin ke CRM Anda atau ke email yang diterima kotak surat Anda.",
+      "<strong>Catat alamat IP</strong> adalah pengaturan terpisah, juga nonaktif sampai Anda mengaktifkannya. Pengaturan ini menyimpan alamat tempat setiap pesan dikirim dan menampilkannya bersama pesan selama Nessie menyimpan pesan tersebut. Kebijakan privasi Anda juga harus mencantumkan hal ini.",
+      "Jika Anda mematikan pengaturan ini, pesan baru tidak memiliki lokasi. Lokasi yang sudah tercatat tetap ada sampai Anda menghapus pesan, atau sampai pesan itu dihapus setelah satu tahun.",
+      "<dbip>Geolokasi IP oleh DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Arti kata-katanya",
     "terms": [

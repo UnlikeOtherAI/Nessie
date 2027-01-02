@@ -86,6 +86,24 @@
       "Die E-Mail an Ihr Team-Postfach führt jede Antwort auf, und eine Antwort darauf schreibt an die Person."
     ]
   },
+  "location": {
+    "title": "Speichern, woher Nachrichten kommen",
+    "text": [
+      "Ein Formular kann zu jeder Nachricht die Stadt, die Region und das Land notieren, aus denen sie vermutlich kam. Das ist ausgeschaltet, bis Sie es für dieses Formular einschalten."
+    ],
+    "steps": [
+      "Suchen Sie auf dem Reiter <strong>Formular</strong> den Punkt <strong>Standort</strong> und schalten Sie <strong>Ungefähren Standort speichern</strong> ein.",
+      "Aktualisieren Sie die Datenschutzerklärung auf Ihrer Website. Schreiben Sie, dass Sie einen ungefähren Standort aus der IP-Adresse des Besuchers ermitteln, warum Sie das tun, und dass Sie ihn bis zu einem Jahr aufbewahren.",
+      "Öffnen Sie eine Nachricht, um ihren <strong>Ungefähren Standort</strong> zu sehen."
+    ],
+    "after": [
+      "Der Standort ist eine Schätzung. Ein VPN, ein Mobilfunknetz oder ein Firmennetz kann ihn verfälschen. Wenn Nessie nicht erkennen kann, woher eine Nachricht kam, wird der Standort als unbekannt angezeigt.",
+      "Nessie sucht die Adresse auf eigenen Servern nach. Sie wird nicht an einen anderen Dienst geschickt. Weder der Standort noch die Adresse wird in Ihr CRM oder in die E-Mail kopiert, die Ihr Postfach erhält.",
+      "<strong>IP-Adresse speichern</strong> ist eine eigene Einstellung, die ebenfalls ausgeschaltet ist, bis Sie sie einschalten. Sie speichert die Adresse, von der aus jede Nachricht gesendet wurde, und zeigt sie zusammen mit der Nachricht an, solange Nessie die Nachricht aufbewahrt. Auch Ihre Datenschutzerklärung muss das erwähnen.",
+      "Wenn Sie die Einstellung ausschalten, haben neue Nachrichten keinen Standort. Bereits gespeicherte Standorte bleiben, bis Sie die Nachricht löschen oder bis sie nach einem Jahr gelöscht wird.",
+      "<dbip>IP-Geolokalisierung von DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Was die Begriffe bedeuten",
     "terms": [

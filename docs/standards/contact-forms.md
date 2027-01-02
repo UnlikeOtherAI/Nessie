@@ -57,6 +57,9 @@ imports keep sending to everybody who has not declined, as before.
 - **The notify mailbox** (`notifyConnectionId`) is one the person may send
   from (`requireNewsletterSender`). A form with none still takes submissions;
   nobody is emailed. `blocked` is `noList` only, when its list was deleted.
+- **`recordLocation`**, off by default, keeps
+  [roughly where each submission came from](public-form-location.md).
+  **`recordIpAddress`**, also off, keeps the sender's IP address as long as the submission.
 
 ## A submit
 

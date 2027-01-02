@@ -183,7 +183,8 @@
     ],
     "after": [
       "Każdy zapis jest potwierdzany e-mailem, zanim się liczy, więc nikt nie zostanie dodany, bo ktoś inny wpisał jego adres. Karta <strong>Zapisy</strong> pokazuje każdy z nich, oznacza jednorazowe lub podejrzane i może ponownie wysłać potwierdzenie. Jeśli link potwierdzający wygaśnie, odwiedzający mogą ponownie otworzyć formularz, wybierając jego tytuł, o ile nadal przyjmuje odpowiedzi.",
-      "Rozwiń zablokowane zgłoszenie, aby poznać przyczynę blokady."
+      "Rozwiń zablokowane zgłoszenie, aby poznać przyczynę blokady.",
+      "Aby zobaczyć mniej więcej, skąd zapisują się ludzie, włącz <strong>Zapisuj przybliżone miejsce</strong> w sekcji <strong>Miejsce</strong> na karcie <strong>Formularz</strong>. Jest domyślnie wyłączone, a każde miejsce jest usuwane rok po zapisie. <strong>Zapisuj adres IP</strong> w tym samym miejscu zachowuje sam adres IP tak długo, jak trwa zapis. <recordLocations>Zapisuj, skąd pochodzą wiadomości</recordLocations> wyjaśnia, co jest przechowywane i co powiedzieć odwiedzającym."
     ]
   },
   "subscriberAlerts": {

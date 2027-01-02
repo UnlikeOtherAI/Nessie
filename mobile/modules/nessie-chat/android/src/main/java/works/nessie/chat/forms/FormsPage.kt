@@ -203,6 +203,14 @@ private fun FormEditor(session: PageSession, path: String, form: JSONObject, sig
     NessieSwitchRow(formsCopy(session, "setup.channel.title"), form.optBoolean("channel"), {
         patch(clientMarketingBody("channel" to it))
     })
+    NessieSwitchRow(formsCopy(session, "location.record"), form.optBoolean("recordLocation"), {
+        patch(clientMarketingBody("recordLocation" to it))
+    })
+    PageNote(formsCopy(session, "location.recordHelp"))
+    NessieSwitchRow(formsCopy(session, "location.ipAddress"), form.optBoolean("recordIpAddress"), {
+        patch(clientMarketingBody("recordIpAddress" to it))
+    })
+    PageNote(formsCopy(session, "location.ipAddressHelp") + " " + formsCopy(session, "location.help"))
     if (support.challenge || form.optBoolean("challenge")) {
         NessieSwitchRow(formsCopy(session, "protection.challenge"), form.optBoolean("challenge"), {
             patch(clientMarketingBody("challenge" to it))

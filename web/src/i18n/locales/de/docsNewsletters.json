@@ -183,7 +183,8 @@
     ],
     "after": [
       "Jede Anmeldung wird per E-Mail bestätigt, bevor sie zählt, sodass niemand von jemand anderem eingetragen werden kann, der Ihre Adresse tippt. Der Tab <strong>Anmeldungen</strong> zeigt jede einzeln, kennzeichnet Wegwerfadressen oder verdächtige und kann die Bestätigung erneut senden. Wenn der Bestätigungslink abläuft, können Besucher das Formular über seinen Titel erneut öffnen, solange es noch Antworten annimmt.",
-      "Klappen Sie eine blockierte Anmeldung auf, um den Grund zu sehen."
+      "Klappen Sie eine blockierte Anmeldung auf, um den Grund zu sehen.",
+      "Um grob zu sehen, woher Personen sich anmelden, schalten Sie auf dem Reiter <strong>Formular</strong> unter <strong>Standort</strong> die Option <strong>Ungefähren Standort speichern</strong> ein. Sie ist standardmäßig ausgeschaltet, und jeder Standort wird ein Jahr nach der Anmeldung gelöscht. <strong>IP-Adresse speichern</strong>, an derselben Stelle, bewahrt die Adresse selbst auf, solange die Anmeldung besteht. <recordLocations>Speichern, woher Nachrichten kommen</recordLocations> erklärt, was gespeichert wird und was Sie Ihren Besuchern sagen sollten."
     ]
   },
   "subscriberAlerts": {

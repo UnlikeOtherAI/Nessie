@@ -86,6 +86,24 @@
       "De e-mail naar het teampostvak somt elk antwoord op, en antwoorden daarop schrijft naar de persoon."
     ]
   },
+  "location": {
+    "title": "Noteer waar berichten vandaan komen",
+    "text": [
+      "Een formulier kan per bericht noteren uit welke stad, regio en land het waarschijnlijk komt. Dit staat uit totdat je het voor dat formulier aanzet."
+    ],
+    "steps": [
+      "Zoek op het tabblad <strong>Formulier</strong> naar <strong>Locatie</strong> en zet <strong>Geschatte locatie opslaan</strong> aan.",
+      "Werk de privacyverklaring op je website bij. Zeg dat je een geschatte locatie bepaalt uit het IP-adres van de bezoeker, waarom je dat doet, en dat je die maximaal een jaar bewaart.",
+      "Open een bericht om de <strong>Geschatte locatie</strong> te zien."
+    ],
+    "after": [
+      "De locatie is een schatting. Een VPN, mobiel netwerk of bedrijfsnetwerk kan die onjuist maken. Als Nessie niet kan zien waar een bericht vandaan komt, staat de locatie op onbekend.",
+      "Nessie zoekt het adres op via de eigen servers. Het stuurt het IP-adres niet naar een andere dienst. Noch de locatie, noch het IP-adres wordt gekopieerd naar je CRM of naar de e-mail die je postvak ontvangt.",
+      "<strong>IP-adres opslaan</strong> is een aparte instelling, ook uit totdat je die aanzet. Het bewaart het IP-adres waarmee elk bericht is verzonden en toont dat bij het bericht zolang Nessie het bericht bewaart. Je privacyverklaring moet dit ook vermelden.",
+      "Als je de instelling uitzet, hebben nieuwe berichten geen locatie. Locaties die al zijn opgeslagen blijven staan tot je het bericht verwijdert, of tot het na een jaar wordt verwijderd.",
+      "<dbip>IP-geolocatie door DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Wat de woorden betekenen",
     "terms": [

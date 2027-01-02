@@ -183,7 +183,8 @@
     ],
     "after": [
       "Každá přihláška se před započtením potvrzuje e-mailem, takže nikoho nepřidá, že by někdo jiný napsal jeho adresu. Záložka <strong>Přihlášky</strong> ukazuje každou z nich, označuje jednorázové nebo podezřelé a může potvrzovací e-mail poslat znovu. Pokud platnost potvrzovacího odkazu vyprší, návštěvníci mohou formulář znovu otevřít kliknutím na jeho název, dokud přijímá odpovědi.",
-      "Rozbalte zablokované přihlášení k odběru a zjistěte důvod zablokování."
+      "Rozbalte zablokované přihlášení k odběru a zjistěte důvod zablokování.",
+      "Chcete-li zjistit přibližně, odkud se lidé registrují, zapněte na záložce <strong>Formulář</strong> v části <strong>Poloha</strong> možnost <strong>Ukládat přibližnou polohu</strong>. Je ve výchozím nastavení vypnutá a každá poloha se smaže rok po registraci. <strong>Ukládat IP adresu</strong> ve stejném místě uchovává samotnou adresu, dokud trvá registrace. <recordLocations>Ukládat, odkud zprávy přicházejí</recordLocations> vysvětluje, co se uchovává a co sdělit návštěvníkům."
     ]
   },
   "subscriberAlerts": {

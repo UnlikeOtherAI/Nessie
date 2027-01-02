@@ -13,7 +13,7 @@ const sampleForm = {
   createdAt: timestamp, description: 'Contact our studio', id: 'c0000000-0000-4000-8000-000000000001',
   fields: [{ help: '', kind: 'email', label: 'Email', options: [], propertyKey: 'email', required: true, tag: 'EMAIL' }],
   installation: null, language: 'en-GB', listId: '50000000-0000-4000-8000-000000000001',
-  name: 'Studio enquiries', notify: null, redirectUrl: null, style: 'classic', successMessage: '',
+  name: 'Studio enquiries', notify: null, recordIpAddress: false, recordLocation: false, redirectUrl: null, style: 'classic', successMessage: '',
   title: 'Contact the studio', updatedAt: timestamp,
 }
 

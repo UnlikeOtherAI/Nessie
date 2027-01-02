@@ -183,7 +183,8 @@
     ],
     "after": [
       "Minden feliratkozást e-mailben meg kell erősíteni, mielőtt számítana, így senkit sem vesz fel valaki más, aki beírja a címét. A <strong>Feliratkozások</strong> lap mindegyiket mutatja, megjelöli az eldobható vagy gyanús bejegyzéseket, és újra el tudja küldeni a megerősítést. Ha a megerősítő hivatkozás lejár, a látogatók a címére kattintva újra megnyithatják az űrlapot, amíg az fogad válaszokat.",
-      "Bontsa ki a letiltott feliratkozást, hogy lássa a letiltás okát."
+      "Bontsa ki a letiltott feliratkozást, hogy lássa a letiltás okát.",
+      "Ha látni szeretné, nagyjából honnan regisztrálnak az emberek, kapcsolja be a <strong>Becsült hely rögzítése</strong> opciót a <strong>Hely</strong> részben, az <strong>Űrlap</strong> lapon. Alapértelmezetten ki van kapcsolva, és minden helyet egy évvel a regisztráció után töröl a rendszer. Az <strong>IP-cím rögzítése</strong> ugyanitt magát a címet addig őrzi, amíg a regisztráció érvényes. A <recordLocations>Rögzítse, honnan érkeznek az üzenetek</recordLocations> leírja, mit tárolunk, és mit kell elmondania látogatóinak."
     ]
   },
   "subscriberAlerts": {

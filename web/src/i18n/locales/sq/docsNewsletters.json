@@ -183,7 +183,8 @@
     ],
     "after": [
       "Çdo regjistrim konfirmohet me email para se të numërohet, kështu që askush nuk shtohet nga dikush tjetër që shkruan adresën e tij. Skeda <strong>Regjistrimet</strong> shfaq çdo regjistrim, shënon ato të përkohshme ose të dyshimta, dhe mund ta dërgojë sërish konfirmimin. Nëse lidhja e konfirmimit skadon, vizitorët mund të zgjedhin titullin e formularit për ta hapur sërish për sa kohë që ai pranon përgjigje.",
-      "Zgjeroni një regjistrim të bllokuar për të parë arsyen."
+      "Zgjeroni një regjistrim të bllokuar për të parë arsyen.",
+      "Për të parë përafërsisht nga vijnë regjistrimet e njerëzve, ndizni <strong>Ruaj vendndodhjen e përafërt</strong> nën <strong>Vendndodhja</strong> te skeda <strong>Formulari</strong>. Ai është i fikur si parazgjedhje, dhe çdo vendndodhje fshihet një vit pas regjistrimit. <strong>Ruaj adresën IP</strong>, në të njëjtin vend, mban vetë adresën për aq kohë sa është regjistrimi. <recordLocations>Ruaj nga vijnë mesazhet</recordLocations> shpjegon çfarë mbahet dhe çfarë t'u thoni vizitorëve."
     ]
   },
   "subscriberAlerts": {

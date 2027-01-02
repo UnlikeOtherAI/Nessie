@@ -30,6 +30,7 @@ description: >-
   - Outreach batch (approved once, one message per recipient, never resend unknown outcome; `test:e2e:outreach`): [outreach](../../../docs/standards/outreach.md) (including [internal management tools](../../../docs/standards/outreach.md#internal-management-tools)).
   - Outbox (preparing sends nothing; only a person's Send/schedule sends; tracking tools require `clients_read`/`clients_write` + team mgmt/revision checks; disabling retires pixels and deletes opens): [Clients Outbox](../../../docs/standards/clients-outbox.md) and [tracking](../../../docs/standards/clients-outbox.md#tracking-outbox-email).
   - Contact forms (list requires consent): [contact forms](../../../docs/standards/contact-forms.md).
+  - Approximate location and IP address of submissions and signups (both off by default): [form location](../../../docs/standards/public-form-location.md).
 
 ## Email, connected mailboxes & individual comms
 

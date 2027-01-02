@@ -139,6 +139,13 @@ struct NewsletterForm: View {
       store.change("redirectUrl",newsletterNullable($0))
     }
     Toggle(newsletterText("forms.setup.channel.title"), isOn: Binding(get: { form["channel"].yes }, set: { store.change("channel",$0) }))
+    Toggle(newsletterText("forms.setup.location.record"), isOn: Binding(
+      get: { form["recordLocation"].yes }, set: { store.change("recordLocation", $0) }))
+    Text(newsletterText("forms.setup.location.recordHelp")).font(.footnote).foregroundStyle(.secondary)
+    Toggle(newsletterText("forms.setup.location.ipAddress"), isOn: Binding(
+      get: { form["recordIpAddress"].yes }, set: { store.change("recordIpAddress", $0) }))
+    Text(newsletterText("forms.setup.location.ipAddressHelp") + " " + newsletterText("forms.setup.location.help"))
+      .font(.footnote).foregroundStyle(.secondary)
     Toggle(newsletterText("forms.setup.protection.challenge"), isOn: Binding(get: { form["challenge"].yes }, set: { store.change("challenge",$0) }))
       .disabled(store.records["settings"]?["challenge"] == .null && !form["challenge"].yes)
   }

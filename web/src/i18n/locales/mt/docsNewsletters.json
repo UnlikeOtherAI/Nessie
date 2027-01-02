@@ -183,7 +183,8 @@
     ],
     "after": [
       "Kull reġistrazzjoni tiġi kkonfermata b’email qabel tgħodd, sabiex ħadd ma jiżdied minn xi ħadd ieħor li jikteb l-indirizz tiegħu. It-tab <strong>Reġistrazzjonijiet</strong> juri kull waħda, jimmarka dawk temporanji jew suspettużi, u jista’ jibgħat mill-ġdid il-konferma. Jekk tiskadi l-link ta’ konferma, il-viżitaturi jistgħu jagħżlu t-titlu tal-formola biex jerġgħu jiftħuha sakemm tkun għadha taċċetta t-tweġibiet.",
-      "Espandi reġistrazzjoni mblukkata biex tara għaliex ġiet imblukkata."
+      "Espandi reġistrazzjoni mblukkata biex tara għaliex ġiet imblukkata.",
+      "Biex tara bejn wieħed u ieħor minn fejn jirreġistraw in-nies, ixgħel <strong>Irrekordja l-lokazzjoni approssimattiva</strong> taħt <strong>Lokazzjoni</strong> fit-tab <strong>Formola</strong>. Huwa mitfi b'mod awtomatiku, u kull lokazzjoni titħassar sena wara r-reġistrazzjoni. <strong>Irrekordja l-indirizz IP</strong>, fl-istess post, iżomm l-indirizz IP innifsu sakemm tibqa' r-reġistrazzjoni. <recordLocations>Irrekordja minn fejn ġejjin il-messaġġi</recordLocations> jispjega x'jinżamm u x'għandek tgħid lill-viżitaturi tiegħek."
     ]
   },
   "subscriberAlerts": {

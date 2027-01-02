@@ -86,6 +86,24 @@
       "E-posten til teampostkassen lister hvert svar, og hvis du svarer på den, skrives svaret til personen."
     ]
   },
+  "location": {
+    "title": "Lagre hvor meldinger kommer fra",
+    "text": [
+      "Et skjema kan lagre det omtrentlige stedet hver melding sannsynligvis kom fra: by, region og land. Dette er av til du slår det på for det skjemaet."
+    ],
+    "steps": [
+      "På fanen <strong>Skjema</strong> finner du <strong>Sted</strong> og slår på <strong>Lagre omtrentlig sted</strong>.",
+      "Oppdater personvernerklæringen på nettstedet ditt. Skriv at du finner et omtrentlig sted ut fra besøkendes IP-adresse, hvorfor du vil det, og at du lagrer det i opptil ett år.",
+      "Åpne en melding for å se dens <strong>Omtrentlig sted</strong>."
+    ],
+    "after": [
+      "Stedet er et anslag. En VPN, et mobilnett eller et bedriftsnett kan gjøre det feil. Hvis Nessie ikke kan se hvor en melding kom fra, vises stedet som ukjent.",
+      "Nessie slår opp adressen på sine egne servere. Den sender ikke adressen til en annen tjeneste. Verken stedet eller IP-adressen kopieres til CRM-en din eller til e-posten som postkassen får.",
+      "<strong>Lagre IP-adresse</strong> er en egen innstilling, også av til du slår den på. Den lagrer IP-adressen som hver melding ble sendt fra, og viser den sammen med meldingen så lenge Nessie beholder meldingen. Personvernerklæringen din må nevne dette også.",
+      "Hvis du slår av innstillingen, får nye meldinger ikke noe sted. Steder som allerede er lagret, blir værende til du sletter meldingen, eller til den slettes etter ett år.",
+      "<dbip>IP-geolokalisering av DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Hva ordene betyr",
     "terms": [

@@ -46,7 +46,7 @@ const SCREENS = [
   { headline: 'being added', name: 'form-signups-confirmed', query: page(`${WEBSITE}?tab=signups&show=confirmed`) },
   { headline: 'The CRM asks for an approval', name: 'form-signups-blocked', query: page(`${WEBSITE}?tab=signups&show=blocked`) },
   { headline: 'Nobody has signed up yet', name: 'form-signups-nobody', query: page(`${BLOCKED}?tab=signups`) },
-  { headline: 'Loading the form', name: 'form-loading', query: page(WEBSITE, 'state=loading') },
+  { loading: 'Loading the form', name: 'form-loading', query: page(WEBSITE, 'state=loading') },
   { headline: 'does not exist any more', name: 'form-gone', query: page(form(999)) },
   { dialog: 'Delete Website footer?', name: 'dialog-delete-form', open: 'Delete', query: page(WEBSITE) },
   { headline: 'Get the Acme Coffee letter', name: 'public-form', query: page(HOSTED) },
@@ -112,6 +112,9 @@ try {
         await tab.waitForTimeout(600)
         await press(tab, screen.open)
         await inDialog(tab, screen.dialog)
+      } else if (screen.loading) {
+        // A skeleton names itself to assistive technology only.
+        await tab.locator('main').getByRole('status', { name: screen.loading }).first().waitFor({ timeout: 120_000 })
       } else {
         await see(tab, screen.headline, 120_000)
       }
@@ -162,7 +165,7 @@ try {
       await tab.getByRole('combobox', { name: 'Add a field…' }).selectOption({ label: 'Name' })
       await tab.getByRole('textbox', { name: 'Label' }).nth(3).waitFor({ timeout: 60_000 })
       await tab.locator('iframe').first().contentFrame().getByText('Name', { exact: true }).waitFor({ timeout: 60_000 })
-      await tab.getByText('Horizontal', { exact: true }).click()
+      await tab.getByRole('radio', { name: /^Horizontal/ }).check()
       await tab.locator('iframe').first().contentFrame().locator('.nessie-signup--horizontal').waitFor({ timeout: 60_000 })
       await shoot(tab, `flow-field-added-${width}.png`, { fullPage: true })
 

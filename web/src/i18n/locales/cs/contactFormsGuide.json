@@ -86,6 +86,24 @@
       "E-mail do schránky týmu uvádí každou odpověď a odpověď na něj zapíše osobě."
     ]
   },
+  "location": {
+    "title": "Ukládat, odkud zprávy přicházejí",
+    "text": [
+      "Formulář může u každé zprávy uložit město, kraj a zemi, odkud zpráva pravděpodobně přišla. Tato funkce je vypnutá, dokud ji pro daný formulář nezapnete."
+    ],
+    "steps": [
+      "Na záložce <strong>Formulář</strong> najděte <strong>Poloha</strong> a zapněte <strong>Ukládat přibližnou polohu</strong>.",
+      "Upravte zásady ochrany osobních údajů na svém webu. Uveďte, že přibližnou polohu odvozujete z IP adresy návštěvníka, proč ji potřebujete a že ji uchováváte nejdéle jeden rok.",
+      "Otevřete zprávu a uvidíte její <strong>Přibližnou polohu</strong>."
+    ],
+    "after": [
+      "Poloha je odhad. VPN, mobilní síť nebo firemní síť ji mohou zkreslit. Pokud Nessie nedokáže zjistit, odkud zpráva přišla, poloha se zobrazí jako neznámá.",
+      "Nessie adresu vyhledává na vlastních serverech. Adresu neposílá jiné službě. Do vašeho CRM ani do e-mailu, který přijde do vaší schránky, se nekopíruje ani poloha, ani adresa.",
+      "<strong>Ukládat IP adresu</strong> je samostatné nastavení, které je také vypnuté, dokud je nezapnete. Uchovává adresu, ze které byla každá zpráva odeslána, a zobrazuje ji u zprávy, dokud Nessie zprávu uchovává. Také to musí být uvedeno v zásadách ochrany osobních údajů.",
+      "Pokud nastavení vypnete, nové zprávy nebudou mít žádnou polohu. Již uložené polohy zůstanou, dokud zprávu nesmažete, nebo dokud se nesmaže po roce.",
+      "<dbip>Geolokace IP od DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Co znamenají pojmy",
     "terms": [

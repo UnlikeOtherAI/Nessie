@@ -29,6 +29,7 @@ const tags = linkTags({
   emailAddresses: '/docs/email-addresses',
   finance: '/docs/finance',
   phoneNumbers: '/docs/phone-numbers',
+  recordLocations: '/docs/contact-forms#record-locations',
   publicDocument: '/docs/documents#share-a-document-by-link',
   hire: '/docs/agents#hire',
   lists: '/docs/crm#lists',

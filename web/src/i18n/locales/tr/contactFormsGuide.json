@@ -86,6 +86,24 @@
       "Ekip posta kutunuza giden e-posta her yanıtı listeler ve buna yanıt vermek kişiye yazar."
     ]
   },
+  "location": {
+    "title": "Mesajların nereden geldiğini kaydedin",
+    "text": [
+      "Bir form, her mesajın muhtemelen geldiği şehri, bölgeyi ve ülkeyi not edebilir. Bu özellik, siz o form için açana kadar kapalıdır."
+    ],
+    "steps": [
+      "<strong>Form</strong> sekmesinde <strong>Konum</strong> bölümünü bulun ve <strong>Yaklaşık konumu kaydet</strong> seçeneğini açın.",
+      "Web sitenizdeki gizlilik bildirimini güncelleyin. Ziyaretçinin IP adresinden yaklaşık bir konum belirlediğinizi, bunu neden istediğinizi ve en fazla bir yıl sakladığınızı yazın.",
+      "Bir mesajı açarak <strong>Yaklaşık konum</strong> bilgisini görün."
+    ],
+    "after": [
+      "Konum bir tahmindir. Bir VPN, mobil ağ veya şirket ağı onu yanlış gösterebilir. Nessie bir mesajın nereden geldiğini anlayamazsa konum bilinmiyor olarak görünür.",
+      "Nessie adresi kendi sunucularında arar. Adresi başka bir hizmete göndermez. Ne konum ne de adres CRM'inize ya da posta kutunuza gelen e-postaya kopyalanmaz.",
+      "<strong>IP adresini kaydet</strong> ayrı bir ayardır, o da siz açana kadar kapalıdır. Her mesajın gönderildiği adresi tutar ve bu adresi, Nessie mesajı sakladığı sürece mesajla birlikte gösterir. Gizlilik bildiriminizde bunu da belirtmeniz gerekir.",
+      "Ayarı kapatırsanız yeni mesajların konumu olmaz. Daha önce kaydedilmiş konumlar, mesajı silene veya bir yıl sonra silinene kadar kalır.",
+      "<dbip>DB-IP tarafından IP coğrafi konumu</dbip>"
+    ]
+  },
   "words": {
     "title": "Sözcüklerin anlamı",
     "terms": [

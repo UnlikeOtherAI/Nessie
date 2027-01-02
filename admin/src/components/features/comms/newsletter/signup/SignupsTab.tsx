@@ -17,6 +17,7 @@ import { EmptyState } from '../../../../shared/EmptyState'
 import { ListToolbar } from '../../../../shared/ListToolbar'
 import { LoadMoreButton } from '../../../../shared/LoadMoreButton'
 import { QueryState } from '../../../../shared/QueryState'
+import { PublicFormLocationCredit } from '../../public-forms/PublicFormLocation'
 import { useNewsletterRefusal } from '../newsletter-errors'
 import { RemoveSignupDialog } from './SignupFormDialogs'
 import { SignupsTable } from './SignupsTable'
@@ -83,6 +84,7 @@ export const SignupsTab = ({ form, onOpenRecord }: {
           ) : (
             <>
               <SignupsTable onOpenRecord={onOpenRecord} onRemove={setRemoving} onResend={sendAgain} rows={rows} />
+              <PublicFormLocationCredit locations={rows.map((row) => row.location)} />
               {signups.hasNextPage ? (
                 <div className="flex justify-center">
                   <LoadMoreButton query={signups}>

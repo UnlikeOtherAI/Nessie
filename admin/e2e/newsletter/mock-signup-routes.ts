@@ -115,6 +115,8 @@ export const signupRoutes = (signup: SignupState, state: MockState): MockRoute[]
         language: input.language,
         listId,
         name: input.name,
+        recordIpAddress: false,
+        recordLocation: false,
         redirectUrl: null,
         sender: SENDERS[0] ?? null,
         style: 'classic',

@@ -13,6 +13,7 @@ import {
   type SignupConfirmationDeliver,
   type SignupConfirmationRun,
 } from '../../src/control/newsletter/signup-confirmation.js'
+import { forgetNewsletterSignupLocations } from '../../src/control/newsletter/signup-sweep.js'
 import { sweepNewsletterCampaigns } from '../../src/control/newsletter/sweep.js'
 import {
   NEWSLETTER_ENCRYPTION,
@@ -366,5 +367,22 @@ runDatabaseTest('the sweep expires pending signups nobody touched for thirty day
     const after = await rowOf(fixture, forgotten)
     assert.equal(after?.updatedAt.getTime(), before?.updatedAt.getTime(), 'the sweep\'s own write is not activity')
     assert.equal(after?.claimedAt, null)
+  })
+})
+
+runDatabaseTest('the sweep clears where a signup came from after a year and leaves the signup as it was', async () => {
+  await withNewsletter(async (fixture) => {
+    const form = await formOf(fixture)
+    const old = (days: number) => new Date(Date.now() - days * 24 * 60 * 60_000)
+    const location = { city: 'Brno', country: 'CZ', region: 'South Moravian' }
+    const yearOld = await signupOf(fixture, form.id, { createdAt: old(366), ipAddress: '192.0.2.1', location, state: 'added', updatedAt: old(300) })
+    const kept = await signupOf(fixture, form.id, { createdAt: old(364), location, state: 'added' })
+    await Promise.all([forgetNewsletterSignupLocations(fixture.prisma), forgetNewsletterSignupLocations(fixture.prisma)])
+    const cleared = await rowOf(fixture, yearOld.id)
+    assert.equal(cleared?.location, null)
+    assert.equal(cleared?.ipAddress, '192.0.2.1', 'an IP address stays as long as its signup')
+    assert.equal(cleared?.state, 'added')
+    assert.equal(cleared?.updatedAt.getTime(), yearOld.updatedAt.getTime(), 'the sweep is not activity')
+    assert.deepEqual((await rowOf(fixture, kept.id))?.location, location)
   })
 })

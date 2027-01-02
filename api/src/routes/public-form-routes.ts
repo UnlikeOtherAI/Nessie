@@ -1,5 +1,6 @@
 import type { FastifyCorsOptions } from '@fastify/cors'
 import { createMcpSecretResolver } from '@nessie/mcp-manage'
+import { PUBLIC_FORM_LOCATION_UNKNOWN, type PublicFormLocation } from '@nessie/schemas'
 import { recordPublicFormSeen, type PublicFormKind } from '@nessie/team-admin'
 import type { FastifyReply, FastifyRequest } from 'fastify'
 import { z } from 'zod'
@@ -49,6 +50,8 @@ export const publicFormFields = (value: unknown): Record<string, unknown> =>
 export type PublicFormRouteOptions = {
   /** Tests answer for Turnstile and hCaptcha here. */
   challengeFetch?: ManagedChallengeFetch
+  /** The API's city database; without one, every place is unknown. */
+  locate?: (ip: string) => PublicFormLocation
 }
 
 /** What a submit's protection reads, from the API's own deps. */
@@ -59,6 +62,7 @@ export const publicFormProtectionDeps = (
   const secrets = createMcpSecretResolver(deps.prisma, deps.encryptionKeyRing)
   return {
     authSecret: deps.authSecret,
+    locate: options.locate ?? (() => PUBLIC_FORM_LOCATION_UNKNOWN),
     prisma: deps.prisma,
     rateLimiter: deps.rateLimiter,
     resolveSecret: async (ref) => (await secrets.resolve(ref)) ?? null,

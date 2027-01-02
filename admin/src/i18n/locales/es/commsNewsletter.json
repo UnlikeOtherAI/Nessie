@@ -1557,6 +1557,14 @@
       "channel": {
         "title": "Mostrar en Canales",
         "help": "Muestra el sitio web en el que está activo el formulario en Clientes › Canales. Desactivado por defecto, porque quienes se suscriben no han pedido que se les contacte."
+      },
+      "location": {
+        "title": "Ubicación",
+        "help": "Ambas están desactivadas de forma predeterminada. Si activas una de ellas, indícalo en tu política de privacidad.",
+        "record": "Guardar la ubicación aproximada",
+        "recordHelp": "Guarda la ciudad, la región y el país donde probablemente estaba una persona, según su dirección IP. Una ubicación se elimina al cabo de un año.",
+        "ipAddress": "Guardar la dirección IP",
+        "ipAddressHelp": "Guarda la dirección desde la que se envió el formulario. Se conserva mientras exista el mensaje o la suscripción."
       }
     },
     "fields": {
@@ -1725,6 +1733,11 @@
       "liveMore_one": "Activo en {{site}} y {{count}} sitio más, visto {{when}}",
       "liveMore_other": "Activo en {{site}} y {{count}} sitios más, visto {{when}}",
       "none": "Aún no está en ningún sitio web"
+    },
+    "location": {
+      "known": "Ubicación aproximada: {{place}}",
+      "unknown": "Ubicación aproximada: desconocida",
+      "ipAddress": "Dirección IP: {{address}}"
     }
   },
   "resume": {

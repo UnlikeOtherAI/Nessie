@@ -86,6 +86,24 @@
       "Meeskonna postkasti e-kiri loetleb iga vastuse ja sellele vastamine kirjutab inimesele."
     ]
   },
+  "location": {
+    "title": "Salvesta, kust sõnumid tulevad",
+    "text": [
+      "Vorm võib salvestada linna, piirkonna ja riigi, kust iga sõnum tõenäoliselt tuli. See on välja lülitatud, kuni lülitad selle selle vormi jaoks sisse."
+    ],
+    "steps": [
+      "Vahekaardil <strong>Vorm</strong> leia <strong>Asukoht</strong> ja lülita sisse <strong>Salvesta ligikaudne asukoht</strong>.",
+      "Uuenda oma veebilehe privaatsuspoliitikat. Kirjuta, et arvutad ligikaudse asukoha külastaja IP-aadressi järgi, miks seda teed ja et hoiad seda kuni aasta.",
+      "Ava sõnum, et näha selle <strong>Ligikaudset asukohta</strong>."
+    ],
+    "after": [
+      "Asukoht on hinnang. VPN, mobiilivõrk või ettevõtte võrk võib selle valeks teha. Kui Nessie ei suuda tuvastada, kust sõnum tuli, kuvatakse asukoht tundmatuna.",
+      "Nessie otsib aadressi üles oma serveritest. Ta ei saada aadressi teisele teenusele. Asukohta ega aadressi ei kopeerita sinu CRM-i ega postkasti saadud e-kirjadesse.",
+      "<strong>Salvesta IP-aadress</strong> on eraldi seadistus, samuti väljas, kuni selle sisse lülitad. See hoiab IP-aadressi, millest iga sõnum saadeti, ja kuvab seda sõnumiga nii kaua, kui Nessie sõnumit alles hoiab. Ka sinu privaatsuspoliitikas peab see olema mainitud.",
+      "Kui lülitad seadistuse välja, ei ole uutel sõnumitel asukohta. Juba salvestatud asukohad jäävad alles, kuni kustutad sõnumi või kuni see kustutatakse aasta pärast.",
+      "<dbip>IP-asukoha määramine: DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Mida sõnad tähendavad",
     "terms": [

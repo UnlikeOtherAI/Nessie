@@ -86,6 +86,24 @@
       "E-postmeddelandet till din teambrevlåda listar varje svar, och att svara på det skriver till personen."
     ]
   },
+  "location": {
+    "title": "Spara varifrån meddelanden kommer",
+    "text": [
+      "Ett formulär kan notera vilken stad, region och vilket land varje meddelande troligen kom från. Detta är avstängt tills du slår på det för det formuläret."
+    ],
+    "steps": [
+      "På fliken <strong>Formulär</strong> hittar du <strong>Plats</strong> och slår på <strong>Spara ungefärlig plats</strong>.",
+      "Uppdatera integritetspolicyn på din webbplats. Skriv att du räknar ut en ungefärlig plats utifrån besökarens IP-adress, varför du vill det, och att du sparar den i upp till ett år.",
+      "Öppna ett meddelande för att se dess <strong>Ungefärliga plats</strong>."
+    ],
+    "after": [
+      "Platsen är en uppskattning. Ett VPN, mobilnät eller företagsnätverk kan göra den felaktig. Om Nessie inte kan avgöra varifrån ett meddelande kom visas platsen som okänd.",
+      "Nessie slår upp adressen på sina egna servrar. Den skickar inte adressen till en annan tjänst. Varken platsen eller adressen kopieras till ditt CRM eller till e-posten som din brevlåda får.",
+      "<strong>Spara IP-adress</strong> är en separat inställning, också avstängd tills du slår på den. Den sparar adressen varje meddelande skickades från och visar den tillsammans med meddelandet så länge Nessie sparar meddelandet. Din integritetspolicy måste nämna detta också.",
+      "Om du stänger av inställningen får nya meddelanden ingen plats. Platser som redan har sparats finns kvar tills du tar bort meddelandet, eller tills det tas bort efter ett år.",
+      "<dbip>IP-geolokalisering av DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Vad orden betyder",
     "terms": [

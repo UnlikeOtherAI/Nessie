@@ -86,6 +86,24 @@
       "Emaili te kutia postare e ekipit liston çdo përgjigje, dhe përgjigjja ndaj tij shkruhet te personi."
     ]
   },
+  "location": {
+    "title": "Ruaj nga vijnë mesazhet",
+    "text": [
+      "Një formular mund të shënojë qytetin, rajonin dhe shtetin nga ku ka gjasa të ketë ardhur çdo mesazh. Kjo është e fikur deri sa ta ndizni për atë formular."
+    ],
+    "steps": [
+      "Te skeda <strong>Formulari</strong>, gjeni <strong>Vendndodhja</strong> dhe ndizni <strong>Ruaj vendndodhjen e përafërt</strong>.",
+      "Përditësoni njoftimin e privatësisë në faqen tuaj të internetit. Thoni se e llogaritni një vendndodhje të përafërt nga adresa IP e vizitorit, pse e doni dhe se e mbani deri në një vit.",
+      "Hapni një mesazh për të parë <strong>Vendndodhjen e përafërt</strong> të tij."
+    ],
+    "after": [
+      "Vendndodhja është një vlerësim. Një VPN, rrjeti celular ose rrjeti i kompanisë mund ta bëjë të gabuar. Nëse Nessie nuk mund të dallojë nga ku erdhi një mesazh, vendndodhja shfaqet si e panjohur.",
+      "Nessie e kërkon adresën në serverat e vet. Nuk ia dërgon adresën një shërbimi tjetër. As vendndodhja, as adresa nuk kopjohen te CRM-i juaj ose te emaili që merr kutia juaj postare.",
+      "<strong>Ruaj adresën IP</strong> është një cilësim i veçantë, gjithashtu i fikur deri sa ta ndizni. Ai mban adresën nga e cila u dërgua çdo mesazh dhe e shfaq së bashku me mesazhin për aq kohë sa Nessie e ruan mesazhin. Njoftimi juaj i privatësisë duhet ta përmendë edhe këtë.",
+      "Nëse e fikni cilësimin, mesazhet e reja nuk kanë vendndodhje. Vendndodhjet e regjistruara tashmë mbeten deri sa ta fshini mesazhin, ose deri sa fshihet pas një viti.",
+      "<dbip>Gjeolokalizimi IP nga DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Çfarë do të thonë fjalët",
     "terms": [

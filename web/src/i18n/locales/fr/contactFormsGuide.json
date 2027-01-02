@@ -86,6 +86,24 @@
       "L’e-mail envoyé à votre boîte mail d’équipe reprend chaque réponse, et y répondre écrit à la personne."
     ]
   },
+  "location": {
+    "title": "Enregistrer d’où viennent les messages",
+    "text": [
+      "Un formulaire peut noter la ville, la région et le pays d’où provient probablement chaque message. Cette option reste désactivée tant que vous ne l’activez pas pour ce formulaire."
+    ],
+    "steps": [
+      "Dans l’onglet <strong>Formulaire</strong>, repérez <strong>Lieu</strong> et activez <strong>Enregistrer le lieu approximatif</strong>.",
+      "Mettez à jour la politique de confidentialité de votre site web. Indiquez que vous déduisez un lieu approximatif de l’adresse IP du visiteur, pourquoi vous le faites, et que vous le conservez un an au maximum.",
+      "Ouvrez un message pour voir son <strong>Lieu approximatif</strong>."
+    ],
+    "after": [
+      "Le lieu est une estimation. Un VPN, un réseau mobile ou un réseau d’entreprise peut le fausser. Si Nessie ne peut pas déterminer d’où vient un message, le lieu s’affiche comme inconnu.",
+      "Nessie recherche l’adresse sur ses propres serveurs. Elle n’est pas envoyée à un autre service. Ni le lieu ni l’adresse ne sont copiés dans votre CRM, ni dans l’e-mail reçu par votre boîte mail.",
+      "<strong>Enregistrer l’adresse IP</strong> est un réglage distinct, également désactivé tant que vous ne l’activez pas. Il conserve l’adresse d’où chaque message a été envoyé et l’affiche avec le message tant que Nessie conserve le message. Votre politique de confidentialité doit aussi le mentionner.",
+      "Si vous désactivez le réglage, les nouveaux messages n’ont pas de lieu. Les lieux déjà enregistrés restent jusqu’à la suppression du message, ou jusqu’à leur suppression au bout d’un an.",
+      "<dbip>Géolocalisation IP par DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Le sens des termes",
     "terms": [

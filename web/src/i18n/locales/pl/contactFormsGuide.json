@@ -86,6 +86,24 @@
       "E-mail na skrzynkę zespołu wymienia każdą odpowiedź, a odpowiedź na ten e-mail trafia do tej osoby."
     ]
   },
+  "location": {
+    "title": "Zapisuj, skąd pochodzą wiadomości",
+    "text": [
+      "Formularz może zapisywać przybliżone miejsce, z którego prawdopodobnie pochodzi każda wiadomość: miasto, region i kraj. Jest wyłączone, dopóki nie włączysz tego dla danego formularza."
+    ],
+    "steps": [
+      "Na karcie <strong>Formularz</strong> znajdź <strong>Miejsce</strong> i włącz <strong>Zapisuj przybliżone miejsce</strong>.",
+      "Zaktualizuj politykę prywatności na swojej stronie internetowej. Napisz, że na podstawie adresu IP odwiedzającego ustalasz przybliżone miejsce, po co to robisz i że przechowujesz je przez rok.",
+      "Otwórz wiadomość, aby zobaczyć jej <strong>Przybliżone miejsce</strong>."
+    ],
+    "after": [
+      "Miejsce jest szacunkowe. VPN, sieć komórkowa lub sieć firmowa mogą sprawić, że będzie błędne. Jeśli Nessie nie może ustalić, skąd przyszła wiadomość, miejsce pokazuje się jako nieznane.",
+      "Nessie sprawdza adres na własnych serwerach. Nie wysyła adresu do innej usługi. Ani miejsce, ani adres IP nie są kopiowane do Twojego CRM ani do e-maila, który dostaje skrzynka.",
+      "<strong>Zapisuj adres IP</strong> to osobne ustawienie, także wyłączone, dopóki go nie włączysz. Zachowuje adres IP, z którego wysłano każdą wiadomość, i pokazuje go przy tej wiadomości tak długo, jak Nessie przechowuje wiadomość. Twoja polityka prywatności też musi o tym wspominać.",
+      "Jeśli wyłączysz tę opcję, nowe wiadomości nie będą miały miejsca. Miejsca już zapisane pozostają, dopóki nie usuniesz wiadomości albo dopóki nie zostanie ona usunięta po roku.",
+      "<dbip>Geolokalizacja IP od DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Znaczenie słów",
     "terms": [

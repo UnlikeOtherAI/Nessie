@@ -560,6 +560,9 @@ importers:
       jose:
         specifier: 6.2.19
         version: 6.2.19
+      mmdb-lib:
+        specifier: 3.0.7
+        version: 3.0.7
       pdf-lib:
         specifier: 1.17.1
         version: 1.17.1
@@ -9566,6 +9569,10 @@ packages:
     resolution: {integrity: sha512-vVqVZQyf3WLx2Shd0qJ9xuvqgAyKPLAiqITEtqW0oIUjzo3PePDd6fW9iFz30ef7Ysp/oiWqbhszeGWW2T6Gzw==}
     engines: {node: '>=10'}
     hasBin: true
+
+  mmdb-lib@3.0.7:
+    resolution: {integrity: sha512-qcsgrWfSafJFbeJjknb4chQJ6nELr+aCb2fdbm+Vl5opHjFCC3ICXBtYRdGRcKF3k7MTDMiyhESCXoZQniwE+A==}
+    engines: {node: '>=10', npm: '>=6'}
 
   ms@2.0.0:
     resolution: {integrity: sha512-Tpp60P6IUJDTuOq/5Z8cdskzJujfwqfOTkrwIwj7IRISpnkJnT6SyJ4PCPnGMoFjC9ddhal5KVIYtAt97ix05A==}
@@ -20783,6 +20790,8 @@ snapshots:
       minimist: 1.2.8
 
   mkdirp@1.0.4: {}
+
+  mmdb-lib@3.0.7: {}
 
   ms@2.0.0: {}
 

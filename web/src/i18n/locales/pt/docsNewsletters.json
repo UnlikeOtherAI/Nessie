@@ -183,7 +183,8 @@
     ],
     "after": [
       "Cada inscrição é confirmada por email antes de contar, por isso ninguém é acrescentado por outra pessoa a escrever o seu endereço. O separador <strong>Inscrições</strong> mostra cada uma, assinala as descartáveis ou suspeitas, e pode voltar a enviar a confirmação. Se a ligação de confirmação expirar, os visitantes podem selecionar o título do formulário para o reabrir enquanto este aceitar respostas.",
-      "Expanda uma inscrição bloqueada para ver o motivo."
+      "Expanda uma inscrição bloqueada para ver o motivo.",
+      "Para ver aproximadamente de onde as pessoas se inscrevem, ative <strong>Registar localização aproximada</strong> em <strong>Localização</strong>, no separador <strong>Formulário</strong>. Está desligada por predefinição, e cada localização é apagada um ano depois da inscrição. <strong>Registar endereço IP</strong>, no mesmo local, guarda o próprio endereço enquanto durar a inscrição. <recordLocations>Registar de onde vêm as mensagens</recordLocations> explica o que é guardado e o que dizer aos seus visitantes."
     ]
   },
   "subscriberAlerts": {

@@ -10,6 +10,26 @@ func formsString(_ key: String, _ name: String, _ value: String) -> String {
   formsText(key).replacingOccurrences(of: "{{" + name + "}}", with: value)
 }
 
+/// "Brno, South Moravian, Czechia" for a row whose form recorded it; empty when no part is known, nil when not recorded.
+func publicFormPlace(_ row: ChatValue) -> String? {
+  let location = row["location"]
+  guard location != .null else { return nil }
+  let city = location["city"].text
+  let region = location["region"].text
+  let country = location["country"].text
+  return [city, region == city ? "" : region, chatLocale().localizedString(forRegionCode: country) ?? country]
+    .filter { !$0.isEmpty }.joined(separator: ", ")
+}
+
+/// The credit the city database's licence asks for, beside a place from it.
+struct PublicFormLocationCredit: View {
+  var body: some View {
+    if let url = URL(string: "https://db-ip.com") {
+      Link(destination: url) { Text(verbatim: "IP Geolocation by DB-IP").font(.footnote) }
+    }
+  }
+}
+
 func formsLanguageName(_ code: String) -> String {
   Locale(identifier: code).localizedString(forIdentifier: code) ?? code
 }

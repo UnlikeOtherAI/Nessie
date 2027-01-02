@@ -1,12 +1,17 @@
+import type { ReactNode } from 'react'
+
 import { useCopy } from '../i18n/catalog'
 import { linkTags } from '../i18n/link-tags'
 import { GuideSection } from './guide-section'
 
-const tags = linkTags({
-  crm: '/docs/crm',
-  email: '/docs/email-addresses',
-  newsletters: '/docs/newsletters#signup-forms',
-})
+const tags = {
+  ...linkTags({
+    crm: '/docs/crm',
+    email: '/docs/email-addresses',
+    newsletters: '/docs/newsletters#signup-forms',
+  }),
+  dbip: (children: ReactNode) => <a href="https://db-ip.com">{children}</a>,
+}
 
 export const ContactFormsGuidePage = () => {
   const copy = useCopy('contactFormsGuide')
@@ -21,6 +26,7 @@ export const ContactFormsGuidePage = () => {
       <GuideSection copy={copy.install} id="add-to-your-website" tags={tags} />
       <GuideSection copy={copy.visitor} id="what-the-visitor-sees" tags={tags} />
       <GuideSection copy={copy.messages} id="read-the-messages" tags={tags} />
+      <GuideSection copy={copy.location} id="record-locations" tags={tags} />
       <GuideSection copy={copy.words} id="what-the-words-mean" tags={tags} />
       <GuideSection copy={copy.good} id="good-to-know" tags={tags} />
     </>

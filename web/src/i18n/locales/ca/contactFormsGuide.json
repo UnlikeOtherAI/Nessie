@@ -86,6 +86,24 @@
       "El correu a la bústia de l’equip enumera cada resposta, i respondre-hi escriu a la persona."
     ]
   },
+  "location": {
+    "title": "Registra d’on arriben els missatges",
+    "text": [
+      "Un formulari pot anotar la ciutat, la regió i el país d’on probablement ha arribat cada missatge. Això està desactivat fins que l’activis per a aquest formulari."
+    ],
+    "steps": [
+      "A la pestanya <strong>Formulari</strong>, busca <strong>Ubicació</strong> i activa <strong>Registra la ubicació aproximada</strong>.",
+      "Actualitza la política de privacitat de la teva web. Digues que calculeu una ubicació aproximada a partir de l’adreça IP del visitant, per què la voleu i que la guardeu fins a un any.",
+      "Obre un missatge per veure’n la <strong>Ubicació aproximada</strong>."
+    ],
+    "after": [
+      "La ubicació és una estimació. Una VPN, una xarxa mòbil o una xarxa d’empresa la poden fer errònia. Si Nessie no pot saber d’on ha arribat un missatge, la ubicació apareix com a desconeguda.",
+      "Nessie busca l’adreça als seus propis servidors. No l’envia a cap altre servei. No es copien ni la ubicació ni l’adreça al teu CRM ni al correu que rep la bústia.",
+      "<strong>Registra l’adreça IP</strong> és una configuració separada, també desactivada fins que l’activis. Conserva l’adreça IP des d’on s’ha enviat cada missatge i la mostra amb el missatge mentre Nessie conservi el missatge. La teva política de privacitat també ho ha d’esmentar.",
+      "Si desactives la configuració, els missatges nous no tenen ubicació. Les ubicacions ja registrades es mantenen fins que elimines el missatge o fins que s’elimina passat un any.",
+      "<dbip>Geolocalització IP per DB-IP</dbip>"
+    ]
+  },
   "words": {
     "title": "Què volen dir les paraules",
     "terms": [

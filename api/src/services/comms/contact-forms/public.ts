@@ -22,6 +22,7 @@ import { z } from 'zod'
 import {
   guardPublicFormSubmit,
   isDisposableAddress,
+  publicFormAddress,
   publicFormPage,
   publicFormWithinLimit,
   splitPublicFormChecks,
@@ -125,6 +126,8 @@ export const submitContactForm = async (
   const recorded = await recordContactFormSubmission(deps.prisma, form, {
     email: reading.email,
     flags,
+    ipAddress: form.recordIpAddress ? publicFormAddress(input.ip) : null,
+    location: form.recordLocation ? deps.locate(input.ip) : null,
     marketing: reading.marketing,
     values: reading.values,
     ...contactFormSource(input.headers, input.adminOrigin),

@@ -183,7 +183,8 @@
     ],
     "after": [
       "Ogni iscrizione viene confermata via email prima di contare, così nessuno viene aggiunto perché qualcun altro ha digitato il suo indirizzo. La scheda <strong>Iscrizioni</strong> mostra ciascuna, segnala quelle usa e getta o sospette, e può inviare di nuovo la conferma. Se il link di conferma scade, i visitatori possono selezionare il titolo del modulo per riaprirlo finché accetta ancora risposte.",
-      "Espandi un’iscrizione bloccata per scoprirne il motivo."
+      "Espandi un’iscrizione bloccata per scoprirne il motivo.",
+      "Per vedere grossomodo da dove si registrano le persone, attiva <strong>Salva il luogo approssimativo</strong> sotto <strong>Luogo</strong>, nella scheda <strong>Modulo</strong>. È disattivato per impostazione predefinita e ogni luogo viene eliminato un anno dopo la registrazione. <strong>Salva l’indirizzo IP</strong>, nello stesso punto, conserva l’indirizzo stesso finché esiste la registrazione. <recordLocations>Salva da dove arrivano i messaggi</recordLocations> spiega cosa viene conservato e cosa dire ai tuoi visitatori."
     ]
   },
   "subscriberAlerts": {

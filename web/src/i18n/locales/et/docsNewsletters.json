@@ -183,7 +183,8 @@
     ],
     "after": [
       "Iga registreerumine kinnitatakse e-kirjaga enne, kui see loeb, nii et keegi ei lisa kedagi, kui teine inimene kirjutab tema aadressi. Vahekaart <strong>Registreerumised</strong> näitab igaüht, märgistab ajutised või kahtlased ning võib kinnituskirja uuesti saata. Kui kinnituslink aegub, saavad külastajad vormi pealkirja kaudu uuesti avada, kuni vorm veel vastuseid vastu võtab.",
-      "Laienda blokeeritud liitumist, et näha blokeerimise põhjust."
+      "Laienda blokeeritud liitumist, et näha blokeerimise põhjust.",
+      "Et näha umbkaudu, kust inimesed registreeruvad, lülita sisse <strong>Salvesta ligikaudne asukoht</strong> jaotises <strong>Asukoht</strong> vahekaardil <strong>Vorm</strong>. See on vaikimisi väljas ja iga asukoht kustutatakse aasta pärast registreerimist. <strong>Salvesta IP-aadress</strong> samas kohas hoiab aadressi ise nii kaua, kui registreerimine kehtib. <recordLocations>Salvesta, kust sõnumid tulevad</recordLocations> selgitab, mis alles jääb ja mida külastajatele öelda."
     ]
   },
   "subscriberAlerts": {

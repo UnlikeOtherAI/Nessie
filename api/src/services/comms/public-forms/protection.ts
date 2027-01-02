@@ -1,5 +1,6 @@
 import type { NessieConfig } from '@nessie/config'
 import type { PrismaClient } from '@prisma/client'
+import type { PublicFormLocation } from '@nessie/schemas'
 import type { PublicFormManagedChallenge } from '@nessie/team-admin'
 import { isDisposableEmailDomain } from 'disposable-email-domains-js'
 import { getDomain } from 'tldts'
@@ -25,6 +26,8 @@ export type PublicFormProtectionDeps = {
   authSecret: string
   /** Tests answer for Turnstile and hCaptcha here. */
   fetchImpl?: ManagedChallengeFetch
+  /** Roughly where an address is, at once and without failing (`city-database.ts`). */
+  locate: (ip: string) => PublicFormLocation
   prisma: PrismaClient
   rateLimiter: RateLimiter
   /** The team's managed-challenge secret, unsealed from its reference; null when it is gone. */
@@ -112,6 +115,9 @@ export const publicFormWithinLimit = (deps: Pick<PublicFormProtectionDeps, 'rate
   }
 
 /** A form kind's own buckets: a place with a solved challenge, a place without one, and the form. */
+/** The sender's address as a form that records it keeps it: an IPv4 address the socket wrote as IPv6 reads as IPv4. */
+export const publicFormAddress = (ip: string): string => ip.replace(/^::ffff:(?=\d+\.)/i, '')
+
 export type PublicFormBuckets = { form: RateLimitBucketName; ip: RateLimitBucketName; plainIp: RateLimitBucketName }
 
 export type PublicFormGuard = { fast: boolean; passed: true } | { passed: false; refusal: 'challenge' | 'tooMany' }
