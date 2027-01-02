@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie creates the deadlines from the business’s country, type, VAT registration and financial year, and starts watching its main national register. Check the dates with your accountant: they come from Nessie’s list of rules and your own case may differ, for example with an extension.",
-      "Generating the same year again keeps the dates you adjusted."
+      "Generating the same year again keeps the dates you adjusted.",
+      "For UK VAT, select the period ends shown in your HMRC account. Check the estimated dates, including weekends. Record filing separately and keep a payment reminder if you still owe VAT."
     ]
   },
   "add": {

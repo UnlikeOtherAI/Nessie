@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie tworzy terminy na podstawie kraju firmy, jej typu, rejestracji VAT i roku finansowego, i zaczyna obserwować jej główny rejestr krajowy. Sprawdź daty z księgowym: pochodzą z listy reguł Nessie, a twój przypadek może być inny, na przykład przy przedłużeniu.",
-      "Ponowne wygenerowanie tego samego roku zachowuje daty, które zmieniłeś."
+      "Ponowne wygenerowanie tego samego roku zachowuje daty, które zmieniłeś.",
+      "Dla brytyjskiego VAT wybierz końce okresów widoczne na koncie HMRC. Sprawdź szacowane terminy, również te przypadające w weekendy. Złożenie deklaracji odnotuj osobno i zachowaj przypomnienie o płatności, jeśli VAT pozostaje do zapłaty."
     ]
   },
   "add": {

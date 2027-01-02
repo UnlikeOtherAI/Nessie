@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { EuUkCountryCodeSchema } from '@nessie/schemas/finance-entities'
 import {
   CheckRegisterMonitorInputSchema,
+  GbVatScheduleSchema,
   CreateComplianceObligationInputSchema,
   CreateRegisterMonitorInputSchema,
   UpdateComplianceObligationInputSchema,
@@ -42,7 +43,7 @@ const dashboardQuery = z
   })
   .strict()
 const seedBody = z
-  .object({ taxYear: z.number().int().min(2020).max(2040).default(2026) })
+  .object({ taxYear: z.number().int().min(2020).max(2040).optional(), gbVatSchedule: GbVatScheduleSchema.optional() })
   .strict()
 
 const viewAccess = [{ resourceType: 'finance_cash', action: 'view' }] as const
@@ -57,6 +58,12 @@ const tenantScope = (tenant: { organizationId: string; teamId?: string | null })
 })
 
 function sendComplianceError(reply: FastifyReply, error: unknown) {
+  if (error instanceof FinanceComplianceError && error.message === 'gb_vat_schedule_in_use') {
+    return sendApiError(reply, 409, 'FINANCE_UK_VAT_HISTORY', error.message)
+  }
+  if (typeof error === 'object' && error && 'code' in error && error.code === 'P2034') {
+    return sendApiError(reply, 409, 'FINANCE_COMPLIANCE_CONFLICT', 'calendar_changed')
+  }
   if (!(error instanceof FinanceComplianceError)) throw error
   if (error.code === 'not_found') {
     return sendApiError(reply, 404, 'FINANCE_COMPLIANCE_NOT_FOUND', error.message)
@@ -134,7 +141,7 @@ export function registerFinanceComplianceRoutes(app: FastifyInstance, deps: Rout
             deps.prisma,
             tenantScope(actor.tenant),
             params.entityId,
-            body.taxYear,
+            body.taxYear, new Date(), body.gbVatSchedule,
           ),
         )
       } catch (error) {

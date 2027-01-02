@@ -1878,6 +1878,20 @@
     }
   },
   "compliance": {
+    "vat": {
+      "periodEnds": "Konce období DPH",
+      "manual": "Jiná období · zadat termíny DPH ručně",
+      "check": "Ověřte data u HMRC",
+      "estimate": "Přiznání k britské DPH (odhad)",
+      "recorded": "Označeno jako podané",
+      "confirm": "Pouze zaznamenáte podání. Zbývá uhradit DPH?",
+      "pending": "Ponechat připomínku platby",
+      "noPayment": "Nic nezbývá k úhradě",
+      "payment": "Platba britské DPH",
+      "markPaid": "Označit jako zaplacené",
+      "paid": "Označeno jako zaplacené",
+      "reopen": "Znovu otevřít platbu"
+    },
     "title": "Soulad a rejstříky",
     "subtitle": "Sledujte zákonné termíny podání, změny ve veřejných rejstřících a exportní formáty 28 zemí.",
     "navLabel": "Soulad a rejstříky",
@@ -2018,6 +2032,7 @@
     },
     "errors": {
       "notFound": "Tento záznam souladu nebyl nalezen.",
+      "vatHistory": "Tento kalendář DPH už obsahuje změny nebo připomínky. Porovnejte období s údaji HMRC a jednotlivé termíny upravte.",
       "conflict": "Stejný záznam již existuje.",
       "denied": "Nemáte oprávnění zobrazit nebo upravit údaje souladu.",
       "invalid": "Zkontrolujte zadané hodnoty a zkuste to znovu.",

@@ -480,8 +480,8 @@
           "title": "Drži tablu ažurnom",
           "text": "Svaki rok je zadatak. Agent ga pomjera kako se posao odvija i traži od partnera da pregleda prije predaje.",
           "demo": {
-            "ask": "Predati PDV prijavu za Barker Ltd · 4.120 £ dospijeva",
-            "chip": "Pregledala i predala Priya"
+            "ask": "Barker Ltd · Prijava PDV-a · 4.120 £ dospijeva",
+            "chip": "Priya je predala prijavu izvan aplikacije Nessie"
           }
         }
       ],

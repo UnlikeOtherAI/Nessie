@@ -480,8 +480,8 @@
           "title": "Håller tavlan sann",
           "text": "Varje tidsfrist är ett ärende. Agenten flyttar det när arbetet sker och ber delägaren granska innan inlämning.",
           "demo": {
-            "ask": "Lämna in momsdeklarationen för Barker Ltd · 4 120 £ att betala",
-            "chip": "Granskad och inlämnad av Priya"
+            "ask": "Barker Ltd · Momsdeklaration · 4 120 £ att betala",
+            "chip": "Priya deklarerade utanför Nessie"
           }
         }
       ],

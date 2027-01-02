@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie vytvoří termíny podle země firmy, jejího druhu, registrace DPH a účetního roku a začne sledovat její hlavní národní rejstřík. Termíny zkontrolujte s účetním: vycházejí ze seznamu pravidel Nessie a váš případ se může lišit, například kvůli prodloužení.",
-      "Opakované generování stejného roku ponechá data, která jste upravili."
+      "Opakované generování stejného roku ponechá data, která jste upravili.",
+      "U britské DPH vyberte konce období podle účtu HMRC. Ověřte odhadované termíny včetně víkendů. Podání zaznamenejte samostatně. Pokud ještě zbývá doplatit DPH, ponechte si připomínku platby."
     ]
   },
   "add": {

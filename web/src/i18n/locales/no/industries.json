@@ -480,8 +480,8 @@
           "title": "Holder tavlen sann",
           "text": "Hver frist er et kort. Agenten flytter det etter hvert som arbeidet gjøres, og ber partneren gjennomgå det før innlevering.",
           "demo": {
-            "ask": "Lever mva-oppgaven for Barker Ltd · 4 120 £ til betaling",
-            "chip": "Gjennomgått og levert av Priya"
+            "ask": "Barker Ltd · Mva-melding · 4 120 £ til betaling",
+            "chip": "Priya leverte utenfor Nessie"
           }
         }
       ],

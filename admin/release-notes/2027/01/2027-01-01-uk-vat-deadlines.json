@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "audience": "system",
+  "title": "Check UK VAT dates and keep a payment reminder after filing",
+  "changes": [
+    "In Finance, choose monthly or quarterly VAT periods to match your HMRC account. Estimated deadlines now stay on the correct weekend date. Check any dates you changed yourself.",
+    "When you record a return filed elsewhere, keep a separate reminder if VAT is still due. Nessie does not submit returns or make payments.",
+    "UK VAT working papers now distinguish domestic reverse charges, overseas services and qualifying goods movements between Northern Ireland and the EU."
+  ]
+}

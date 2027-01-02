@@ -3,6 +3,7 @@ import { chromium } from 'playwright-core'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { adminUrl, startAdmin, warmAdmin } from '../connected-mail/servers.mjs'
+import { walkUkVat } from './uk-vat.mjs'
 import { walkOperationLookup } from './operation-lookup.mjs'
 
 process.env.NESSIE_FINANCE_LISTS_E2E_FIXTURE = '1'
@@ -37,6 +38,12 @@ try {
       if (shots) await page.screenshot({ animations: 'disabled', path: join(shots, width + '-' + name + '.png') })
     }
     try {
+      if (process.argv.includes('--vat-only')) {
+        await walkUkVat({ page, button, phone, shot, url: adminUrl + fixture })
+        assert.deepEqual(errors.filter(message => !message.includes('net::ERR_ABORTED')), [])
+        console.log('UK VAT calendar and payment passed at', width)
+        continue
+      }
       await walkOperationLookup({ page, button, visit, shot })
       if (process.argv.includes('--operations-only')) {
         assert.deepEqual(errors.filter(message => !message.includes('net::ERR_ABORTED')), [])

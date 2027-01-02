@@ -480,8 +480,8 @@
           "title": "Houdt het bord actueel",
           "text": "Elke deadline is een ticket. De agent verschuift het naarmate het werk vordert en vraagt de partner om het te controleren voordat het wordt ingediend.",
           "demo": {
-            "ask": "Dien de btw-aangifte in voor Barker Ltd · £4.120 verschuldigd",
-            "chip": "Gecontroleerd en ingediend door Priya"
+            "ask": "Barker Ltd · Btw-aangifte · £4.120 verschuldigd",
+            "chip": "Priya heeft buiten Nessie aangifte gedaan"
           }
         }
       ],

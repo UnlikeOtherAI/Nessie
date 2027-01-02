@@ -168,7 +168,11 @@ export const CreateComplianceObligationInputSchema = z.object({
 }).strict()
 export type CreateComplianceObligationInput = z.infer<typeof CreateComplianceObligationInputSchema>
 
+export const GbVatScheduleSchema = z.enum(['jan', 'feb', 'mar', 'monthly', 'manual'])
+export type GbVatSchedule = z.infer<typeof GbVatScheduleSchema>
+
 export const UpdateComplianceObligationInputSchema = z.object({
+  gbVatPaymentPending: z.boolean().optional(),
   title: z.string().trim().min(1).max(160).optional(),
   dueDate: IsoDateSchema.optional(),
   adjustedBy: ComplianceAdjustedBySchema.optional(),

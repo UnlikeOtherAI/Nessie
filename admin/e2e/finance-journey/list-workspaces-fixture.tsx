@@ -37,10 +37,11 @@ const operations = [
   { key: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaa0002', id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbb0002',
     committedAt: '2026-05-06T12:00:00Z', title: 'Office cash' },
 ]
+const ukVat = new URLSearchParams(location.search).has('uk-vat')
 const businesses = ['Cedar Studio', 'North Harbour Restoration and Conservation'].map((name, index) => ({
   ...scope, id: index ? '25b7cd8e-9a4d-4e15-b265-aac0315879d3' : me.user.id, name, legalName: name, slug: 'office-' + index,
   bookKey: 'office-' + index, entityKind: 'company', countryCode: 'GB', currency: 'GBP', legalForm: null,
-  companyRegistrationNumber: null, taxId: null, vatNumber: null, vatRegistered: false, fiscalYearStartMonth: 1,
+  companyRegistrationNumber: null, taxId: null, vatNumber: null, vatRegistered: ukVat, fiscalYearStartMonth: 1,
   fiscalYearStartDay: 1, reportingTimezone: 'Europe/London', isDefault: !index, archivedAt: null,
   createdAt: today + 'T00:00:00Z', updatedAt: today + 'T00:00:00Z',
 }))
@@ -58,23 +59,42 @@ let submittedAt: string | null = null
 const deadline = () => ({
   ...scope, id: me.user.id, entityId: calendarEntity,
   entityName: businesses.find(entity => entity.id === calendarEntity)?.name,
-  currency: 'GBP', category: 'vat', obligationCode: 'vat', cadence: 'quarterly', periodKey: '2026-Q3',
+  currency: 'GBP', category: 'vat', obligationCode: ukVat ? 'gb_vat_mtd' : 'vat', cadence: 'quarterly', periodKey: '2026-Q3',
   periodStart: '2026-07-01', periodEnd: '2026-09-30', exportDialect: null, source: 'statutory_seed',
   adjustedBy: null, adjustmentReason: null, nextReminderAt: null, lastRemindedAt: null,
   submittedAt, submissionReference: null, notes: null,
   createdAt: today + 'T00:00:00Z', updatedAt: today + 'T00:00:00Z',
   title: 'Quarterly VAT return', countryCode: 'GB', authority: 'HMRC', status: submittedAt ? 'submitted' : 'overdue',
-  exportFormat: 'xml', daysRemaining: -2, dueDate: '2026-11-01', statutoryDueDate: '2026-11-01',
+  exportFormat: ukVat ? 'json' : 'xml', daysRemaining: ukVat ? -4 : -2, dueDate: ukVat ? '2026-11-07' : '2026-11-01',
+  statutoryDueDate: ukVat ? '2026-11-07' : '2026-11-01',
   reminderDaysBefore: [7],
 })
-const client = { post: async (path: string) => {
+let paymentPending = false
+let paymentSubmittedAt: string | null = null
+const payment = () => ({
+  ...deadline(), id: businesses[1]!.id, obligationCode: 'gb_vat_payment', title: 'UK VAT payment',
+  status: paymentSubmittedAt ? 'submitted' : 'overdue', submittedAt: paymentSubmittedAt,
+})
+const client = { post: async (path: string, body: unknown) => {
+  if (ukVat && path.endsWith('/entities/' + calendarEntity + '/obligations/seed')) {
+    const request = body as { gbVatSchedule?: string; taxYear?: number }
+    if (request.gbVatSchedule === 'monthly' && request.taxYear === 2026) {
+      throw new ApiClientError('Existing VAT reminders', 'FINANCE_UK_VAT_HISTORY', 409)
+    }
+    throw Error('Unexpected UK VAT schedule')
+  }
   if (!path.endsWith('/compliance/obligations')) throw Error('Unsupported fixture write ' + path)
   throw new ApiClientError('Deadline receipt unavailable', undefined, 502)
 }, patch: async (path: string, body: unknown) => {
+  if (ukVat && path.endsWith('/compliance/obligations/' + businesses[1]!.id)) {
+    paymentSubmittedAt = (body as { status?: string }).status === 'submitted' ? today + 'T00:00:00Z' : null
+    return payment()
+  }
   if (!path.endsWith('/compliance/obligations/' + me.user.id)) throw Error('Unsupported fixture write ' + path)
   if ((body as { adjustedBy?: string }).adjustedBy === 'manual') {
     throw new ApiClientError('Conflicting deadline', 'FINANCE_COMPLIANCE_CONFLICT', 409)
   }
+  if ((body as { gbVatPaymentPending?: boolean }).gbVatPaymentPending) paymentPending = true
   submittedAt = (body as { status?: string }).status === 'submitted' ? today + 'T00:00:00Z' : null
   return deadline()
 }, get: async (path: string) => {
@@ -85,7 +105,7 @@ const client = { post: async (path: string) => {
     calendarEntity = params.get('entityId') ?? ''
     return {
       ...scope, asOfDate: today, monitors: [], recentChanges: [],
-      obligations: calendarEntity ? [deadline()] : [],
+      obligations: calendarEntity ? [deadline(), ...(paymentPending ? [payment()] : [])] : [],
       summary: { overdueCount: calendarEntity && !submittedAt ? 1 : 0, dueWithin30DaysCount: 0, upcomingCount: 0,
         submittedCount: submittedAt ? 1 : 0, activeMonitorsCount: 0, unacknowledgedChangesCount: 0 },
     }

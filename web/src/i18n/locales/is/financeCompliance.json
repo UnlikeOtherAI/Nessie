@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie býr til skilafrestina út frá landi fyrirtækisins, tegund, VSK-skráningu og reikningsári, og byrjar að fylgjast með helstu landsskrá þess. Athugaðu dagsetningarnar með endurskoðandanum þínum: þær koma af reglulista Nessie og þitt mál getur verið öðruvísi, til dæmis með framlengingu.",
-      "Ef sama ár er búið til aftur haldast dagsetningarnar sem þú breyttir."
+      "Ef sama ár er búið til aftur haldast dagsetningarnar sem þú breyttir.",
+      "Veldu lok tímabila samkvæmt HMRC-reikningnum þínum fyrir breskan virðisaukaskatt. Athugaðu áætlaða gjalddaga, líka um helgar. Skráðu skil sérstaklega og haltu greiðsluáminningu ef þú skuldar enn virðisaukaskatt."
     ]
   },
   "add": {

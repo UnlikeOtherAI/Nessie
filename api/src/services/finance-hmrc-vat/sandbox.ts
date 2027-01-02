@@ -1,15 +1,23 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { z } from 'zod'
-import { openPeriods, vatFigures, vatReceipt, type VatFigures, type VatPeriod } from './vat-return.js'
+import { checkHeaders, errorCode, receiptHeaders, summariseFeedback, ukDate } from './responses.js'
+import { receiptEvidence, openPeriods, vatFigures, vatReceipt, type VatFigures, type VatPeriod } from './vat-return.js'
 
 const api = 'https://test-api.service.hmrc.gov.uk'
 const login = 'https://test-www.tax.service.gov.uk/oauth/authorize'
 export const callback = 'http://localhost:5467/hmrc/callback'
-const scopes = ['read:vat', 'write:vat']
 const accept = 'application/vnd.hmrc.1.0+json'
 
 export type SandboxTransport = (url: string, init: RequestInit) => Promise<Response>
+export type AttemptResult = {
+  status: number | null
+  code: string
+  identifiers: ReturnType<typeof receiptHeaders>
+  receipt?: ReturnType<typeof vatReceipt>
+}
 export type SandboxOptions = {
+  claim?: (key: string, figures: VatFigures) => Promise<(result: AttemptResult) => Promise<void>>
+  scenario?: 'NOT_FOUND' | 'DUPLICATE_SUBMISSION' | 'TAX_PERIOD_NOT_ENDED'
   clientId: string
   clientSecret: string
   testVrn: string
@@ -24,7 +32,7 @@ function randomValue() {
   return randomBytes(32).toString('base64url')
 }
 
-async function grant(clientId: string, authorise: SandboxOptions['authorise']) {
+async function grant(clientId: string, authorise: SandboxOptions['authorise'], scopes: string[]) {
   const state = randomValue()
   const verifier = randomValue()
   const url = new URL(login)
@@ -50,20 +58,7 @@ const token = z.object({
   scope: z.string().optional(),
 })
 
-const rejected = z.object({
-  code: z.enum(['DUPLICATE_SUBMISSION', 'VRN_INVALID', 'INVALID_VRN', 'INVALID_PERIODKEY',
-    'TAX_PERIOD_NOT_ENDED', 'CLIENT_OR_AGENT_NOT_AUTHORISED', 'NOT_FINALISED', 'INVALID_PAYLOAD',
-    'INVALID_CREDENTIALS', 'NOT_FOUND', 'MATCHING_RESOURCE_NOT_FOUND', 'INVALID_REQUEST',
-    'PERIOD_KEY_INVALID', 'DATE_RANGE_TOO_LARGE', 'RULE_INSOLVENT_TRADER']),
-})
-
-const validation = z.object({
-  code: z.enum(['VALID_HEADERS', 'INVALID_HEADERS', 'POTENTIALLY_INVALID_HEADERS']),
-  errors: z.array(z.object({ headers: z.array(z.string().regex(/^gov-(?:client|vendor)-[a-z-]+$/i)) })).optional(),
-  warnings: z.array(z.object({ headers: z.array(z.string().regex(/^gov-(?:client|vendor)-[a-z-]+$/i)) })).optional(),
-})
-
-async function connect(options: SandboxOptions) {
+async function application(options: SandboxOptions, scopes: string[]) {
   const { clientId, clientSecret, testVrn, transport, deviceHeaders } = options
   if (!clientId || !clientSecret || !/^\d{9}$/.test(testVrn)) {
     throw new SandboxError('Set the sandbox client ID, client secret and nine-digit test VRN.')
@@ -76,8 +71,7 @@ async function connect(options: SandboxOptions) {
       ...init, redirect: 'manual', signal: AbortSignal.timeout(20_000),
     }).catch(() => { throw new SandboxError('HMRC sandbox connection failed.') })
     const body: unknown = await response.json().catch(() => null)
-    const result = rejected.safeParse(body)
-    return { body, status: response.status, headers: response.headers, code: result.success ? result.data.code : '' }
+    return { body, status: response.status, headers: response.headers, code: errorCode(body) }
   }
 
   async function request(path: string, init: RequestInit) {
@@ -104,7 +98,7 @@ async function connect(options: SandboxOptions) {
 
   function headers(authorization: string) {
     const device = deviceHeaders()
-    if (!device['Gov-Client-Connection-Method']
+    if (device['Gov-Client-Connection-Method'] !== 'DESKTOP_APP_DIRECT'
       || Object.keys(device).some(key => !/^Gov-(?:Client|Vendor)-[A-Za-z-]+$/.test(key))) {
       throw new SandboxError('Invalid device headers.')
     }
@@ -113,16 +107,26 @@ async function connect(options: SandboxOptions) {
 
   const app = await getToken({ grant_type: 'client_credentials' })
   const check = await request('/test/fraud-prevention-headers/validate', { headers: headers(app) })
-  const result = validation.safeParse(check)
-  if (!result.success) throw new SandboxError('Invalid response from the HMRC header validator.')
-  const { code, errors = [], warnings = [] } = result.data
-  if (code !== 'VALID_HEADERS' || errors.length || warnings.length) {
-    const names = [...errors, ...warnings].flatMap(issue => issue.headers)
-    throw new SandboxError(['Check the HMRC fraud prevention headers.', code, ...names].join(' '))
-  }
+  const problem = checkHeaders(check)
+  if (problem) throw new SandboxError(problem)
+  return { exchange, request, getToken, headers, app }
+}
 
-  const user = await getToken(await grant(clientId, options.authorise))
-  const base = '/organisations/vat/' + testVrn
+export async function checkVatSandbox(options: SandboxOptions, feedback: boolean) {
+  const { request, app } = await application(options, [])
+  if (!feedback) return 'Desktop headers passed the standalone check. No VAT return was sent.'
+  const data = await request('/test/fraud-prevention-headers/vat-mtd/validation-feedback?connectionMethod=DESKTOP_APP_DIRECT',
+    { headers: { Authorization: app, Accept: accept } })
+  const summary = summariseFeedback(data, options.testVrn)
+  if (!summary?.length) throw new SandboxError('No usable feedback found for this test organisation.')
+  return summary
+}
+
+async function connect(options: SandboxOptions, readOnly = false) {
+  const scopes = readOnly ? ['read:vat'] : ['read:vat', 'write:vat']
+  const { exchange, request, getToken, headers } = await application(options, scopes)
+  const user = await getToken(await grant(options.clientId, options.authorise, scopes))
+  const base = '/organisations/vat/' + options.testVrn
 
   // Sandbox obligations are canned. Only View VAT Return can tell us whether
   // this period already contains a submission. It cannot prove who sent it.
@@ -138,14 +142,19 @@ async function connect(options: SandboxOptions) {
     } catch {
       // No record or a failed read is not evidence that the POST failed.
     }
-    return 'Check the sandbox return before resubmitting.'
+    return 'Could not verify a stored return. Do not resend. Use --reconcile or check with HMRC.'
   }
 
   return {
+    readBack,
     async periods() {
-      const body = await request(base + '/obligations?status=O', { headers: headers(user) })
+      const response = await exchange(base + '/obligations?status=O', { headers: {
+        ...headers(user), ...(options.scenario === 'NOT_FOUND' ? { 'Gov-Test-Scenario': 'NOT_FOUND' } : {}),
+      } })
+      if (response.status === 404 && response.code === 'NOT_FOUND') return []
+      if (response.status !== 200) throw new SandboxError('Obligations failed. ' + response.status + ' ' + response.code)
       try {
-        return openPeriods(body, new Date().toISOString().slice(0, 10))
+        return openPeriods(response.body, ukDate())
       } catch {
         throw new SandboxError('HMRC did not return a valid list of VAT periods.')
       }
@@ -153,21 +162,43 @@ async function connect(options: SandboxOptions) {
     async submit(periodKey: string, figures: VatFigures) {
       const init = {
         method: 'POST',
-        headers: { ...headers(user), 'Content-Type': 'application/json' },
+        headers: {
+          ...headers(user), 'Content-Type': 'application/json',
+          ...(options.scenario && options.scenario !== 'NOT_FOUND' ? { 'Gov-Test-Scenario': options.scenario } : {}),
+        },
         body: JSON.stringify({ periodKey, ...figures, finalised: true }),
       }
+      const finish = await options.claim?.(periodKey, figures)
       const response = await exchange(base + '/returns', init).catch(() => undefined)
+      const receipt = response?.status === 201 ? vatReceipt(response.body, response.headers) : undefined
+      const identifiers = response?.status === 201
+        ? receiptEvidence(response.body, response.headers) : receiptHeaders(response?.headers ?? new Headers())
+      try {
+        await finish?.({ status: response?.status ?? null, code: response?.code ?? '', identifiers, receipt })
+      } catch {
+        throw new SandboxError('Attempt recorded but receipt storage failed. Do not resend. Use --reconcile. '
+          + JSON.stringify(receipt ?? identifiers))
+      }
+      if (receipt) return receipt
+      const evidence = ' ' + JSON.stringify(identifiers)
       if (response?.status === 201) {
-        const receipt = vatReceipt(response.body, response.headers)
-        if (receipt) return receipt
+        throw new SandboxError('HMRC returned 201 Created with an incomplete receipt. Do not resend.'
+          + evidence + ' ' + await readBack(periodKey, figures))
       }
-      if (response && response.status >= 400 && response.status < 500 && response.status !== 408) {
+      if (response && response.status >= 400 && response.status < 500 && response.code
+        && ![408, 429].includes(response.status)) {
         const detail = response.code === 'DUPLICATE_SUBMISSION' ? ' ' + await readBack(periodKey, figures) : ''
-        throw new SandboxError(`HMRC rejected the test return (${response.status} ${response.code}).` + detail)
+        throw new SandboxError('HMRC rejected the test return (' + response.status + ' ' + response.code + ').'
+          + evidence + detail)
       }
-      throw new SandboxError('Test submission outcome unknown. ' + await readBack(periodKey, figures))
+      throw new SandboxError('Test submission outcome unknown.' + evidence + ' ' + await readBack(periodKey, figures))
     },
   }
+}
+
+export async function reconcileVatSandbox(options: SandboxOptions, periodKey: string, figures: VatFigures) {
+  if (!/^[A-Z0-9#]{4}$/.test(periodKey)) throw new SandboxError('Invalid period in local record.')
+  return (await connect(options, true)).readBack(periodKey, figures)
 }
 
 type Review = {
@@ -196,5 +227,6 @@ export async function runVatSandbox(options: SandboxOptions, boxes: Record<strin
     throw new SandboxError('The selected VAT period changed. Review the periods again.')
   }
   const receipt = await client.submit(period.periodKey, figures)
-  return { status: 'submitted', period: selected, figures, receipt } as const
+  const comparison = options.claim ? await client.readBack(period.periodKey, figures) : undefined
+  return { status: 'submitted', period: selected, figures, receipt, comparison } as const
 }

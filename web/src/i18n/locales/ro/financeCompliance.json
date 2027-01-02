@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie creează termenele din țara, tipul, înregistrarea TVA și anul financiar al afacerii și începe să urmărească registrul național principal. Verificați datele cu contabilul dvs.: ele vin din lista de reguli a Nessie, iar cazul dvs. poate fi diferit, de exemplu cu o prelungire.",
-      "Generarea din nou a aceluiași an păstrează datele pe care le-ați ajustat."
+      "Generarea din nou a aceluiași an păstrează datele pe care le-ați ajustat.",
+      "Pentru TVA din Regatul Unit, alege datele de sfârșit ale perioadelor din contul HMRC. Verifică termenele estimate, inclusiv în weekend. Înregistrează depunerea separat și păstrează o notificare de plată dacă mai ai TVA de achitat."
     ]
   },
   "add": {

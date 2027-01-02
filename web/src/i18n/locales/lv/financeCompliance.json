@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie izveido termiņus pēc uzņēmuma valsts, veida, PVN reģistrācijas un finanšu gada un sāk sekot tā galvenajam nacionālajam reģistram. Pārbaudiet datumus ar savu grāmatvedi: tie nāk no Nessie noteikumu saraksta, un jūsu gadījums var atšķirties, piemēram, ar pagarinājumu.",
-      "Ja to pašu gadu ģenerējat vēlreiz, saglabājas datumi, ko esat pielāgojis."
+      "Ja to pašu gadu ģenerējat vēlreiz, saglabājas datumi, ko esat pielāgojis.",
+      "Apvienotās Karalistes PVN izvēlieties periodu beigas pēc sava HMRC konta. Pārbaudiet paredzētos termiņus arī nedēļas nogalēs. Iesniegšanu reģistrējiet atsevišķi un saglabājiet maksājuma atgādinājumu, ja vēl ir jāmaksā PVN."
     ]
   },
   "add": {

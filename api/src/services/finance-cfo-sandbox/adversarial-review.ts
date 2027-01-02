@@ -19,6 +19,7 @@ import {
   computeCanonicalDigest,
   evaluateVerificationAssertions,
 } from './verification-runner.js'
+import { GbVatInputError } from '../finance-country/gb-vat.js'
 
 const TOTALS_TOLERANCE = 0.01
 
@@ -71,7 +72,7 @@ function findDuplicateReceipts(
 function collectDeterministicFindings(
   request: AdversarialReviewRequest,
   handler: CountryFinanceHandler,
-  result: CountryTaxCalculationResult,
+  result: CountryTaxCalculationResult | null,
   crossFamily: boolean,
   reviewerAvailable: boolean,
   selectionReason: string,
@@ -129,7 +130,7 @@ function collectDeterministicFindings(
     }
   }
 
-  for (const check of result.identifierChecks) {
+  for (const check of result?.identifierChecks ?? handler.validateIdentifiers(request.identifiers ?? {})) {
     if (!check.valid) {
       findings.push({
         severity: 'critical',
@@ -142,7 +143,7 @@ function collectDeterministicFindings(
     }
   }
 
-  if (request.claimedTotals) {
+  if (request.claimedTotals && result) {
     const checks: readonly {
       key: keyof NonNullable<AdversarialReviewRequest['claimedTotals']>
       expected: number
@@ -218,13 +219,15 @@ function buildReviewerBrief(
     `Records: ${request.dataset.invoices.length} invoices, `
       + `${request.dataset.receipts.length} receipts, ${request.dataset.employees.length} employees`,
     '',
-    'Independent Recomputation Summary:',
-    `- netVatPayable: ${summary.netVatPayable}`,
-    `- totalCorporateTax: ${summary.totalCorporateTax}`,
-    `- totalEmployeeIncomeTax: ${summary.totalEmployeeIncomeTax}`,
-    `- totalEmployerCost: ${summary.totalEmployerCost}`,
-    `- totalEmployeeNetPay: ${summary.totalEmployeeNetPay}`,
-    `- dividendTaxWithheld: ${summary.dividendTaxWithheld}`,
+    ...(summary ? [
+      'Independent Recomputation Summary:',
+      `- netVatPayable: ${summary.netVatPayable}`,
+      `- totalCorporateTax: ${summary.totalCorporateTax}`,
+      `- totalEmployeeIncomeTax: ${summary.totalEmployeeIncomeTax}`,
+      `- totalEmployerCost: ${summary.totalEmployerCost}`,
+      `- totalEmployeeNetPay: ${summary.totalEmployeeNetPay}`,
+      `- dividendTaxWithheld: ${summary.dividendTaxWithheld}`,
+    ] : ['Totals withheld. Fix VAT input errors before checking any claimed totals.']),
     ...scriptSection,
     '',
     'Deterministic Audit Findings:',
@@ -245,14 +248,16 @@ export function runAdversarialFinanceReview(
     request.availableModels ?? [],
   )
   const handler = registry.get(request.countryCode)
-  const { result } = handler.calculateTaxSuite(
-    {
-      ...request.dataset,
-      countryCode: request.countryCode,
-      taxYear: request.taxYear,
-    },
-    request.identifiers,
-  )
+  let result: CountryTaxCalculationResult | null = null
+  let blocked: GbVatInputError | undefined
+  try {
+    result = handler.calculateTaxSuite({
+      ...request.dataset, countryCode: request.countryCode, taxYear: request.taxYear,
+    }, request.identifiers).result
+  } catch (error) {
+    if (!(error instanceof GbVatInputError)) throw error
+    blocked = error
+  }
 
   const inputDigest = computeCanonicalDigest({
     countryCode: request.countryCode,
@@ -270,8 +275,11 @@ export function runAdversarialFinanceReview(
     selection.reason,
   )
 
+  if (blocked) findings.push({
+    severity: 'critical', code: 'GB_VAT_CALCULATION_BLOCKED', message: blocked.message,
+  })
   let scriptResult: FinanceVerificationScriptResult | null = null
-  if (request.scriptText || (request.assertions && request.assertions.length > 0)) {
+  if (result && (request.scriptText || (request.assertions && request.assertions.length > 0))) {
     const start = performance.now()
     const assertionResults = evaluateVerificationAssertions(
       {
@@ -318,7 +326,7 @@ export function runAdversarialFinanceReview(
     }
   }
 
-  const independentSummary = {
+  const independentSummary = result && {
     netVatPayable: result.vat.netVatPayable,
     totalCorporateTax: result.corporateTax.totalCorporateTax,
     totalEmployeeIncomeTax: result.payroll.totalEmployeeIncomeTax,
@@ -348,7 +356,7 @@ export function runAdversarialFinanceReview(
     independentReviewExecuted: false,
     reviewerAvailable: selection.reviewerAvailable,
     inputDigest,
-    engineVersion: result.legislationVersion,
+    engineVersion: result?.legislationVersion ?? handler.spec.legislationVersion,
     primaryModel: selection.primaryModel,
     reviewerModel: selection.reviewerModel,
     crossFamily: selection.crossFamily,

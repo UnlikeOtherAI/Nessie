@@ -10,6 +10,7 @@ import {
   updateComplianceObligation,
   upsertRegisterMonitor,
   useComplianceDashboard,
+  type GbVatSchedule,
   type CheckRegisterMonitorInput,
   type ComplianceErrorKey,
   type CreateComplianceObligationInput,
@@ -36,13 +37,13 @@ import { CountryExportsCataloguePanel } from './CountryExportsCataloguePanel'
 import { NationalRegistersPanel } from './NationalRegistersPanel'
 
 const COMPLIANCE_TABS = ['deadlines', 'registers', 'catalogue'] as const
-const DEFAULT_TAX_YEAR = 2026
+const DEFAULT_TAX_YEAR = Math.min(2027, Math.max(2025, new Date().getFullYear()))
 const TAX_YEARS = [2025, 2026, 2027] as const
 
 type NoticeState = { kind: 'status'; text: string } | { kind: 'error'; key: ComplianceErrorKey }
 
 export function FinanceComplianceDashboard() {
-  const { t } = useTranslation('finance')
+  const { t, i18n } = useTranslation('finance')
   const { t: help } = useTranslation('financeHelp')
   const mobile = useMobileLayout()
   const api = useApiClient()
@@ -60,12 +61,17 @@ export function FinanceComplianceDashboard() {
   )
   const [busy, setBusy] = useState(false)
   const [taxYear, setTaxYear] = useState<number>(DEFAULT_TAX_YEAR)
+  const [vatChoice, setVatChoice] = useState<{ key: string; value: GbVatSchedule }>()
   const [notice, setNotice] = useState<NoticeState | undefined>()
   const pending = useRef(false)
 
   const entities = (entitiesQuery.data?.entities ?? []).filter((e) => !e.archivedAt)
   const targetEntityId = selectedEntityId
   const selected = entities.find(entity => entity.id === selectedEntityId)
+  const ukVat = selected?.countryCode === 'GB' && selected.vatRegistered
+  const scheduleKey = targetEntityId + '/' + taxYear
+  const vatSchedule = vatChoice?.key === scheduleKey ? vatChoice.value : undefined
+  const monthLabel = new Intl.DateTimeFormat(i18n.language, { month: 'short', timeZone: 'UTC' })
   const detail = selected ? selected.name + ' · ' + selected.countryCode
     : hasEntityParam ? t('compliance.errors.invalid') : t('compliance.allEntities')
   const showDashboard = !mobile || tab !== 'catalogue'
@@ -112,7 +118,8 @@ export function FinanceComplianceDashboard() {
   const handleSeed = () => {
     if (!targetEntityId) return
     void runAction(async () => {
-      const res = await seedEntityObligations(api, targetEntityId, taxYear, dashboard.canUse)
+      const res = await seedEntityObligations(api, targetEntityId, taxYear, dashboard.canUse,
+        ukVat ? vatSchedule : undefined)
       return t('compliance.status.seeded', { count: res.obligations.length, year: res.taxYear })
     })
   }
@@ -205,8 +212,26 @@ export function FinanceComplianceDashboard() {
                     ))}
                   </Select>
                 </FormField>
+                {ukVat && (
+                  <FormField className="finance-field min-w-0 max-w-full" label={t('compliance.vat.periodEnds')}>
+                    <Select
+                      disabled={busy}
+                      value={vatSchedule ?? ''}
+                      onChange={event => setVatChoice({ key: scheduleKey, value: event.target.value as GbVatSchedule })}
+                    >
+                      <option value="" disabled>{t('compliance.vat.check')}</option>
+                      {(['jan', 'feb', 'mar'] as const).map((value, start) => (
+                        <option key={value} value={value}>
+                          {[0, 3, 6, 9].map(offset => monthLabel.format(Date.UTC(taxYear, start + offset, 1))).join(' · ')}
+                        </option>
+                      ))}
+                      <option value="monthly">{t('compliance.cadences.monthly')}</option>
+                      <option value="manual">{t('compliance.vat.manual')}</option>
+                    </Select>
+                  </FormField>
+                )}
                 <Button
-                  disabled={busy || !selected || !dashboard.canUse()}
+                  disabled={busy || !selected || (ukVat && !vatSchedule) || !dashboard.canUse()}
                   loading={busy}
                   onClick={handleSeed}
                   title={!targetEntityId ? t('compliance.actions.seedSelectEntityHint') : undefined}

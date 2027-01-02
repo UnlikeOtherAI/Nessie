@@ -27,7 +27,8 @@
     ],
     "after": [
       "A Nessie a vállalkozás országából, típusából, ÁFA-regisztrációjából és pénzügyi évéből hozza létre a határidőket, és elkezdi figyelni a fő nemzeti nyilvántartását. Ellenőrizze a dátumokat a könyvelőjével: a Nessie szabálylistájából származnak, az Ön esete eltérhet, például egy halasztás miatt.",
-      "Ugyanazt az évet újra generálva megmaradnak az Ön által módosított dátumok."
+      "Ugyanazt az évet újra generálva megmaradnak az Ön által módosított dátumok.",
+      "A brit áfához válassza ki a HMRC-fiókjában látható időszakvégeket. Ellenőrizze a becsült határidőket, a hétvégére esőket is. Külön rögzítse a benyújtást, és tartsa meg a fizetési emlékeztetőt, ha még van fizetendő áfa."
     ]
   },
   "add": {

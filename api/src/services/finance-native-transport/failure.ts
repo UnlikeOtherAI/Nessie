@@ -1,3 +1,4 @@
+import { GbVatInputError } from '../finance-country/gb-vat.js'
 import { QuotaExceededError } from '@nessie/runtime'
 import type { FinanceNativeRulesRefusal } from '@nessie/schemas/finance-native-rules'
 import { FinanceNativeArtifactError } from '../finance-native-artifacts/contract.js'
@@ -28,6 +29,7 @@ const as = (status: number, code: string): FinanceNativeFailure => ({ status, co
  * never a claim that nothing happened.
  */
 export const financeNativeFailure = (error: unknown): FinanceNativeFailure => {
+  if (error instanceof GbVatInputError) return as(400, 'FINANCE_GB_VAT_INVALID_INPUT')
   if (error instanceof QuotaExceededError) return as(507, 'STORAGE_QUOTA_EXCEEDED')
   if (error instanceof PayrollError) {
     const status = { not_found: 404, invalid: 400, conflict: 409, integrity: 503, second_approver: 403,

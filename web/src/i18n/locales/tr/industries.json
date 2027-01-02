@@ -480,8 +480,8 @@
           "title": "Panoyu doğru tutar",
           "text": "Her son tarih bir karttır. Ajan iş ilerledikçe kartı taşır ve dosyalamadan önce ortaktan inceleme ister.",
           "demo": {
-            "ask": "Barker Ltd için KDV beyannamesini dosyala · 4.120 £ ödenecek",
-            "chip": "Priya tarafından incelendi ve dosyalandı"
+            "ask": "Barker Ltd · KDV beyannamesi · 4.120 £ ödenecek",
+            "chip": "Priya beyannameyi Nessie dışında verdi"
           }
         }
       ],

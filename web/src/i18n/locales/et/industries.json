@@ -480,8 +480,8 @@
           "title": "Hoiab tahvli tõena",
           "text": "Iga tähtaeg on tööülesanne. Agent liigutab seda töö käigus ja palub partneril enne esitamist üle vaadata.",
           "demo": {
-            "ask": "Esita Barker Ltd käibedeklaratsioon · tasumisele 4 120 £",
-            "chip": "Üle vaadanud ja esitanud Priya"
+            "ask": "Barker Ltd · Käibedeklaratsioon · tasumisele 4 120 £",
+            "chip": "Priya esitas deklaratsiooni väljaspool Nessiet"
           }
         }
       ],

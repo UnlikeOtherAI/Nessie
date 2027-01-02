@@ -1,3 +1,4 @@
+import { receiptHeaders } from './responses.js'
 import { z } from 'zod'
 import { isValidIsoDate } from '../finance-country/period-and-fx.js'
 
@@ -6,7 +7,7 @@ const obligation = z.object({
   start: date,
   end: date,
   due: date,
-  periodKey: z.string().regex(/^[A-Za-z0-9#]{4}$/),
+  periodKey: z.string().regex(/^[A-Z0-9#]{4}$/),
   status: z.enum(['O', 'F']),
   received: date.optional(),
 }).refine(row => row.start <= row.end && (row.status !== 'O' || !row.received))
@@ -66,19 +67,31 @@ export function vatFigures(boxes: Readonly<Record<string, number>>) {
 
 export type VatFigures = ReturnType<typeof vatFigures>
 
+const receipt = z.object({
+  processingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)$/)
+    .refine(value => isValidIsoDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value))),
+  formBundleNumber: z.string().regex(/^\d{12}$/),
+  paymentIndicator: z.enum(['DD', 'BANK']).optional(),
+  chargeRefNumber: z.string().regex(/^[A-Za-z0-9]{1,16}$/).optional(),
+})
+
+export function receiptEvidence(body: unknown, headers: Headers) {
+  const fields = z.record(z.unknown()).safeParse(body)
+  const kept: Record<string, string> = {}
+  if (fields.success) {
+    for (const [key, schema] of Object.entries(receipt.shape)) {
+      const value = schema.safeParse(fields.data[key])
+      if (value.success && value.data) kept[key] = value.data
+    }
+  }
+  return { ...kept, ...receiptHeaders(headers) }
+}
+
 export function vatReceipt(body: unknown, headers: Headers) {
-  const result = z.object({
-    processingDate: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)$/)
-      .refine(value => isValidIsoDate(value.slice(0, 10)) && Number.isFinite(Date.parse(value))),
-    formBundleNumber: z.string().regex(/^\d{12}$/),
-    paymentIndicator: z.enum(['DD', 'BANK']).optional(),
-    chargeRefNumber: z.string().min(1).max(16).optional(),
-  }).safeParse(body)
+  const result = receipt.safeParse(body)
   if (!result.success) return undefined
   return {
     ...result.data,
-    receiptId: headers.get('Receipt-ID'),
-    receiptTimestamp: headers.get('Receipt-Timestamp'),
-    correlationId: headers.get('X-CorrelationId'),
+    ...receiptHeaders(headers),
   }
 }

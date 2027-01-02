@@ -1877,6 +1877,20 @@
     }
   },
   "compliance": {
+    "vat": {
+      "periodEnds": "VAT period ends",
+      "manual": "Other periods · enter VAT deadlines manually",
+      "check": "Check your HMRC dates",
+      "estimate": "UK VAT return (estimate)",
+      "recorded": "Recorded as filed",
+      "confirm": "This only records the filing. Is VAT still due?",
+      "pending": "Keep a payment reminder",
+      "noPayment": "Nothing left to pay",
+      "payment": "UK VAT payment",
+      "markPaid": "Mark paid",
+      "paid": "Recorded as paid",
+      "reopen": "Reopen payment"
+    },
     "title": "Compliance & registers",
     "subtitle": "Track statutory filing deadlines, national register changes and 28-country export formats.",
     "navLabel": "Compliance & registers",
@@ -2017,6 +2031,7 @@
     },
     "errors": {
       "notFound": "This compliance record could not be found.",
+      "vatHistory": "This VAT calendar already has changes or reminders. Check the existing periods against HMRC and adjust individual dates.",
       "conflict": "A matching record already exists.",
       "denied": "You do not have permission to view or update compliance data.",
       "invalid": "Check the entered values and try again.",

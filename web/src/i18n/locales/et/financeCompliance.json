@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie loob tähtajad ettevõtte riigi, tüübi, käibemaksukohustuslasena registreerimise ja majandusaasta põhjal ning hakkab jälgima selle peamist riigiregistrit. Kontrolli kuupäevi koos raamatupidajaga: need pärinevad Nessie reeglite nimekirjast ja sinu juhtum võib erineda, näiteks pikendusega.",
-      "Sama aasta uuesti genereerimine säilitab kuupäevad, mida oled muutnud."
+      "Sama aasta uuesti genereerimine säilitab kuupäevad, mida oled muutnud.",
+      "Ühendkuningriigi käibemaksu puhul vali perioodide lõppkuupäevad oma HMRC konto järgi. Kontrolli hinnangulisi tähtaegu ka nädalavahetustel. Märgi esitamine eraldi ja jäta maksemeeldetuletus alles, kui käibemaksu on veel tasuda."
     ]
   },
   "add": {

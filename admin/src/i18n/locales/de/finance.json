@@ -1877,6 +1877,20 @@
     }
   },
   "compliance": {
+    "vat": {
+      "periodEnds": "Ende der Umsatzsteuerzeiträume",
+      "manual": "Andere Zeiträume · Umsatzsteuertermine manuell eintragen",
+      "check": "Termine bei HMRC prüfen",
+      "estimate": "Britische Umsatzsteuererklärung (Schätzung)",
+      "recorded": "Als eingereicht erfasst",
+      "confirm": "Damit wird nur die Abgabe vermerkt. Ist noch Umsatzsteuer zu zahlen?",
+      "pending": "Zahlungserinnerung behalten",
+      "noPayment": "Kein offener Betrag",
+      "payment": "Britische Umsatzsteuerzahlung",
+      "markPaid": "Als bezahlt markieren",
+      "paid": "Als bezahlt erfasst",
+      "reopen": "Zahlung wieder öffnen"
+    },
     "title": "Compliance & Register",
     "subtitle": "Gesetzliche Fristen, Änderungen in Handelsregistern und Exportformate für 28 Länder verfolgen.",
     "navLabel": "Compliance & Register",
@@ -2017,6 +2031,7 @@
     },
     "errors": {
       "notFound": "Dieser Compliance-Eintrag wurde nicht gefunden.",
+      "vatHistory": "Dieser Umsatzsteuerkalender enthält bereits Änderungen oder Erinnerungen. Gleichen Sie die Zeiträume mit HMRC ab und passen Sie einzelne Termine an.",
       "conflict": "Ein passender Eintrag existiert bereits.",
       "denied": "Keine Berechtigung zum Anzeigen oder Ändern von Compliance-Daten.",
       "invalid": "Eingaben prüfen und erneut versuchen.",

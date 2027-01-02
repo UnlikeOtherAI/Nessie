@@ -480,8 +480,8 @@
           "title": "Heldur tímalínunni réttri",
           "text": "Hver skilafrestur er verkefni. Fulltrúinn færir það til eftir því sem vinnan gengur og biður meðeigandann að yfirfara áður en skilað er.",
           "demo": {
-            "ask": "Skila VSK-skýrslu fyrir Barker Ltd · 4.120 £ til greiðslu",
-            "chip": "Yfirfarið og skilað af Priya"
+            "ask": "Barker Ltd · VSK-skýrsla · 4.120 £ til greiðslu",
+            "chip": "Priya skilaði skýrslunni utan Nessie"
           }
         }
       ],

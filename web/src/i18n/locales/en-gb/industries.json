@@ -480,8 +480,8 @@
           "title": "Keeps the board true",
           "text": "Every deadline is a ticket. The agent moves it as the work happens and asks the partner to review before filing.",
           "demo": {
-            "ask": "File the VAT return for Barker Ltd · £4,120 due",
-            "chip": "Reviewed and filed by Priya"
+            "ask": "Barker Ltd · VAT return · £4,120 due",
+            "chip": "Priya filed outside Nessie"
           }
         }
       ],

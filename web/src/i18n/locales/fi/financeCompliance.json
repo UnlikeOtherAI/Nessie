@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie luo määräajat yrityksen maan, tyypin, ALV-rekisteröinnin ja tilikauden perusteella ja alkaa seurata sen pääasiallista kansallista rekisteriä. Tarkista päivämäärät kirjanpitäjäsi kanssa: ne tulevat Nessien sääntöluettelosta, ja oma tilanteesi voi poiketa, esimerkiksi jatkoajan vuoksi.",
-      "Saman vuoden luominen uudelleen säilyttää päivämäärät, jotka muokkasit."
+      "Saman vuoden luominen uudelleen säilyttää päivämäärät, jotka muokkasit.",
+      "Valitse Britannian arvonlisäveron kausien päättymisajat HMRC-tilisi mukaan. Tarkista arvioidut määräpäivät myös viikonloppuisin. Kirjaa ilmoituksen jättäminen erikseen ja säilytä maksumuistutus, jos veroa on vielä maksettavana."
     ]
   },
   "add": {

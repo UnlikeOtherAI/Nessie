@@ -480,8 +480,8 @@
           "title": "Mantém o quadro atualizado",
           "text": "Cada prazo é uma tarefa. O agente move-a à medida que o trabalho acontece e pede a um sócio que a reveja antes de entregar.",
           "demo": {
-            "ask": "Entregar a declaração de IVA da Barker Ltd · 4 120 £ a pagar",
-            "chip": "Revista e entregue pela Priya"
+            "ask": "Barker Ltd · Declaração de IVA · 4 120 £ a pagar",
+            "chip": "Priya entregou a declaração fora do Nessie"
           }
         }
       ],

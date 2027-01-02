@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie ustvari roke glede na državo podjetja, vrsto, registracijo za DDV in poslovno leto ter začne spremljati njegov glavni nacionalni register. Datume preverite z računovodjo: prihajajo iz Nessiejevega seznama pravil in vaš primer je lahko drugačen, na primer zaradi podaljšanja.",
-      "Ponovno ustvarjanje istega leta ohrani datume, ki ste jih prilagodili."
+      "Ponovno ustvarjanje istega leta ohrani datume, ki ste jih prilagodili.",
+      "Za britanski DDV izberite konce obdobij iz svojega računa HMRC. Preverite predvidene roke, tudi ob koncih tedna. Oddajo zabeležite ločeno in obdržite opomnik za plačilo, če še dolgujete DDV."
     ]
   },
   "add": {

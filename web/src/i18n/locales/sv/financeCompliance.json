@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie skapar tidsfristerna utifrån företagets land, typ, momsregistrering och räkenskapsår, och börjar bevaka dess huvudsakliga nationella register. Kontrollera datumen med din revisor: de kommer från Nessies regellista, och ditt eget fall kan skilja sig, till exempel med ett anstånd.",
-      "Om du genererar samma år igen behålls de datum du har justerat."
+      "Om du genererar samma år igen behålls de datum du har justerat.",
+      "För brittisk moms väljer du de periodslut som visas på ditt HMRC-konto. Kontrollera de beräknade datumen även när de infaller på helgen. Registrera inlämningen separat och behåll en betalningspåminnelse om du fortfarande är skyldig moms."
     ]
   },
   "add": {

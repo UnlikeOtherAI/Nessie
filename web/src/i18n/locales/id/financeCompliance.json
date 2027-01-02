@@ -27,7 +27,8 @@
     ],
     "after": [
       "Nessie membuat tenggat dari negara, jenis, registrasi PPN, dan tahun keuangan usaha, lalu mulai memantau register nasional utamanya. Periksa tanggalnya bersama akuntan Anda: tanggal ini berasal dari daftar aturan Nessie dan kasus Anda bisa berbeda, misalnya karena perpanjangan.",
-      "Membuat tahun yang sama lagi tetap menyimpan tanggal yang sudah Anda sesuaikan."
+      "Membuat tahun yang sama lagi tetap menyimpan tanggal yang sudah Anda sesuaikan.",
+      "Untuk PPN Inggris, pilih akhir periode sesuai akun HMRC Anda. Periksa perkiraan tanggal jatuh tempo, termasuk akhir pekan. Catat pelaporan secara terpisah dan simpan pengingat pembayaran jika masih ada PPN terutang."
     ]
   },
   "add": {

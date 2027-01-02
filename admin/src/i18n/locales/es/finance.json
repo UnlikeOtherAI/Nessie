@@ -1877,6 +1877,20 @@
     }
   },
   "compliance": {
+    "vat": {
+      "periodEnds": "Fin de los periodos de IVA",
+      "manual": "Otros periodos · introducir las fechas de IVA a mano",
+      "check": "Comprueba las fechas en HMRC",
+      "estimate": "Declaración de IVA del Reino Unido (estimada)",
+      "recorded": "Marcada como presentada",
+      "confirm": "Solo se registra la presentación. ¿Queda IVA por pagar?",
+      "pending": "Mantener el recordatorio de pago",
+      "noPayment": "Nada pendiente de pago",
+      "payment": "Pago de IVA del Reino Unido",
+      "markPaid": "Marcar como pagado",
+      "paid": "Marcado como pagado",
+      "reopen": "Reabrir pago"
+    },
     "title": "Cumplimiento y registros",
     "subtitle": "Sigue plazos legales, cambios en registros nacionales y formatos de exportación de 28 países.",
     "navLabel": "Cumplimiento y registros",
@@ -2017,6 +2031,7 @@
     },
     "errors": {
       "notFound": "No se encontró este registro de cumplimiento.",
+      "vatHistory": "Este calendario de IVA ya tiene cambios o recordatorios. Comprueba los periodos en HMRC y ajusta cada fecha por separado.",
       "conflict": "Ya existe un registro equivalente.",
       "denied": "No tienes permiso para ver o modificar datos de cumplimiento.",
       "invalid": "Revisa los valores introducidos e inténtalo de nuevo.",

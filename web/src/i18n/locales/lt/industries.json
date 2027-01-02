@@ -480,8 +480,8 @@
           "title": "Lenta visada tiksli",
           "text": "Kiekvienas terminas yra užduotis. Agentas ją perkelia, kai darbas vyksta, ir prašo partnerio peržiūrėti prieš pateikiant.",
           "demo": {
-            "ask": "Pateikti PVM deklaraciją: Barker Ltd · mokėtina 4 120 £",
-            "chip": "Peržiūrėjo ir pateikė Priya"
+            "ask": "Barker Ltd · PVM deklaracija · mokėtina 4 120 £",
+            "chip": "Priya pateikė deklaraciją už „Nessie“ ribų"
           }
         }
       ],

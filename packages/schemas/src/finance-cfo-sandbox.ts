@@ -213,7 +213,7 @@ export const AdversarialReviewReportSchema = z.object({
   modelSelectionReason: z.string(),
   findings: z.array(AdversarialFindingSchema),
   scriptResult: FinanceVerificationScriptResultSchema.nullable(),
-  independentSummary: AdversarialIndependentSummarySchema,
+  independentSummary: AdversarialIndependentSummarySchema.nullable(),
   reviewerBrief: z.string(),
 }).strict()
 export type AdversarialReviewReport = z.infer<typeof AdversarialReviewReportSchema>

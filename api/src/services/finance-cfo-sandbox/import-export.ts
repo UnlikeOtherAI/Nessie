@@ -75,22 +75,25 @@ function normalizeRowForKind(
     row.netAmount = coerceNumber(row.netAmount)
     row.vatRatePercent = coerceNumber(row.vatRatePercent)
     row.fxRateToFunctional = coerceNumber(row.fxRateToFunctional)
+    row.gbVatAmount = coerceNumber(row.gbVatAmount)
+    row.gbGoodsDispatchedFromNiToEu = coerceBoolean(row.gbGoodsDispatchedFromNiToEu)
     row.customerVatNumber = coerceNullableString(row.customerVatNumber)
     stripEmptyOptionals(
       row,
-      ['vatTreatment', 'currency', 'customerVatNumber', 'fxRateToFunctional', 'fxRateDate'],
+      ['gbVatAmount', 'gbVatDate', 'gbGoodsDispatchedFromNiToEu', 'vatTreatment', 'currency', 'customerVatNumber', 'fxRateToFunctional', 'fxRateDate'],
     )
   } else if (kind === 'receipts') {
     row.netAmount = coerceNumber(row.netAmount)
     row.vatRatePercent = coerceNumber(row.vatRatePercent)
     row.vatDeductiblePercent = coerceNumber(row.vatDeductiblePercent)
     row.fxRateToFunctional = coerceNumber(row.fxRateToFunctional)
+    row.gbVatAmount = coerceNumber(row.gbVatAmount)
     row.reverseCharge = coerceBoolean(row.reverseCharge)
     row.supplierVatNumber = coerceNullableString(row.supplierVatNumber)
     stripEmptyOptionals(
       row,
       [
-        'category', 'currency', 'vatDeductiblePercent', 'reverseCharge',
+        'category', 'currency', 'vatDeductiblePercent', 'reverseCharge', 'gbVatAmount', 'gbVatDate', 'gbPurchaseTreatment',
         'supplierVatNumber', 'fxRateToFunctional', 'fxRateDate',
       ],
     )
@@ -326,7 +329,8 @@ export function exportEntityDataset(
     return {
       filename: `${prefix}-invoices.csv`,
       mimeType: 'text/csv; charset=utf-8',
-      content: exportFinanceDataToCsv(INVOICE_COLS, rows, delimiter),
+      content: exportFinanceDataToCsv(handler.countryCode === 'GB'
+        ? [...INVOICE_COLS, 'gbVatAmount', 'gbVatDate', 'gbGoodsDispatchedFromNiToEu'] : INVOICE_COLS, rows, delimiter),
     }
   }
 
@@ -336,7 +340,8 @@ export function exportEntityDataset(
     return {
       filename: `${prefix}-receipts.csv`,
       mimeType: 'text/csv; charset=utf-8',
-      content: exportFinanceDataToCsv(RECEIPT_COLS, rows, delimiter),
+      content: exportFinanceDataToCsv(handler.countryCode === 'GB'
+        ? [...RECEIPT_COLS, 'gbVatAmount', 'gbVatDate', 'gbPurchaseTreatment'] : RECEIPT_COLS, rows, delimiter),
     }
   }
 
