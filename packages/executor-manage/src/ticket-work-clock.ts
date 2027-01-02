@@ -86,8 +86,8 @@ export const applyTicketWorkAgentComment = async (
 }
 
 /**
- * A comment on the ticket from anyone but an agent — a person, or a connected
- * board's own user — answers every question open on the ticket's live work,
+ * A signed-in person's comment or an imported board reply answers every
+ * question open on the ticket's live work,
  * in the comment's own transaction, except Goal-backed work. Its questions
  * close only when the Goal admits a wake under its lock. Return both kinds of
  * open records so the comment's `comment_added` event names them

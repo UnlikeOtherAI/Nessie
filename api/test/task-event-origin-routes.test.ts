@@ -9,6 +9,7 @@ import {
   ColumnEnteredTaskEventPayloadSchema,
   CreatedTaskEventPayloadSchema,
   PriorityChangedTaskEventPayloadSchema,
+  TaskEventAuthorshipSchema,
 } from '@nessie/schemas'
 import {
   createLivePersonDisplayResolver, isProjectAccessibleToUser, listAccessibleProjectIds, projectTaskVisibilityFor,
@@ -203,7 +204,7 @@ runDatabaseTest('a person\'s own session stamps session on create, move and prio
   assert.deepEqual(PriorityChangedTaskEventPayloadSchema.parse(priority?.payload).origin, { kind: 'session' })
 })
 
-runDatabaseTest('the MCP surface stamps its credential as a token on create, move and update', async (t) => {
+runDatabaseTest('the MCP surface stamps its credential as a token on create, move, update and comment', async (t) => {
   const prisma = new PrismaClient()
   const s = await seed(prisma)
   t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
@@ -228,6 +229,10 @@ runDatabaseTest('the MCP surface stamps its credential as a token on create, mov
   }) as { task: { id: string } }
   await tool('nessie_task_move').run(context, { taskId: created.task.id, columnId: s.columns.inProgress })
   await tool('nessie_task_update').run(context, { taskId: created.task.id, priority: 'high' })
+
+  await tool('nessie_task_comment_add').run(context, { taskId: created.task.id, body: 'Status update.' })
+  const [comment] = await eventsOf(prisma, created.task.id, 'comment_added')
+  assert.deepEqual(TaskEventAuthorshipSchema.parse(comment?.payload).origin, origin)
 
   const [createdEvent] = await eventsOf(prisma, created.task.id, 'created')
   assert.deepEqual(CreatedTaskEventPayloadSchema.parse(createdEvent?.payload).origin, origin)

@@ -76,7 +76,8 @@ const catalogue = {
   nessie_task_move: tool('Move a ticket to a board column. Writable mirrored tickets also update their connected board.',
     externalEdit, 'taskId columnId position', { task }),
   nessie_task_comment_list: tool('Read a page of ticket comments.', read, 'taskId cursor limit', fields('nextCursor', { comments: comment })),
-  nessie_task_comment_add: tool('Add a ticket comment. Writable mirrored tickets can also post it to the connected board.',
+  nessie_task_comment_add: tool('Add a ticket comment. Local comments cannot answer a question or wake the agent. '
+    + 'Writable mirrored tickets can also post it to the connected board.',
     externalEdit, 'taskId body', fields('propagated', { comment })),
   nessie_task_attachment_list: tool('List the files on a ticket.', read, 'taskId', { attachments: file }),
   nessie_task_attachment_get: tool('Read a ticket file. Stored images and text up to 4 MiB include their contents.',

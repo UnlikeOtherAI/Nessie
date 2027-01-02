@@ -164,6 +164,7 @@ export const taskActivityTools = (): McpToolDefinition[] => [
   {
     description:
       'Add a comment to a task, as the person who approved this credential. '
+      + 'On a local ticket this does not answer a question or wake the assigned agent. '
       + 'On a task mirrored from an external system with read & write access '
       + 'the comment is posted there too; otherwise it stays in Nessie and the '
       + `result says so (\`propagated: false\`). ${MARKDOWN_NOTE}`,
