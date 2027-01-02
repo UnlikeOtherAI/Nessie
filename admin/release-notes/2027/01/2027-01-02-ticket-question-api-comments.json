@@ -3,6 +3,6 @@
   "audience": "internal",
   "title": "Keep ticket questions open after automated comments",
   "changes": [
-    "A status comment posted through a connected app no longer clears a question waiting for a person or restarts the work clock. People can still reply on the ticket. Replies imported from connected boards keep their existing behavior."
+    "On local tickets, a status comment posted through a connected app no longer clears a question waiting for a person or restarts the work clock. People can still reply on the ticket. Replies imported from connected boards keep their existing behavior."
   ]
 }

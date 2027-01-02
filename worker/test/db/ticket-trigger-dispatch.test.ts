@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto'
 import { PrismaClient } from '@prisma/client'
 import { localFixtureAdmission } from '../../test-harness/local-human-authority.js'
 import {
+  applyInboundComments,
   applyInboundItem,
   assignProjectTask,
   createProjectTask,
@@ -283,6 +284,47 @@ runDatabaseTest('a source event wakes live work only when the trigger opts in, a
       assert.equal(calls.length, 0)
     }
   }
+})
+
+runDatabaseTest('a connected app cannot answer a question but an imported board reply can', async t => {
+  const prisma = new PrismaClient()
+  const s = await seed(prisma, { includeSourceEvents: true })
+  t.after(async () => { await s.cleanup(); await prisma.$disconnect() })
+  const { calls, seam } = recordingSeam()
+  const seen = new Set<string>()
+  const source = sourceContext(s)
+  const synced = await applyInboundItem(prisma, source, sourceItem())
+  assert.ok('taskId' in synced && synced.taskId)
+  const taskId = synced.taskId
+  await drain(prisma, taskId, seam, seen)
+  const work = await liveWork(prisma, s, taskId, 'active')
+  const asked = new Date()
+  await prisma.agentTicketWork.update({ where: { id: work.id }, data: { awaitingAnswerAt: asked } })
+
+  const posted = await createTaskComment(prisma, {
+    organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId, isOrganizationAdmin: false,
+    origin: { kind: 'token', keyId: randomUUID() },
+  }, { taskId, body: 'Update from a connected app.' })
+  assert.ok(!('error' in posted))
+  const local = await latestEvent(prisma, taskId, 'comment_added')
+  await drain(prisma, taskId, seam, seen)
+  assert.equal((await deliveryFor(prisma, s.triggerId, local.id))?.errorMessage, 'token_origin')
+  const read = () => prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+  assert.deepEqual((await read()).awaitingAnswerAt, asked)
+  assert.equal(calls.length, 0)
+
+  const now = new Date().toISOString()
+  await applyInboundComments(prisma, source, [{
+    issueExternalId: sourceItem().externalId, externalId: 'reply-1', body: 'Answer from the board.',
+    author: { externalUserId: 'linear-alice', displayName: 'Alice' }, createdAt: now, updatedAt: now,
+    url: 'https://linear.app/acme/issue/ENG-1#reply-1',
+  }])
+  const reply = await latestEvent(prisma, taskId, 'comment_added')
+  assert.deepEqual((reply.payload as { answeredWorkIds: string[] }).answeredWorkIds, [work.id])
+  assert.equal((await read()).awaitingAnswerAt, null)
+  await drain(prisma, taskId, seam, seen)
+  assert.equal(calls.length, 1)
+  assert.equal(calls[0]?.input.untrusted, true)
 })
 
 runDatabaseTest('a board editor\'s comment wakes live work; a non-editor\'s is recorded and wakes nothing', async (t) => {
