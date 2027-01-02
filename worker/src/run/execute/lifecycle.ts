@@ -398,6 +398,7 @@ export type RunClaim =
      * the run again from its prompt.
      */
     priorStatus: RunStatus
+    retrySetup?: true
     token: string
   }
   | {
@@ -452,7 +453,7 @@ export const claimRunForExecution = async (
   }) : await claimRunExecution(prisma, runId, token, options)
   if (!claim.claimed) return { ...claim, token: null }
   registerExecutorFence(runId, token, claim.priorStatus)
-  return { claimed: true, priorStatus: claim.priorStatus, token }
+  return { claimed: true, priorStatus: claim.priorStatus, token, ...(claim.retrySetup ? { retrySetup: true } : {}) }
 }
 
 export const setAgentStatus = async (

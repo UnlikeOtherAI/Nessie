@@ -4,7 +4,7 @@ import {
   memberCanUseTeamSection, projectInTeamWhere, teamContentProjectWhere, teamScopeViewer,
 } from '@nessie/db'
 import { isAdminRole, type AuthorizedActionContext, type UoaSessionIdentity } from '@nessie/schemas'
-import { consumeActorHumanAuthority } from './actor-human-authority.js'
+import { consumeBoundActorHumanAuthority } from './actor-human-authority.js'
 import { projectContentReadLevel } from './project-read-policy.js'
 import { DEV_SECTION_SCOPE, type BasisScopeRow, type DisclosureViewer } from './disclosure-predicate.js'
 import { resolveMailboxDisclosureScopes } from './mailbox-disclosure-scopes.js'
@@ -41,6 +41,8 @@ export type DisclosureAccessPrisma = Pick<PrismaClient,
   | 'teamSectionRule'>
 
 export type DisclosureViewerAuthority = {
+  /** Queue consumers can defer an inconclusive proof check instead of treating it as revocation. */
+  onProofUnavailable?: () => never
   sourceActor?: AuthorizedActionContext
   /** Only the session-authenticated human thread read resolves direct document shares. */
   signedThreadRead?: boolean
@@ -325,8 +327,11 @@ export const resolveDisclosureViewer = async (
       ? agentScopes(prisma, organizationId, authority.agentId, authority.teamId)
       : { kind: 'autonomous' }
   }
-  const carried = authority.sourceActor ? await consumeActorHumanAuthority(
+  const carried = authority.sourceActor ? await consumeBoundActorHumanAuthority(
     prisma as PrismaClient, authority.sourceActor) : null
+  if (carried?.status === 'expired' || carried?.status === 'unavailable') {
+    authority.onProofUnavailable?.()
+  }
   const carriedEntitlements = carried?.status === 'allowed' ? carried.entitlements : undefined
   const exactCarried = carriedEntitlements && liveEntitlementsMatchReader(carriedEntitlements,
     organizationId, userId, authority.teamId) ? carriedEntitlements : undefined

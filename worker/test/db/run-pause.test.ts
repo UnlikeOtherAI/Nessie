@@ -20,6 +20,7 @@ import {
   type OneOnOneHarness,
   type OneOnOneRoom,
 } from './one-on-one-run-fixture.js'
+import { verifySetupRetry } from './reply-setup-retry.fixture.js'
 import { expireAppConnection } from './expired-app-connection.fixture.js'
 import { runDatabaseTest } from './support.js'
 
@@ -84,11 +85,6 @@ const assertResumed = async (h: OneOnOneHarness, sourceRunId: string, resumedRun
     'the only extra inference is the existing completion review, never a checkpoint summary')
   }
 }
-
-// The mock picks its turn by the assistant turns already in the request, which
-// for a later run includes the conversation's earlier answers: every turn is
-// the one answer that run should give.
-const answerTurns = (text: string) => Array.from({ length: 8 }, () => ({ text }))
 
 let harness: OneOnOneHarness | null = null
 const useHarness = async (): Promise<OneOnOneHarness> => {
@@ -192,7 +188,7 @@ runDatabaseTest('T4: Continue resumes a paused run from its checkpoint', async (
   const job = await h.prisma.queueJob.findUniqueOrThrow({
     where: { idempotencyKey: `run:pause-fixture:${continuation.runId}` },
   })
-  h.script(answerTurns('Picking up at receipt fifteen.'))
+  h.script('Picking up at receipt fifteen.')
   await h.executeRunJob(h.pipeline.deps, RunExecuteJobPayloadSchema.parse(job.payload),
     { attempt: 1, maxAttempts: 3 })
 
@@ -234,7 +230,7 @@ for (const refusal of ['withdrawn start', 'stopped root', 'stopped approval', 's
       const original = await h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })
       assert.equal(original.nestedLineage, null)
       assert.equal(await runHasCurrentStartOccurrence(h.prisma, reply.runId), true)
-      h.script(answerTurns('What should I compare?'))
+      h.script('What should I compare?')
       await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
       const fresh = await h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
       assert.equal(fresh.status, 'completed')
@@ -290,10 +286,11 @@ for (const [prompt, status] of [
       const root = outcome === 'expired root' ? null : await pressedRun(h, room, { pause: true })
       if (root) await h.deliver(root.runId)
       const parked = await h.startRun(room, 'Continue the comparison.')
-      h.script(answerTurns('The comparison needs a decision.'))
+      h.script('The comparison needs a decision.')
       await h.executeRunJob(h.pipeline.deps, parked.payload, { attempt: 1, maxAttempts: 3 })
       await h.deliver(parked.runId)
       const run = (id: string) => h.prisma.run.findUniqueOrThrow({ where: { id } })
+      assert.equal(h.requests.length, 1, 'parking requires one main request')
       const source = await run(parked.runId)
       const rootId = root?.runId ?? parked.runId
       assert.equal(source.continuationOfRunId, root?.runId ?? null)
@@ -328,8 +325,9 @@ for (const [prompt, status] of [
       assert.equal(await runHasCurrentStartOccurrence(h.prisma, source.id), true)
 
       const reply = await h.startRun(room, 'Please check the comparison again.')
-      h.script(answerTurns('Here is the comparison.'))
+      h.script('Here is the comparison.')
       await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
+      assert.equal(h.requests.length, 1, 'the new reply makes one main request')
       const result = await run(reply.runId)
       assert.equal(result.status, 'completed')
       assert.equal(result.continuationOfRunId, expired ? source.id : null)
@@ -408,19 +406,36 @@ runDatabaseTest('redelivery after a reply claims work reuses its exact continuat
   assert.equal(claimed.writePermit, null)
   // Once committed, an outage must retry this same claim. An unbound actor cannot read the note.
   unavailable = true
-  await assert.rejects(admitClaimedCheckpointSources(h.pipeline.deps, first, context, started.runId),
+  const basis = { sourceRunId: started.runId, basisScopes: [], disclosureSources: [] }
+  const viewer = { kind: 'user' as const, userId: room.people[0]!, teamId: room.teamId, scopes: [] }
+  await assert.rejects(admitClaimedCheckpointSources(h.pipeline.deps, first, context, basis, viewer),
     error => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable')
   assert.equal(await admitClaimedCheckpointSources(h.pipeline.deps, structuredClone(first),
-    { ...context, assertHumanAuthority: async () => undefined }, started.runId), false)
+    { ...context, assertHumanAuthority: async () => undefined }, basis, viewer), false)
+  const changed = { ...first, actorContext: { ...first.actorContext, tenant: {
+    ...first.actorContext.tenant, teamId: randomUUID(),
+  } } }
+  assert.equal(await admitClaimedCheckpointSources(h.pipeline.deps, changed,
+    { ...context, assertHumanAuthority: async () => undefined }, basis, viewer), false)
   assert.deepEqual(await receipt(), claimed)
   // Discard the first worker's in-memory context and dispatch the same job again.
-  h.script(answerTurns('Continuing after the restart.'))
+  h.script('Continuing after the restart.')
   await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 2, maxAttempts: 3 })
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })).status, 'completed')
   assert.deepEqual(await receipt(), claimed)
   assert.equal(h.requests.length, 1)
   await h.deliver(reply.runId)
 })
+
+for (const kind of ['plain', 'dev', 'search'] as const) {
+  runDatabaseTest(`a running reply keeps the ${kind} checkpoint after a setup outage`, async t => {
+    const h = await useHarness()
+    const room = await h.seedRoom(t)
+    const started = await pressedRun(h, room, { pause: true })
+    await h.deliver(started.runId)
+    await verifySetupRetry(h, room, started, kind)
+  })
+}
 
 runDatabaseTest('T4: a reply in the conversation resumes a paused run from its checkpoint', async (t) => {
   const h = await useHarness()
@@ -433,7 +448,7 @@ runDatabaseTest('T4: a reply in the conversation resumes a paused run from its c
     .goalBudgetState as unknown as GoalBudgetState
   const reply = await h.startRun(room, 'Carry on, please.')
   const queued = await h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
-  h.script(answerTurns('Carrying on from receipt fifteen.'))
+  h.script('Carrying on from receipt fifteen.')
   await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
 
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })).status, 'completed')

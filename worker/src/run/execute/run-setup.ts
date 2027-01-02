@@ -40,8 +40,7 @@ import { buildAgentTodoFactsBlock } from './agent-todo-facts.js'
 import { measurePromptSections } from './run-timing-stages.js'
 import type { ProviderMessage } from '@nessie/runtime'
 import { buildOneOnOnePlanBlock } from './one-on-one-plan.js'
-import { viewerSatisfiesBasis } from '@nessie/runtime'
-import { openRunRequestedReads, resolveDisclosureViewer, withRunSourceAccess } from './disclosure-viewer.js'
+import { openRunRequestedReads, resolveDisclosureViewer } from './disclosure-viewer.js'
 import { loadEmailConversationContext } from './email-conversation-context.js'
 import { isTicketWorkRun, ticketWorkRecallSkipped } from './ticket-work-setup.js'
 import { confinedToOwnInput } from './own-input-confinement.js'
@@ -355,15 +354,9 @@ export const prepareRunExecution = async (
   // Withheld: the person resuming cannot reach the sources, so the run must not
   // answer them from it. Admitted: inherit, so the continuation's own reply is
   // restricted the way the interrupted one was.
-  const resumer = loadedCheckpoint
-    ? await withRunSourceAccess(deps.prisma, viewer, loadedCheckpoint.basisScopes) : viewer
-  let checkpoint = loadedCheckpoint
-  if (checkpoint && !viewerSatisfiesBasis(checkpoint.basisScopes, resumer)) checkpoint = null
-  if (checkpoint && context.conversationReturn && !viewerSatisfiesBasis(checkpoint.disclosureSources.map(
-    source => ({ scopeType: 'channel', scopeId: source.sourceChannelId })), resumer)) checkpoint = null
-  if (checkpoint && !await admitClaimedCheckpointSources(deps, payload, context, checkpoint.sourceRunId)) {
-    checkpoint = null
-  }
+  const checkpoint = loadedCheckpoint && await admitClaimedCheckpointSources(
+    deps, payload, context, loadedCheckpoint, viewer,
+  ) ? loadedCheckpoint : null
   // A fresh turn may omit unreadable notes. The return is completing that
   // exact work, so it must stop before inference if its evidence cannot pass.
   if (context.conversationReturn && loadedCheckpoint && !checkpoint) {

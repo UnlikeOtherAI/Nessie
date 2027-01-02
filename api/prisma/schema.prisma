@@ -5619,6 +5619,8 @@ model Run {
   createdAt                           DateTime                        @default(now()) @map("created_at")
   /// First worker pickup for timing, retained across takeovers. startedAt belongs to the current attempt.
   firstClaimedAt                      DateTime?                       @map("first_claimed_at")
+  /// Exact attempt that deferred during setup, before it could enter the model loop. Consumed under the claim lock.
+  setupRetryAt                        DateTime?                       @map("setup_retry_at")
   // Wall-clock stamps written by the orchestrator that created this run and
   // read only by `run.stages` timing: when its `orchestrate.decide` job was
   // claimed, and when the decision reached the run write. Null for a run made

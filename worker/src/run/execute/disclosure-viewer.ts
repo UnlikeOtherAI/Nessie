@@ -9,6 +9,9 @@ import {
 import type { AuthorizedActionContext, RunExecuteJobPayload } from '@nessie/schemas'
 import type { RunContext } from './types.js'
 import { consumePresencePeople, presenceSourceFor } from './shared-presence-authority.js'
+import { HumanAuthorityDeferredError } from '../human-authority.js'
+
+const onProofUnavailable = (): never => { throw new HumanAuthorityDeferredError('unavailable') }
 
 /**
  * Who a run reads as, for the disclosure predicate.
@@ -48,7 +51,7 @@ export const resolveDisclosureViewer = async (
       { scopeType: 'team', scopeId: room.teamId }, { scopeType: 'channel', scopeId: room.channelId }]
     const [owner, requester] = await Promise.all([source.owner, source.requester].map(actor =>
       resolveRuntimeDisclosureViewer(prisma, organizationId, actor.actor.actorId, {
-        sourceActor: actor, teamId: room.teamId, requiredScopes,
+        sourceActor: actor, teamId: room.teamId, requiredScopes, onProofUnavailable,
       })))
     if (owner?.kind !== 'user' || requester?.kind !== 'user') return { kind: 'denied' }
     const scopes = requiredScopes.filter(scope => [owner, requester].every(viewer =>
@@ -62,7 +65,7 @@ export const resolveDisclosureViewer = async (
         : payload.actorContext.actionContext.agentId
     ),
     uoaIdentity: payload.actorContext.actionContext.uoaIdentity, sourceActor: payload.actorContext,
-    requiredScopes: citedScopes,
+    requiredScopes: citedScopes, onProofUnavailable,
     liveEntitlements,
     teamId,
   })
@@ -80,7 +83,7 @@ export const withRunSourceAccess = async (
   const actor = disclosureReaderActorOf(viewer)
   if (!actor || !viewer.teamId) return withDevSectionAccess(prisma, viewer, basis)
   return resolveRuntimeDisclosureViewer(prisma, actor.tenant.organizationId, viewer.userId, {
-    sourceActor: actor, teamId: viewer.teamId, requiredScopes: basis,
+    sourceActor: actor, teamId: viewer.teamId, requiredScopes: basis, onProofUnavailable,
   })
 }
 

@@ -37,7 +37,7 @@ export type RunExecutionClaimOptions = {
  *   live executor (`priorStatus` says which), or does not exist (`null`).
  */
 export type RunExecutionClaim =
-  | { claimed: true; cancelRequested: boolean; priorStatus: RunStatus }
+  | { claimed: true; cancelRequested: boolean; priorStatus: RunStatus; retrySetup?: true }
   | { claimed: false; reason: 'cancel_requested'; priorStatus: RunStatus }
   | { claimed: false; reason: 'not_claimable'; priorStatus: RunStatus | null }
 
@@ -46,6 +46,7 @@ type ClaimRow = {
   claimable: boolean
   claimed: boolean
   prior_status: RunStatus
+  retry_setup: boolean | null
   source_matches: boolean
 }
 
@@ -73,6 +74,8 @@ export const claimRunExecution = async (
   const rows = await prisma.$queryRaw<ClaimRow[]>(Prisma.sql`
     WITH prior AS (
       SELECT runs.id, runs.status,
+        (runs.status = 'running' AND runs.setup_retry_at = runs.started_at
+          AND runs.context_view_revision = 0 AND runs.context_view IS NULL) AS retry_setup,
         ${runClaimableSql('runs')} AS claimable,
         ${runCancelRequestedSql('runs')} AS cancel_requested,
         ${sourceMatches} AS source_matches
@@ -87,7 +90,7 @@ export const claimRunExecution = async (
           first_claimed_at = COALESCE(runs.first_claimed_at,
             CASE WHEN runs.status = 'running' THEN runs.started_at END,
             clock_timestamp() AT TIME ZONE 'UTC'),
-          started_at = now(),
+          started_at = now(), setup_retry_at = NULL,
           executor_token = ${token}::uuid,
           executor_heartbeat_at = now(),
           steering_requester_user_id = ${options.steeringRequesterUserId ?? null}::uuid
@@ -98,13 +101,15 @@ export const claimRunExecution = async (
         AND (${admitCancelRequested} OR NOT ${runCancelRequestedSql('runs')})
       RETURNING runs.id
     )
-    SELECT prior.status AS prior_status, prior.claimable, prior.cancel_requested, prior.source_matches,
+    SELECT prior.status AS prior_status, prior.retry_setup, prior.claimable,
+      prior.cancel_requested, prior.source_matches,
       EXISTS (SELECT 1 FROM claimed) AS claimed
     FROM prior
   `)
   const row = rows[0]
   if (!row) return { claimed: false, priorStatus: null, reason: 'not_claimable' }
-  if (row.claimed) return { cancelRequested: row.cancel_requested, claimed: true, priorStatus: row.prior_status }
+  if (row.claimed) return { cancelRequested: row.cancel_requested, claimed: true, priorStatus: row.prior_status,
+    ...(row.retry_setup ? { retrySetup: true } : {}) }
   if (row.source_matches && row.claimable && row.cancel_requested) {
     return { claimed: false, priorStatus: row.prior_status, reason: 'cancel_requested' }
   }
