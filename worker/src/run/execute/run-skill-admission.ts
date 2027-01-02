@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { loadAgentAlwaysSkills, PlatformSkillError, resolveAgentSkillPolicy } from '@nessie/knowledge'
 import type { AgentSkillPolicyRecord } from '@nessie/schemas'
 import { readContextView, type StoredContextView } from './context-state-store.js'
+import { contextLineage } from './context-predecessor-admission.js'
 import { contextSourceReceiptHash } from './context-source-receipt.js'
 import type { RunContext } from './types.js'
 import { RunSkillAdmissionError } from './run-skill-error.js'
@@ -40,13 +41,13 @@ export const admitRunSkills = async (
   prisma: PrismaClient, context: RunContext, tentativePredecessor?: StoredContextView,
 ): Promise<void> => {
   const row = await prisma.run.findUniqueOrThrow({ where: { id: context.run.id },
-    select: { skillPolicySnapshot: true, delegationInvocationId: true } })
+    select: { skillPolicySnapshot: true, delegationInvocationId: true,
+      continuationOfRunId: true, restartOfRunId: true } })
+  const { parentId, delegation } = await contextLineage(prisma, context, row)
   let snapshot: Snapshot
   if (row.skillPolicySnapshot === null) {
     let parent: Snapshot | undefined
-    if (row.delegationInvocationId) {
-      const delegation = await prisma.agentDelegation.findUniqueOrThrow({ where: { id: row.delegationInvocationId },
-        select: { parentRun: { select: { skillPolicySnapshot: true } } } })
+    if (delegation) {
       // A legacy parent has no proved admission. Absence cannot grant the whole catalogue to its delegate.
       parent = delegation.parentRun.skillPolicySnapshot === null
         ? { availableIds: [], releases: [], always: [] }
@@ -62,8 +63,7 @@ export const admitRunSkills = async (
   // A continuation can cite an earlier catalogue entry even after a new release.
   // Its six-field hash binds both IDs. This grants no page or tool access and
   // must never replace the new run's reader pins or flow into a fresh reply.
-  const prior = tentativePredecessor ?? (context.run.continuationOfRunId
-    ? await readContextView(prisma, context.run.continuationOfRunId) : null)
+  const prior = tentativePredecessor ?? (parentId ? await readContextView(prisma, parentId) : null)
   context.retainedSkillMetadataHashes = new Set(prior?.sourceReceipts.flatMap(receipt =>
     receipt.source.version === '1' && receipt.source.hash === contextSourceReceiptHash(receipt)
       ? receipt.versions.filter(v => v.kind === 'platform_skill_release').map(v => v.hash) : []))

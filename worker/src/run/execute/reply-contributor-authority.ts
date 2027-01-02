@@ -7,6 +7,7 @@ import {
 import { AuthorizedActionContextSchema, type AuthorizedActionContext } from '@nessie/schemas'
 import { HumanAuthorityDeferredError, type WorkerHumanAuthorityDeps } from '../human-authority.js'
 import { assertContributingRunAuthority } from './nested-manual-authority.js'
+import { withContextTransaction } from './context-state-store.js'
 import { admitSharedPresence } from './shared-presence-authority.js'
 
 // The complete set of contributors is known only once SQL binds the new receipt.
@@ -72,7 +73,7 @@ export const withReplyContributors = async <T>(
   let admission = deps.humanAuthorityAdmission
   for (;;) {
     try {
-      return await deps.prisma.$transaction(tx => claim(tx, async () => {
+      return await withContextTransaction(deps.prisma, tx => claim(tx, async () => {
         admission ??= createUoaHumanAdmission(deps.prisma, { assuranceResolver: deps.uoaAssuranceResolver })
         const reader = { prisma: tx as PrismaClient,
           humanAuthorityAdmission: claimAdmission(tx, admission, proofs, replacements) }
