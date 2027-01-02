@@ -269,7 +269,7 @@ const isAdvisoryWakeKey = (key: string, pullKey: string) => key === pullKey
 
 export async function deliverThreadWakeBatch(tx: Prisma.TransactionClient, input: {
   id: string; workId: string; taskId: string; projectId: string; triggerId: string
-  launchRevision: number; prepared: TicketWorkTrigger; seam: TicketWorkSeam
+  launchRevision: string; prepared: TicketWorkTrigger; seam: TicketWorkSeam
   observed: string[]; pullKey: string; resultKey?: string; fallbackPendingKey?: string
   approvalKeys: ReadonlySet<string>; approvalProtectedKeys: ReadonlySet<string>
   secretProtectedKeys: ReadonlySet<string>
@@ -316,7 +316,7 @@ export async function deliverThreadWakeBatch(tx: Prisma.TransactionClient, input
   ) || (!!input.fallbackPendingKey && deliveredSet.has(dedupe(input.fallbackPendingKey)) && deliveries.length === 1)
   const onlyPull = pull && deliveries.length === 1
   const advisoryDedupeKeys = new Set(uniqueObserved.filter(key => isAdvisoryWakeKey(key, pullKey)).map(dedupe))
-  const preserveObservation = deliveries.every(d => advisoryDedupeKeys.has(d.dedupeKey))
+  const preserveObservation = deliveries.every(d => d.dedupeKey != null && advisoryDedupeKeys.has(d.dedupeKey))
   const wakeDeliveryIds = deliveries.map(d => d.id)
   const sent = await dispatchThreadWake(tx, wakeDeliveryIds, preserveObservation, () => seam.wakeTicketWork(tx, {
     trigger: prepared, task: { id: taskId, projectId }, workId, deliveryId: delivery.id,

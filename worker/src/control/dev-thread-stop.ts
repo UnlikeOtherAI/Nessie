@@ -31,7 +31,7 @@ export async function readThreadPages(
   threadId: string,
   afterPosition: number | null,
   maxPages = MAX_DRAIN_PAGES,
-): Promise<DevT3ReadPage> {
+): Promise<Awaited<ReturnType<DevT3Client['read']>>> {
   let cursor = afterPosition ?? undefined
   let page = await client.read(threadId, { limit: 100, afterPosition: cursor }, 50)
   if (!page.hasMore) return page
@@ -156,7 +156,7 @@ export async function dispatchSessionLossWake(
     taskId: string
     projectId: string
     triggerId: string
-    launchRevision: number
+    launchRevision: string
     prepared: TicketWorkTrigger
     seam: TicketWorkSeam
     dedupePart: string

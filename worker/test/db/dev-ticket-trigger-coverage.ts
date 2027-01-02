@@ -210,7 +210,63 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     await assert.rejects(call(unreachableFail))
     assert.equal(wakes, 5, 'alternating thresholded errors share one episode dedupe key')
 
-    // 5. A requestHintAt on an uncoordinated writer with pendingTurn must not bypass the pending_turn guard.
+    // 5. Read-time DevT3Error still records loss even if tryFollowHandoff throws a plain Error (H-1 / M-4).
+    await call(f.connect)
+    let readHandoffAttempts = 0
+    const failReadClient = new DevT3Client(async () => { throw new DevT3Error('signed_out') }, async () => {})
+    await assert.rejects(call(async () => {
+      readHandoffAttempts++
+      if (readHandoffAttempts > 1) throw new Error('handoff boom')
+      return { client: failReadClient, credentialDigest: 'first' }
+    }), err => err instanceof DevT3Error && err.state === 'signed_out')
+    assert.ok(readHandoffAttempts >= 2, 'handoff attempt must have thrown during read failure')
+    assert.equal(wakes, 6, 'read-time DevT3Error wakes CTO even when handoff throws a plain Error')
+    assert.match(notices.at(-1)!, /signed_out/)
+
+    // 6. Pending coordinated drain counts consecutive T3 failures and resets after a healthy T3 read (M-2).
+    await call(f.connect)
+    const coordSession = await f.prisma.devTicketCoordination.create({
+      data: {
+        organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId,
+        workId: f.work.id, writerId: f.sessionId, generation: 0,
+        coordinatorRunId: f.ctx.run.id, key: 'session', kind: 'questions', status: 'open',
+      },
+    })
+    const pendingItem = await f.prisma.devTicketCoordination.create({
+      data: {
+        organizationId: seed.organizationId, teamId: seed.teamId, projectId: seed.projectId,
+        workId: f.work.id, writerId: f.sessionId, generation: 0,
+        coordinatorRunId: f.ctx.run.id, key: 'instruction:m2', kind: 'instruction', status: 'ready',
+        lineage: { basis: [{ scopeType: 'project', scopeId: seed.projectId }], privateSources: [], delegationIds: [] },
+      },
+    })
+    await f.prisma.devTicketWriter.update({ where: { id: f.sessionId }, data: { pendingTurn: pendingItem.id } })
+    const drainUnreachable = new DevT3Client(async () => { throw new DevT3Error('unreachable') }, async () => {})
+    const drainFail = async () => ({ client: drainUnreachable, credentialDigest: 'first' })
+    await assert.rejects(call(drainFail), err => err instanceof DevT3Error && err.state === 'unreachable')
+    await assert.rejects(call(drainFail), err => err instanceof DevT3Error && err.state === 'unreachable')
+    assert.equal(wakes, 6, 'two failed pendingTurn drains stay below threshold 3')
+    // Healthy T3 read (returns unavailable/archived thread so drain returns early after reaching T3) clears count.
+    const healthyDrainClient = new DevT3Client(async () => ({
+      isError: false, content: [], structuredContent: {
+        thread: { threadId: beforeMissing.threadId!, projectId: 'other-project', title: 'Healthy', status: 'running',
+          archived: false, settled: false, pendingRequestCount: 0, latestRunId: f.remote.latest,
+          activeRunId: f.remote.latest, providerInstanceId: 'codex', model: 'fixture',
+          updatedAt: new Date().toISOString() },
+        items: [], hasMore: false, nextPosition: 1,
+      },
+    }), async () => {})
+    await call(async () => ({ client: healthyDrainClient, credentialDigest: 'first' }))
+    await assert.rejects(call(drainFail))
+    await assert.rejects(call(drainFail))
+    assert.equal(wakes, 6, 'healthy pendingTurn drain cleared prior failure count so 2 new failures do not wake')
+    await assert.rejects(call(drainFail))
+    assert.equal(wakes, 7, '3 consecutive pendingTurn drain failures wake CTO once')
+    assert.match(notices.at(-1)!, /unreachable/)
+    await f.prisma.devTicketWriter.update({ where: { id: f.sessionId }, data: { pendingTurn: null } })
+    await f.prisma.devTicketCoordination.deleteMany({ where: { id: { in: [pendingItem.id, coordSession.id] } } })
+
+    // 7. A requestHintAt on an uncoordinated writer with pendingTurn must not bypass the pending_turn guard.
     await f.prisma.devTicketWriter.update({ where: { id: f.sessionId }, data: { pendingTurn: randomUUID() } })
     await f.prisma.devThreadLink.update({ where: { id: f.sessionId },
       data: { requestHintAt: new Date(), requestCheckAt: null } })
@@ -235,6 +291,14 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     // Honour afterPosition so poll 2 after pollPosition advances returns no items and must not double-wake.
     f.remote.historyPage = (_tid, args) =>
       typeof args.afterPosition === 'number' && args.afterPosition >= 2 ? { items: [] } : {}
+    // Paused Goal: withheld-pending keys (including per-request IDs) are advisory so pollPosition commits cleanly,
+    // and once the Goal resumes, the wake fires content-free and deduplicates on poll 2.
+    await withPausedGoal(f.prisma, f.work.id, async () => {
+      await f.check()
+      assert.equal(await f.wakes(), before, 'paused Goal suppresses withheld-turn wake without rolling back')
+      const link = await f.prisma.devThreadLink.findUniqueOrThrow({ where: { id: f.sessionId } })
+      assert.equal(link.pollPosition, 2, 'paused Goal commits pollPosition cleanly for ordinary withheld turn')
+    })
     await f.check()
     await f.check()
     assert.equal(await f.wakes(), before + 1, 'live withheld turn question wakes CTO once content-free')

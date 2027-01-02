@@ -92,10 +92,10 @@ const availableWriter = (writer: TicketWriter, page: CoordinationPage) =>
   && !page.thread.movedTo && !page.thread.readOnly && !page.thread.archived && !page.thread.settled
   && page.thread.providerInstanceId === writer.intent.provider && page.thread.model === writer.intent.choice.model
 
-/** Only the next approved item can claim the existing writer turn slot. */
-export async function deliverTicketCoordination(input: Delivery) {
+/** Only the next approved item can claim the existing writer turn slot. Returns true once T3 was reached cleanly. */
+export async function deliverTicketCoordination(input: Delivery): Promise<boolean> {
   const { prisma, writer, link, session, routes, client, ring } = input
-  if (!link.threadId || session.status !== 'open') return
+  if (!link.threadId || session.status !== 'open') return false
   const scope = coordinationScope(writer)
   const items = await prisma.devTicketCoordination.findMany({ where: { ...scope,
     kind: { in: ['specialist', 'question', 'instruction'] }, status: { notIn: ['delivered', 'closed', 'stopped', 'denied'] },
@@ -105,10 +105,11 @@ export async function deliverTicketCoordination(input: Delivery) {
   const next = remaining ? byKey.get('role:' + remaining) : items.find(item => item.kind === 'instruction')
   const item = writer.pendingTurn ? items.find(row => row.id === writer.pendingTurn)
     : items.find(row => row.kind === 'question' && row.status === 'ready') ?? next
-  if (!item || !['ready', 'sending'].includes(item.status)) return
+  if (!item || !['ready', 'sending'].includes(item.status)) return false
   const answer = item.kind === 'question'
   if (!answer && items.some(row => row.kind === 'question' && row.requestId
-    && row.runId === writer.lastRunId && ['open', 'classified', 'human', 'ready', 'sending'].includes(row.status))) return
+    && row.runId === writer.lastRunId
+    && ['open', 'classified', 'human', 'ready', 'sending'].includes(row.status))) return false
   const page = await client.read(link.threadId, { limit: 1 }, 50)
   if (page.thread.providerInstanceId !== writer.intent.provider || page.thread.model !== writer.intent.choice.model) {
     const route = await currentWriter(prisma, writer, link, routes)
@@ -118,16 +119,16 @@ export async function deliverTicketCoordination(input: Delivery) {
       Object.assign(link, synced.link)
     }
   }
-  if (!availableWriter(writer, page)) return
+  if (!availableWriter(writer, page)) return true
   if (!writer.pendingTurn && (answer
     ? !waitingTicketTurn(await ticketTimeline(prisma, link, page), writer.lastRunId)
-    : (page.thread.latestRunId ?? null) !== writer.lastRunId)) return
+    : (page.thread.latestRunId ?? null) !== writer.lastRunId)) return true
   const effectiveThread = !answer && !writer.pendingTurn
     ? await clearProvenStalePending(prisma, client, writer, page.thread, page.items)
     : page.thread
-  if (!answer && !writer.pendingTurn && t3TurnBusy(effectiveThread)) return
+  if (!answer && !writer.pendingTurn && t3TurnBusy(effectiveThread)) return true
   if (answer && (!item.requestId || item.verdict !== 'engineering' || !item.questionDigest
-    || item.runId !== writer.lastRunId)) return
+    || item.runId !== writer.lastRunId)) return true
   const requestId = item.requestId
   const content = async (claim?: Date) => {
     const contribution = await verifyContribution(input, item, claim)
@@ -171,14 +172,14 @@ export async function deliverTicketCoordination(input: Delivery) {
     }
     return true
   })
-  if (!claimed) return
+  if (!claimed) return true
   try {
     await currentWriter(prisma, writer, link, routes)
-    if (!await prisma.devTicketCoordination.count({ where: { id: session.id, status: 'open' } })) return
+    if (!await prisma.devTicketCoordination.count({ where: { id: session.id, status: 'open' } })) return true
     let noLongerPending = false
     if (answer) {
       const observed = await client.read(link.threadId, { limit: 1 }, 50)
-      if (!availableWriter(writer, observed)) return
+      if (!availableWriter(writer, observed)) return true
       noLongerPending = !observed.thread.pendingRequestCount
         || !waitingTicketTurn(await ticketTimeline(prisma, link, observed), item.runId)
         || !(await client.pendingQuestions(link.threadId)).includes(requestId!)
@@ -195,8 +196,9 @@ export async function deliverTicketCoordination(input: Delivery) {
     const now = new Date()
     const renewed = new Date(now.getTime() + 45_000)
     if (!(await prisma.devTicketCoordination.updateMany({ where: { id: item.id, status: 'sending',
-      leaseUntil: { equals: until, gt: now }, ...(answer ? { verdict: 'engineering', questionDigest: item.questionDigest } : {}),
-    }, data: { leaseUntil: renewed } })).count) return
+      leaseUntil: { equals: until, gt: now },
+      ...(answer ? { verdict: 'engineering', questionDigest: item.questionDigest } : {}),
+    }, data: { leaseUntil: renewed } })).count) return true
     until = renewed
     const sent = typeof body === 'string'
       ? await client.send(link.threadId, body, link.id + '/' + item.id, 'queue') : null
@@ -223,4 +225,5 @@ export async function deliverTicketCoordination(input: Delivery) {
     await prisma.devTicketCoordination.updateMany({ where: { id: item.id, leaseUntil: until },
       data: { leaseUntil: null } })
   }
+  return true
 }

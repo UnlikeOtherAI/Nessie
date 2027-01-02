@@ -127,6 +127,14 @@ export async function checkDevThreadRequest(
     client = moved.client
     return true
   }
+  const tryFollowHandoffSafely = async (destination?: { environmentId: string; threadId: string } | null) => {
+    try { return await tryFollowHandoff(destination) } catch (error) {
+      console.warn('[worker.dev-thread] handoff check failed', {
+        linkId: id, errorName: error instanceof Error ? error.name : 'unknown',
+      })
+      return false
+    }
+  }
   const recordRemoteLoss = async (error: unknown) => {
     if (error instanceof DevT3Refusal && error.code === 'thread_not_found') {
       await wakeSessionLoss('thread_not_found', writer?.lastRunId ?? 'none')
@@ -142,11 +150,7 @@ export async function checkDevThreadRequest(
     client = connection.client
     credentialDigest = connection.credentialDigest
   } catch (error) {
-    let moved = false
-    if (error instanceof DevT3Error) {
-      try { moved = await tryFollowHandoff() } catch { moved = false }
-    }
-    if (!moved) {
+    if (!(error instanceof DevT3Error && await tryFollowHandoffSafely())) {
       await recordRemoteLoss(error)
       throw error
     }
@@ -158,14 +162,21 @@ export async function checkDevThreadRequest(
     return
   }
   const drain = async (childApproval = false) => {
-    if (!writer || !coordinated || !coordination) return
-    await deliverTicketCoordination({ prisma: db, writer, link, session: coordinated,
+    if (!writer || !coordinated || !coordination) return false
+    const reachedT3 = await deliverTicketCoordination({ prisma: db, writer, link, session: coordinated,
       client, routes, ...coordination })
     await notifyTicketDecisions({ prisma: db, humanAuthority: coordination.humanAuthority,
       realtimeTransport: coordination.realtimeTransport, childApproval }, writer, link, coordinated, routes, client)
+    return reachedT3
   }
   if (coordinated && writer?.pendingTurn) {
-    try { return await drain() } catch (error) { await recordRemoteLoss(error); throw error }
+    try {
+      if (await drain()) await clearLossState(db, id)
+      return
+    } catch (error) {
+      await recordRemoteLoss(error)
+      throw error
+    }
   }
   // One remote observation boundary covers every T3 RPC and parser failure (read,
   // followSession, ticketTimeline, observeDevThread, pendingQuestions, confirmation
@@ -180,11 +191,7 @@ export async function checkDevThreadRequest(
       }
     } catch (error) {
       const lost = error instanceof DevT3Error || (error instanceof DevT3Refusal && error.code === 'thread_not_found')
-      let moved = false
-      if (lost) {
-        try { moved = await tryFollowHandoff() } catch { moved = false }
-      }
-      if (!moved) throw error
+      if (!(lost && await tryFollowHandoffSafely())) throw error
       raw = await readThreadPages(client, link.threadId!, link.pollPosition)
     }
     if (!raw.thread.movedTo && !raw.thread.archived) unresolved = undefined
@@ -438,14 +445,15 @@ export async function checkDevThreadRequest(
     const withheldPending = !unresolved && !awaiting && !finished && !!writer
       && effectiveThread.pendingRequestCount > 0
       && (effectiveThread.activeRunId === writer.lastRunId || effectiveThread.status === 'waiting')
+    const withheldRequestKeys = requestIds.map(reqId => 'withheld-pending:' + reqId)
     const observed = !unresolved && active && writer
       ? await recordCoordinationObservations(tx, writer, active, effectivePage, pending, finished, {
         stopWithPending, deferredPending,
       })
-      : [...requestIds]
+      : withheldPending ? withheldRequestKeys : [...requestIds]
     const withheldPendingKey = writer?.lastRunId ? 'withheld-pending:' + writer.lastRunId : undefined
     if (withheldPending && withheldPendingKey) {
-      if (active && requestIds.length) observed.push(...requestIds)
+      if (active && withheldRequestKeys.length) observed.push(...withheldRequestKeys)
       observed.push(withheldPendingKey)
     }
     if (active && writer && awaiting) {
