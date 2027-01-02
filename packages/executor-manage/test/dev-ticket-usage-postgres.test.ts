@@ -180,6 +180,35 @@ dbTest('a computer can only report the ticket threads that run on it', async () 
   } finally { await f.cleanup() }
 })
 
+dbTest('a busy Computer keeps later usage reads due until the last batch answers or expires', async () => {
+  const f = await seed()
+  try {
+    const add = (threadId: string) => trackDevUsageThread(f.db, {
+      ...f.ticket, environmentId: f.environment.id, threadId, role: 'helper',
+    })
+    await add('first')
+    await add('unreadable')
+    assert.deepEqual((await f.beat(f.now)).t3ThreadUsageRequest?.threadIds.slice().sort(), ['first', 'unreadable'])
+    await add('second')
+    assert.equal((await f.beat(after(f.now, 10))).t3ThreadUsageRequest, undefined)
+    const pending = await f.db.devUsageThread.findFirstOrThrow({ where: { taskId: f.ticket.taskId, threadId: 'second' } })
+    assert.equal(pending.requestedAt, null)
+    // The Computer reports the readable subset together. Its clock is behind the server.
+    const partial = await f.beat(after(f.now, 20), {
+      ...f.report('first', [run('r1', 1)]), observedAt: after(f.now, -1).toISOString(),
+    })
+    assert.deepEqual(partial.t3ThreadUsageRequest?.threadIds, ['second'])
+    await add('third')
+    const replay = await f.beat(after(f.now, 25), f.report('first', [run('r1', 1)]))
+    assert.equal(replay.t3ThreadUsageRequest, undefined, 'an older batch cannot release the current read')
+    for (const second of [60, 109]) assert.equal((await f.beat(after(f.now, second))).t3ThreadUsageRequest, undefined)
+    assert.deepEqual((await f.beat(after(f.now, 110))).t3ThreadUsageRequest?.threadIds, ['third'])
+    for (const second of [160, 210, 260, 290]) await f.beat(after(f.now, second))
+    const retry = await f.beat(after(f.now, 321))
+    assert.deepEqual(retry.t3ThreadUsageRequest?.threadIds.slice().sort(), ['first', 'second', 'unreadable'])
+  } finally { await f.cleanup() }
+})
+
 dbTest('an active thread is read every five minutes and a quiet one once a day', async () => {
   const f = await seed()
   try {

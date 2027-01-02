@@ -14,6 +14,9 @@ export const trackDevUsageThread = async (db: Db, thread: {
 }) => (await db.devUsageThread.createMany({ data: thread, skipDuplicates: true })).count > 0
 
 const MAX_USAGE_THREADS_PER_TICKET = 200
+// One Computer reads up to four threads serially, then disposes its local session.
+// Release the slot even if a connection drops or every read in the batch fails.
+const USAGE_BATCH_LEASE_MS = 90_000
 
 const cleanProvider = (value: string | null | undefined) => {
   const trimmed = typeof value === 'string' ? value.trim().slice(0, 64) : ''
@@ -139,7 +142,9 @@ export const exchangeDevUsage = async (tx: Prisma.TransactionClient, executorId:
         for (const run of runs) added = (await recordRun(tx, thread, run, observedAt))[0]?.added || added
         if (childThreads?.length) await trackDiscoveredChildren(tx, thread, childThreads)
         await tx.devUsageThread.update({ where: { id: thread.id },
-          data: { observedAt, ...(added ? { changedAt: observedAt } : {}) } })
+          // Compare receipt and request on the server clock. The run ledger above
+          // still orders counter updates by the signed sample time.
+          data: { observedAt: now, ...(added ? { changedAt: observedAt } : {}) } })
       }
     }
   }
@@ -153,10 +158,19 @@ export const exchangeDevUsage = async (tx: Prisma.TransactionClient, executorId:
         WHERE seen.environment_id = link.environment_id AND seen.thread_id = link.thread_id)
     ON CONFLICT DO NOTHING`
   const due = await tx.$queryRaw<Array<{ id: string; environmentId: string; threadId: string }>>`
+    -- The Computer ignores requests while reading. Only send another batch
+    -- after a response (even partial) to the last batch, or after its lease.
+    WITH latest AS (
+      SELECT requested_at, max(observed_at) AS received_at
+      FROM dev_usage_threads
+      WHERE environment_id IN (${within}) AND requested_at > ${new Date(+now - USAGE_BATCH_LEASE_MS)}::timestamp
+      GROUP BY requested_at ORDER BY requested_at DESC LIMIT 1
+    )
     SELECT thread.id, thread.environment_id AS "environmentId", thread.thread_id AS "threadId"
     FROM dev_usage_threads thread LEFT JOIN dev_thread_links link
       ON link.environment_id = thread.environment_id AND link.thread_id = thread.thread_id
-    WHERE thread.environment_id IN (${within}) AND (thread.requested_at IS NULL OR thread.requested_at < CASE
+    WHERE NOT EXISTS (SELECT 1 FROM latest WHERE received_at IS NULL OR received_at < requested_at)
+      AND thread.environment_id IN (${within}) AND (thread.requested_at IS NULL OR thread.requested_at < CASE
       WHEN greatest(thread.changed_at, link.updated_at) > ${new Date(+now - 86_400_000)}
       THEN ${new Date(+now - 300_000)}::timestamp ELSE ${new Date(+now - 86_400_000)}::timestamp END)
     ORDER BY thread.requested_at NULLS FIRST, thread.id LIMIT 40`
