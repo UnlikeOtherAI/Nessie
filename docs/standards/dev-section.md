@@ -91,6 +91,7 @@ When the authenticated reply covers only recent runs, an updated Computer can re
 
 Wire: [live-sessions](../executor-protocol/live-sessions.md), [terminal-sessions](../executor-protocol/terminal-sessions.md); retention: [coding-session-transcripts](disclosure-boundaries/coding-session-transcripts.md).
 
+- Before sending a message to a native coding agent, the session host reads the [owner lease](../../executor/docs/live-coding-sessions.md). Without a live lease it declines provider prompts immediately. Availability changes during driver startup or queued work can take until the next periodic check. Raw terminals have no approval path.
 - `canInteract` decides control (owner answers/sends per `sendMode`/interrupts per `canInterrupt`; shared read-only; raw terminal watch-only, no stdin).
 - Cards (`ChatCardShell`, settled then pending): `command`/`file_change` (Approve, session, Decline, Stop), `permission` (Allow, session, Decline), `question` (Prev/Next/Submit/Decline), `secret` (masked, Save/Decline, cleared on Save). `answerable: false` hides controls. Message sent while approval waits declines w/ text.
 - `useTrackedSessionAction`: retry same id only if unconfirmed. 4xx (no retry, re-read, no `answeredHere`): `EXECUTOR_SESSION_REQUEST_NOT_PENDING`, `…_NOT_ANSWERABLE`, `…_ALREADY_ANSWERED`, `EXECUTOR_SESSION_ANSWER_INVALID`, `EXECUTOR_STATE_TRANSITION_INVALID`.

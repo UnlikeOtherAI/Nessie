@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Check owner availability before sending a coding message",
+  "changes": [
+    "The updated Nessie Computer checks whether the owner can answer before sending a message to a coding agent. A prompt that arrives immediately after reconnection can now reach the owner without waiting for the next periodic check.",
+    "The same update loads the terminal renderer only when reading a captured screen and checks Windows installers for the current Nessie Computer product name. Computers need the updated software for these changes to take effect."
+  ]
+}
