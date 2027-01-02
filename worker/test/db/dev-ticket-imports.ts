@@ -17,7 +17,7 @@ import { ticketReferences } from '../../src/run/dev-ticket-references.js'
 import { inspectPreviousLaunch } from '../../src/run/dev-ticket-restart.js'
 import type { BuiltinToolRuntimeContext } from '../../src/run/tool-types.js'
 import type { createMockHost, MockThread } from './dev-ticket-migration-host.js'
-import { checkImportPeerRecoveryRecording } from './dev-ticket-import-peer-recovery.js'
+import { checkDeferredImportScan, checkImportPeerRecoveryRecording } from './dev-ticket-import-peer-recovery.js'
 
 // Replay the provider's immutable function call before dispatch, just as the
 // loop does. A credential-shaped argument would block the call at this step.
@@ -50,7 +50,6 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     { runId: source.latestRunId, type: 'user_message', text: 'ticket launch', createdBy: 'agent', creationSource: 'mcp', updatedAt },
     { runId: source.latestRunId, type: 'assistant_message', text: 'first reply', updatedAt },
   ]
-  source.archived = source.settled = true
   const add = (suffix: string) => {
     const threadId = 'thread:import:' + suffix.repeat(32)
     const copy: MockThread = { ...source, threadId, projectId: 'proj-b', archived: false, settled: false,
@@ -72,6 +71,8 @@ export async function checkArchivedImports(ctx: BuiltinToolRuntimeContext, sessi
     assert.ok('candidates' in result)
     return result
   }
+  await checkDeferredImportScan(source, host, inspect)
+  source.archived = source.settled = true
   const empty = await inspect()
   assert.equal(empty.status, 'none')
   assert.equal(empty.incomplete, false)

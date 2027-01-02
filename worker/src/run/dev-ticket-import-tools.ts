@@ -12,7 +12,8 @@ import { canResumeImport, resumeFollowUp } from './dev-ticket-follow-up.js'
 import { identity, idlePage, importReference, pullLinks } from './dev-ticket-import-proof.js'
 import type { BuiltinToolRuntimeContext } from './tool-types.js'
 
-const retry = 'Verify Computer pairing, access and import history, then inspect again. Do not launch another writer.'
+const retry = 'Import unverified. Recheck the original session and access, then read imports:true again. '
+  + 'Do not launch another writer.'
 
 const RECOVERABLE_IMPORT_REASONS = new Set<ImportSourceUnavailableReason>([
   'offline', 'turned_off', 'owner_paused', 'work_paused',
@@ -132,6 +133,15 @@ export async function inspectImports(ctx: BuiltinToolRuntimeContext, deps: Disco
     }
   }
   const scan = await discoverImports(deps)
+  if ('deferred' in scan && scan.deferred) {
+    return { sessionId: deps.writer.id, candidates: [], incomplete: true, status: 'unavailable',
+      deferred: scan.deferred,
+      notice: (scan.deferred === 'source_busy'
+        ? 'The original session has pending or unconfirmed work. Recheck its status when idle.'
+        : 'The original session is neither archived nor marked as moved. Check its work and settlement policy first.')
+        + ' No other Computer was checked. This result gives no evidence of a connection issue or missing copies. '
+        + 'Do not request pairing changes, launch another writer or bypass a ticket hold on this evidence.' }
+  }
   const chosen = ref ? referencedCopy(scan, ref) : selectImport(scan, deps.writer.intent.importToken)
   const candidates = []
   for (const c of scan.candidates) {
