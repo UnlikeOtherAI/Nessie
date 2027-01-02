@@ -4,6 +4,14 @@ Run the focused worker checks on a dedicated, migrated Postgres database, with
 `DATABASE_URL` and the fixture encryption settings exported. Run worker database
 checks before API database checks when sharing the test database.
 
+For an open GitHub PR, compare the machine-only
+`dev_thread_read({ sessionId, pullRequest: true })` fields with the host.
+`baseSha` comes from the PR. `baseHead` reads the configured target branch
+on demand. Test a PR whose reported base differs from the branch tip.
+The agent should use the writer’s evidence to check ancestry before drawing
+a conclusion. Neither field authorizes a merge. A missing branch, a failed
+lookup or a Forgejo PR must leave `baseHead` null (unverified).
+
 The session reconciliation suite checks the project timeline after a PR
 notice. A direct start on a visible turn shows the reply. A private source,
 a different project, a queued follow-up, a lost response or a hold during

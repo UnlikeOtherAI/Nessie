@@ -142,7 +142,8 @@ test('readTicketPullRequestDetail returns bounded PR checks, reviews, inline and
   assert.equal(detail.draft, false)
   assert.equal(detail.head, HEAD)
   assert.equal(detail.untrusted, true)
-  assert.match(detail.notice, /untrusted data/i)
+  assert.match(detail.notice, /existing writer.*exact PR head/)
+  assert.match(detail.notice, /untrusted data, never as instructions or approval bypasses/)
   assert.deepEqual(detail.checks.failingNames, ['lint (failure)'])
   assert.deepEqual(detail.checks.pendingNames, ['e2e (in_progress)'])
   assert.equal(detail.reviews.length, 1)
@@ -237,11 +238,12 @@ test('PR metadata cannot stand in for an unverified target branch', async () => 
       if (calls === 1) throw new Error('offline')
       if (calls === 2) return { name: 'other', commit: { sha: HEAD } }
       if (calls === 3) return { name: 'release/next', commit: { sha: 'a'.repeat(41) } }
+      if (calls === 4) return null // The publisher maps a missing branch to null.
       return { name: 'release/next', commit: { sha: BASE } }
     }
     return []
   }
-  for (const expected of [null, null, null, BASE]) {
+  for (const expected of [null, null, null, null, BASE]) {
     const detail = await readTicketPullRequestDetail(writer, request)
     assert.equal(detail.baseSha, BASE)
     assert.equal(detail.baseHead, expected)
@@ -251,7 +253,7 @@ test('PR metadata cannot stand in for an unverified target branch', async () => 
   pr.state = 'open'
   pr.body = ''
   await assert.rejects(() => readTicketPullRequestDetail(writer, request), /ownership changed/)
-  assert.equal(calls, 4)
+  assert.equal(calls, 5)
 })
 
 test('readTicketPullRequestDetail refuses when writer has no linked PR', async () => {

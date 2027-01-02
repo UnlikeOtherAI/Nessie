@@ -150,6 +150,7 @@ export const DEV_THREAD_TOOLS = [
     + 'After the session ends, for example because its pull request merged, dev_machines still returns its endedSessionId. '
     + 'Use pullRequest: true with only sessionId to read the linked PR\'s current state, draft/conflict status, check summary, '
     + 'recent reviews, inline comments, and discussion comments directly from GitHub or Forgejo (even if the T3 session ended). '
+    + 'For open GitHub PRs, baseHead is the target branch tip at read time. Null means unverified. '
     + 'Use mergedEvidence: true with only sessionId to verify merged PRs, checks and base ancestry directly on the host, '
     + 'even if the original T3 session is offline. Null ancestry is unknown. With imports:true inspect verified destinations, '
     + 'their shareable work and pending questions. A deferred check stopped at the original. Read its notice first. '
