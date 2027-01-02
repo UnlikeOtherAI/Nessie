@@ -318,9 +318,10 @@ for (const kind of ['basis', 'disclosure', 'receipt', 'message', 'investigation'
     const { next, revoke, extra, queued } = await successor(research, kind)
     const sink = createConsumedSourceSink()
     if (kind === 'receipt') sink.add({ scopeType: 'channel', scopeId: extra.id })
+    const missingMessage = randomUUID()
     if (kind === 'message') {
       // The retained message is gone. No channel-level basis alone can detect this.
-      sink.recordAdmittedVersion?.({ kind: 'message', id: randomUUID(), version: '1', hash: 'b'.repeat(64) })
+      sink.recordAdmittedVersion?.({ kind: 'message', id: missingMessage, version: '1', hash: 'b'.repeat(64) })
     }
     const scope = { principal: `user:${userId}`, team: teamId, work: runId }
     const receipts = kind === 'investigation' ? [{
@@ -356,19 +357,28 @@ for (const kind of ['basis', 'disclosure', 'receipt', 'message', 'investigation'
     })
     const pipeline = await startMockPipeline({ workers: 0 })
     t.after(() => pipeline.stop())
-    if (kind === 'receipt') {
-      // An interrupted source lookup is not a decision to cancel the specialist.
-      const { admitClaimedCheckpointSources } = await import('../../src/run/execute/checkpoint-source-admission.js')
-      const interrupted = new Error('interrupted authority read')
-      let checks = 0
-      const claimed = await loadRunContext(prisma, queued)
-      assert(claimed?.conversationReturn)
-      await assert.rejects(admitClaimedCheckpointSources(pipeline.deps, queued, {
-        ...claimed, assertHumanAuthority: async () => { if (++checks === 2) throw interrupted },
-      }, { sourceRunId: runId, basisScopes: [], disclosureSources: [] },
-      { kind: 'user', userId, teamId, scopes: [] }), error => error === interrupted)
+    if (kind === 'message') {
+      // Interrupt a retained message check after the claim. The same successor
+      // must get the next attempt and cancel only after the missing row is known.
+      const { RunAuthorityUnavailableError } = await import('../../src/run/run-live-authority.js')
+      const outage = new RunAuthorityUnavailableError()
+      const priorReplies = await research.replies()
+      const interrupted = db.$extends({ query: { message: { async findFirst({ args, query }) {
+        if (args.where?.id === missingMessage) throw outage
+        return query(args)
+      } } } }) as unknown as PrismaClient
+      await assert.rejects(executeRunJob({ ...pipeline.deps, prisma: interrupted },
+        structuredClone(queued), { attempt: 1, maxAttempts: 3 }), error => error === outage)
+      const held = await prisma.run.findUniqueOrThrow({ where: { id: next } })
+      assert.equal(held.status, 'running')
+      assert.equal(held.executorToken, null)
+      assert.ok(held.setupRetryAt)
+      assert.deepEqual(held.setupRetryAt, held.startedAt)
+      assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId } })).consumedByRunId, next)
+      assert.equal(inference, before)
+      assert.deepEqual(await research.replies(), priorReplies)
     }
-    await executeRunJob({ ...pipeline.deps, prisma: db }, queued, { attempt: 1, maxAttempts: 3 })
+    await executeRunJob({ ...pipeline.deps, prisma: db }, queued, { attempt: kind === 'message' ? 2 : 1, maxAttempts: 3 })
     assert(admitted && readClaim)
     assert.equal(inference, before)
     await assertRefusal(research, next)

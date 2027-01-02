@@ -121,12 +121,24 @@ databaseTest('saved sources consume their own original app receipt with no copie
   const readShares = () => resolveRoomSharedMessages(prisma, { organizationId: organization.id,
     channelId: room.id, messages: subjects, sourceActor: reader.actorContext })
   assert.equal((await readShares()).size, 2)
+  const unavailable = Object.assign(async () => ({ status: 'unavailable' as const }), {
+    prepare: async () => ({ decision: { status: 'unavailable' as const } }), consume: admission.consume,
+  })
+  const lookup = { organizationId: organization.id, channelId: room.id, messages: subjects.slice(0, 1),
+    humanAuthorityAdmission: unavailable }
+  const outage = new Error('original sharer identity unavailable')
+  const onGranterProofUnavailable = (): never => { throw outage }
+  assert.equal((await resolveRoomSharedMessages(prisma, lookup)).size, 0)
+  await assert.rejects(resolveRoomSharedMessages(prisma, { ...lookup, onGranterProofUnavailable }),
+    error => error === outage)
   const beforeRevocation = requests
   await prisma.uoaAssuranceCredential.update({ where: { id: proofIds[0]! }, data: { revokedAt: new Date() } })
   assert.equal((await prepared.consume(prisma, origin)).status, 'denied')
   assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin }, admission)).decision.status, 'denied')
   assert.equal(requests, beforeRevocation)
   assert.deepEqual([...(await readShares()).keys()], [messages[1]!.id])
+  assert.equal((await resolveRoomSharedMessages(prisma, { ...lookup, humanAuthorityAdmission: admission,
+    onGranterProofUnavailable })).size, 0)
   assert.equal((await prepareSavedActorAuthority(prisma, { ...scope, origin }, undefined, reader.actorContext))
     .decision.status, 'denied')
   await grantMessageDisclosure(prisma, { organizationId: organization.id, userId: user.id,

@@ -3,6 +3,6 @@
   "audience": "internal",
   "title": "Stop specialist returns when a checkpoint source loses access",
   "changes": [
-    "If a retained channel or message becomes unreadable during setup, the specialist return now stops before inference. An interrupted lookup remains eligible for retry."
+    "If a retained channel or message becomes unreadable during setup, the specialist return now stops before inference. Nessie retries temporary identity outages when checking the reader or the person who shared a message."
   ]
 }
