@@ -100,7 +100,10 @@ execution or remote provider is needed.
 ## Questions and serialization
 
 An agent's `ticket_comment_add` with `awaitsAnswer` records an open question.
-A non-agent comment closes it structurally, without interpreting its text.
+A direct comment from a signed-in person (`session`) or an imported board reply
+closes it without interpreting the text. Direct API credential (`token`) and
+system comments remain visible but leave the question, its card and the paused
+work clock intact. The server derives the origin from the credential.
 Only an event admitted by the current origin and board-access rules wakes the
 work; an answer does not grant access. A human message or move that wakes the
 work also clears its open question. A reminder does not count as an answer.

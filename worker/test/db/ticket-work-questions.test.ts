@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
 
 import { PrismaClient } from '@prisma/client'
 import { createTaskComment } from '@nessie/team-admin'
@@ -57,6 +58,24 @@ runDatabaseTest('a board editor\'s answer wakes the work even when its trigger d
   const { task, work } = await startWork(prisma, s, seen)
   const asked = await ask(prisma, s, work, task.id)
   await drainTicketJobs(prisma, s, seen)
+
+  // Same editor and same words as the real reply below. Only the authenticated origin differs.
+  for (const origin of [{ kind: 'token', keyId: randomUUID() }, { kind: 'system' }] as const) {
+    const posted = await createTaskComment(prisma, {
+      organizationId: s.organizationId, teamId: s.teamId, userId: s.editorId, isOrganizationAdmin: false, origin,
+    }, { taskId: task.id, body: 'Yes, keep it.' })
+    assert.ok(!('error' in posted))
+    const event = await prisma.taskEvent.findFirstOrThrow({ where: {
+      taskId: task.id, eventType: 'comment_added', payload: { path: ['commentId'], equals: posted.comment.id },
+    } })
+    assert.deepEqual((event.payload as Record<string, unknown>).origin, origin)
+    assert.equal(Object.hasOwn(event.payload as object, 'answeredWorkIds'), false)
+    await drainTicketJobs(prisma, s, seen)
+    const waiting = await prisma.agentTicketWork.findUniqueOrThrow({ where: { id: work.id } })
+    assert.deepEqual(waiting.awaitingAnswerAt, asked.awaitingAnswerAt)
+    assert.equal(waiting.clockStartedAt, null)
+    assert.equal(waiting.wakeCount, asked.wakeCount)
+  }
 
   // An ordinary comment of the editor's before the question — the trigger
   // follows moves only — would wake nothing; this one answers.

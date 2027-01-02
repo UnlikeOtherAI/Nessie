@@ -321,8 +321,8 @@ export const createTaskComment = async (
           jsonb_build_object('userId', ${actor.userId}::text, 'commentId', ${comment.id}::text, 'at', ${new Date().toISOString()}::text))
         WHERE id = ${holdWorkId}::uuid`
     }
-    // An agent's comment opens or closes the question on its own work; anyone
-    // else's answers every question open on the ticket (ticket-work-clock.ts).
+    // A connected app can post as a person without answering on their behalf.
+    // Imported board replies are handled separately by board-source-apply-activity.
     let answeredWorkIds: string[] = []
     if (actor.agentId) {
       // The question's time is the comment's own, so the work's open question
@@ -333,7 +333,7 @@ export const createTaskComment = async (
         awaitsAnswer: input.awaitsAnswer === true,
         at: comment.createdAt,
       })
-    } else {
+    } else if (actor.origin?.kind === 'session') {
       answeredWorkIds = await answerTicketWorkQuestions(tx, { taskId: task.id })
     }
     await recordTaskEvent(tx, {
