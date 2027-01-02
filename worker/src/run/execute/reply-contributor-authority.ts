@@ -16,6 +16,20 @@ class PrepareContributor extends Error {
   constructor(readonly prepare: () => Promise<void>) { super('Reply contributor needs a live proof') }
 }
 
+// Only replies with saved sources need this refresh. Roll the tentative claim
+// back before renewal. The source readers still consume the actor's live proof
+// on every retry. Never keep a decision or a successful read across attempts.
+export const prepareReplyReader = (refresh?: () => Promise<unknown>) => {
+  let prepared = false
+  return async () => {
+    if (prepared || !refresh) return
+    throw new PrepareContributor(async () => {
+      await refresh()
+      prepared = true
+    })
+  }
+}
+
 type StandIn = NonNullable<HumanAuthorityAdmission['personStandIn']>
 type Proof = { scope: HumanAuthorityScope; receipt: HumanAuthorityReceipt }
 type Replacement = { scope: Parameters<StandIn>[0]; identity: Awaited<ReturnType<StandIn>> }

@@ -353,13 +353,28 @@ runDatabaseTest('redelivery after a reply claims work reuses its exact continuat
   const started = await pressedRun(h, room, { pause: true })
   await h.deliver(started.runId)
   const reply = await h.startRun(room, 'Resume the review.')
-  const { createWorkerHumanAuthority } = await import('../../src/run/human-authority.js')
+  const { createWorkerHumanAuthority, HumanAuthorityDeferredError } = await import('../../src/run/human-authority.js')
   const { loadRunContext } = await import('../../src/run/execute/lifecycle.js')
   const { admitReplyCheckpoint } = await import('../../src/run/execute/reply-checkpoint-admission.js')
   const first = structuredClone(reply.payload)
   await createWorkerHumanAuthority(h.pipeline.deps, first.actorContext)()
   const context = await loadRunContext(h.prisma, first)
   assert(context)
+  // Simulate a lost reader proof. A separate connection can acquire the
+  // checkpoint lock during renewal, even though the first claim found a view.
+  let unavailable = true
+  context.assertHumanAuthority = async () => {
+    await h.prisma.$transaction(tx => tx.$queryRaw`
+      SELECT id FROM run_checkpoints WHERE run_id = ${started.runId}::uuid FOR UPDATE NOWAIT`)
+    if (unavailable) throw new HumanAuthorityDeferredError('unavailable')
+    await createWorkerHumanAuthority(h.pipeline.deps, first.actorContext)()
+  }
+  await assert.rejects(admitReplyCheckpoint(h.pipeline.deps, first, context),
+    error => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable')
+  const note = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: started.runId } })
+  assert.equal(note.consumedByRunId, null)
+  assert.equal(context.run.continuationOfRunId, null)
+  unavailable = false
   await admitReplyCheckpoint(h.pipeline.deps, first, context)
   assert.equal(context.run.continuationOfRunId, started.runId)
   const receipt = () => h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })

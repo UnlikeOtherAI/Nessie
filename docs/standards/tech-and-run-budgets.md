@@ -50,7 +50,7 @@
 
 ### When a reply resumes earlier work
 
-A reply keeps its own trigger and chat delivery. Claim the checkpoint, record both deliveries and recheck each contributor in one transaction. Prepare missing identity proofs outside the transaction, then retry and consume the proofs under lock. The reply already has a queue job and receives no second write permit.
+A reply keeps its own trigger and chat delivery. Claim the checkpoint, record both deliveries and recheck each contributor in one transaction. Release the tentative claim before refreshing the reader’s identity for saved context or preparing missing contributor proofs. Retry the claim and recheck the sources against the current proofs. The reply already has a queue job and receives no second write permit.
 
 Lock both the budget root and the run that wrote the checkpoint, including continuations parked on approvals and cards. Only a pause checkpoint can release its own pause. If either run stopped, a separate pause is active or a contributor lost access, roll back the claim. An independently authorized reply can then start fresh. A temporary identity outage leaves the checkpoint available for retry. After a successful claim, refresh shared assistant presence and voice restrictions for all deliveries before funding the reply.
 

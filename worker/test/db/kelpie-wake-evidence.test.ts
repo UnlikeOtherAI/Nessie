@@ -5,6 +5,7 @@ import { createKelpieJob, pollKelpieCommands, recordKelpieEvent } from '@nessie/
 import { expireAppConnection } from './expired-app-connection.fixture.js'
 import { claimCheckpointForRun, resumeSuspendedRun } from '@nessie/team-admin'
 import { createKelpieResumeHook } from '../../src/checkpoint-admission.js'
+import { seedAdmittedChat } from '../../../packages/db/test/chat-launch-fixture.js'
 import { kelpieResumeFixture } from '../../../packages/team-admin/test/kelpie-resume.fixture.js'
 import { checkpointSearchEvidence } from '../checkpoint-search-evidence.fixture.js'
 
@@ -86,6 +87,18 @@ dbTest('a reply after app connection expiry can dispatch Kelpie and resume once 
   const { resumedRunId } = await prisma.kelpieJob.findUniqueOrThrow({ where: { id: job.id } })
   assert.ok(resumedRunId)
   assert.equal(await prisma.run.count({ where: { continuationOfRunId: reply.id } }), 1)
+  assert.equal(await hasClaimedExpiredWait(prisma, root, resumedRunId), true)
+  // A new steer on the parent is not a prerequisite for the already admitted successor.
+  const steer = await prisma.message.create({ data: { threadId: scope.threadId,
+    userId: f.user.id, role: 'user', content: 'Check the hours on Sunday too.' } })
+  const { delivery } = await prisma.$transaction(tx => seedAdmittedChat(tx, {
+    actorContext: input.resumeState.actorContext, agentId: scope.agentId, channelId: f.thread.channelId,
+    messageId: steer.id, principalUserId: f.user.id, threadId: scope.threadId,
+  }))
+  await prisma.independentRunAdmissionReceipt.update({ where: { runId: reply.id },
+    data: { triggerDeliveryIds: { push: delivery.triggerDeliveryId } } })
+  const child = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: resumedRunId } })
+  assert.equal(child.triggerDeliveryIds.includes(delivery.triggerDeliveryId), false)
   assert.equal(await hasClaimedExpiredWait(prisma, root, resumedRunId), true)
   assert.equal((await prisma.run.findUniqueOrThrow({ where: { id: root } })).status, 'failed')
   const request = await prisma.agentAppConnectionRequest.findUniqueOrThrow({ where: { id: requestId } })

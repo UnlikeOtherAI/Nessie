@@ -2,10 +2,11 @@ import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import { admitContextInvestigations } from './context-investigations.js'
 import type { PrismaClient } from '@prisma/client'
 import {
-  assertRunAdmission, channelInTeamWhere, hasClaimedExpiredWait, IndependentRunAdmissionError, runHasCurrentStartOccurrence,
+  assertRunAdmission, channelInTeamWhere, hasClaimedExpiredWait,
+  IndependentRunAdmissionError, runHasCurrentStartOccurrence,
 } from '@nessie/db'
 import { HumanAuthorityDeferredError } from '../human-authority.js'
-import { withReplyContributors } from './reply-contributor-authority.js'
+import { prepareReplyReader, withReplyContributors } from './reply-contributor-authority.js'
 import {
   ChannelDecisionPolicyError, GoalBudgetError, inheritRunContextFields,
   lockRootAccountingScopeInTransaction, pinnedRunCloudModelFields, resumeOrdinaryRootPause,
@@ -36,9 +37,10 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
     context.channel.owningTeamId ?? context.channel.teamId, entitlements)
   if (viewer.kind === 'denied') return
+  const prepareReader = prepareReplyReader(context.assertHumanAuthority)
   let candidate: string | undefined
   const result = await withReplyContributors(deps, payload.actorContext, context.run.id, async (tx, check) => {
-    const staged = { ...context }
+    const staged = { ...context, assertHumanAuthority: prepareReader }
     const admitted = await tx.run.findUniqueOrThrow({ where: { id: context.run.id }, select: {
       status: true, triggerId: true, triggerDeliveryId: true, ticketWorkId: true,
       resumedFromAgentCard: { select: { responseMessageId: true } },
@@ -79,14 +81,16 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     }
     const view = await readContextView(tx as PrismaClient, source.id)
     if (view) {
+      await prepareReader()
       await admitContextPredecessor({ prisma: tx as PrismaClient, sourceRunId: source.id,
         successorRunId: context.run.id, scope, view, pendingClaim: true })
       try {
         await admitContextInvestigations(deps, payload, staged, view, carriedRunContextBlocks(view, true))
-        await authorizeContextSources(deps, payload, context,
+        await authorizeContextSources(deps, payload, staged,
           receiptsForContextBlocks(view, carriedRunContextBlocks(view, true)))
       } catch (error) {
-        if (error instanceof RunAuthorityUnavailableError) throw error
+        if (error instanceof RunAuthorityUnavailableError
+          || error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable') throw error
         throw new ContextDurabilityError('Reply predecessor sources are no longer readable')
       }
     }
