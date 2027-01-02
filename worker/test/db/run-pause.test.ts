@@ -244,6 +244,58 @@ for (const refusal of ['withdrawn start', 'stopped root', 'stopped approval', 's
   })
 }
 
+for (const [reason, status] of [
+  ['approval_required', 'waiting_approval'], ['card_response', 'waiting_input'],
+] as const) {
+  runDatabaseTest(`Stop on a continuation parked for ${reason} leaves the next reply independent`, async t => {
+    const h = await useHarness()
+    const room = await h.seedRoom(t)
+    const root = await pressedRun(h, room, { pause: true })
+    await h.deliver(root.runId)
+    const continuation = await h.startRun(room, 'Continue the comparison.')
+    h.script(answerTurns('The comparison needs a decision.'))
+    await h.executeRunJob(h.pipeline.deps, continuation.payload, { attempt: 1, maxAttempts: 3 })
+    await h.deliver(continuation.runId)
+    const run = (id: string) => h.prisma.run.findUniqueOrThrow({ where: { id } })
+    const source = await run(continuation.runId)
+    assert.equal(source.continuationOfRunId, root.runId)
+    assert.equal(source.goalBudgetRootRunId, root.runId)
+
+    // Reproduce the parked state on the continuation, then exercise the same
+    // cancellation service as Stop. Only this run receives the cancellation.
+    const { persistRunCheckpoint } = await import('../../src/run/execute/checkpoint.js')
+    const checkpointId = await persistRunCheckpoint(h.prisma, {
+      agentId: room.agentId, basis: [], disclosureSources: [], generation: 2, investigation: {},
+      note: 'Waiting for a decision on the comparison.', organizationId: room.organizationId, reason,
+      rootMessageId: source.replyRootMessageId, runId: source.id, sources: [],
+      taskId: continuation.taskId, threadId: room.threadId,
+    })
+    await h.prisma.run.update({ where: { id: source.id }, data: { status, finishedAt: null } })
+    const { requestRunCancellation } = await import('../../../api/src/services/runs.js')
+    const userId = room.people[0]!
+    const stopped = await requestRunCancellation(h.prisma, { organizationId: room.organizationId,
+      teamId: room.teamId, cancelledByUserId: userId, sourceActor: personContext(room, userId), runId: source.id })
+    assert.equal(stopped.kind, 'cancelled')
+    assert.equal((await run(source.id)).status, 'cancelled')
+    const original = await run(root.runId)
+    assert.equal(original.status, 'completed')
+    assert.equal(original.cancelRequestedAt, null)
+    assert.equal(original.pauseRequestedAt, null)
+    assert.equal(await runHasCurrentStartOccurrence(h.prisma, source.id), true)
+
+    const reply = await h.startRun(room, 'Start a different comparison.')
+    h.script(answerTurns('Starting a new comparison.'))
+    await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
+    const fresh = await run(reply.runId)
+    assert.equal(fresh.status, 'completed')
+    assert.equal(fresh.continuationOfRunId, null)
+    assert.equal(fresh.goalBudgetRootRunId, fresh.id)
+    const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
+    assert.equal(checkpoint.consumedByRunId, null)
+    await h.deliver(reply.runId)
+  })
+}
+
 runDatabaseTest('redelivery after a reply claims work reuses its exact continuation receipt', async t => {
   const h = await useHarness()
   const room = await h.seedRoom(t)

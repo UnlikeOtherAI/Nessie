@@ -1,3 +1,4 @@
+import { isPersonalGuestBookingPurpose } from '@nessie/team-admin/personal-guest'
 import { runTriggerContributorsAreCurrent } from '@nessie/db'
 import { createConsumedSourceSink } from '@nessie/runtime/consumed-source-sink'
 import { AuthorizedActionContextSchema, parseAgentId, parseChannelId, parseUserId } from '@nessie/schemas'
@@ -9,7 +10,8 @@ import { admitTriggerMessageLineage } from './private-conversation-lineage.js'
 import { revalidateUnattendedTriggerRunAdmission } from './scheduled-trigger-admission.js'
 
 /** A child keeps its own tool identity. Recheck each retained sponsorship at its original destination. */
-export const assertNestedSponsoredAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string): Promise<void> => {
+export const assertNestedSponsoredAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string,
+  mode: 'execution' | 'reply_claim' = 'execution'): Promise<void> => {
   const { prisma } = deps
   const roots = await prisma.$queryRaw<Array<{
     source: string; deliveryId: string; triggerId: string; rootId: string | null; requestId: string | null
@@ -39,6 +41,11 @@ export const assertNestedSponsoredAuthority = async (deps: WorkerHumanAuthorityD
         'personal_sms.booking_request','personal_voice.booking_request') OR (d.source LIKE 'event:%'
           AND EXISTS (SELECT 1 FROM agent_triggers rule WHERE rule.id = d.trigger_id AND rule.agent_id IS NOT NULL)))`
   if (!roots.length) return
+  // Only the booking flow can transfer the phone operation and check its live
+  // caller. A chat reply must not inherit that authority or call out under lock.
+  if (mode === 'reply_claim' && roots.some(root => isPersonalGuestBookingPurpose(root.source))) {
+    throw new HumanAuthorityDeferredError('denied')
+  }
   if (!await runTriggerContributorsAreCurrent(prisma, runId)) throw new HumanAuthorityDeferredError('denied')
   for (const root of roots) {
     if (!root.rootId) throw new HumanAuthorityDeferredError('denied')

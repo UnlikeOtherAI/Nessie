@@ -13,11 +13,11 @@ import { prepareNestedEventPublishers } from './nested-event-publishers.js'
 import { admitSharedPresence, clearPresenceSource } from './shared-presence-authority.js'
 
 export const assertContributingRunAuthority = async (deps: WorkerHumanAuthorityDeps, runId: string,
-  onVoiceHandoff?: () => void): Promise<void> => {
+  options: { onVoiceHandoff?: () => void; mode?: 'execution' | 'reply_claim' } = {}): Promise<void> => {
   const publishers = await prepareNestedEventPublishers(deps, runId)
   if (publishers) await withTransaction(deps.prisma, publishers)
-  if (await assertConversationVoiceAuthority(deps, runId)) onVoiceHandoff?.()
-  await assertNestedSponsoredAuthority(deps, runId)
+  if (await assertConversationVoiceAuthority(deps, runId)) options.onVoiceHandoff?.()
+  await assertNestedSponsoredAuthority(deps, runId, options.mode)
   // The root run is in the thread its occurrence was given (D1), not wherever the rule reports now.
   const occurrenceThread = occurrenceThreadSql({ runThreadId: Prisma.sql`r.thread_id`,
     deliveryRunThreadId: Prisma.sql`d.run_thread_id`, triggerTargetThreadId: Prisma.sql`rule.target_thread_id` })
@@ -62,7 +62,7 @@ export const createNestedRunAuthority = (
 ) => {
   const assertActor = createWorkerHumanAuthority(deps, actor)
   return async () => {
-    await assertContributingRunAuthority(deps, runId, onVoiceHandoff)
+    await assertContributingRunAuthority(deps, runId, { onVoiceHandoff })
     return assertActor()
   }
 }
@@ -77,7 +77,7 @@ export const createConversationRunAuthority = (
   }
   return async () => {
     try {
-      await assertContributingRunAuthority(deps, runId, onVoiceHandoff)
+      await assertContributingRunAuthority(deps, runId, { onVoiceHandoff })
       return await admitSharedPresence(deps, actor, runId)
     } catch (error) {
       clearPresenceSource(actor)

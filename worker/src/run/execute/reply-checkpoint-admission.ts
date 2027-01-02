@@ -108,15 +108,18 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     await assertRunAdmission(tx, payload, undefined, null)
     if (!await runHasCurrentStartOccurrence(tx, context.run.id)) throw new IndependentRunAdmissionError()
     await check()
-    // Stop can cancel a parked approval or card directly. Serialize with both
-    // root accounting and the row update used by Stop, for every checkpoint.
+    // Stop writes the parked run, which can be a continuation of an active
+    // budget root. Lock both in stable order before accepting either one.
     await lockRootAccountingScopeInTransaction(tx, root)
-    const [current] = await tx.$queryRaw<{ eligible: boolean }[]>`
+    const locked = await tx.$queryRaw<{ eligible: boolean }[]>`
       SELECT cancel_requested_at IS NULL AND status NOT IN ('cancelled', 'failed')
         AND goal_owner_kind IS NULL AND goal_owner_id IS NULL AND ticket_work_id IS NULL
         AND (pause_requested_at IS NULL OR ${checkpoint.reason === 'paused'}) AS eligible
-      FROM runs WHERE id = ${rootRunId}::uuid FOR UPDATE`
-    if (!current?.eligible) throw new ContextDurabilityError('The original work stopped or has a separate pause')
+      FROM runs WHERE id IN (${rootRunId}::uuid, ${source.id}::uuid)
+      ORDER BY id FOR UPDATE`
+    if (locked.length !== (rootRunId === source.id ? 1 : 2) || !locked.every(row => row.eligible)) {
+      throw new ContextDurabilityError('The original work stopped or has a separate pause')
+    }
     if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx, rootRunId, source.id)
     return { fields: inherited, staged }
   }).catch(async error => {

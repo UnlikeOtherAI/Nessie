@@ -62,7 +62,7 @@ export const withReplyContributors = async <T>(
         admission ??= createUoaHumanAdmission(deps.prisma, { assuranceResolver: deps.uoaAssuranceResolver })
         const reader = { prisma: tx as PrismaClient,
           humanAuthorityAdmission: claimAdmission(tx, admission, proofs, replacements) }
-        await assertContributingRunAuthority(reader, runId)
+        await assertContributingRunAuthority(reader, runId, { mode: 'reply_claim' })
         const owner = actor.actionContext.effectiveUserId
         if (actor.actor.actorType === 'user' && owner && owner !== actor.actor.actorId) {
           await admitSharedPresence(reader, AuthorizedActionContextSchema.parse(actor), runId)
