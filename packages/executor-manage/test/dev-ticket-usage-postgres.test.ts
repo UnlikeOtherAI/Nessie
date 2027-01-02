@@ -138,15 +138,16 @@ dbTest('missing usage stays unknown and a thinner read never replaces a complete
     await f.beat(after(f.now, 1), f.report('writer', [
       run('r1', 1), run('r2', 2, { coverage: 'unavailable', models: ['silent'], ...none }),
       run('r3', 3, { coverage: 'not_started', models: [], status: 'cancelled', ...none }),
-      run('r4', 4, { coverage: 'partial', outputTokens: 7 }),
+      run('r4', 4, { coverage: 'partial', attempts: 2, outputTokens: 7 }),
     ]))
     await f.beat(after(f.now, 2), f.report('writer', [
       run('r1', 1, { coverage: 'unavailable', ...none }),
       run('r4', 4, { attempts: 0, coverage: 'unavailable', ...none }),
     ]))
+    await f.beat(after(f.now, 3), f.report('writer', [run('r4', 4, { coverage: 'partial', outputTokens: 1 })]))
     const partial = await f.db.devRunUsage.findFirstOrThrow({ where: { taskId: f.ticket.taskId, runId: 'r4' } })
-    assert.deepEqual([partial.coverage, partial.attempts, partial.outputTokens], ['partial', 1, 7n],
-      'a retained run with no attempts cannot erase counters or advance their observation time')
+    assert.deepEqual([partial.coverage, partial.attempts, partial.outputTokens], ['partial', 2, 7n],
+      'a report omitting attempts cannot erase partial counters or advance their observation time')
     await f.beat(after(f.now, 1.5), f.report('writer', [run('r4', 4, { inputTokens: 1 })]))
     const usage = await readDevTicketUsage(f.db, f.ticket)
     assert.equal(usage.missingRuns, 0)
@@ -253,6 +254,24 @@ dbTest('a busy Computer keeps later usage reads due until the last batch answers
     assert.equal(ack.t3ThreadUsageRequest, undefined)
     const retry = await f.beat(after(f.now, 321))
     assert.deepEqual(retry.t3ThreadUsageRequest?.threadIds.slice().sort(), ['first', 'unreadable'])
+  } finally { await f.cleanup() }
+})
+
+dbTest('a slow reply cannot acknowledge a fresh request in the same heartbeat', async () => {
+  const f = await seed()
+  try {
+    await f.link('writer')
+    assert.deepEqual((await f.beat(f.now)).t3ThreadUsageRequest?.threadIds, ['writer'])
+    const reply = f.report('writer', [run('r1', 1)])
+    // Keep the endpoint live while its serial usage reader is busy.
+    for (let second = 50; second <= 300; second += 50) {
+      assert.equal((await f.beat(after(f.now, second))).t3ThreadUsageRequest, undefined)
+    }
+    const again = await f.beat(after(f.now, 301), reply)
+    assert.deepEqual(again.t3ThreadUsageRequest?.threadIds, ['writer'])
+    await trackDevUsageThread(f.db, { ...f.ticket, environmentId: f.environment.id, threadId: 'new', role: 'helper' })
+    assert.equal((await f.beat(after(f.now, 302))).t3ThreadUsageRequest, undefined)
+    assert.deepEqual((await f.beat(after(f.now, 303), reply)).t3ThreadUsageRequest?.threadIds, ['new'])
   } finally { await f.cleanup() }
 })
 

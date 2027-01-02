@@ -46,7 +46,8 @@ const recordRun = (tx: Prisma.TransactionClient, thread: { id: string; taskId: s
       started_at = excluded.started_at, completed_at = excluded.completed_at, observed_at = excluded.observed_at
     WHERE kept.usage_thread_id = excluded.usage_thread_id AND excluded.observed_at > kept.observed_at
       AND (kept.coverage <> 'complete' OR excluded.coverage = 'complete')
-      AND (kept.coverage <> 'partial' OR excluded.coverage IN ('partial', 'complete'))
+      AND (kept.coverage <> 'partial' OR excluded.coverage = 'complete'
+        OR (excluded.coverage = 'partial' AND excluded.attempts >= kept.attempts))
     RETURNING (xmax = 0) AS added`
 }
 
@@ -171,7 +172,9 @@ export const exchangeDevUsage = async (tx: Prisma.TransactionClient, executorId:
       WHERE environment_id IN (${within}) AND requested_at > ${new Date(+now - USAGE_BATCH_LEASE_MS)}::timestamp
       GROUP BY requested_at ORDER BY requested_at DESC LIMIT 1
     ), pending AS (
-      SELECT requested_at FROM latest WHERE received_at IS NULL OR received_at < requested_at
+      -- A slow report can trigger a fresh read of the same thread in
+      -- this heartbeat. Its receipt cannot also answer the new request.
+      SELECT requested_at FROM latest WHERE received_at IS NULL OR received_at <= requested_at
     ), due AS (
       -- Verification happens per registration. A backlog at one stale
       -- registration must not hide another registration's oldest batch.
