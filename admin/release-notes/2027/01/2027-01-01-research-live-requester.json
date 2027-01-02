@@ -3,6 +3,7 @@
   "audience": "internal",
   "title": "Check research tool access on unattended turns",
   "changes": [
-    "The worker permission test now checks that public research discovery needs both an explicit grant and a live requester. Runtime permissions are unchanged."
+    "The worker permission test now checks that public research discovery needs both an explicit grant and a live requester. Runtime permissions are unchanged.",
+    "Builderella now schedules worker document tests only on platforms with a native document reader in the lockfile."
   ]
 }

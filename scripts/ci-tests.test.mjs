@@ -1080,7 +1080,9 @@ test('builderella.toml defines portable component recipes with valid literal exi
   for (const name of expected) {
     assert.ok(recipes.has(name), `missing builderella recipe ${name}`)
     const recipe = recipes.get(name)
-    assert.deepEqual(recipe.hosts, ['any'], `${name} must declare hosts = ["any"]`)
+    const readsDocuments = name === 'worker-test' || name === 'worker-test-unit-tools'
+    const hosts = readsDocuments ? ['linux-x86_64', 'linux-aarch64', 'windows-x86_64', 'macos-aarch64'] : ['any']
+    assert.deepEqual(recipe.hosts, hosts, `${name} must match supported test platforms`)
     assert.ok(Array.isArray(recipe.inputs) && recipe.inputs.length >= 1 && recipe.inputs.length <= 128,
       `${name} must declare 1..128 literal inputs (found ${recipe.inputs?.length})`)
 
