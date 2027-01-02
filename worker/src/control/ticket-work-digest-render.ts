@@ -215,6 +215,7 @@ export const renderTicketWorkDigest = (digest: TicketWorkDigest): string[] => {
     : ''
   lines.push('Skip redundant ticket_read, ticket_evals_read, ticket_checklist_read, and ticket_comment_list calls '
     + `when this snapshot already answers your question.${settledSkip} Use dev_thread_read with pullRequest:true only `
-    + 'when you need full PR review comments/check logs or when the PR snapshot above is missing or stale.')
+    + 'for full review comments or check logs, a missing or stale PR snapshot, or the GitHub target branch tip '
+    + '(baseHead) before a merge decision.')
   return lines
 }

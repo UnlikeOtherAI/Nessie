@@ -104,7 +104,7 @@ test('renderTicketWorkDigest formats evals, PR state, spend, replay, and redacts
   assert.match(text, /PR #25 @abcdef123, conflicts=present, runs=25, in=120\.0M \(99% cached\)/)
   assert.match(text, /peakRunInput=38\.7M, highContextReplay=true, openQuestions=1, snoozedUntil=2026-12-30 01:00Z/)
   assert.match(text, /highContextReplay=true is replaying large thread history/)
-  assert.match(text, /pullRequest:true/)
+  assert.match(text, /pullRequest:true.*baseHead/)
 })
 
 test('renderTicketWorkDigest renders host mismatch, 12-run 20M replay, low-volume, and unknown spend', () => {

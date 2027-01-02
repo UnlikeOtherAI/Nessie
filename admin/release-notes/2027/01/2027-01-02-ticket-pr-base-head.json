@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Distinguish a pull request’s reported base from the target branch",
+  "changes": [
+    "Ticket agents can now check the current target branch when reading an open GitHub pull request. If the branch lookup fails, Nessie reports the tip as unverified."
+  ]
+}

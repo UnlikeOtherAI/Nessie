@@ -4,6 +4,7 @@ import { test } from 'node:test'
 import { feedbackChanges, repositoryFeedbackMessage, retainNotifiedFeedback,
   retainUnverified } from '../src/run/repository-feedback-changes.js'
 import { mergedTicketEvidence, verifyReleasedMerge } from '../src/run/dev-ticket-merged-evidence.js'
+import { readTicketPullRequestDetail } from '../src/run/dev-ticket-pr-read.js'
 import { releasedPublication } from '../src/run/dev-ticket-pull-request.js'
 import { readRepositoryFeedback } from '../src/run/repository-feedback-read.js'
 import { unlinkedPull, type TicketWriter } from '../src/run/dev-ticket-writer.js'
@@ -13,6 +14,28 @@ for (const provider of ['forgejo', 'github'] as const) {
   const writer = { id: randomUUID(), taskId: randomUUID(), branch: 'nessie/assignment/one', prNumber: 12, prHead: HEAD,
     intent: { repository: { repositoryId: '987', repository: 'demo/app', publisher: 'publisher', provider,
       host: provider === 'github' ? 'github.com' : 'forge.example', base: 'main' } } } as TicketWriter
+
+  if (provider === 'forgejo') test('an open Forgejo PR never requests a GitHub target tip', async () => {
+    const host = feedbackHost(writer)
+    const detail = await readTicketPullRequestDetail(writer, host.request)
+    assert.equal(detail.state, 'open')
+    assert.equal(detail.baseHead, null)
+    assert.equal(host.calls.some(path => path.includes('/branches/')), false)
+  })
+
+  if (provider === 'github') test('discard merge evidence if the target moves during the read', async () => {
+    const host = feedbackHost(writer)
+    Object.assign(host.state.pull, { state: 'closed', merged: true })
+    host.state.mergeCommit = HEAD
+    let reads = 0
+    await assert.rejects(mergedTicketEvidence(writer, async (path, body, policy) => {
+      if (path === '/repositories/987/branches/main') {
+        return { name: 'main', commit: { sha: ++reads === 1 ? HEAD : OTHER_HEAD } }
+      }
+      return host.request(path, body, policy)
+    }), /base changed while checking the merge/)
+    assert.equal(reads, 2)
+  })
 
   if (provider === 'github') test('verify merges against the base independently of T3', async () => {
     const host = feedbackHost(writer)

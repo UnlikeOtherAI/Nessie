@@ -239,6 +239,8 @@ test('resolveAffectedWorkerComponents targets domains, prisma, fixtures, and cov
   )
 
   const singleTestCases = [
+    ['worker/src/run/dev-ticket-base-head.ts', ['unit-runtime', 'unit-tools', 'db-sessions']],
+    ['worker/src/run/dev-ticket-pr-read.ts', ['unit-runtime', 'unit-tools', 'db-sessions']],
     ['worker/src/run/execute/prompt.test.ts', ['unit-runtime']],
     ['worker/src/run/pa-tools/mail-presentation.test.ts', ['unit-tools']],
     ['worker/test/db/run-pause.test.ts', ['db-orchestration']],
