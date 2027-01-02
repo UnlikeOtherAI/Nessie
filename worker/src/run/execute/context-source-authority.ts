@@ -33,17 +33,34 @@ async function runBounded<T>(items: readonly T[], concurrency: number, fn: (item
   if (items.length === 0) return
   if (items.length === 1) { await fn(items[0]!); return }
   let index = 0
+  let deniedError: ContextSourceDenied | undefined
+  let firstError: unknown
+  let hasFirstError = false
   const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
-    while (index < items.length) {
+    while (!deniedError && index < items.length) {
       const current = index++
-      await fn(items[current]!)
+      try {
+        await fn(items[current]!)
+      } catch (error) {
+        if (error instanceof ContextSourceDenied) {
+          deniedError ??= error
+        } else if (!hasFirstError) {
+          firstError = error
+          hasFirstError = true
+        }
+      }
     }
   })
   await Promise.all(workers)
+  if (deniedError) throw deniedError
+  if (hasFirstError) throw firstError
 }
 
 export type ContextAuthoritySession = {
-  authorize: (receipts: readonly ContextSourceReceipt[], onAuthorizedRole?: (role: string | null) => void) => Promise<void>
+  authorize: (
+    receipts: readonly ContextSourceReceipt[],
+    onAuthorizedRole?: (role: string | null) => void,
+  ) => Promise<void>
 }
 
 /**
@@ -55,7 +72,6 @@ export const createContextAuthoritySession = async (
   deps: ExecutionDependencies,
   payload: RunExecuteJobPayload,
   context: RunContext,
-  initialBasis?: readonly ContextSourceReceipt['basis'][number][],
 ): Promise<ContextAuthoritySession> => {
   await context.assertHumanAuthority?.()
   const principalContext = { actorContext: payload.actorContext, agentId: context.agent.id }
@@ -87,15 +103,15 @@ export const createContextAuthoritySession = async (
   let cachedViewer: Awaited<ReturnType<typeof resolveDisclosureViewer>> | undefined
 
   const resolveViewerFor = async (receipts: readonly ContextSourceReceipt[]) => {
-    const extraBasis = effectiveUserId
-      ? (initialBasis ? [...initialBasis, ...receipts.flatMap(r => r.basis)] : receipts.flatMap(r => r.basis))
-      : undefined
+    const extraBasis = effectiveUserId ? receipts.flatMap(r => r.basis) : undefined
     const key = extraBasis ? hashJsonValue(extraBasis) : ''
     if (cachedViewer && cachedViewerKey === key && cachedSpaceViewer) {
-      return { viewer: cachedViewer, spaceViewer: cachedSpaceViewer }
+      return { viewer: cachedViewer, spaceViewer: cachedSpaceViewer, viewerKey: key }
     }
     const [viewer, spaceViewer] = await Promise.all([
-      resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId, teamId, liveEntitlements, extraBasis),
+      resolveDisclosureViewer(
+        deps.prisma, payload, context.channel.organizationId, teamId, liveEntitlements, extraBasis,
+      ),
       cachedSpaceViewer
         ? Promise.resolve(cachedSpaceViewer)
         : loadSpaceViewer(deps.prisma, context.channel.organizationId, buildSpaceViewerPrincipal(principalContext), {
@@ -105,7 +121,7 @@ export const createContextAuthoritySession = async (
     cachedViewer = viewer
     cachedViewerKey = key
     cachedSpaceViewer = spaceViewer
-    return { viewer, spaceViewer }
+    return { viewer, spaceViewer, viewerKey: key }
   }
 
   const resolveOwnBuildRead = (viewer: Awaited<ReturnType<typeof resolveDisclosureViewer>>) => {
@@ -125,7 +141,7 @@ export const createContextAuthoritySession = async (
     receipts: readonly ContextSourceReceipt[],
     onAuthorizedRole?: (role: string | null) => void,
   ): Promise<void> => {
-    const { viewer, spaceViewer } = await resolveViewerFor(receipts)
+    const { viewer, spaceViewer, viewerKey } = await resolveViewerFor(receipts)
     if (viewer.kind === 'denied') throw new ContextSourceDenied('Context authority was revoked')
     const needsDev = receipts.some(receipt => receipt.basis.some(scope =>
       scope.scopeType === dev.scopeType && scope.scopeId === teamId))
@@ -213,7 +229,7 @@ export const createContextAuthoritySession = async (
           return
         }
         if (source.kind === 'message' && !source.sharedIntoChannelId) {
-          const key = JSON.stringify([source.id, source.hash, cachedViewerKey ?? ''])
+          const key = JSON.stringify([source.id, source.hash, viewerKey])
           if (checkedMessages.has(key)) return
           const message = await deps.prisma.message.findFirst({ where: { id: source.id, deletedAt: null,
             thread: { channel: { organizationId: context.channel.organizationId,
@@ -232,7 +248,7 @@ export const createContextAuthoritySession = async (
           scope.scopeType === 'knowledge_page_share' && scope.scopeId === share.id))
         const key = JSON.stringify([source.id, source.version, source.hash, source.knowledgeSpaceId ?? null,
           source.disclosureGrantId ?? null, share?.id ?? null, share?.teamId ?? null, hasShareBasis,
-          cachedViewerKey ?? ''])
+          viewerKey])
         if (checkedKnowledge.has(key)) return
         const row = await deps.prisma.knowledgePageVersion.findUnique({ where: { id: source.id },
           include: { page: true, basisScopes: true, disclosureSources: true } })

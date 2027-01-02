@@ -28,7 +28,7 @@
 | --- | --- | --- |
 | `inspect` | ≤16 groups (`offset`/`nextOffset`), ≤16 span-sources (`sourceOffset`/`nextSourceOffset`) | Omits server-side source audit metadata. |
 | `evidence_directory` | ≤16 UUIDs via stable cursor | Scoped to completed generic worker root or exact inline key (interrupted/no-archive `parentEvidenceId` returns empty page with `archiveAvailable: false`). |
-| `evidence` | ≤16,000 chars (`start`, `end`, `totalLength`, `nextOffset`) | Exact-end = empty page; past-end = `success: false`, `evidence_range_past_end`. |
+| `evidence` | ≤12,000 chars (`start`, `end`, `totalLength`, `nextOffset`) | Exact-end = empty page; past-end = `success: false`, `evidence_range_past_end`. |
 | `work_log` | ≤16 entries newest first | Pages overflow past condensed block budget. |
 | `plan` | ≤100 steps (`open`/`done`/`dropped`, ≤8 `evidenceIds`/step), ≤2,000 chars working rules | Long text shortened; finished steps fold first. |
 

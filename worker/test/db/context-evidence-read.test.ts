@@ -61,11 +61,11 @@ runDatabaseTest('ranged archived evidence reaches its tail and supplies an exact
       assert.equal(JSON.parse(eof.output).nextOffset, null)
       assert.equal(JSON.parse(eof.output).text, '')
       const head = JSON.parse((await controller.execute({ action: 'evidence', evidenceId }, 'head')).output)
-      assert.equal(head.text, content.slice(0, 16_000))
-      assert.equal(head.nextOffset, 16_000)
+      assert.equal(head.text, content.slice(0, 12_000))
+      assert.equal(head.nextOffset, 12_000)
       const oversized = JSON.parse((await controller.execute({ action: 'evidence', evidenceId, limit: 40_000 },
         'oversized')).output)
-      assert.deepEqual([oversized.text, oversized.nextOffset], [head.text, 16_000],
+      assert.deepEqual([oversized.text, oversized.nextOffset], [head.text, 12_000],
         'a page asked larger than its bound is read at the bound instead of failing')
       const start = content.indexOf('TAIL Ω-009')
       const tail = JSON.parse((await controller.execute({ action: 'evidence', evidenceId, offset: start }, 'tail')).output)

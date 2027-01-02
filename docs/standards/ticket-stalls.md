@@ -193,12 +193,18 @@ unknown task shapes, unknown or still-active prior runs, omitted or ambiguous `r
 unstarted failed heads, and non-terminal statuses all stay fail-closed.
 
 Every pending T3 question, approval, secret, child subagent request (`approval_request`,
-`user_input_request`, `secret_request`), failed question classification, and terminal or
-lost session stop (`completed`, `failed`, `cancelled`, `interrupted`, `rolled_back`,
-`closed`, `read_only`, `idle`, terminal stop with pending requests, `thread_not_found`,
-`signed_out`, `credential_changed`, `moved_unresolved`, sustained `unreachable`, or an
-outside hard stop) triggers the assigned ticket agent via a deduplicated `t3_request`
-trigger delivery (`dev-thread-requests.ts`, `dev-thread-stop.ts`, `dev-thread-sweep.ts`,
-4s fallback sweep with bounded multi-page draining). Private human decision notices keep
-their exact disclosure and approval fences: content-free trigger wakes never quote hidden
-question text, secrets, request IDs, or approval IDs.
+`user_input_request`, `secret_request`), live withheld-turn request, failed question
+classification, and terminal or lost session stop (`completed`, `failed`, `cancelled`,
+`interrupted`, `rolled_back`, `closed`, `read_only`, `idle`, terminal stop with pending
+requests, `thread_not_found`, `signed_out`, `credential_changed`, `moved_unresolved`,
+persistent transport or `pendingQuestions` failure after 3 consecutive multi-replica
+errors, or an outside hard stop/closure/pending request) triggers the assigned ticket
+agent via a deduplicated `t3_request` trigger delivery (`dev-thread-requests.ts`,
+`dev-thread-check.ts`, `dev-thread-stop.ts`, 10s fallback sweep with bounded multi-page
+draining and Postgres-backed `dev_thread_loss_state` episode tracking cleared only by a
+successful worker check). Private human decision notices keep their exact disclosure and
+approval fences: human routing commits before the agent wake transaction so a paused Goal
+or mixed-batch wake refusal never rolls back private cards, and content-free wakes never
+quote hidden question text, secrets, request IDs, or approval IDs. Clean completion of an
+unadopted outside turn and completed results on turns with withheld audience stay
+intentionally silent.

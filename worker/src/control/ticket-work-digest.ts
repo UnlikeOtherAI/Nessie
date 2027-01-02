@@ -178,7 +178,10 @@ export const loadTicketWorkDigest = async (
         db.devThreadLink
           ? db.devThreadLink.findMany({
               where: { id: { in: writerIds } },
-              select: { id: true, environmentId: true, state: true, waitingKind: true, organizeState: true, lastCheckedAt: true },
+              select: {
+                id: true, environmentId: true, state: true, waitingKind: true,
+                organizeState: true, lastCheckedAt: true,
+              },
             })
           : Promise.resolve([]),
         typeof db.devTicketTurn?.findMany === 'function'

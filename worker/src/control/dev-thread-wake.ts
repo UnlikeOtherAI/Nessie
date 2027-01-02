@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
-import type { TicketWorkSeamOutcome } from './ticket-work-seam.js'
+import type { TicketTriggerDeliveryPayload } from '@nessie/schemas'
+import type { TicketWorkSeam, TicketWorkSeamOutcome, TicketWorkTrigger } from './ticket-work-seam.js'
 import { activeTicketTurn, t3WorkInFlight, type DevT3Client, type ticketTimeline } from '@nessie/mcp-manage'
 import { readGithubRepository } from '../run/dev-ticket-linked-pulls.js'
 import { publisher } from '../run/dev-ticket-pull-request.js'
@@ -132,7 +134,7 @@ export async function pendingResultKey(tx: Prisma.TransactionClient, writer: Tic
   page: Awaited<ReturnType<typeof ticketTimeline>>) {
   const { thread } = page
   const runId = writer.lastRunId
-  if (!runId || writer.pendingTurn || writer.workUnitId || page.hasMore || !page.latestTurnVisible
+  if (!runId || writer.pendingTurn || page.hasMore || !page.latestTurnVisible
     || thread.latestRunId !== runId || thread.activeRunId !== null || thread.status !== 'completed'
     || thread.archived || thread.settled || thread.movedTo || thread.readOnly || !thread.pendingRequestCount
     || t3WorkInFlight(thread) || !page.recentRuns?.some(r => r.runId === runId && r.status === 'completed')) return
@@ -181,16 +183,27 @@ export function describeThreadWake({ id, unresolved, child, approval, secret, hu
       + 'Continue independent verification within the brief. A closed question in Nessie can still be pending in T3. '
       + 'Pending requests still block settlement. Do not bypass decisions, repeat private notices or restart the writer.',
   }
+  const pendingGateDetail = child ? ' A subagent request is also pending.'
+    : approval ? ' An approval request is also pending.'
+    : secret ? ' A secret request is also pending.'
+    : humanQuestion ? ' A human-routed question is also pending.'
+    : pendingQuestion ? ' A pending question is also awaiting inspection.'
+    : ''
   const notice = {
-    summary: unresolved ? 'Verify a moved T3 session' : child ? 'A T3 subagent needs attention'
+    summary: unresolved ? 'Verify a moved T3 session'
+      : finished && stopWithPending ? 'T3 Code stopped with requests still pending'
+      : child ? 'A T3 subagent needs attention'
       : approval ? 'T3 Code needs approval' : secret ? 'T3 Code needs a secret'
       : humanQuestion ? 'T3 Code asked a question routed to a person'
       : pendingQuestion ? 'T3 Code has a pending question'
       : quiet ? 'T3 Code has been quiet'
-      : finished && stopWithPending ? 'T3 Code stopped with requests still pending'
       : finished ? 'T3 Code ended a turn' : 'T3 Code needs an answer',
     text: unresolved ? `Inspect session ${id} with dev_thread_read and imports:true. Check work and access. `
       + 'Relink only a verified idle copy. Never replace a busy or uncertain writer. Check merges separately.'
+      : finished && stopWithPending
+        ? `T3 Code reported ${finished} for a turn in session ${id} while requests remain pending.${pendingGateDetail} `
+        + `Read session ${id} with dev_thread_read and check dev_thread_coordinate status. Pending requests still `
+        + 'block settlement. Do not bypass decisions, duplicate private notices or discard unverified work.'
       : child ? `A subagent of session ${id} needs approval or input. Check the parent for other requests too. `
       + 'Check dev_thread_read. An empty parent queue does not clear a child request. '
       + 'Check privateCardDelivered in dev_thread_coordinate status for the owner notice on this turn. '
@@ -208,10 +221,6 @@ export function describeThreadWake({ id, unresolved, child, approval, secret, hu
       : quiet ? `Session ${id} has shown no activity for at least 15 minutes. Check dev_thread_read once. `
       + 'Leave running builds, tests or delegated work alone. Steer the same writer only if blocked. '
       + 'Do not start a second writer or schedule polling reminders.'
-      : finished && stopWithPending
-        ? `T3 Code reported ${finished} for a turn in session ${id} while requests remain pending. Read session ${id} `
-        + 'with dev_thread_read and check dev_thread_coordinate status. Pending requests still block settlement. '
-        + 'Do not bypass decisions, duplicate private notices or discard unverified work.'
       : finished && moved
         ? `Session ${id} moved before a send was confirmed. Do not replay it. Check the ticket and PR `
         + 'against the current session, then continue only the missing work. Keep private turns private.'
@@ -228,25 +237,101 @@ export function describeThreadWake({ id, unresolved, child, approval, secret, hu
   return pull ? { ...notice, text: notice.text + ' ' + checkPull } : notice
 }
 
-// A PR hint is advisory. Undo its kickoff and release just its newly inserted
-// delivery key on failure. Keep the observation and private question routing.
-export async function dispatchThreadWake(tx: Prisma.TransactionClient, deliveryId: string,
-  onlyPull: boolean, wake: () => Promise<TicketWorkSeamOutcome>) {
-  if (!onlyPull) {
+// Advisory wakes (PR hints and human-routed/protected observation notices) must never
+// roll back the observation or private human decision routing on a paused Goal or wake error.
+export async function dispatchThreadWake(tx: Prisma.TransactionClient, deliveryIds: readonly string[],
+  preserveObservation: boolean, wake: () => Promise<TicketWorkSeamOutcome>) {
+  if (!preserveObservation) {
     if ((await wake()).outcome === 'refused') throw new Error('Ticket work changed during T3 notification')
     return true
   }
-  await tx.$executeRaw`SAVEPOINT ticket_pull_hint`
+  await tx.$executeRaw`SAVEPOINT ticket_advisory_wake`
   let sent = false
   try {
     sent = (await wake()).outcome !== 'refused'
   } catch {
-    console.warn('[worker.dev-thread] unlinked PR wake deferred', { deliveryId })
+    console.warn('[worker.dev-thread] advisory ticket wake deferred', { deliveryId: deliveryIds[0] })
   }
   if (!sent) {
-    await tx.$executeRaw`ROLLBACK TO SAVEPOINT ticket_pull_hint`
-    await tx.agentTriggerDelivery.delete({ where: { id: deliveryId } })
+    await tx.$executeRaw`ROLLBACK TO SAVEPOINT ticket_advisory_wake`
+    await tx.agentTriggerDelivery.deleteMany({ where: { id: { in: [...deliveryIds] } } })
   }
-  await tx.$executeRaw`RELEASE SAVEPOINT ticket_pull_hint`
+  await tx.$executeRaw`RELEASE SAVEPOINT ticket_advisory_wake`
   return sent
+}
+
+const isAdvisoryWakeKey = (key: string, pullKey: string) => key === pullKey
+  || key.startsWith('human-question:')
+  || key.startsWith('question-pending:')
+  || key.startsWith('pending-request:')
+  || key.startsWith('withheld-pending:')
+  || key.startsWith('protected:')
+
+export async function deliverThreadWakeBatch(tx: Prisma.TransactionClient, input: {
+  id: string; workId: string; taskId: string; projectId: string; triggerId: string
+  launchRevision: string; prepared: TicketWorkTrigger; seam: TicketWorkSeam
+  observed: string[]; pullKey: string; resultKey?: string; fallbackPendingKey?: string
+  approvalKeys: ReadonlySet<string>; approvalProtectedKeys: ReadonlySet<string>
+  secretProtectedKeys: ReadonlySet<string>
+  unresolved: boolean; quiet: boolean; finished?: string; stopWithPending: boolean
+  moved: boolean; active: boolean
+}) {
+  const { id, workId, taskId, projectId, triggerId, launchRevision, prepared, seam, observed, pullKey } = input
+  const dedupe = (key: string) => 't3:' + createHash('sha256').update(JSON.stringify([id, key])).digest('hex')
+  // Exclude human-question wakes for questions already woken as engineering and later escalated by the coordinator.
+  const humanKeys = observed.filter(key => key.startsWith('human-question:'))
+  if (humanKeys.length) {
+    const priorEngKeys = humanKeys.map(key => dedupe('question:' + key.slice('human-question:'.length)))
+    const priorDelivered = new Set((await tx.agentTriggerDelivery.findMany({
+      where: { triggerId, dedupeKey: { in: priorEngKeys } }, select: { dedupeKey: true },
+    })).map(row => row.dedupeKey))
+    for (let i = observed.length - 1; i >= 0; i--) {
+      const key = observed[i]!
+      if (key.startsWith('human-question:')
+        && priorDelivered.has(dedupe('question:' + key.slice('human-question:'.length)))) {
+        observed.splice(i, 1)
+      }
+    }
+  }
+  if (!observed.length) return
+  const uniqueObserved = [...new Set(observed)]
+  const payload: TicketTriggerDeliveryPayload = { eventType: 't3_request', devThreadLinkId: id,
+    taskId, workId, wakeReason: 't3_request', originKind: 'system', outcome: 'follow' }
+  const deliveries = await tx.agentTriggerDelivery.createManyAndReturn({
+    data: uniqueObserved.map(requestId => ({ triggerId, source: 'session', payload, status: 'pending' as const,
+      dedupeKey: dedupe(requestId), launchRevision })), skipDuplicates: true, select: { id: true, dedupeKey: true },
+  })
+  const [delivery] = deliveries
+  if (!delivery) return
+  const deliveredSet = new Set(deliveries.map(d => d.dedupeKey))
+  const pull = deliveredSet.has(dedupe(pullKey))
+  const child = [...input.approvalKeys].some(key => deliveredSet.has(dedupe(key)))
+  const approval = [...input.approvalProtectedKeys].some(key => deliveredSet.has(dedupe(key)))
+  const secret = [...input.secretProtectedKeys].some(key => deliveredSet.has(dedupe(key)))
+  const humanQuestion = uniqueObserved.some(
+    key => key.startsWith('human-question:') && deliveredSet.has(dedupe(key)),
+  )
+  const pendingQuestion = uniqueObserved.some(
+    key => key.startsWith('question-pending:') && deliveredSet.has(dedupe(key)),
+  ) || (!!input.fallbackPendingKey && deliveredSet.has(dedupe(input.fallbackPendingKey)) && deliveries.length === 1)
+  const onlyPull = pull && deliveries.length === 1
+  const advisoryDedupeKeys = new Set(uniqueObserved.filter(key => isAdvisoryWakeKey(key, pullKey)).map(dedupe))
+  const preserveObservation = deliveries.every(d => d.dedupeKey != null && advisoryDedupeKeys.has(d.dedupeKey))
+  const wakeDeliveryIds = deliveries.map(d => d.id)
+  const sent = await dispatchThreadWake(tx, wakeDeliveryIds, preserveObservation, () => seam.wakeTicketWork(tx, {
+    trigger: prepared, task: { id: taskId, projectId }, workId, deliveryId: delivery.id,
+    reason: 't3_request', machineLess: false, resumes: false, untrusted: false,
+    event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(),
+      described: describeThreadWake({
+        id, unresolved: input.unresolved, child, approval, secret, humanQuestion,
+        pendingQuestion, quiet: input.quiet, finished: input.finished, stopWithPending: input.stopWithPending,
+        moved: input.moved, active: input.active, pull, onlyPull,
+        pendingResult: !!input.resultKey && deliveredSet.has(dedupe(input.resultKey)),
+      }) },
+  }))
+  if (!sent) return
+  const deliveredAt = new Date()
+  await tx.agentTriggerDelivery.updateMany({ where: { id: { in: wakeDeliveryIds } },
+    data: { status: 'delivered', deliveredAt } })
+  await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
 }
