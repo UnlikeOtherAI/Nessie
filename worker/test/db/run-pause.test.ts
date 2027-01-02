@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { setTimeout as delay } from 'node:timers/promises'
 
+import { runHasCurrentStartOccurrence } from '@nessie/db'
 import type { PrismaClient } from '@prisma/client'
 import { resumeSuspendedRun, type GoalBudgetState } from '@nessie/team-admin'
 import { readContextView } from '../../src/run/execute/context-state-store.js'
@@ -197,6 +198,28 @@ runDatabaseTest('T4: Continue resumes a paused run from its checkpoint', async (
   await h.deliver(continuation.runId)
 })
 
+runDatabaseTest('a withdrawn start leaves the paused checkpoint unclaimed on reply', async (t) => {
+  const h = await useHarness()
+  const room = await h.seedRoom(t)
+  const started = await pressedRun(h, room, { pause: true })
+  await h.deliver(started.runId)
+  const source = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+  assert.ok(source.triggerDeliveryId)
+  const reply = await h.startRun(room, 'Carry on, please.')
+  const original = await h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })
+  assert.equal(original.nestedLineage, null)
+  await h.prisma.agentTriggerDelivery.update({ where: { id: source.triggerDeliveryId }, data: { status: 'skipped' } })
+  assert.equal(await runHasCurrentStartOccurrence(h.prisma, reply.runId), true)
+  await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
+  const refused = await h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
+  assert.equal(refused.status, 'cancelled')
+  assert.equal(refused.continuationOfRunId, null)
+  const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { runId: started.runId } })
+  assert.equal(checkpoint.consumedByRunId, null)
+  const proof = await h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })
+  assert.deepEqual(proof, original)
+})
+
 runDatabaseTest('T4: a reply in the conversation resumes a paused run from its checkpoint', async (t) => {
   const h = await useHarness()
   const room = await h.seedRoom(t)
@@ -211,6 +234,15 @@ runDatabaseTest('T4: a reply in the conversation resumes a paused run from its c
   await h.executeRunJob(h.pipeline.deps, reply.payload, { attempt: 1, maxAttempts: 3 })
 
   assert.equal((await h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })).status, 'completed')
+  const source = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
+  const resumed = await h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
+  const proof = await h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })
+  assert.ok(source.triggerDeliveryId && resumed.triggerDeliveryId)
+  assert.notEqual(resumed.triggerDeliveryId, source.triggerDeliveryId)
+  assert.ok(proof.triggerDeliveryIds.includes(source.triggerDeliveryId))
+  assert.ok(proof.triggerDeliveryIds.includes(resumed.triggerDeliveryId))
+  assert.equal(proof.writePermit, null)
+  assert.equal(await runHasCurrentStartOccurrence(h.prisma, reply.runId), true)
   await assertResumed(h, started.runId, reply.runId, priorBudget)
   assert.equal(
     (await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpoint.id } })).consumedByRunId,

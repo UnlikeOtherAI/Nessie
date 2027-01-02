@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Resume paused work from a conversation reply",
+  "changes": [
+    "A reply can now resume eligible work without being cancelled after it claims the checkpoint. If the original authorization has lapsed, the checkpoint stays available."
+  ]
+}

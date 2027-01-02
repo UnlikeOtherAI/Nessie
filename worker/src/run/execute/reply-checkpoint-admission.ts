@@ -1,7 +1,9 @@
 import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import { admitContextInvestigations } from './context-investigations.js'
 import type { PrismaClient } from '@prisma/client'
-import { channelInTeamWhere } from '@nessie/db'
+import {
+  assertRunAdmission, channelInTeamWhere, IndependentRunAdmissionError, runHasCurrentStartOccurrence,
+} from '@nessie/db'
 import { inheritRunContextFields, pinnedRunCloudModelFields, resumeOrdinaryRootPause } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { admitContextPredecessor } from './context-predecessor-admission.js'
@@ -85,6 +87,10 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
         throw new ContextDurabilityError('Reply predecessor binding lost its admission race')
       }
     }
+    // The reply was admitted as a fresh chat. Bind the predecessor and retain both
+    // deliveries before committing the claim, without opening another queue permit.
+    await assertRunAdmission(tx, payload, undefined, null)
+    if (!await runHasCurrentStartOccurrence(tx, context.run.id)) throw new IndependentRunAdmissionError()
     if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx, rootRunId, source.id)
     return inherited
   }).catch(error => {

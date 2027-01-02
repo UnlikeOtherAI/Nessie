@@ -48,6 +48,8 @@
 - **Working-view & takeover contracts:** longest matching prior admitted projection prevents duplicate exchange admission; model-derived/terminal work keeps exact admitted source receipts (incl. pinned Goal revisions); chronological request/amendment order enforced (`worker/test/db/context-request-order.test.ts` in `test:context-state`). `pause` / Goal amendment probe runs after recording response usage in order: cancel → pause → settled work. Takeover fences on unfinished inference/tool receipt settling or lease lapse+adoption (never zeroing unknown liability; accepted personal attempt never resent). Getter-only `DOMException.message` preserved on redacted timeout/cancel errors.
 - **Cross-teammate handover & locks:** ordinary shared cloud work continues under an entitled teammate via checkpoint claim (same agent, team, room, reply root, technical root; immutable bytes/receipts; copied block scopes updated to successor). Private/PA/personal-plan/local/Goal/delegated keep exact actor. Early reply pin adoption applies `pinnedRunCloudModelFields` before funding; setup reads committed claims only. Accounting-scope lock order: **goal → root** before locking runs/attempts (receipt retirement uses this primitive; never creates/repairs allowances).
 
+A live reply that claims a checkpoint must retain both its own chat delivery and the earlier run’s authorization in the same transaction. Recheck the continuation before releasing the pause. A refused admission rolls back the claim and leaves the checkpoint available. The reply already has a queue job and receives no second write permit.
+
 ## Run lifecycle endpoints
 
 Routes: `api/src/routes/runs.ts`, `api/src/services/runs.ts` (`Run.triggerMessageId` backs replay & handoff guard).
