@@ -21,7 +21,7 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   payload: RunExecuteJobPayload, context: RunContext): Promise<void> => {
   if (!payload.interactive || payload.actorContext.actor.actorType !== 'user'
     || context.run.continuationOfRunId || context.run.restartOfRunId
-    || context.run.delegationInvocationId) return
+    || context.run.delegationInvocationId || context.run.ticketWorkId) return
   const userId = payload.actorContext.actionContext.effectiveUserId ?? payload.actorContext.actor.actorId
   const entitlements = await resolveRunLiveEntitlements(deps.prisma, {
     organizationId: context.channel.organizationId, userId,
@@ -34,10 +34,12 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
   const staged = { ...context }
   const fields = await deps.prisma.$transaction(async tx => {
     const admitted = await tx.run.findUniqueOrThrow({ where: { id: context.run.id }, select: {
-      status: true, resumedFromAgentCard: { select: { responseMessageId: true } },
+      status: true, triggerId: true, triggerDeliveryId: true, ticketWorkId: true,
+      resumedFromAgentCard: { select: { responseMessageId: true } },
     } })
     // A fresh delivery of the card's own answer must never adopt a prior note or working context.
-    if (admitted.status !== 'pending' || admitted.resumedFromAgentCard?.responseMessageId === payload.messageId) {
+    if (admitted.status !== 'pending' || admitted.ticketWorkId || !admitted.triggerDeliveryId
+      || admitted.resumedFromAgentCard?.responseMessageId === payload.messageId) {
       return null
     }
     const checkpoint = await loadRunCheckpointForRun(tx as PrismaClient, {
@@ -57,7 +59,9 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     const rootRunId = source.goalBudgetRootRunId ?? source.delegationRootRunId ?? source.id
     const root = await tx.run.findFirstOrThrow({ where: { id: rootRunId,
       thread: { channel: channelInTeamWhere(scope.team, null) } },
-      select: { goalOwnerKind: true, goalOwnerId: true } })
+      select: { goalOwnerKind: true, goalOwnerId: true, ticketWorkId: true } })
+    // A chat delivery cannot assume a ticket's trigger or assignment on redelivery.
+    if (root.ticketWorkId || source.ticketWorkId) throw new ContextDurabilityError('Ticket work requires its own wake')
     if (root.goalOwnerKind || root.goalOwnerId || context.run.goalBudgetRootRunId
       && context.run.goalBudgetRootRunId !== rootRunId) {
       throw new ContextDurabilityError('Reply checkpoint requires its original ordinary technical root')
@@ -78,12 +82,16 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
         throw new ContextDurabilityError('Reply predecessor sources are no longer readable')
       }
     }
-    const inherited = { ...inheritRunContextFields(source, source.id), continuationOfRunId: source.id }
+    // A live reply owns a delivery. Only a separate Continue run inherits the trigger.
+    const inherited = { ...inheritRunContextFields(source, source.id), continuationOfRunId: source.id,
+      triggerId: admitted.triggerId }
     const updated = await tx.run.updateMany({ where: { id: context.run.id,
+      triggerId: admitted.triggerId, triggerDeliveryId: admitted.triggerDeliveryId, ticketWorkId: null,
       continuationOfRunId: null, status: 'pending' }, data: inherited })
     if (updated.count !== 1) {
       const current = await tx.run.findUniqueOrThrow({ where: { id: context.run.id } })
-      if (current.continuationOfRunId !== source.id || current.goalBudgetRootRunId !== rootRunId) {
+      if (current.continuationOfRunId !== source.id || current.goalBudgetRootRunId !== rootRunId
+        || current.triggerId !== admitted.triggerId || current.triggerDeliveryId !== admitted.triggerDeliveryId) {
         throw new ContextDurabilityError('Reply predecessor binding lost its admission race')
       }
     }
@@ -93,8 +101,12 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     if (!await runHasCurrentStartOccurrence(tx, context.run.id)) throw new IndependentRunAdmissionError()
     if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx, rootRunId, source.id)
     return inherited
-  }).catch(error => {
+  }).catch(async error => {
+    // A refused predecessor rolls back with the tentative claim. The original
+    // reply still has to pass the worker's own start check before inference.
     if (error instanceof ContextDurabilityError) return null
+    if (error instanceof IndependentRunAdmissionError
+      && await runHasCurrentStartOccurrence(deps.prisma, context.run.id)) return null
     throw error
   })
   if (fields) {

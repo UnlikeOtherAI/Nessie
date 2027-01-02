@@ -165,6 +165,18 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
       })
       assert.ok(owners.sent.includes(NOTE))
       assert.equal(await consumedBy(checkpointId), owners.runId)
+      const reply = await prisma.run.findUniqueOrThrow({ where: { id: owners.runId } })
+      assert.ok(reply.continuationOfRunId && reply.triggerDeliveryId)
+      const prior = await prisma.run.findUniqueOrThrow({ where: { id: reply.continuationOfRunId } })
+      assert.ok(prior.triggerDeliveryId)
+      const receipt = await prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.id } })
+      assert.ok(receipt.triggerDeliveryIds.includes(reply.triggerDeliveryId))
+      assert.ok(receipt.triggerDeliveryIds.includes(prior.triggerDeliveryId))
+      assert.equal(receipt.writePermit, null)
+      const lineage = receipt.nestedLineage
+      assert.ok(lineage && typeof lineage === 'object' && !Array.isArray(lineage))
+      assert.equal(lineage.rootDeliveryId, prior.triggerDeliveryId)
+      assert.equal(lineage.responsibleSubject, s.aliceId)
     })
   })
 
@@ -327,34 +339,56 @@ runDatabaseTest('a checkpoint in a shared room', async (t) => {
     })
   })
 
+  const stopScheduledRun = async (s: Fixture) => {
+    const { persistRunCheckpoint } = await import('../../src/run/execute/checkpoint.js')
+    const stopped = await fire(s, 'Researching today\'s joke took longer than planned.')
+    const stoppedJob = await prisma.queueJob.findFirstOrThrow({
+      where: { topic: 'run.execute', payload: { path: ['runId'], equals: stopped.runId } },
+    })
+    const source = RunExecuteJobPayloadSchema.parse(stoppedJob.payload)
+    const checkpointId = await persistRunCheckpoint(prisma, {
+      investigation: {},
+      agentId: s.agentId,
+      basis: [],
+      disclosureSources: [],
+      generation: 1,
+      note: NOTE,
+      organizationId: s.organizationId,
+      reason: 'token_limit',
+      rootMessageId: null,
+      runId: stopped.runId,
+      sources: [],
+      taskId: source.taskId,
+      threadId: s.roomThreadId,
+    })
+    return { stopped, checkpointId, source }
+  }
+
+  for (const disabled of [false, true]) {
+    await t.test(`a reply respects a ${disabled ? 'disabled' : 'current'} schedule's checkpoint`, async st => {
+      await withFixture(st, async s => {
+        const { checkpointId, stopped } = await stopScheduledRun(s)
+        if (disabled) await prisma.agentTrigger.update({ where: { id: s.triggerId },
+          data: { enabled: false, status: 'paused' } })
+        const reply = await ask(s, { asUserId: s.ownerId, question: 'Continue the research.',
+          replyPlacement: 'channel', text: 'Here is the next result.' })
+        const current = await prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
+        assert.notEqual(current.triggerId, s.triggerId)
+        assert.equal(current.continuationOfRunId, disabled ? null : stopped.runId)
+        assert.equal(await consumedBy(checkpointId), disabled ? null : reply.runId)
+        assert.equal(reply.sent.includes(NOTE), !disabled)
+      })
+    })
+  }
+
   // A schedule's run that stopped at a ceiling continues on its own. When its
   // continuation found the thread busy it used to leave the work to the run
   // holding it — which resumes nothing it was not handed — so now it waits.
   await t.test('an automation\'s continuation waits for a busy thread, then resumes', async (st) => {
     await withFixture(st, async (s) => {
-      const { RunAutoContinuationJobPayloadSchema, RunExecuteJobPayloadSchema } = await import('@nessie/schemas')
-      const { persistRunCheckpoint } = await import('../../src/run/execute/checkpoint.js')
+      const { RunAutoContinuationJobPayloadSchema } = await import('@nessie/schemas')
       const { startAutoContinuation } = await import('../../src/run/execute/continuation.js')
-      const stopped = await fire(s, 'Researching today\'s joke took longer than planned.')
-      const stoppedJob = await prisma.queueJob.findFirstOrThrow({
-        where: { topic: 'run.execute', payload: { path: ['runId'], equals: stopped.runId } },
-      })
-      const source = RunExecuteJobPayloadSchema.parse(stoppedJob.payload)
-      const checkpointId = await persistRunCheckpoint(prisma, {
-        investigation: {},
-        agentId: s.agentId,
-        basis: [],
-        disclosureSources: [],
-        generation: 1,
-        note: NOTE,
-        organizationId: s.organizationId,
-        reason: 'token_limit',
-        rootMessageId: null,
-        runId: stopped.runId,
-        sources: [],
-        taskId: source.taskId,
-        threadId: s.roomThreadId,
-      })
+      const { stopped, checkpointId, source } = await stopScheduledRun(s)
       // Something else of this agent's is running in the room.
       const holder = await prisma.run.create({
         data: { agentId: s.agentId, status: 'running', threadId: s.roomThreadId },
