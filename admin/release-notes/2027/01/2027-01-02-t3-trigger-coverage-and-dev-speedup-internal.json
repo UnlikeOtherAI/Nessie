@@ -4,8 +4,8 @@
   "title": "Guarantee ticket trigger wakes on every T3 question and session stop, and speed up CTO context and machine reads",
   "changes": [
     "Every pending T3 question (engineering, scope, spend, unknown, or failed classification), approval, secret request, waiting turn, and child subagent request now triggers the ticket agent via a deduplicated content-free t3_request wake while preserving private human approval cards and disclosure fences.",
-    "Every T3 session stop (completed, failed, cancelled, interrupted, rolled_back, closed, read-only, idle fallback, terminal with pending requests, stopped coordination, outside hard stop, and session loss/unreachable) triggers the ticket agent, with bounded multi-page draining, 4s fallback polling, and held-ticket watch signals.",
-    "context_view evidence pages increase from 4,000 to 16,000 characters and reuse one live authority session with deduplicated, bounded-parallel source verification per tool call.",
+    "Every T3 session stop (completed, failed, cancelled, interrupted, rolled_back, closed, read-only, idle fallback, terminal with pending requests, stopped coordination, outside hard stop, and episode-keyed session loss/unreachable) triggers the ticket agent, with bounded multi-page draining, held-ticket watch signals, and wake-only loss handling.",
+    "context_view evidence pages increase from 4,000 to 12,000 characters and reuse one live authority session with deduplicated, bounded-parallel source verification per tool call.",
     "Ticket Live Snapshots include structural open-question breakdowns and waiting kinds, and dev_machines overlaps account observation with T3 connection setup."
   ]
 }

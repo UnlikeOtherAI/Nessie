@@ -192,7 +192,7 @@ export function ticketReviewers(list: List, read: ReadActivity) {
       return { children, next: missing[4] ? cursor + missing[4].index : page.nextCursor }
     },
     async approvals(parent: Parent, incomplete?: () => void, remember?: (id: string) => void) {
-      if (!parent.childOrigins?.size && !parent.activeRunId && !parent.pendingBackgroundTasks) return []
+      if (!parent.childOrigins?.size && !parent.activeRunId) return []
       const listed = await listReviewers(parent.projectId, (cursor, limit) => list({
         projectId: parent.projectId, settled: false, statuses: ['running', 'waiting'], cursor, limit,
       }), incomplete)

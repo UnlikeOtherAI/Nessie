@@ -78,10 +78,10 @@ export async function assessTicketQuestion(args: QuestionAssessmentInput): Promi
 
 export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Client, writer: TicketWriter,
   link: DevThreadLink, session: CoordinationRow, pending: string[], routes: WorkspaceReader,
-  classifier?: DecisionModelClient) {
+  classifier?: DecisionModelClient): Promise<string[]> {
   const runId = writer.lastRunId
   const { threadId } = link
-  if (!threadId || !runId || !pending.length) return
+  if (!threadId || !runId || !pending.length) return []
   const scope = coordinationScope(writer)
   const prior = await db.devTicketCoordination.findMany({ where: { ...scope,
     kind: 'question', requestId: { in: pending }, runId,
@@ -105,11 +105,12 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
     const row = seen.get(id)
     return !row || row.status === 'open' && !row.verdict && (!row.leaseUntil || row.leaseUntil <= new Date())
   }).slice(0, 8)
-  if (!candidates.length && !recheck.length) return
+  if (!candidates.length && !recheck.length) return []
   const work = await validateCoordinator(db, session, link)
-  // Claim before doing inference. Concurrent checks cannot bill the same question
-  // twice. An interrupted read or model outage gets one short delayed retry.
-  const leaseUntil = new Date(Date.now() + 20_000)
+  // Claim with a lease longer than T3 read (35s) + inference (8s) so concurrent
+  // checks cannot bill the same question twice. After a failed attempt 1 returns,
+  // shorten the lease to a 20s retry backoff.
+  const leaseUntil = new Date(Date.now() + 90_000)
   const claimed = await db.$transaction(async tx => {
     const current = await lockedCoordination(tx, writer, link, routes)
     if (current.id !== session.id) return []
@@ -145,6 +146,7 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
   // A later poll may have advanced the link while the model was running.
   // Cache only the verdict and digest. Only the fenced observation transaction
   // may move it to open/human and deliver a wake or a private notice.
+  const deferredPending: string[] = []
   await Promise.all(claimed.map(async ({ requestId, questionDigest, status }) => {
     if (!requestId || (status === 'human' && !questionDigest)) return
     const decision = await assessTicketQuestion({
@@ -154,7 +156,20 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
       willRetry: !seen.get(requestId)?.leaseUntil,
       classifier, usage,
     })
-    if (!decision) return
+    if (!decision) {
+      const retryAt = new Date(Date.now() + 20_000)
+      if (status === 'open') {
+        await db.devTicketCoordination.updateMany({ where: {
+          ...scope, runId, kind: 'question', requestId, status: 'open', verdict: null, leaseUntil,
+        }, data: { leaseUntil: retryAt } })
+        deferredPending.push(requestId)
+      } else {
+        await db.devTicketCoordination.updateMany({ where: {
+          ...scope, runId, kind: 'question', requestId, status: 'human', verdict: 'unknown', leaseUntil,
+        }, data: { leaseUntil: retryAt } })
+      }
+      return
+    }
     if (status === 'human') {
       const previous = seen.get(requestId)!
       // Policy 1 already evaluated engineering. A replay of that policy can only
@@ -172,4 +187,5 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
       ...scope, runId, kind: 'question', requestId, status: 'open', verdict: null, leaseUntil,
     }, data: { ...decision, questionPolicy, status: 'classified', leaseUntil: null } })
   }))
+  return deferredPending
 }

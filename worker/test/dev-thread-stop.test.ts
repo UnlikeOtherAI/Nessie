@@ -68,8 +68,14 @@ test('detectSessionStop catches every terminal stop including idle fallback, rea
       { lastRunId: 'run-1' }, { unresolved: false, closed: false, hasMore: false }),
     undefined,
   )
+  // Non-terminal run in recentRuns must not be overridden by a stale/mismatched thread.status.
   assert.equal(
-    detectSessionStop(makePage({ status: 'completed', pendingRequestCount: 1 }, [{ runId: 'run-1', status: 'completed', startedAt: AT }]),
+    detectSessionStop(makePage({ status: 'failed' }, [{ runId: 'run-1', status: 'running', startedAt: AT }]),
+      { lastRunId: 'run-1' }, { unresolved: false, closed: false, hasMore: false }),
+    undefined,
+  )
+  assert.equal(
+    detectSessionStop(makePage({ status: 'failed', pendingRequestCount: 1 }, [{ runId: 'run-1', status: 'running', startedAt: AT }]),
       { lastRunId: 'run-1' }, { unresolved: false, closed: false, hasMore: false }),
     undefined,
   )
@@ -121,5 +127,9 @@ test('describeThreadWake emits distinct content-free notices for secret, humanQu
   assert.match(describeThreadWake({ ...base, humanQuestion: true }).summary, /routed to a person/i)
   assert.match(describeThreadWake({ ...base, pendingQuestion: true }).summary, /pending question/i)
   assert.match(describeThreadWake({ ...base, finished: 'failed', stopWithPending: true }).summary, /stopped with requests still pending/i)
+  const failedWithApproval = describeThreadWake({ ...base, finished: 'failed', stopWithPending: true, approval: true })
+  assert.match(failedWithApproval.summary, /stopped with requests still pending/i)
+  assert.match(failedWithApproval.text, /reported failed/i)
+  assert.match(failedWithApproval.text, /approval request is also pending/i)
   assert.match(describeThreadWake({ ...base, sessionLost: 'thread_not_found' }).summary, /thread_not_found/)
 })

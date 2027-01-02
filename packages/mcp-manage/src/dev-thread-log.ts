@@ -181,11 +181,12 @@ export function activeTicketTurn(page: Awaited<ReturnType<typeof ticketTimeline>
 }
 
 // A waiting turn can still hold a pending request after T3 clears activeRunId.
+// Terminal turns (completed/failed/cancelled/interrupted/rolled_back) are not waiting.
 export function waitingTicketTurn(page: Awaited<ReturnType<typeof ticketTimeline>>, runId: string | null) {
   if (activeTicketTurn(page, runId)) return true
   const t = page.thread
   return !!runId && page.latestTurnVisible && !t.activeRunId && t.latestRunId === runId
-    && t.pendingRequestCount > 0 && !t.archived && !t.settled && !t.movedTo
+    && t.status === 'waiting' && t.pendingRequestCount > 0 && !t.archived && !t.settled && !t.movedTo
 }
 
 // A zero parent count says nothing about delegated reviewers. Use the same visibility

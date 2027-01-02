@@ -28,7 +28,7 @@ const evidenceRoute = z.object({ assignmentId: z.string().uuid().optional(),
 export const EvidenceDirectoryPage = evidenceRoute.extend({
   cursor: z.string().uuid().optional(), limit: pageLimit(16),
 })
-export const EVIDENCE_PAGE_MAX_CHARS = 16_000
+export const EVIDENCE_PAGE_MAX_CHARS = 12_000
 
 export const EvidencePage = evidenceRoute.extend({
   offset: z.number().int().nonnegative().default(0), limit: pageLimit(EVIDENCE_PAGE_MAX_CHARS),
