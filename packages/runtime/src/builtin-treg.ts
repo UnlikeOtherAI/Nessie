@@ -11,7 +11,7 @@ export const RESEARCH_SEARCH_TOOL: BuiltinToolDefinition = {
   id: RESEARCH_SEARCH,
   category: 'web',
   label: 'Public research tools',
-  summary: 'Search and load public data tools on demand. Paid calls use prepaid Nessie credits with permission.',
+  summary: 'Find public data tools for free. Paid calls need approval and prepaid credits.',
   description: 'Find and load specialised public data tools by task, such as keyword volume, company news, '
     + 'weather forecasts or video comments. Search is free. Use a general task description without private '
     + 'details. Then call a matching loaded tool by its returned name and schema. No linked accounts.',

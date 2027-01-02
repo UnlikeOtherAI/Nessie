@@ -49,7 +49,7 @@ export const originalCodingFixture = async (options: { maxSessions?: number; dev
       members: { create: { userId: f.ownerId } },
     } : { slug: `custody-${randomUUID()}` }),
   } })
-  const tools = await ensureExecutorLogicalTools(f.prisma, f.organizationId)
+  const tools = await f.prisma.$transaction(tx => ensureExecutorLogicalTools(tx, f.organizationId))
   const agent = await f.raw.agent.create({ data: { name: 'Original coding fixture', organizationId: f.organizationId,
     toolPolicy: Object.fromEntries(LOCAL_APPS.map(key => [tools.get(key as never)!, true])) } })
   await f.raw.agentBinding.create({ data: { agentId: agent.id, channelId: channel.id } })

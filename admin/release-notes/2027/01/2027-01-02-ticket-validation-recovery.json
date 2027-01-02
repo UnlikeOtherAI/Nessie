@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Keep ticket delivery checks reliable under load",
+  "changes": [
+    "Computer access tests now register their tools on one database connection per fixture.",
+    "The public research tool summary fits the agent catalogue and explains when approval and prepaid credits apply."
+  ]
+}
