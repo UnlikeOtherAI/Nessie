@@ -47,7 +47,9 @@
       "<strong>Casella de màrqueting</strong>, que demana consentiment per enviar màrqueting."
     ],
     "after": [
-      "<strong>Es desa a</strong> indica el camp del CRM on s’escriu una resposta. Un camp també pot ser <strong>Es guarda només amb el missatge</strong>."
+      "<strong>Es desa a</strong> indica el camp del CRM on s’escriu una resposta. Un camp també pot ser <strong>Es guarda només amb el missatge</strong>.",
+      "Si el vostre CRM no pot acceptar una resposta, com un número de telèfon sense codi de país, la resposta es queda amb el missatge i la persona s’afegeix igualment al CRM.",
+      "Si diversos formularis afegeixen persones a la mateixa llista de contactes, la llista mostra el nom del formulari per on ha entrat cada persona."
     ]
   },
   "consent": {

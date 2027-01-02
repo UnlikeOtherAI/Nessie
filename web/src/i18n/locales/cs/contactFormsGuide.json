@@ -47,7 +47,9 @@
       "<strong>Políčko pro marketing</strong>, které žádá o souhlas s odesíláním marketingu."
     ],
     "after": [
-      "<strong>Ukládá se do</strong> uvádí pole CRM, do kterého se odpověď zapisuje. Pole může být také <strong>Jen ke zprávě</strong>."
+      "<strong>Ukládá se do</strong> uvádí pole CRM, do kterého se odpověď zapisuje. Pole může být také <strong>Jen ke zprávě</strong>.",
+      "Pokud váš CRM nepřijme odpověď, například telefonní číslo bez předvolby země, odpověď zůstane u zprávy a osoba se do CRM přesto přidá.",
+      "Pokud více formulářů přidává lidi do stejného seznamu kontaktů, seznam ukazuje název formuláře, přes který se každá osoba dostala."
     ]
   },
   "consent": {

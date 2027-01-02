@@ -47,7 +47,9 @@
       "<strong>Avkrysningsboks for markedsføring</strong>, som ber om samtykke til å sende markedsføring."
     ],
     "after": [
-      "<strong>Lagres i</strong> navngir CRM-feltet et svar skrives til. Et felt kan også være <strong>Lagret bare med meldingen</strong>."
+      "<strong>Lagres i</strong> navngir CRM-feltet et svar skrives til. Et felt kan også være <strong>Lagret bare med meldingen</strong>.",
+      "Hvis CRM-en din ikke kan ta imot et svar, for eksempel et telefonnummer uten landkode, blir svaret værende sammen med meldingen, og personen blir likevel lagt til.",
+      "Hvis flere skjemaer legger til personer på samme kontaktliste, viser listen navnet på skjemaet hver person kom inn via."
     ]
   },
   "consent": {

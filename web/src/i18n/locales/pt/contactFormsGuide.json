@@ -47,7 +47,9 @@
       "<strong>Caixa de seleção de marketing</strong>, que pede consentimento para enviar marketing."
     ],
     "after": [
-      "<strong>Guardado em</strong> indica o campo do CRM onde é escrita uma resposta. Um campo também pode ser <strong>Guardado apenas com a mensagem</strong>."
+      "<strong>Guardado em</strong> indica o campo do CRM onde é escrita uma resposta. Um campo também pode ser <strong>Guardado apenas com a mensagem</strong>.",
+      "Se o seu CRM não aceitar uma resposta, como um número de telefone sem indicativo do país, a resposta fica guardada com a mensagem e a pessoa é acrescentada na mesma.",
+      "Se vários formulários acrescentarem pessoas à mesma lista de contactos, a lista mostra o nome do formulário por onde cada pessoa entrou."
     ]
   },
   "consent": {

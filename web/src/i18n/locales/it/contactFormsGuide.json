@@ -47,7 +47,9 @@
       "<strong>Casella per il marketing</strong>, che chiede il consenso a inviare marketing."
     ],
     "after": [
-      "<strong>Salvato in</strong> indica il campo del CRM in cui viene scritta una risposta. Un campo può anche essere <strong>Conservato solo con il messaggio</strong>."
+      "<strong>Salvato in</strong> indica il campo del CRM in cui viene scritta una risposta. Un campo può anche essere <strong>Conservato solo con il messaggio</strong>.",
+      "Se il tuo CRM non riesce ad accettare una risposta, per esempio un numero di telefono senza prefisso internazionale, la risposta resta con il messaggio e la persona viene comunque aggiunta al CRM.",
+      "Se più moduli aggiungono persone alla stessa lista di contatti, la lista mostra il nome del modulo da cui è arrivata ciascuna persona."
     ]
   },
   "consent": {

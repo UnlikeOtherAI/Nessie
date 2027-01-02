@@ -47,7 +47,9 @@
       "<strong>Kaxxa tal-immarkar għall-marketing</strong>, li titlob kunsens biex jintbagħtu messaġġi tal-marketing."
     ],
     "after": [
-      "<strong>Miktub f’</strong> jgħid liema kamp tas-CRM jingħata t-tweġiba. Kamp jista' wkoll ikun <strong>Miżmum mal-messaġġ biss</strong>."
+      "<strong>Miktub f’</strong> jgħid liema kamp tas-CRM jingħata t-tweġiba. Kamp jista' wkoll ikun <strong>Miżmum mal-messaġġ biss</strong>.",
+      "Jekk is-CRM tiegħek ma jistax jaċċetta tweġiba, bħal numru tat-telefon mingħajr il-kodiċi tal-pajjiż, it-tweġiba tibqa’ mal-messaġġ u l-persuna xorta tiġi miżjuda.",
+      "Jekk diversi formoli jżidu nies fl-istess lista tal-kuntatti, il-lista turi l-isem tal-formola li permezz tagħha waslet kull persuna."
     ]
   },
   "consent": {

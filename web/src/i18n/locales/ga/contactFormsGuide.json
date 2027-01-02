@@ -47,7 +47,9 @@
       "<strong>Bosca marcála margaíochta</strong>, a iarrann toiliú chun margaíocht a sheoladh."
     ],
     "after": [
-      "Ainmníonn <strong>Sábháiltear i</strong> réimse CRM ar scríobhtar freagra isteach ann. Is féidir réimse a choinneáil <strong>leis an teachtaireacht amháin</strong> freisin."
+      "Ainmníonn <strong>Sábháiltear i</strong> réimse CRM ar scríobhtar freagra isteach ann. Is féidir réimse a choinneáil <strong>leis an teachtaireacht amháin</strong> freisin.",
+      "Mura féidir le do CRM freagra a ghlacadh, mar uimhir fóin gan cód tíre, fanann an freagra leis an teachtaireacht, agus cuirtear an duine leis an CRM fós.",
+      "Má chuireann roinnt foirmeacha daoine leis an liosta teagmhálaithe céanna, taispeánann an liosta ainm na foirme a tháinig gach duine tríd."
     ]
   },
   "consent": {

@@ -47,7 +47,9 @@
       "<strong>Mārketinga atzīmes lodziņš</strong>, kas prasa piekrišanu sūtīt mārketingu."
     ],
     "after": [
-      "<strong>Saglabāt uz</strong> nosauc CRM lauku, kurā tiek ierakstīta atbilde. Lauku var arī <strong>Glabāt tikai kopā ar ziņojumu</strong>."
+      "<strong>Saglabāt uz</strong> nosauc CRM lauku, kurā tiek ierakstīta atbilde. Lauku var arī <strong>Glabāt tikai kopā ar ziņojumu</strong>.",
+      "Ja jūsu CRM nevar pieņemt atbildi, piemēram, tālruņa numuru bez valsts koda, atbilde paliek kopā ar ziņojumu, un persona tiek pievienota tāpat.",
+      "Ja vairākas veidlapas pievieno cilvēkus vienam un tam pašam kontaktpersonu sarakstam, sarakstā tiek rādīts tās veidlapas nosaukums, caur kuru katrs cilvēks nonāca."
     ]
   },
   "consent": {

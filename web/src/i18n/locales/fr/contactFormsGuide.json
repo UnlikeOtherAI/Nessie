@@ -47,7 +47,9 @@
       "<strong>Case marketing</strong>, qui demande le consentement à recevoir des messages marketing."
     ],
     "after": [
-      "<strong>Enregistré dans</strong> indique le champ du CRM où la réponse est écrite. Un champ peut aussi être <strong>Conservé avec le message uniquement</strong>."
+      "<strong>Enregistré dans</strong> indique le champ du CRM où la réponse est écrite. Un champ peut aussi être <strong>Conservé avec le message uniquement</strong>.",
+      "Si votre CRM ne peut pas accepter une réponse, par exemple un numéro de téléphone sans indicatif pays, la réponse reste avec le message et la personne est tout de même ajoutée au CRM.",
+      "Si plusieurs formulaires ajoutent des personnes à la même liste de contacts, la liste affiche le nom du formulaire par lequel chaque personne est passée."
     ]
   },
   "consent": {

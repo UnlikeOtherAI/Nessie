@@ -47,7 +47,9 @@
       "<strong>Kryssruta för marknadsföring</strong>, som ber om samtycke att skicka marknadsföring."
     ],
     "after": [
-      "<strong>Sparas i</strong> anger vilket CRM-fält ett svar skrivs till. Ett fält kan också vara <strong>Sparas bara med meddelandet</strong>."
+      "<strong>Sparas i</strong> anger vilket CRM-fält ett svar skrivs till. Ett fält kan också vara <strong>Sparas bara med meddelandet</strong>.",
+      "Om ditt CRM inte kan ta emot ett svar, till exempel ett telefonnummer utan landskod, stannar svaret kvar i meddelandet och personen läggs ändå till.",
+      "Om flera formulär lägger till personer på samma kontaktlista visar listan namnet på det formulär som varje person kom in genom."
     ]
   },
   "consent": {

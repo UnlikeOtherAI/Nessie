@@ -47,7 +47,9 @@
       "<strong>Markaðsgátreitur</strong>, sem biður um samþykki fyrir markaðsefni."
     ],
     "after": [
-      "<strong>Vistað í</strong> nefnir CRM-reitinn sem svarið er skrifað í. Reitur getur líka verið <strong>Geymdur aðeins með skilaboðunum</strong>."
+      "<strong>Vistað í</strong> nefnir CRM-reitinn sem svarið er skrifað í. Reitur getur líka verið <strong>Geymdur aðeins með skilaboðunum</strong>.",
+      "Ef CRM-kerfið þitt getur ekki tekið við svari, til dæmis símanúmeri án landsnúmers, helst svarið með skilaboðunum og viðkomandi er samt bætt við CRM-kerfið.",
+      "Ef nokkur eyðublöð bæta fólki á sama tengiliðalista, sýnir listinn nafn eyðublaðsins sem hver og einn kom í gegnum."
     ]
   },
   "consent": {

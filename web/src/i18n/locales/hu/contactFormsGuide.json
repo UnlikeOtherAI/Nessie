@@ -47,7 +47,9 @@
       "<strong>Marketing jelölőnégyzet</strong>, amely a marketingüzenetek küldéséhez kér hozzájárulást."
     ],
     "after": [
-      "A <strong>Mentés ide</strong> megnevezi azt a CRM-mezőt, amelybe a válasz kerül. Egy mező <strong>Csak az üzenettel együtt tárolva</strong> is lehet."
+      "A <strong>Mentés ide</strong> megnevezi azt a CRM-mezőt, amelybe a válasz kerül. Egy mező <strong>Csak az üzenettel együtt tárolva</strong> is lehet.",
+      "Ha a CRM-je nem tud fogadni egy választ, például egy országhívó nélküli telefonszámot, a válasz megmarad az üzenettel, a személy pedig így is bekerül a CRM-be.",
+      "Ha több űrlap ugyanabba a névjegylistába vesz fel embereket, a lista minden személy esetében annak az űrlapnak a nevét mutatja, amelyen keresztül érkezett."
     ]
   },
   "consent": {

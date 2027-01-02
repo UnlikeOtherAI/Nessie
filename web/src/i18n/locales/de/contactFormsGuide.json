@@ -47,7 +47,9 @@
       "<strong>Marketing-Kontrollkästchen</strong>, das um Zustimmung zum Versand von Marketing bittet."
     ],
     "after": [
-      "<strong>Gespeichert in</strong> nennt das CRM-Feld, in das eine Antwort geschrieben wird. Ein Feld kann auch <strong>Nur bei der Nachricht</strong> aufbewahrt werden."
+      "<strong>Gespeichert in</strong> nennt das CRM-Feld, in das eine Antwort geschrieben wird. Ein Feld kann auch <strong>Nur bei der Nachricht</strong> aufbewahrt werden.",
+      "Wenn Ihr CRM eine Antwort nicht annehmen kann, etwa eine Telefonnummer ohne Ländervorwahl, bleibt die Antwort bei der Nachricht erhalten, und die Person wird trotzdem ins CRM aufgenommen.",
+      "Wenn mehrere Formulare Personen zur selben Kontaktliste hinzufügen, zeigt die Liste den Namen des Formulars an, über das jede Person gekommen ist."
     ]
   },
   "consent": {

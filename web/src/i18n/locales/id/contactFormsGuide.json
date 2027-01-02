@@ -47,7 +47,9 @@
       "<strong>Kotak centang pemasaran</strong>, yang meminta persetujuan untuk mengirim pemasaran."
     ],
     "after": [
-      "<strong>Disimpan ke</strong> menyebutkan bidang CRM tempat sebuah jawaban ditulis. Sebuah bidang juga dapat <strong>Hanya disimpan bersama pesan</strong>."
+      "<strong>Disimpan ke</strong> menyebutkan bidang CRM tempat sebuah jawaban ditulis. Sebuah bidang juga dapat <strong>Hanya disimpan bersama pesan</strong>.",
+      "Jika CRM Anda tidak dapat menerima jawaban, misalnya nomor telepon tanpa kode negara, jawaban tetap tersimpan bersama pesan dan orang tersebut tetap ditambahkan ke CRM.",
+      "Jika beberapa formulir menambahkan orang ke daftar kontak yang sama, daftar tersebut menampilkan nama formulir tempat setiap orang masuk."
     ]
   },
   "consent": {

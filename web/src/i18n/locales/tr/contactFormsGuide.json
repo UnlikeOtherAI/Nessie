@@ -47,7 +47,9 @@
       "<strong>Pazarlama onay kutusu</strong>, pazarlama mesajı göndermek için izin ister."
     ],
     "after": [
-      "<strong>Kaydedildiği yer</strong>, bir yanıtın yazıldığı CRM alanının adını gösterir. Bir alan ayrıca <strong>Yalnızca mesajla birlikte saklanır</strong> olarak da ayarlanabilir."
+      "<strong>Kaydedildiği yer</strong>, bir yanıtın yazıldığı CRM alanının adını gösterir. Bir alan ayrıca <strong>Yalnızca mesajla birlikte saklanır</strong> olarak da ayarlanabilir.",
+      "CRM’iniz bir yanıtı kabul edemezse, örneğin ülke kodu olmayan bir telefon numarasıysa, yanıt mesajla birlikte kalır ve kişi yine de eklenir.",
+      "Aynı kişi listesine birden çok form kişi ekliyorsa, liste her kişinin üzerinden geldiği formun adını gösterir."
     ]
   },
   "consent": {

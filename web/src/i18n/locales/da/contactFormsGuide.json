@@ -47,7 +47,9 @@
       "<strong>Afkrydsningsfelt for markedsføring</strong>, som beder om samtykke til at sende markedsføring."
     ],
     "after": [
-      "<strong>Gemmes i</strong> angiver det CRM-felt, et svar skrives til. Et felt kan også være <strong>Gemmes kun med beskeden</strong>."
+      "<strong>Gemmes i</strong> angiver det CRM-felt, et svar skrives til. Et felt kan også være <strong>Gemmes kun med beskeden</strong>.",
+      "Hvis dit CRM ikke kan modtage et svar, for eksempel et telefonnummer uden landekode, bliver svaret liggende sammen med beskeden, og personen bliver stadig tilføjet til CRM'et.",
+      "Hvis flere formularer tilføjer personer til den samme kontaktliste, viser listen navnet på den formular, som hver person kom ind via."
     ]
   },
   "consent": {
