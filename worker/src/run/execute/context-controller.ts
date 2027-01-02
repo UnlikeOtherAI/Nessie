@@ -135,6 +135,9 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     // same JSON representation that will actually survive a restart, after evidence references exist.
     next.manifest = createContextManifest(JSON.parse(JSON.stringify(next.manifest)) as ContextManifest)
     next.spanSources = [...spans.values()]
+    // The loop checkpoints immediately after prepare. An authority outage must
+    // not leave the first view durable without its investigation snapshot.
+    if (!view) await authorize(next)
     await commitContextView(deps.prisma, context.run.id, view?.manifest.revision ?? 0, next, contextKey)
     staged.committed()
     view = next
@@ -228,6 +231,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   }
   const prepareView = async (messages: ProviderMessage[], terminal: boolean): Promise<ProviderMessage[]> => {
     if (!terminal) await ensureGoalBlocks()
+    const initial = !view
     const receipt = currentContextSourceReceipt(context)
     if (!view) {
       const sources = [...(inherited?.sourceReceipts ?? []), receipt]
@@ -268,7 +272,7 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     if (terminal) {
       await authorizeContextSources(deps, payload, context, receiptsFor(view!))
       await authorizeViewInvestigations(view!)
-    } else await authorize(view!)
+    } else if (!initial) await authorize(view!)
     const result = projectProviderView(view!.manifest)
     lastProjection = { hash: messageHash(result), length: result.length }
     return result

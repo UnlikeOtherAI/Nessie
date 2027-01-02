@@ -19,13 +19,18 @@ export const verifySetupRetry = async (
   }] })
   const reply = await h.startRun(room, 'Please finish the comparison.')
   const run = () => h.prisma.run.findUniqueOrThrow({ where: { id: reply.runId } })
-  // Fail the real reader refresh only when setup reads the predecessor after executor pickup.
+  // Search reaches the first projection. Fail its final source recheck after
+  // retaining block evidence but before the loop can write a crash snapshot.
   let unavailable = false
   const prisma = h.prisma.$extends({ query: { run: { async findUnique({ args, query }) {
-    if (args.where.id === source.runId && args.select?.contextView && (await run()).status === 'running') {
+    if (kind !== 'search' && args.where.id === source.runId && args.select?.contextView && (await run()).status === 'running') {
       unavailable = true
     }
     return query(args)
+  } }, runContextEvidence: { async create({ args, query }) {
+    const row = await query(args)
+    if (kind === 'search' && args.data.runId === reply.runId) unavailable = true
+    return row
   } } } }) as unknown as PrismaClient
   const real = localFixtureAdmission(h.prisma)
   const prepare: HumanAuthorityAdmission['prepare'] = async (scope, options) => unavailable
@@ -39,6 +44,7 @@ export const verifySetupRetry = async (
   const deferred = await run()
   assert.equal(deferred.status, 'running')
   assert.equal(deferred.executorToken, null)
+  assert.equal(deferred.contextViewRevision, 0)
   assert.ok(deferred.setupRetryAt)
   assert.deepEqual(deferred.setupRetryAt, deferred.startedAt)
   assert.equal(deferred.continuationOfRunId, source.runId)

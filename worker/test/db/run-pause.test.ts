@@ -410,6 +410,12 @@ runDatabaseTest('redelivery after a reply claims work reuses its exact continuat
   const viewer = { kind: 'user' as const, userId: room.people[0]!, teamId: room.teamId, scopes: [] }
   await assert.rejects(admitClaimedCheckpointSources(h.pipeline.deps, first, context, basis, viewer),
     error => error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'unavailable')
+  // The second authority read is inside authorizeContextSources, after the viewer check.
+  const readFailure = new Error('source lookup interrupted')
+  let proofReads = 0
+  await assert.rejects(admitClaimedCheckpointSources(h.pipeline.deps, first, {
+    ...context, assertHumanAuthority: async () => { if (++proofReads === 2) throw readFailure },
+  }, basis, viewer), error => error === readFailure)
   assert.equal(await admitClaimedCheckpointSources(h.pipeline.deps, structuredClone(first),
     { ...context, assertHumanAuthority: async () => undefined }, basis, viewer), false)
   const changed = { ...first, actorContext: { ...first.actorContext, tenant: {

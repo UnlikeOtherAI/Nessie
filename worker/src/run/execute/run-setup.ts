@@ -1,3 +1,4 @@
+import { ContextDurabilityError } from './context-state-store.js'
 import { admitClaimedCheckpointSources } from './checkpoint-source-admission.js'
 import { mergeInvestigationCitations } from './investigation-receipts.js'
 import { sentryTriagePrompt } from './sentry-triage-scope.js'
@@ -361,6 +362,11 @@ export const prepareRunExecution = async (
   // exact work, so it must stop before inference if its evidence cannot pass.
   if (context.conversationReturn && loadedCheckpoint && !checkpoint) {
     throw new DelegationReadDenied('SPECIALIST_SOURCE_REVOKED')
+  }
+  // A committed continuation also inherits the predecessor's working blocks.
+  // It cannot proceed as a fresh reply without the checkpoint's restrictions.
+  if (loadedCheckpoint && !checkpoint && context.run.continuationOfRunId === loadedCheckpoint.sourceRunId) {
+    throw new ContextDurabilityError('The claimed checkpoint is no longer readable')
   }
   // Its note may also quote local program output, which its basis cannot say
   // (`loadCheckpointHostOutputScopes`); admitting it re-stamps that too.
