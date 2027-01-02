@@ -8,7 +8,7 @@ import { HumanAuthorityDeferredError } from '../human-authority.js'
 import { withReplyContributors } from './reply-contributor-authority.js'
 import {
   ChannelDecisionPolicyError, GoalBudgetError, inheritRunContextFields,
-  pinnedRunCloudModelFields, resumeOrdinaryRootPause,
+  lockRootAccountingScopeInTransaction, pinnedRunCloudModelFields, resumeOrdinaryRootPause,
 } from '@nessie/team-admin'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import { admitContextPredecessor } from './context-predecessor-admission.js'
@@ -67,7 +67,7 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     const rootRunId = source.goalBudgetRootRunId ?? source.delegationRootRunId ?? source.id
     const root = await tx.run.findFirstOrThrow({ where: { id: rootRunId,
       thread: { channel: channelInTeamWhere(scope.team, null) } },
-      select: { goalOwnerKind: true, goalOwnerId: true, ticketWorkId: true } })
+      select: { id: true, goalOwnerKind: true, goalOwnerId: true, ticketWorkId: true } })
     // A chat delivery cannot assume a ticket's trigger or assignment on redelivery.
     if (root.ticketWorkId || source.ticketWorkId) throw new ContextDurabilityError('Ticket work requires its own wake')
     if (root.goalOwnerKind || root.goalOwnerId || context.run.goalBudgetRootRunId
@@ -108,6 +108,15 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     await assertRunAdmission(tx, payload, undefined, null)
     if (!await runHasCurrentStartOccurrence(tx, context.run.id)) throw new IndependentRunAdmissionError()
     await check()
+    // Stop can cancel a parked approval or card directly. Serialize with both
+    // root accounting and the row update used by Stop, for every checkpoint.
+    await lockRootAccountingScopeInTransaction(tx, root)
+    const [current] = await tx.$queryRaw<{ eligible: boolean }[]>`
+      SELECT cancel_requested_at IS NULL AND status NOT IN ('cancelled', 'failed')
+        AND goal_owner_kind IS NULL AND goal_owner_id IS NULL AND ticket_work_id IS NULL
+        AND (pause_requested_at IS NULL OR ${checkpoint.reason === 'paused'}) AS eligible
+      FROM runs WHERE id = ${rootRunId}::uuid FOR UPDATE`
+    if (!current?.eligible) throw new ContextDurabilityError('The original work stopped or has a separate pause')
     if (checkpoint.reason === 'paused') await resumeOrdinaryRootPause(tx, rootRunId, source.id)
     return { fields: inherited, staged }
   }).catch(async error => {
@@ -128,5 +137,8 @@ export const admitReplyCheckpoint = async (deps: ExecutionDependencies,
     // loadRunContext ran before the reply acquired its predecessor. Apply the
     // same existing cloud-route projection before funding or provider setup.
     Object.assign(context.agent, pinnedRunCloudModelFields(fields))
+    // Pickup saw only this reply. Refresh the live actor with the full set of
+    // room participants and voice restrictions before funding or streaming.
+    await context.assertHumanAuthority?.()
   }
 }

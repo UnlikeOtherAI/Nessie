@@ -198,20 +198,32 @@ runDatabaseTest('T4: Continue resumes a paused run from its checkpoint', async (
   await h.deliver(continuation.runId)
 })
 
-for (const refusal of ['withdrawn start', 'stopped root']) {
-  runDatabaseTest(`a ${refusal} leaves the paused checkpoint unclaimed on reply`, async t => {
+for (const refusal of ['withdrawn start', 'stopped root', 'stopped approval', 'separate pause']) {
+  runDatabaseTest(`a ${refusal} leaves the checkpoint unclaimed on reply`, async t => {
     const h = await useHarness()
     const room = await h.seedRoom(t)
     const started = await pressedRun(h, room, { pause: true })
     await h.deliver(started.runId)
     const source = await h.prisma.run.findUniqueOrThrow({ where: { id: started.runId } })
     assert.ok(source.triggerDeliveryId)
-    if (refusal === 'stopped root') {
+    if (refusal === 'stopped approval' || refusal === 'separate pause') {
+      await h.prisma.runCheckpoint.update({ where: { runId: source.id }, data: { reason: 'approval_required' } })
+      if (refusal === 'stopped approval') {
+        await h.prisma.run.update({ where: { id: source.id }, data: {
+          status: 'waiting_approval', finishedAt: null, pauseRequestedAt: null, pauseRequestedByUserId: null,
+        } })
+        const { requestRunCancellation } = await import('../../../api/src/services/runs.js')
+        const userId = room.people[0]!
+        const stopped = await requestRunCancellation(h.prisma, { organizationId: room.organizationId,
+          teamId: room.teamId, cancelledByUserId: userId, sourceActor: personContext(room, userId), runId: source.id })
+        assert.equal(stopped.kind, 'cancelled')
+      } else assert.ok(source.pauseRequestedAt)
+    } else if (refusal === 'stopped root') {
       await flag(h.prisma, source.id, { cancel: true }, room.people[0]!)
     } else {
       await h.prisma.agentTriggerDelivery.update({ where: { id: source.triggerDeliveryId }, data: { status: 'skipped' } })
     }
-    assert.equal(await runHasCurrentStartOccurrence(h.prisma, source.id), refusal === 'stopped root')
+    assert.equal(await runHasCurrentStartOccurrence(h.prisma, source.id), refusal !== 'withdrawn start')
     for (const question of ['Carry on, please.', 'Start another comparison.']) {
       const reply = await h.startRun(room, question)
       const original = await h.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({ where: { runId: reply.runId } })

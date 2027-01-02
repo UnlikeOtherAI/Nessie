@@ -44,7 +44,8 @@ const claimAdmission = (tx: Prisma.TransactionClient, admission: HumanAuthorityA
     throw new PrepareContributor(async () => { replacements.push({ scope, identity: await standIn(scope) }) })
   })
   return Object.assign(async (scope: HumanAuthorityScope) => (await prepare(scope)).decision,
-    { prepare, consume: admission.consume.bind(admission), ...(personStandIn ? { personStandIn } : {}) })
+    { prepare, consume: admission.consume.bind(admission), ...(personStandIn ? { personStandIn } : {}),
+      ...(admission.assuranceResolver ? { assuranceResolver: admission.assuranceResolver } : {}) })
 }
 
 /** Run the same checks as pickup, on the connection that can see the tentative lineage. */

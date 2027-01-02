@@ -64,10 +64,11 @@ export const assertNestedSponsoredAuthority = async (deps: WorkerHumanAuthorityD
       await admitTriggerMessageLineage(prisma, consumedSources, { ...kickoff, thread: { channel } })
       // The run authority reference omits routing. The contributor check bound this room to the original kickoff.
       actor.actionContext.channelId = parseChannelId(channel.id)
+      await createWorkerHumanAuthority(deps, actor)()
       await revalidateChannelPolicyRun(prisma, {
         actorContext: actor, agentId: parseAgentId(run.agentId),
         principalUserId: run.principalUserId ? parseUserId(run.principalUserId) : undefined,
-      }, { channel, consumedSources })
+      }, { channel, consumedSources }, true)
     } else {
       if (!root.source.startsWith('event:') && actor.actionContext.purpose !== root.source) {
         throw new HumanAuthorityDeferredError('denied')
@@ -80,7 +81,7 @@ export const assertNestedSponsoredAuthority = async (deps: WorkerHumanAuthorityD
         run: { ...run, triggerId: root.triggerId, triggerDeliveryId: root.deliveryId },
       }, actor, deps.humanAuthorityAdmission)
       if (status !== 'admitted') throw new HumanAuthorityDeferredError('denied')
+      await createWorkerHumanAuthority(deps, actor)()
     }
-    await createWorkerHumanAuthority(deps, actor)()
   }
 }

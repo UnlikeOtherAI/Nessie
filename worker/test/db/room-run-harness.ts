@@ -267,6 +267,9 @@ export const startRoomHarness = async (options: {
       await prisma.agentTrigger.update({ where: { id: triggerId }, data: { config: {
         authorizerOrigin: s.config.launchOrigin, authorUserId: s.ownerId, prompt: s.config.prompt,
       } } })
+      await prisma.policyRule.create({ data: { organizationId, scope: 'organization', scopeId: organizationId,
+        resourceType: 'agent', action: 'invoke', effect: 'allow', createdBy: s.ownerId,
+        bindings: { create: { actorType: 'user', actorId: invoker } } } })
       const fired = await dispatchAgentTrigger(prisma, { source: 'manual', triggerId, prompt: s.config.prompt,
         actorContext: AuthorizedActionContextSchema.parse({
           actor: { actorType: 'user', actorId: invoker, roles: ['member'] },

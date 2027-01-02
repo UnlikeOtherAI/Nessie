@@ -1,7 +1,7 @@
 import type { PrismaClient } from '@prisma/client'
 import { selectedTeamIdOf } from '@nessie/db'
 import {
-  activeTeamMatchesAttribution,
+  activeTeamMatchesAttribution, consumeActorHumanAuthority, QueueRetryAfterError,
   resolveLiveEntitlementDecision,
   type ResolveLiveEntitlementsDeps,
 } from '@nessie/runtime'
@@ -50,14 +50,14 @@ export const captureChannelPolicyAuthorizer = (
 }
 
 /** Rechecked at dispatch AND run start, including pending drains and restarts. */
-export const resolveChannelPolicyAuthorizer = async (
+export const resolveChannelPolicyAuthority = async (
   prisma: PrismaClient,
   input: PolicyScope & {
     authorizer: unknown
     target?: { agentId: string; principalUserId?: string | null }
   },
-  deps: ResolveLiveEntitlementsDeps = {},
-): Promise<AuthorizedActionContext> => {
+  deps: ResolveLiveEntitlementsDeps & { consumePreparedActor?: boolean } = {},
+) => {
   const parsed = AuthorizedActionContextSchema.safeParse(input.authorizer)
   if (!parsed.success) throw new ChannelDecisionPolicyError('The decision policy needs to be saved again to authorize work')
   const context = parsed.data
@@ -70,11 +70,18 @@ export const resolveChannelPolicyAuthorizer = async (
     || context.actionContext.purpose !== 'channel.policy') {
     throw new ChannelDecisionPolicyError('The saved decision policy authorizer does not match this channel')
   }
-  const decision = await resolveLiveEntitlementDecision(prisma, {
-    organizationId: input.organizationId,
-    uoaIdentity: context.actionContext.uoaIdentity,
-    userId: userId.data,
-  }, deps)
+  // Parsing validates the actor but drops its process-local proof. Consume
+  // the original object under the claim lock, with no fallback to a live read.
+  const decision = deps.consumePreparedActor
+    ? await consumeActorHumanAuthority(prisma, input.authorizer as AuthorizedActionContext)
+    : await resolveLiveEntitlementDecision(prisma, {
+      organizationId: input.organizationId,
+      uoaIdentity: context.actionContext.uoaIdentity,
+      userId: userId.data,
+    }, deps)
+  if (decision.status === 'expired' || deps.consumePreparedActor && decision.status === 'unavailable') {
+    throw new QueueRetryAfterError('Decision policy authority needs a fresh check.', 30_000)
+  }
   if (decision.status !== 'allowed') {
     throw new ChannelDecisionPolicyError(decision.status === 'unavailable'
       ? 'The decision policy authorizer cannot be verified while UnlikeOtherAI is unavailable'
@@ -128,5 +135,9 @@ export const resolveChannelPolicyAuthorizer = async (
     if (!binding) throw new ChannelDecisionPolicyError('The decision policy agent is no longer in this channel')
   }
   // Preserve fresh per-run/thread/task fields supplied by dispatch or resume.
-  return { ...context, actor: { ...context.actor, roles: [role] } }
+  return { actorContext: { ...context, actor: { ...context.actor, roles: [role] } }, entitlements }
 }
+
+export const resolveChannelPolicyAuthorizer = async (
+  ...args: Parameters<typeof resolveChannelPolicyAuthority>
+): Promise<AuthorizedActionContext> => (await resolveChannelPolicyAuthority(...args)).actorContext
