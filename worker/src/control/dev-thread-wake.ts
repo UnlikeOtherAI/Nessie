@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto'
 import type { Prisma } from '@prisma/client'
-import type { TicketWorkSeamOutcome } from './ticket-work-seam.js'
+import type { TicketTriggerDeliveryPayload } from '@nessie/schemas'
+import type { TicketWorkSeam, TicketWorkSeamOutcome, TicketWorkTrigger } from './ticket-work-seam.js'
 import { activeTicketTurn, t3WorkInFlight, type DevT3Client, type ticketTimeline } from '@nessie/mcp-manage'
 import { readGithubRepository } from '../run/dev-ticket-linked-pulls.js'
 import { publisher } from '../run/dev-ticket-pull-request.js'
@@ -132,7 +134,7 @@ export async function pendingResultKey(tx: Prisma.TransactionClient, writer: Tic
   page: Awaited<ReturnType<typeof ticketTimeline>>) {
   const { thread } = page
   const runId = writer.lastRunId
-  if (!runId || writer.pendingTurn || writer.workUnitId || page.hasMore || !page.latestTurnVisible
+  if (!runId || writer.pendingTurn || page.hasMore || !page.latestTurnVisible
     || thread.latestRunId !== runId || thread.activeRunId !== null || thread.status !== 'completed'
     || thread.archived || thread.settled || thread.movedTo || thread.readOnly || !thread.pendingRequestCount
     || t3WorkInFlight(thread) || !page.recentRuns?.some(r => r.runId === runId && r.status === 'completed')) return
@@ -256,4 +258,79 @@ export async function dispatchThreadWake(tx: Prisma.TransactionClient, deliveryI
   }
   await tx.$executeRaw`RELEASE SAVEPOINT ticket_advisory_wake`
   return sent
+}
+
+const isAdvisoryWakeKey = (key: string, pullKey: string) => key === pullKey
+  || key.startsWith('human-question:')
+  || key.startsWith('question-pending:')
+  || key.startsWith('pending-request:')
+  || key.startsWith('protected:')
+
+export async function deliverThreadWakeBatch(tx: Prisma.TransactionClient, input: {
+  id: string; workId: string; taskId: string; projectId: string; triggerId: string
+  launchRevision: number; prepared: TicketWorkTrigger; seam: TicketWorkSeam
+  observed: string[]; pullKey: string; resultKey?: string; fallbackPendingKey?: string
+  approvalKeys: ReadonlySet<string>; approvalProtectedKeys: ReadonlySet<string>
+  secretProtectedKeys: ReadonlySet<string>
+  unresolved: boolean; quiet: boolean; finished?: string; stopWithPending: boolean
+  moved: boolean; active: boolean
+}) {
+  const { id, workId, taskId, projectId, triggerId, launchRevision, prepared, seam, observed, pullKey } = input
+  const dedupe = (key: string) => 't3:' + createHash('sha256').update(JSON.stringify([id, key])).digest('hex')
+  // Exclude human-question wakes for questions already woken as engineering and later escalated by the coordinator.
+  const humanKeys = observed.filter(key => key.startsWith('human-question:'))
+  if (humanKeys.length) {
+    const priorEngKeys = humanKeys.map(key => dedupe('question:' + key.slice('human-question:'.length)))
+    const priorDelivered = new Set((await tx.agentTriggerDelivery.findMany({
+      where: { triggerId, dedupeKey: { in: priorEngKeys } }, select: { dedupeKey: true },
+    })).map(row => row.dedupeKey))
+    for (let i = observed.length - 1; i >= 0; i--) {
+      const key = observed[i]!
+      if (key.startsWith('human-question:')
+        && priorDelivered.has(dedupe('question:' + key.slice('human-question:'.length)))) {
+        observed.splice(i, 1)
+      }
+    }
+  }
+  if (!observed.length) return
+  const uniqueObserved = [...new Set(observed)]
+  const payload: TicketTriggerDeliveryPayload = { eventType: 't3_request', devThreadLinkId: id,
+    taskId, workId, wakeReason: 't3_request', originKind: 'system', outcome: 'follow' }
+  const deliveries = await tx.agentTriggerDelivery.createManyAndReturn({
+    data: uniqueObserved.map(requestId => ({ triggerId, source: 'session', payload, status: 'pending' as const,
+      dedupeKey: dedupe(requestId), launchRevision })), skipDuplicates: true, select: { id: true, dedupeKey: true },
+  })
+  const [delivery] = deliveries
+  if (!delivery) return
+  const deliveredSet = new Set(deliveries.map(d => d.dedupeKey))
+  const pull = deliveredSet.has(dedupe(pullKey))
+  const child = [...input.approvalKeys].some(key => deliveredSet.has(dedupe(key)))
+  const approval = [...input.approvalProtectedKeys].some(key => deliveredSet.has(dedupe(key)))
+  const secret = [...input.secretProtectedKeys].some(key => deliveredSet.has(dedupe(key)))
+  const humanQuestion = uniqueObserved.some(
+    key => key.startsWith('human-question:') && deliveredSet.has(dedupe(key)),
+  )
+  const pendingQuestion = uniqueObserved.some(
+    key => key.startsWith('question-pending:') && deliveredSet.has(dedupe(key)),
+  ) || (!!input.fallbackPendingKey && deliveredSet.has(dedupe(input.fallbackPendingKey)) && deliveries.length === 1)
+  const onlyPull = pull && deliveries.length === 1
+  const advisoryDedupeKeys = new Set(uniqueObserved.filter(key => isAdvisoryWakeKey(key, pullKey)).map(dedupe))
+  const preserveObservation = deliveries.every(d => advisoryDedupeKeys.has(d.dedupeKey))
+  const wakeDeliveryIds = deliveries.map(d => d.id)
+  const sent = await dispatchThreadWake(tx, wakeDeliveryIds, preserveObservation, () => seam.wakeTicketWork(tx, {
+    trigger: prepared, task: { id: taskId, projectId }, workId, deliveryId: delivery.id,
+    reason: 't3_request', machineLess: false, resumes: false, untrusted: false,
+    event: { id, kind: 'workflow', eventType: 't3_request', createdAt: new Date(),
+      described: describeThreadWake({
+        id, unresolved: input.unresolved, child, approval, secret, humanQuestion,
+        pendingQuestion, quiet: input.quiet, finished: input.finished, stopWithPending: input.stopWithPending,
+        moved: input.moved, active: input.active, pull, onlyPull,
+        pendingResult: !!input.resultKey && deliveredSet.has(dedupe(input.resultKey)),
+      }) },
+  }))
+  if (!sent) return
+  const deliveredAt = new Date()
+  await tx.agentTriggerDelivery.updateMany({ where: { id: { in: wakeDeliveryIds } },
+    data: { status: 'delivered', deliveredAt } })
+  await tx.agentTrigger.update({ where: { id: triggerId }, data: { lastFiredAt: deliveredAt } })
 }

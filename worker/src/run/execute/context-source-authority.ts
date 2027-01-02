@@ -57,7 +57,10 @@ async function runBounded<T>(items: readonly T[], concurrency: number, fn: (item
 }
 
 export type ContextAuthoritySession = {
-  authorize: (receipts: readonly ContextSourceReceipt[], onAuthorizedRole?: (role: string | null) => void) => Promise<void>
+  authorize: (
+    receipts: readonly ContextSourceReceipt[],
+    onAuthorizedRole?: (role: string | null) => void,
+  ) => Promise<void>
 }
 
 /**
@@ -106,7 +109,9 @@ export const createContextAuthoritySession = async (
       return { viewer: cachedViewer, spaceViewer: cachedSpaceViewer, viewerKey: key }
     }
     const [viewer, spaceViewer] = await Promise.all([
-      resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId, teamId, liveEntitlements, extraBasis),
+      resolveDisclosureViewer(
+        deps.prisma, payload, context.channel.organizationId, teamId, liveEntitlements, extraBasis,
+      ),
       cachedSpaceViewer
         ? Promise.resolve(cachedSpaceViewer)
         : loadSpaceViewer(deps.prisma, context.channel.organizationId, buildSpaceViewerPrincipal(principalContext), {

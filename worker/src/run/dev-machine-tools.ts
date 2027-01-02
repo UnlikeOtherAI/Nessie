@@ -128,7 +128,10 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       let observation: Awaited<typeof observationPromise>
       try {
         const [{ client }, resolvedObservation] = await Promise.all([
-          connect(context.prisma, context.mcpSecrets!.resolver, auth.organizationId, auth.env.instanceId, auth.triggerId),
+          connect(
+            context.prisma, context.mcpSecrets!.resolver,
+            auth.organizationId, auth.env.instanceId, auth.triggerId,
+          ),
           observationPromise,
         ])
         observation = resolvedObservation

@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Harden T3 trigger coverage, multi-replica loss tracking, and paused-Goal human decision routing",
+  "changes": [
+    "Break the dev-thread-requests/dev-thread-sweep module cycle by extracting dev-thread-check.ts and restoring the 10s check cadence, 90s classifier lease with 20s retry backoff, and 12,000-character context_view evidence pages.",
+    "Track T3 outage episodes and consecutive multi-replica failure counts in Postgres (dev_thread_loss_state) so API Dev refreshes never reset episodes, slow timeouts across replicas still wake, recovery starts fresh episodes, and persistent invalid_response/pendingQuestions errors wake after 3 failures.",
+    "Commit human-routed question status and private decision cards independently before agent wakes so mixed batches on a paused Goal never roll back private human routing.",
+    "Make session-loss wakes strictly wake-only with writer/link fencing, preserve stopped-coordination specialist guards without throwing or double-waking approvals, align waitingTicketTurn across tools and delivery, and cover live withheld-turn requests and workflow-writer pending results."
+  ]
+}

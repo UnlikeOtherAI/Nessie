@@ -52,7 +52,7 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     assert.match(f.wakeNotices.at(-1)!, /stopped with requests still pending|failed/i)
 
     // Unreleased writer whose coordination was stopped still triggers CTO when the turn finishes
-    // OR when a pending question/approval arrives (must never throw in ensureQuestionQueue).
+    // OR when a pending question/approval arrives (must never throw in ensureQuestionQueue or double-wake).
     const f2 = await coordinationFixture(ctx, seed, 'ordinary')
     await f2.prisma.devTicketCoordination.create({
       data: {
@@ -64,8 +64,11 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     const before2 = await f2.wakes()
     const hiddenStoppedQ = `HIDDEN_STOPPED_Q_${randomUUID()}`
     f2.remote.question = hiddenStoppedQ
+    f2.remote.position = 1
     await f2.check()
-    assert.equal(await f2.wakes(), before2 + 1, 'stopped coordination with pending question must wake CTO without throwing')
+    // Second poll after pollPosition advanced must not emit a duplicate pending-request wake.
+    await f2.check()
+    assert.equal(await f2.wakes(), before2 + 1, 'stopped coordination with pending question must wake CTO once')
     assert.ok(!f2.wakeNotices.at(-1)!.includes(hiddenStoppedQ))
     f2.remote.question = null
     f2.finish('interrupted')
@@ -73,7 +76,7 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     assert.equal(await f2.wakes(), before2 + 2, 'stopped coordination must not suppress terminal stop trigger')
   })
 
-  it('keeps human routing and private cards on a paused Goal, then wakes CTO once resumed', async t => {
+  it('keeps human routing and private cards on a paused Goal even in mixed batches, then wakes CTO once resumed', async t => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'ordinary')
     t.after(async () => {
@@ -83,13 +86,16 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     const before = await f.wakes()
     f.remote.question = 'Should we change the billing scope?'
     f.remote.classification = 'scope'
+    // Mixed batch: scope question + child approval on a paused Goal forces wake refusal/throw.
+    f.remote.child = true
     await withPausedGoal(f.prisma, f.work.id, async () => {
-      await f.check(localFixtureAdmission(f.prisma), true)
-      assert.equal(await f.wakes(), before, 'paused Goal suppresses agent wake')
+      await assert.rejects(f.check(localFixtureAdmission(f.prisma), true), /changed during T3 notification/)
+      assert.equal(await f.wakes(), before, 'paused Goal suppresses mixed agent wake')
       const item = (await f.query()).find(row => row.verdict === 'scope')
-      assert.equal(item?.status, 'human')
+      assert.equal(item?.status, 'human', 'human routing commits independently of mixed wake refusal')
       assert.ok(item?.approvalId, 'private human decision card must still be created while Goal is paused')
     })
+    f.remote.child = false
     await f.check()
     await f.check()
     assert.equal(await f.wakes(), before + 1, 'resumed Goal wakes CTO once for the pending human-routed question')
@@ -130,9 +136,9 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
         return { outcome: 'woken' as const, workId: input.workId }
       },
     }
-    const call = (connect: Parameters<typeof checkDevThreadRequest>[4], unreachableCount?: number) =>
+    const call = (connect: Parameters<typeof checkDevThreadRequest>[4]) =>
       checkDevThreadRequest(f.prisma, candidate, ctx.mcpSecrets!.resolver, seam, connect, f.routes,
-        { ring, unreachableCount }, createTicketPullInspector())
+        { ring }, createTicketPullInspector())
 
     // 1. credential_changed wakes immediately and clears a pending requestHintAt.
     await f.prisma.devThreadLink.update({ where: { id: f.sessionId }, data: { requestHintAt: new Date() } })
@@ -156,26 +162,38 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     assert.equal(afterMissing.state, beforeMissing.state, 'single thread_not_found must not mark link closed')
     assert.equal(afterMissing.lastCheckedAt?.getTime() ?? null, beforeMissing.lastCheckedAt?.getTime() ?? null)
 
-    // 3. signed_out wakes immediately.
+    // 3. signed_out wakes immediately and stays deduplicated even if an API Dev refresh bumps lastCheckedAt.
     await assert.rejects(call(async () => { throw new DevT3Error('signed_out') }),
       err => err instanceof DevT3Error && err.state === 'signed_out')
     assert.equal(wakes, 3)
     assert.match(notices.at(-1)!, /signed_out/)
+    await f.prisma.devThreadLink.update({ where: { id: f.sessionId },
+      data: { lastCheckedAt: new Date(Date.now() + 60_000), updatedAt: afterMissing.updatedAt } })
+    await assert.rejects(call(async () => { throw new DevT3Error('signed_out') }),
+      err => err instanceof DevT3Error && err.state === 'signed_out')
+    assert.equal(wakes, 3, 'API lastCheckedAt refresh during outage must not mint a new wake episode')
 
-    // 4. unreachable requires consecutive threshold (3), deduplicates within one episode,
-    // and wakes again if a later outage happens after a healthy recovery poll advances lastCheckedAt.
-    await f.prisma.devThreadLink.update({ where: { id: f.sessionId }, data: { lastCheckedAt: new Date(Date.now() - 120_000) } })
-    await assert.rejects(call(async () => { throw new DevT3Error('unreachable') }, 1))
-    assert.equal(wakes, 3, 'single blip on stale link must not wake before consecutive threshold')
-    await assert.rejects(call(async () => { throw new DevT3Error('unreachable') }, 3))
-    assert.equal(wakes, 4)
-    assert.match(notices.at(-1)!, /unreachable/)
-    await assert.rejects(call(async () => { throw new DevT3Error('unreachable') }, 4))
-    assert.equal(wakes, 4, 'same outage episode deduplicates')
-    // Healthy check advances lastCheckedAt -> new episode.
+    // 4. DB-backed unreachable & invalid_response require 3 consecutive failures across replicas,
+    // survive concurrent requestCheckAt reclamation, deduplicate within one episode, and wake again after recovery.
     await call(f.connect)
-    await assert.rejects(call(async () => { throw new DevT3Error('unreachable') }, 3))
-    assert.equal(wakes, 5, 'subsequent outage after recovery wakes CTO again')
+    const unreachableFail = async () => { throw new DevT3Error('unreachable') }
+    await assert.rejects(call(unreachableFail), err => err instanceof DevT3Error && err.state === 'unreachable')
+    await assert.rejects(call(unreachableFail), err => err instanceof DevT3Error && err.state === 'unreachable')
+    assert.equal(wakes, 3, 'below 3 consecutive failures must not wake')
+    // Simulate another replica reclaiming request_check_at mid-timeout before failure #3 finishes.
+    await assert.rejects(call(async () => {
+      await f.prisma.$executeRaw`UPDATE dev_thread_links SET request_check_at = NOW() WHERE id = ${f.sessionId}::uuid`
+      throw new DevT3Error('unreachable')
+    }), err => err instanceof DevT3Error && err.state === 'unreachable')
+    assert.equal(wakes, 4, '3rd failure wakes even after another replica bumped requestCheckAt')
+    assert.match(notices.at(-1)!, /unreachable/)
+    await assert.rejects(call(unreachableFail))
+    assert.equal(wakes, 4, 'same outage episode deduplicates')
+    // Healthy check clears dev_thread_loss_state -> new episode wakes again on a subsequent outage.
+    await call(f.connect)
+    for (let i = 0; i < 3; i++) await assert.rejects(call(async () => { throw new DevT3Error('invalid_response') }))
+    assert.equal(wakes, 5, 'persistent invalid_response after recovery wakes CTO once')
+    assert.match(notices.at(-1)!, /invalid_response/)
 
     // 5. A requestHintAt on an uncoordinated writer with pendingTurn must not bypass the pending_turn guard.
     await f.prisma.devTicketWriter.update({ where: { id: f.sessionId }, data: { pendingTurn: randomUUID() } })
@@ -185,6 +203,23 @@ export function registerTriggerCoverageTests(fixture: () => { ctx: Parent; seed:
     assert.equal(claimedWithPending.filter(row => row.id === f.sessionId).length, 0,
       'requestHintAt must not claim an uncoordinated writer while pendingTurn is set')
     await f.prisma.devTicketWriter.update({ where: { id: f.sessionId }, data: { pendingTurn: null } })
+  })
+
+  it('wakes CTO on live withheld-turn questions even when an open questions queue exists', async () => {
+    const { ctx, seed } = fixture()
+    const f = await coordinationFixture(ctx, seed, 'ordinary')
+    f.remote.question = 'Initial visible engineering question?'
+    f.remote.classification = 'engineering'
+    await f.check()
+    const before = await f.wakes()
+    const runId = f.remote.latest!
+    // Remove audience receipt so the turn becomes withheld while still active with a new question.
+    await f.prisma.$executeRaw`UPDATE dev_ticket_turns SET receipt = receipt - 'audience'
+      WHERE writer_id = ${f.sessionId}::uuid AND run_id = ${runId} AND receipt ? 'audience'`
+    f.remote.question = 'Secret withheld-turn question?'
+    await f.check()
+    assert.equal(await f.wakes(), before + 1, 'live withheld turn question wakes CTO content-free')
+    assert.doesNotMatch(f.wakeNotices.at(-1)!, /Secret withheld-turn/)
   })
 
   it('keeps watching held tickets in exchangeTicketWatch so T3 questions and stops push immediately', async () => {

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import type { Prisma, PrismaClient } from '@prisma/client'
 import { t3TurnBusy, t3WorkInFlight, type DevT3Client, type DevT3ReadPage, type ticketTimeline } from '@nessie/mcp-manage'
 import type { TicketTriggerDeliveryPayload } from '@nessie/schemas'
@@ -106,12 +106,17 @@ export function detectOutsideTurnStop(thread: DevT3ReadPage['thread']): string |
   return undefined
 }
 
+export async function clearLossState(db: PrismaClient | Prisma.TransactionClient, linkId: string): Promise<void> {
+  await db.$executeRaw`DELETE FROM dev_thread_loss_state WHERE link_id = ${linkId}::uuid`
+}
+
 /**
  * Wake-only notification for transport loss, credential rotation, unresolved moves,
  * or outside hard stops. Never mutates devThreadLink state or timestamps (leaving
  * terminal state and retirement strictly to the reconciler and healthy polls).
- * Deduplicated per loss episode (`episode` = last healthy check timestamp) so a
- * recovery followed by a later outage in the same run produces a fresh wake.
+ * Tracks the outage episode and consecutive failure count in Postgres
+ * (`dev_thread_loss_state`) so multiple replicas share threshold state and API
+ * refreshes (`lastCheckedAt`) never mint spurious episodes.
  */
 export async function dispatchSessionLossWake(
   db: PrismaClient,
@@ -124,20 +129,39 @@ export async function dispatchSessionLossWake(
     launchRevision: number
     prepared: TicketWorkTrigger
     seam: TicketWorkSeam
-    episode: string
     dedupePart: string
     reason: string
+    minFailures?: number
     verifyFence: (tx: Prisma.TransactionClient) => Promise<boolean>
   },
-): Promise<'delivered' | 'duplicate' | 'skipped'> {
-  const dedupeKey = 't3:' + createHash('sha256')
-    .update(JSON.stringify([input.id, 'session-lost:' + input.episode + ':' + input.dedupePart + ':' + input.reason]))
-    .digest('hex')
-  let outcome: 'delivered' | 'duplicate' | 'skipped' = 'skipped'
+): Promise<'delivered' | 'duplicate' | 'below_threshold' | 'skipped'> {
+  let outcome: 'delivered' | 'duplicate' | 'below_threshold' | 'skipped' = 'skipped'
   await db.$transaction(async tx => {
     await lockTicketDeliveryTrigger(tx, input.triggerId)
     await lockTicketForWork(tx, input.taskId)
     if (!await input.verifyFence(tx)) return
+    const [state] = await tx.$queryRaw<Array<{ episodeId: string; failureCount: number }>>`
+      INSERT INTO dev_thread_loss_state (link_id, episode_id, failure_reason, failure_count, updated_at)
+      VALUES (${input.id}::uuid, ${randomUUID()}::uuid, ${input.reason}, 1, CURRENT_TIMESTAMP)
+      ON CONFLICT (link_id) DO UPDATE SET
+        failure_count = CASE
+          WHEN dev_thread_loss_state.failure_reason = EXCLUDED.failure_reason
+            THEN dev_thread_loss_state.failure_count + 1
+          ELSE 1
+        END,
+        failure_reason = EXCLUDED.failure_reason,
+        updated_at = CURRENT_TIMESTAMP
+      RETURNING episode_id::text AS "episodeId", failure_count AS "failureCount"
+    `
+    if (!state) return
+    if (input.minFailures && state.failureCount < input.minFailures) {
+      outcome = 'below_threshold'
+      return
+    }
+    const dedupeKey = 't3:' + createHash('sha256')
+      .update(JSON.stringify([input.id, 'session-lost:' + state.episodeId + ':' + input.dedupePart + ':'
+        + input.reason]))
+      .digest('hex')
     const payload: TicketTriggerDeliveryPayload = {
       eventType: 't3_request', devThreadLinkId: input.id,
       taskId: input.taskId, workId: input.workId, wakeReason: 't3_request',

@@ -155,6 +155,24 @@ export function protectedRequests(writer: TicketWriter, session: CoordinationRow
   return rows
 }
 
+/** Commit classified scope/spend/unknown questions to human status independently of agent wakes. */
+export async function routeHumanQuestions(
+  tx: Prisma.TransactionClient,
+  writer: TicketWriter,
+  pending: readonly string[],
+): Promise<boolean> {
+  if (!writer.lastRunId || !pending.length) return false
+  const moved = await tx.devTicketCoordination.updateMany({
+    where: {
+      ...coordinationScope(writer), runId: writer.lastRunId, kind: 'question',
+      status: { in: ['classified', 'open'] }, requestId: { in: [...pending] },
+      verdict: { in: ['scope', 'spend', 'unknown'] },
+    },
+    data: { status: 'human' },
+  })
+  return moved.count > 0
+}
+
 export async function recordCoordinationObservations(tx: Prisma.TransactionClient, writer: TicketWriter,
   session: CoordinationRow, page: ObservedPage, pending: string[], terminal?: string,
   options?: { stopWithPending?: boolean; deferredPending?: readonly string[] }) {

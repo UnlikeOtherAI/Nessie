@@ -79,23 +79,13 @@ export function startDevThreadRequests(deps: Pick<WorkerSweepDeps,
   const writers = maintenance(() => reconcileTicketWriters(prisma, resolver, deps.encryptionKeyRing), 'writers')
   const cards = maintenance(() => retrySetupCards(deps), 'setup cards')
   const inspectTicketPull = createTicketPullInspector()
-  const unreachableCounts = new Map<string, number>()
   const check = async (row: DevThreadCandidate) => {
-    const priorUnreachable = unreachableCounts.get(row.id) ?? 0
     try {
       await checkDevThreadRequest(prisma, row, resolver, seam, devT3Connection, ticketWorkspaces(prisma), {
         ring: deps.encryptionKeyRing, classifier: deps.modelClient.decisionModel,
         humanAuthority: deps.humanAuthorityAdmission, realtimeTransport: deps.realtimeTransport,
-        unreachableCount: priorUnreachable + 1,
       }, inspectTicketPull)
-      unreachableCounts.delete(row.id)
     } catch (error) {
-      if (error instanceof DevT3Error && error.state === 'unreachable') {
-        if (unreachableCounts.size >= 1024) unreachableCounts.delete(unreachableCounts.keys().next().value!)
-        unreachableCounts.set(row.id, priorUnreachable + 1)
-      } else {
-        unreachableCounts.delete(row.id)
-      }
       console.warn('[worker.dev-thread] request check failed', { linkId: row.id,
         reason: error instanceof DevT3Error ? error.state : error instanceof Error ? error.name : 'unknown' })
     }
