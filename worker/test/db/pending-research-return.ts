@@ -17,19 +17,20 @@ import { createWorkerHumanAuthority } from '../../src/run/human-authority.js'
 import { researchFixture } from './research-return-fixture.js'
 import { ensureRunPlanContext } from '../../src/run/plans.js'
 
-export const pending = async (t: TestContext, park = false) => {
-  const fixture = await researchFixture(park)
+export const pending = async (t: TestContext, park = false, uoa = false) => {
+  const fixture = await researchFixture(park, uoa)
   const { prisma, root, child, threadId, secret } = fixture
   t.after(fixture.cleanup)
-  await sweepAgentDelegations(prisma)
+  await sweepAgentDelegations(prisma, 32, fixture.authority?.admission)
   const job = await prisma.queueJob.findUniqueOrThrow({ where: { idempotencyKey: `specialist-return:${root.id}` } })
   const payload = RunExecuteJobPayloadSchema.parse(job.payload)
   const runId = payload.runId
   const events: string[] = []
-  const deps = { prisma, humanAuthorityAdmission: createUoaHumanAdmission(prisma), realtimeTransport: {
-    publishWs: async (_: unknown, event: { event: string }) => { events.push(event.event) },
-    publishSse: async () => {},
-  } } as unknown as ExecutionDependencies
+  const deps = { prisma, humanAuthorityAdmission: fixture.authority?.admission ?? createUoaHumanAdmission(prisma),
+    realtimeTransport: {
+      publishWs: async (_: unknown, event: { event: string }) => { events.push(event.event) },
+      publishSse: async () => {},
+    } } as unknown as ExecutionDependencies
   const refresh = createWorkerHumanAuthority(deps, payload.actorContext)
   await refresh()
   const context = await loadRunContext(prisma, payload)

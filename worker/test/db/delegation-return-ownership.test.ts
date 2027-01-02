@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after } from 'node:test'
-import type { PrismaClient } from '@prisma/client'
-import { QueueRetryAfterError } from '@nessie/runtime'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { resumeSuspendedRun } from '@nessie/team-admin'
-import { RunAutoContinuationJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { createContextManifest } from '@deep/agent'
+import { AuthorizedActionContextSchema, captureActorAuthorityReference,
+  RunAutoContinuationJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { createContextManifest, hashJsonValue } from '@deep/agent'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import { runDatabaseTest } from './support.js'
 
@@ -27,6 +28,8 @@ if (process.env.DATABASE_URL) {
   process.env['NESSIE_DB_URL'] = process.env.DATABASE_URL
 }
 
+const { HumanAuthorityDeferredError, createWorkerHumanAuthority } = await import('../../src/run/human-authority.js')
+const { authorizeContextSources } = await import('../../src/run/execute/context-source-authority.js')
 const { admitDelegationRun } = await import('../../src/run/delegation/admission.js')
 const { finishStoppedReturn, recoverReturnError } = await import('../../src/run/delegation/return-recovery.js')
 const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
@@ -309,6 +312,44 @@ for (const kind of ['basis', 'disclosure'] as const) {
   }
 }
 
+runDatabaseTest('a specialist defers only while the original room sharer cannot be checked', async t => {
+  const { prisma, f, authority, context, payload, deps, organizationId, teamId,
+    projectId, channelId, threadId, userId } = await pending(t, false, true)
+  assert(authority && context.conversationReturn)
+  const sharer = f.team.memberId
+  assert.notEqual(sharer, userId)
+  const original = captureActorAuthorityReference(AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: sharer }, tenant: { organizationId, teamId },
+    actionContext: { requestId: randomUUID(), uoaIdentity: { ...authority.identity(userId),
+      subject: randomUUID(), assuranceCredentialId: randomUUID() } },
+  }))
+  const message = await prisma.message.create({ data: { threadId, role: 'assistant', content: 'Shared result',
+    basisScopes: { create: { organizationId, scopeType: 'project', scopeId: projectId } },
+  } })
+  const grant = await prisma.disclosureGrant.create({ data: { organizationId, messageId: message.id,
+    grantedByUserId: sharer, grantActorContext: original as unknown as Prisma.InputJsonValue, audienceKind: 'channel', audienceId: channelId } })
+  const sink = createConsumedSourceSink()
+  sink.recordAdmittedVersion?.({ kind: 'message', id: message.id, version: '1',
+    hash: hashJsonValue(message.content), sharedIntoChannelId: channelId, sharedByUserId: sharer })
+  let outages = 0
+  const real = authority.admission
+  const prepare: HumanAuthorityAdmission['prepare'] = async (scope, options) => {
+    if (scope.userId !== sharer) return real.prepare(scope, options)
+    outages++
+    return { decision: { status: 'unavailable' } }
+  }
+  const admission = Object.assign((scope: Parameters<typeof real>[0]) => real(scope),
+    { prepare, consume: real.consume, assuranceResolver: authority.resolver })
+  await createWorkerHumanAuthority({ ...deps, humanAuthorityAdmission: admission }, payload.actorContext)()
+  const check = () => authorizeContextSources(deps, payload, context, [sourceReceiptFromSink('prior', sink)])
+  await assert.rejects(check, error => error instanceof HumanAuthorityDeferredError
+    && error.authorityStatus === 'unavailable' && error.delayMs === 30_000)
+  assert.equal(outages, 1)
+  await prisma.disclosureGrant.update({ where: { id: grant.id }, data: { revokedAt: new Date() } })
+  await assert.rejects(check, /retained conversation share was revoked/)
+  assert.equal(outages, 1)
+})
+
 // Change access as loadRunContext starts, after delegation admission. The
 // stored view is valid, so an absent predecessor cannot explain a refusal.
 for (const kind of ['basis', 'disclosure', 'receipt', 'message', 'investigation'] as const) {
@@ -360,8 +401,7 @@ for (const kind of ['basis', 'disclosure', 'receipt', 'message', 'investigation'
     if (kind === 'message') {
       // Interrupt a retained message check after the claim. The same successor
       // must get the next attempt and cancel only after the missing row is known.
-      const { RunAuthorityUnavailableError } = await import('../../src/run/run-live-authority.js')
-      const outage = new RunAuthorityUnavailableError()
+      const outage = new HumanAuthorityDeferredError('unavailable')
       const priorReplies = await research.replies()
       const interrupted = db.$extends({ query: { message: { async findFirst({ args, query }) {
         if (args.where?.id === missingMessage) throw outage

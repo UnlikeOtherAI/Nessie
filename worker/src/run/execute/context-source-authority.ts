@@ -11,13 +11,13 @@ import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvide
   knowledgeVersionBodyHolds, loadSpaceViewer, preparePublishedBodyDisclosureRead } from '@nessie/knowledge'
 import { authorizePublishedPlatformSkillVersion, assertAgentSkillAllowed } from '@nessie/knowledge'
 import { BasisScopeSchema, PrivateConversationSourceSchema } from './disclosure-basis.js'
-import { resolveDisclosureViewer } from './disclosure-viewer.js'
+import { onProofUnavailable, resolveDisclosureViewer } from './disclosure-viewer.js'
 import type { ContextSourceReceipt } from './context-state-store.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
 import { authorizeGoalRevisionReceipt } from './context-goal-archive.js'
 import { contextSourceReceiptHash, sourceReceiptFromSink } from './context-source-receipt.js'
-import { resolveRunLiveEntitlements, RunAuthorityUnavailableError } from '../run-live-authority.js'
+import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import { buildSpaceViewerPrincipal, resolveEffectiveUserId } from '../pa-tools/access.js'
 import { authorizeRunSkillMetadata } from './run-skill-index.js'
 
@@ -89,9 +89,7 @@ export const authorizeContextSources = async (
     const grants = shared.length ? await resolveRoomSharedMessages(deps.prisma, {
       channelId: context.channel.id, organizationId: context.channel.organizationId,
       sourceActor: payload.actorContext,
-      ...(context.conversationReturn ? {
-        onGranterProofUnavailable: (): never => { throw new RunAuthorityUnavailableError() },
-      } : {}),
+      ...(context.conversationReturn ? { onGranterProofUnavailable: onProofUnavailable } : {}),
       messages: sharedMessages.map(message => ({ agentId: message.agentId, basis: message.basisScopes,
         disclosureSources: message.disclosureSources, messageId: message.id })),
     }) : new Map<string, string>()

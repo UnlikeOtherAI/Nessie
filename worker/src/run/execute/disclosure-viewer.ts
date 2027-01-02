@@ -11,7 +11,7 @@ import type { RunContext } from './types.js'
 import { consumePresencePeople, presenceSourceFor } from './shared-presence-authority.js'
 import { HumanAuthorityDeferredError } from '../human-authority.js'
 
-const onProofUnavailable = (): never => { throw new HumanAuthorityDeferredError('unavailable') }
+export const onProofUnavailable = (): never => { throw new HumanAuthorityDeferredError('unavailable') }
 
 /**
  * Who a run reads as, for the disclosure predicate.
