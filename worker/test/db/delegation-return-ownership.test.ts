@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { after } from 'node:test'
-import type { PrismaClient } from '@prisma/client'
-import { QueueRetryAfterError } from '@nessie/runtime'
+import type { Prisma, PrismaClient } from '@prisma/client'
+import { QueueRetryAfterError, type HumanAuthorityAdmission } from '@nessie/runtime'
 import { resumeSuspendedRun } from '@nessie/team-admin'
-import { RunAutoContinuationJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
-import { createContextManifest } from '@deep/agent'
+import { AuthorizedActionContextSchema, captureActorAuthorityReference,
+  RunAutoContinuationJobPayloadSchema, RunExecuteJobPayloadSchema } from '@nessie/schemas'
+import { createContextManifest, hashJsonValue } from '@deep/agent'
 import { createMockLlmServer, parseScenario } from '@nessie/mock-llm'
 import { runDatabaseTest } from './support.js'
 
@@ -27,6 +28,8 @@ if (process.env.DATABASE_URL) {
   process.env['NESSIE_DB_URL'] = process.env.DATABASE_URL
 }
 
+const { HumanAuthorityDeferredError, createWorkerHumanAuthority } = await import('../../src/run/human-authority.js')
+const { authorizeContextSources } = await import('../../src/run/execute/context-source-authority.js')
 const { admitDelegationRun } = await import('../../src/run/delegation/admission.js')
 const { finishStoppedReturn, recoverReturnError } = await import('../../src/run/delegation/return-recovery.js')
 const { sweepAgentDelegations } = await import('../../src/run/delegation/reconcile.js')
@@ -223,7 +226,7 @@ runDatabaseTest('a failed final handover notice recovers once after the last que
   assert.deepEqual(await pushes(), [])
 })
 
-type CheckpointSource = 'basis' | 'disclosure' | 'receipt' | 'investigation'
+type CheckpointSource = 'basis' | 'disclosure' | 'receipt' | 'message' | 'investigation'
 
 const successor = async (research: Research, kind: CheckpointSource, pause = false) => {
   const { prisma, organizationId, userId, teamId, projectId, runId, deps, payload } = research
@@ -309,15 +312,58 @@ for (const kind of ['basis', 'disclosure'] as const) {
   }
 }
 
+runDatabaseTest('a specialist defers only while the original room sharer cannot be checked', async t => {
+  const { prisma, f, authority, context, payload, deps, organizationId, teamId,
+    projectId, channelId, threadId, userId } = await pending(t, false, true)
+  assert(authority && context.conversationReturn)
+  const sharer = f.team.memberId
+  assert.notEqual(sharer, userId)
+  const original = captureActorAuthorityReference(AuthorizedActionContextSchema.parse({
+    actor: { actorType: 'user', actorId: sharer }, tenant: { organizationId, teamId },
+    actionContext: { requestId: randomUUID(), uoaIdentity: { ...authority.identity(userId),
+      subject: randomUUID(), assuranceCredentialId: randomUUID() } },
+  }))
+  const message = await prisma.message.create({ data: { threadId, role: 'assistant', content: 'Shared result',
+    basisScopes: { create: { organizationId, scopeType: 'project', scopeId: projectId } },
+  } })
+  const grant = await prisma.disclosureGrant.create({ data: { organizationId, messageId: message.id,
+    grantedByUserId: sharer, grantActorContext: original as unknown as Prisma.InputJsonValue, audienceKind: 'channel', audienceId: channelId } })
+  const sink = createConsumedSourceSink()
+  sink.recordAdmittedVersion?.({ kind: 'message', id: message.id, version: '1',
+    hash: hashJsonValue(message.content), sharedIntoChannelId: channelId, sharedByUserId: sharer })
+  let outages = 0
+  const real = authority.admission
+  const prepare: HumanAuthorityAdmission['prepare'] = async (scope, options) => {
+    if (scope.userId !== sharer) return real.prepare(scope, options)
+    outages++
+    return { decision: { status: 'unavailable' } }
+  }
+  const admission = Object.assign((scope: Parameters<typeof real>[0]) => real(scope),
+    { prepare, consume: real.consume, assuranceResolver: authority.resolver })
+  await createWorkerHumanAuthority({ ...deps, humanAuthorityAdmission: admission }, payload.actorContext)()
+  const check = () => authorizeContextSources(deps, payload, context, [sourceReceiptFromSink('prior', sink)])
+  await assert.rejects(check, error => error instanceof HumanAuthorityDeferredError
+    && error.authorityStatus === 'unavailable' && error.delayMs === 30_000)
+  assert.equal(outages, 1)
+  await prisma.disclosureGrant.update({ where: { id: grant.id }, data: { revokedAt: new Date() } })
+  await assert.rejects(check, /retained conversation share was revoked/)
+  assert.equal(outages, 1)
+})
+
 // Change access as loadRunContext starts, after delegation admission. The
 // stored view is valid, so an absent predecessor cannot explain a refusal.
-for (const kind of ['basis', 'disclosure', 'receipt', 'investigation'] as const) {
+for (const kind of ['basis', 'disclosure', 'receipt', 'message', 'investigation'] as const) {
   runDatabaseTest('successor setup stops on unreadable checkpoint ' + kind + ' after admission', async t => {
     const research = await pending(t)
     const { prisma, runId, teamId, userId, agentId } = research
     const { next, revoke, extra, queued } = await successor(research, kind)
     const sink = createConsumedSourceSink()
     if (kind === 'receipt') sink.add({ scopeType: 'channel', scopeId: extra.id })
+    const missingMessage = randomUUID()
+    if (kind === 'message') {
+      // The retained message is gone. No channel-level basis alone can detect this.
+      sink.recordAdmittedVersion?.({ kind: 'message', id: missingMessage, version: '1', hash: 'b'.repeat(64) })
+    }
     const scope = { principal: `user:${userId}`, team: teamId, work: runId }
     const receipts = kind === 'investigation' ? [{
       questionId: randomUUID(), sourceMessageId: randomUUID(), evidenceHash: 'a'.repeat(64),
@@ -352,7 +398,27 @@ for (const kind of ['basis', 'disclosure', 'receipt', 'investigation'] as const)
     })
     const pipeline = await startMockPipeline({ workers: 0 })
     t.after(() => pipeline.stop())
-    await executeRunJob({ ...pipeline.deps, prisma: db }, queued, { attempt: 1, maxAttempts: 3 })
+    if (kind === 'message') {
+      // Interrupt a retained message check after the claim. The same successor
+      // must get the next attempt and cancel only after the missing row is known.
+      const outage = new HumanAuthorityDeferredError('unavailable')
+      const priorReplies = await research.replies()
+      const interrupted = db.$extends({ query: { message: { async findFirst({ args, query }) {
+        if (args.where?.id === missingMessage) throw outage
+        return query(args)
+      } } } }) as unknown as PrismaClient
+      await assert.rejects(executeRunJob({ ...pipeline.deps, prisma: interrupted },
+        structuredClone(queued), { attempt: 1, maxAttempts: 3 }), error => error === outage)
+      const held = await prisma.run.findUniqueOrThrow({ where: { id: next } })
+      assert.equal(held.status, 'running')
+      assert.equal(held.executorToken, null)
+      assert.ok(held.setupRetryAt)
+      assert.deepEqual(held.setupRetryAt, held.startedAt)
+      assert.equal((await prisma.runCheckpoint.findUniqueOrThrow({ where: { runId } })).consumedByRunId, next)
+      assert.equal(inference, before)
+      assert.deepEqual(await research.replies(), priorReplies)
+    }
+    await executeRunJob({ ...pipeline.deps, prisma: db }, queued, { attempt: kind === 'message' ? 2 : 1, maxAttempts: 3 })
     assert(admitted && readClaim)
     assert.equal(inference, before)
     await assertRefusal(research, next)

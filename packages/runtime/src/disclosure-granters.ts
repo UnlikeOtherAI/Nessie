@@ -8,7 +8,9 @@ import { resolveDisclosureViewer, type DisclosureAccessPrisma } from './disclosu
 
 export type DisclosureGranterSource = { id?: string; grantedByUserId: string; grantActorContext?: unknown }
 export type DisclosureOriginalAuthority = { sourceActor?: AuthorizedActionContext;
-  humanAuthorityAdmission?: HumanAuthorityAdmission }
+  humanAuthorityAdmission?: HumanAuthorityAdmission
+  /** A required source may defer instead of treating a missing decision as a refusal. */
+  onGranterProofUnavailable?: () => never }
 const sourceKey = (grant: DisclosureGranterSource): string => grant.id
   ?? JSON.stringify([grant.grantedByUserId, grant.grantActorContext ?? null])
 export const disclosureGranterSourceKey = sourceKey
@@ -34,6 +36,7 @@ export const resolveGranterViewers = async (
       { organizationId, teamId, userId: grant.grantedByUserId, origin: grant.grantActorContext },
       authority.humanAuthorityAdmission, authority.sourceActor)
     const current = await prepared.consume(prisma as PrismaClient, grant.grantActorContext)
+    if (current.status === 'unavailable' || current.status === 'expired') authority.onGranterProofUnavailable?.()
     return [key, current.status === 'allowed' ? await resolveDisclosureViewer(prisma,
       organizationId, grant.grantedByUserId, { requiredScopes, teamId, liveEntitlements: current.entitlements })
       : { kind: 'denied' }]

@@ -7,7 +7,7 @@ import type { ExecutionDependencies, RunContext } from './types.js'
 import { investigationsForRun } from './context-investigations.js'
 import { admitNarrativeInvestigations } from './narrative-investigation.js'
 import { readContextView } from './context-state-store.js'
-import { authorizeContextSources } from './context-source-authority.js'
+import { authorizeContextSources, ContextSourceDenied } from './context-source-authority.js'
 
 /** A claimed note may quote archived results. Check the full view again before prompt assembly. */
 export const admitClaimedCheckpointSources = async (
@@ -31,6 +31,9 @@ export const admitClaimedCheckpointSources = async (
   } catch (error) {
     // Only an explicit denial can withhold a note. An incomplete source read
     // must never let a reply continue with the blocks but without their basis.
+    // A specialist must finish the exact delegated work. Let setup cancel
+    // the return through its existing refusal path, without a fresh turn.
+    if (context.conversationReturn && error instanceof ContextSourceDenied) return false
     if (error instanceof HumanAuthorityDeferredError && error.authorityStatus === 'denied'
       && !context.conversationReturn) return false
     throw error

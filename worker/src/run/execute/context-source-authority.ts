@@ -11,7 +11,7 @@ import { canReadKnowledgePageVersion, canReadSpace, createNativeKnowledgeProvide
   knowledgeVersionBodyHolds, loadSpaceViewer, preparePublishedBodyDisclosureRead } from '@nessie/knowledge'
 import { authorizePublishedPlatformSkillVersion, assertAgentSkillAllowed } from '@nessie/knowledge'
 import { BasisScopeSchema, PrivateConversationSourceSchema } from './disclosure-basis.js'
-import { resolveDisclosureViewer } from './disclosure-viewer.js'
+import { onProofUnavailable, resolveDisclosureViewer } from './disclosure-viewer.js'
 import type { ContextSourceReceipt } from './context-state-store.js'
 import type { RunExecuteJobPayload } from '@nessie/schemas'
 import type { ExecutionDependencies, RunContext } from './types.js'
@@ -20,6 +20,9 @@ import { contextSourceReceiptHash, sourceReceiptFromSink } from './context-sourc
 import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import { buildSpaceViewerPrincipal, resolveEffectiveUserId } from '../pa-tools/access.js'
 import { authorizeRunSkillMetadata } from './run-skill-index.js'
+
+// An explicit refusal is distinct from a lookup that never returned a decision.
+export class ContextSourceDenied extends Error {}
 
 export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt =>
   sourceReceiptFromSink(`run-source:${context.run.id}`, context.consumedSources)
@@ -48,7 +51,7 @@ export const authorizeContextSources = async (
   // outside the default membership list even when it contains no Dev data.
   const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
     teamId, liveEntitlements, effectiveUserId ? receipts.flatMap(receipt => receipt.basis) : undefined)
-  if (viewer.kind === 'denied') throw new Error('Context authority was revoked')
+  if (viewer.kind === 'denied') throw new ContextSourceDenied('Context authority was revoked')
   // A team trigger can continue using its own admitted tool result. This never
   // gives an agent Dev access to a transcript, a delegated brief or another run.
   const ownBuildRead = needsDev && viewer.kind === 'agent' && viewer.agentId === context.agent.id
@@ -72,6 +75,13 @@ export const authorizeContextSources = async (
     await authorizeGoalRevisionReceipt(deps, payload, context, receipt)
     const basis = BasisScopeSchema.array().parse(receipt.basis)
     const privateSources = PrivateConversationSourceSchema.array().parse(receipt.privateSources)
+    // Unknown authors constrain disclosure; reading still requires current access to every source channel.
+    if (receipt.source.version !== '1'
+      || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
+      || privateSources.some(source =>
+        !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {
+      throw new Error('A retained context source was revoked or cannot be traced')
+    }
     const shared = receipt.versions.filter(source => source.sharedIntoChannelId)
     const sharedMessages = shared.length ? await deps.prisma.message.findMany({ where: {
       id: { in: shared.map(source => source.id) }, thread: { channelId: context.channel.id },
@@ -79,13 +89,14 @@ export const authorizeContextSources = async (
     const grants = shared.length ? await resolveRoomSharedMessages(deps.prisma, {
       channelId: context.channel.id, organizationId: context.channel.organizationId,
       sourceActor: payload.actorContext,
+      ...(context.conversationReturn ? { onGranterProofUnavailable: onProofUnavailable } : {}),
       messages: sharedMessages.map(message => ({ agentId: message.agentId, basis: message.basisScopes,
         disclosureSources: message.disclosureSources, messageId: message.id })),
     }) : new Map<string, string>()
     if (shared.some(source => source.sharedIntoChannelId !== context.channel.id
       || grants.get(source.id) !== source.sharedByUserId
       || hashJsonValue(sharedMessages.find(message => message.id === source.id)?.content) !== source.hash)) {
-      throw new Error('A retained conversation share was revoked')
+      throw new ContextSourceDenied('A retained conversation share was revoked')
     }
     const impliedByShares = new Set(receipt.sharedScopes.map(scope => `${scope.scopeType}:${scope.scopeId}`))
     const pageShareIds = new Set(receipt.versions.flatMap(source =>
@@ -95,13 +106,8 @@ export const authorizeContextSources = async (
       scope.scopeType !== 'knowledge_page_share' || !pageShareIds.has(scope.scopeId))
     const sourceViewer = ownBuildRead && receipt.source.id === `run-source:${context.run.id}:${receipt.source.hash}`
       ? ownBuildRead : viewer
-    // Unknown authors constrain disclosure; reading still requires current access to every source channel.
-    if (receipt.source.version !== '1'
-      || receipt.source.hash !== contextSourceReceiptHash({ ...receipt, basis, privateSources })
-      || !viewerSatisfiesBasis(ordinaryBasis, sourceViewer, shared.length ? impliedByShares : new Set())
-      || privateSources.some(source =>
-        !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {
-      throw new Error('A retained context source was revoked or cannot be traced')
+    if (!viewerSatisfiesBasis(ordinaryBasis, sourceViewer, shared.length ? impliedByShares : new Set())) {
+      throw new ContextSourceDenied('A retained context source was revoked or cannot be traced')
     }
     for (const source of receipt.versions ?? []) {
       if (source.kind === 'finance_native') {
@@ -143,7 +149,7 @@ export const authorizeContextSources = async (
         include: { basisScopes: true, disclosureSources: true } })
         if (!message || hashJsonValue(message.content) !== source.hash
           || partitionByDisclosure([message], viewer).visible.length !== 1) {
-          throw new Error('An admitted conversation source was revoked or changed')
+          throw new ContextSourceDenied('An admitted conversation source was revoked or changed')
         }
         continue
       }
