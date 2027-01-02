@@ -190,16 +190,16 @@ Agent-only status and private approvals. No new controls.
   status only. Both assignments must be active with the same team, agent, project, board, channel,
   trigger and authorizer. Reassignment invalidates links. No shared turns, grants, extra billing
   or second writer.
-- For released PR sessions with `checkImports`, inspect the original with `imports: true`.
-  The sweep includes legacy sessions. It records an opaque link for a uniquely verified
-  outstanding copy, even when busy. Fresh authorized inspection shows `previouslyLinked`.
-  Links survive turn changes but cannot select a copy, prove settlement, reveal routes,
-  replace a fresh `importRef` or establish identity or control.
-- A Computer can monitor 64 registered parents independently of the personal feed. Signed
-  heartbeats name the parent. The API checks pairing, epoch, endpoint, assignment, grant and
-  repository before signalling a matching check after commit. A lease protects retries after
-  failed reads, new signals or missing private receipts. Reviewer scans stop at four pages
-  per child. At the bound, retain alerts and resume normal polling. Absence stays unproven.
+- For released PR sessions with `checkImports`, read the original with `imports: true`.
+  The sweep links a uniquely verified outstanding copy by opaque ID, even for busy or
+  legacy sessions. Fresh authorized reads show `previouslyLinked`. Links survive turns
+  but grant no access, reveal no route, prove no identity or settlement and cannot
+  select a copy or replace a fresh `importRef`.
+- Computers monitor up to 64 parents independently of the personal feed. Signed
+  heartbeats name the parent. The API checks pairing, epoch, endpoint, assignment,
+  grant and repository before signalling after commit. Leases protect retries on
+  failed reads, new signals or missing private receipts. After four pages per child,
+  keep alerts and resume normal polling. Absence stays unproven.
 - Recheck request and audience. Jev classifies equivalent tests and in-budget
   reviews as engineering. People decide sign-offs, access and bypasses.
   Reassess expired legacy unknowns once on the same pending turn and digest.
@@ -210,13 +210,11 @@ Agent-only status and private approvals. No new controls.
   their receipts, keeping closed cards closed. Renew proof only for the same
   person, team and token epoch.
 
-When an ordinary writer returns a visible result with requests pending and
-Nessie has closed a question from that turn, the active ticket agent gets one
-prompt to review the result. A paused goal waits for resume. The writer stays
-busy. Only the normal completion check can record the final turn.
-Closing or stopping a question expires its pending Nessie notices for every
-recipient in the same transaction. Prior decisions and delivery receipts stay
-intact. Closing a card never answers the underlying T3 request.
+An ordinary writer’s visible result with pending requests and a closed question
+on that turn prompts the active ticket agent once. Paused goals wait for resume.
+Only normal completion clears the busy writer. Closing or stopping a question
+expires all recipients’ pending notices atomically. Decisions and receipts stand.
+T3 requests remain unanswered.
 
 ### Backfill an existing ticket inventory
 

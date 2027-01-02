@@ -127,8 +127,9 @@ export async function endCoordinationItems(tx: Prisma.TransactionClient,
 }
 
 export function endSupersededNotices(tx: Prisma.TransactionClient, writer: TicketWriter) {
+  // Another turn may have started before we polled the recorded one.
   return endCoordinationItems(tx, {
-    ...coordinationScope(writer), kind: 'question', status: 'human', runId: writer.lastRunId,
+    ...coordinationScope(writer), kind: 'question', status: 'human',
   }, { status: 'closed' })
 }
 

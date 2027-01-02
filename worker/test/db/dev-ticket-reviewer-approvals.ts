@@ -448,7 +448,10 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     }
   })
 
-  it('expires a coordinated notice when the parent enters a turn Nessie cannot follow', async () => {
+  it('expires a coordinated notice on an outside turn', () => checkSupersession(false))
+  it('expires the older notice if an outside turn overtakes an unpolled send', () => checkSupersession(true))
+
+  async function checkSupersession(missed: boolean) {
     const f = await coordinatedWriter()
     const original = f.remote.latest
     assert.ok(original)
@@ -480,12 +483,15 @@ export function registerReviewerApprovalTests(fixture: () => { ctx: Parent; seed
     f.remote.queued = null
     f.remote.cancelled = false
     f.remote.childOrigin = original
+    // Simulate a committed send between polls. The next read sees a third turn.
+    const recorded = missed ? randomUUID() : original
+    if (missed) await f.prisma.devTicketWriter.update({ where: { id: f.sessionId }, data: { lastRunId: recorded } })
     f.remote.latest = randomUUID()
     const before = await f.wakes()
     await f.check()
-    assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, original)
+    assert.equal((await readWriter(f.prisma, f.sessionId))?.lastRunId, recorded)
     assert.equal(await f.wakes(), before)
     assert.equal((await f.query()).find(row => row.id === child.id)?.status, 'closed')
     assert.equal((await approval()).status, 'expired')
-  })
+  }
 }
