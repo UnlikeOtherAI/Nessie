@@ -189,8 +189,14 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
     ...scope, kind: 'question', status: 'human', verdict: 'approval', key: { startsWith: childNoticePrefix },
     ...(!terminal ? { runId: { not: runId } } : {}),
   }, { status: 'closed' })
-  if (page.thread.pendingRequestCount === 0) await endCoordinationItems(tx, {
+  // A new turn's requests can keep the thread count positive across polls.
+  // Only a started replacement rules out the previous turn's notices.
+  const empty = page.thread.pendingRequestCount === 0
+  const started = runId && (page.thread.activeRunId === runId
+    || page.recentRuns?.some(run => run.runId === runId && !!run.startedAt))
+  if (empty || started) await endCoordinationItems(tx, {
     ...scope, kind: 'question', requestId: null, status: 'human', key: { startsWith: 'protected:' },
+    ...(!empty ? { runId: { not: runId } } : {}),
   }, { status: 'closed' })
   if (!rows.length) return classifiedKeys
   return [...classifiedKeys, ...(await tx.devTicketCoordination.createManyAndReturn({ data: rows, skipDuplicates: true,
