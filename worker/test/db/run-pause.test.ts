@@ -17,6 +17,7 @@ import {
   type OneOnOneHarness,
   type OneOnOneRoom,
 } from './one-on-one-run-fixture.js'
+import { expireAppConnection } from './expired-app-connection.fixture.js'
 import { runDatabaseTest } from './support.js'
 
 // Pause keeps a working run's place; Stop abandons it
@@ -274,11 +275,13 @@ const expireParkedRun = async (prisma: PrismaClient, room: OneOnOneRoom, runId: 
   }
 }
 
-for (const [reason, status] of [
-  ['approval_required', 'waiting_approval'], ['card_response', 'waiting_input'],
+for (const [prompt, status] of [
+  ['approval_required', 'waiting_approval'], ['card_response', 'waiting_input'], ['app_connection', 'waiting_input'],
 ] as const) {
   for (const outcome of ['stop', 'expired continuation', 'expired root', 'other failure'] as const) {
-    runDatabaseTest(`a reply after ${outcome} on ${reason} preserves the decision and accounting`, async t => {
+    if (prompt === 'app_connection' && (outcome === 'stop' || outcome === 'other failure')) continue
+    const reason = prompt === 'app_connection' ? 'card_response' : prompt
+    runDatabaseTest(`a reply after ${outcome} on ${prompt} preserves the decision and accounting`, async t => {
       const h = await useHarness()
       const room = await h.seedRoom(t)
       const root = outcome === 'expired root' ? null : await pressedRun(h, room, { pause: true })
@@ -302,7 +305,8 @@ for (const [reason, status] of [
       await h.prisma.run.update({ where: { id: source.id }, data: { status, finishedAt: null } })
       const expired = outcome === 'expired continuation' || outcome === 'expired root'
       if (expired) {
-        await expireParkedRun(h.prisma, room, source.id, parked.taskId, reason)
+        if (prompt === 'app_connection') await expireAppConnection(h.prisma, source.id, room.people[0]!)
+        else await expireParkedRun(h.prisma, room, source.id, parked.taskId, reason)
       } else if (outcome === 'stop') {
         const { requestRunCancellation } = await import('../../../api/src/services/runs.js')
         const userId = room.people[0]!
@@ -331,9 +335,12 @@ for (const [reason, status] of [
       const checkpoint = await h.prisma.runCheckpoint.findUniqueOrThrow({ where: { id: checkpointId } })
       assert.equal(checkpoint.consumedByRunId, expired ? result.id : null)
       if (!root) {
-        const { reserveRootToolCall, GoalBudgetError } = await import('@nessie/team-admin')
+        const { reserveRootToolCall, settleRootToolCall, GoalBudgetError } = await import('@nessie/team-admin')
         await assert.rejects(reserveRootToolCall(h.prisma, { rootRunId: rootId, runId: rootId, toolCallId: 'old' }),
           error => error instanceof GoalBudgetError && error.code === 'GOAL_NOT_ACTIVE')
+        const tool = { rootRunId: rootId, runId: result.id, toolCallId: 'new' }
+        assert.equal((await reserveRootToolCall(h.prisma, tool)).replay, false)
+        await settleRootToolCall(h.prisma, { ...tool, status: 'confirmed' })
       }
       await h.deliver(reply.runId)
     })

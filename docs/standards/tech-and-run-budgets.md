@@ -54,7 +54,7 @@ A reply keeps its own trigger and chat delivery. Claim the checkpoint, record bo
 
 Lock both the budget root and the run that wrote the checkpoint, including continuations parked on approvals and cards. Only a pause checkpoint can release its own pause. If either run stopped, a separate pause is active or a contributor lost access, roll back the claim. An independently authorized reply can then start fresh. A temporary identity outage leaves the checkpoint available for retry. After a successful claim, refresh shared assistant presence and voice restrictions for all deliveries before funding the reply.
 
-An expired approval or question ends the parked run as failed. The next independent chat delivery may claim its checkpoint only when the expiry event and the matching expired approval or card agree. Keep the original failure and meter the reply and its admitted descendants on the same budget. The expired action gets no permission to run. The failed run itself and unrelated failures stay blocked.
+An expired approval or question ends the parked run as failed. The next independent chat delivery may claim its checkpoint only when the expiry event and the matching expired approval, agent card or app connection request agree. Keep the original failure and meter the reply and its admitted descendants on the same budget. Kelpie checks the same claim before dispatch and when resuming from a browser result. The expired action gets no permission to run. The failed run itself and unrelated failures stay blocked.
 
 Ticket work requires its own wake. SMS and voice guest bookings require their own resume flow to validate the caller and transfer the phone operation. An ordinary reply starts independently and leaves the booking checkpoint available to that flow.
 

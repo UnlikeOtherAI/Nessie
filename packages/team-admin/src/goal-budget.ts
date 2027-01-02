@@ -1,12 +1,10 @@
 import { Prisma, type PrismaClient, type Run } from '@prisma/client'
 import { z } from 'zod'
 import { GoalLimitsSchema, type GoalLimits } from '@nessie/schemas'
-import { hasClaimedExpiredWait } from './expired-wait-claim.js'
+import { hasClaimedExpiredWait } from '@nessie/db'
 import { parseGoalMetadata, goalView } from './goal-policy.js'
 import { reserveRunInvocation, settleRunInvocation, liveRunInvocationIds, closeExpiredRunInvocation,
   adoptAbandonedRunInvocations, type RunInvocationExecution } from './run-invocation-ownership.js'
-
-export { hasClaimedExpiredWait }
 
 export const DEFAULT_GOAL_LIMITS: GoalLimits = {}
 const Reservation = z.object({
