@@ -131,14 +131,28 @@ for (const mode of ['configured', 'machine'] as const) {
     assert(matchesActorAuthorityReference(run.authorizationOrigin, f.actor))
     assert.equal(f.actor.actionContext.effectiveUserId, undefined)
     assert.equal(f.actor.actionContext.uoaIdentity, undefined)
-    if (mode === 'machine') assert.equal(f.auth.requestCount(), 0)
+    if (mode === 'machine') {
+      assert.equal(f.auth.requestCount(), 0)
+      assert.equal(f.actor.actionContext.authorizerOrigin, undefined)
+      assert.ok(f.controllerDeliveryId)
+      const receipt = (runId: string) => f.prisma.independentRunAdmissionReceipt.findUniqueOrThrow({
+        where: { runId }, select: { nestedLineage: true, verified: true },
+      })
+      const original = await receipt(f.run.id)
+      assert.equal(original.verified, true)
+      const lineage = original.nestedLineage
+      assert.ok(lineage && typeof lineage === 'object' && !Array.isArray(lineage))
+      assert.equal(lineage.rootDeliveryId, f.controllerDeliveryId)
+      assert.equal(lineage.responsibleSubject, f.user.uoaSub)
+      assert.deepEqual(await receipt(continued), original)
+    }
   })
 }
 
 dbTest('a valid original cannot claim another stopped run checkpoint in the same scope', async t => {
   const f = await createContinuationSourceFixture(t)
   const other = await f.prisma.run.create({ data: { agentId: f.agent.id, threadId: f.thread.id,
-    principalUserId: f.user.id, replyPlacement: 'channel', status: 'completed' } })
+    principalUserId: f.run.principalUserId, replyPlacement: 'channel', status: 'completed' } })
   await captureRunAuthorityOrigin(f.prisma, other.id, f.actor)
   const checkpoint = await f.prisma.runCheckpoint.create({ data: { organizationId: f.org.id,
     runId: other.id, agentId: f.agent.id, threadId: f.thread.id, reason: 'token_limit', note: 'Other work' } })
