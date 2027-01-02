@@ -192,7 +192,7 @@ export function ticketReviewers(list: List, read: ReadActivity) {
       return { children, next: missing[4] ? cursor + missing[4].index : page.nextCursor }
     },
     async approvals(parent: Parent, incomplete?: () => void, remember?: (id: string) => void) {
-      if (!parent.childOrigins?.size && !parent.activeRunId) return []
+      if (!parent.childOrigins?.size && !parent.activeRunId && !parent.pendingBackgroundTasks) return []
       const listed = await listReviewers(parent.projectId, (cursor, limit) => list({
         projectId: parent.projectId, settled: false, statuses: ['running', 'waiting'], cursor, limit,
       }), incomplete)
@@ -239,14 +239,15 @@ export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null
         break
       }
       const { thread: t, items, hasMore, nextPosition } = result
+      const currentRun = t.activeRunId ?? t.latestRunId ?? null
       if (t.threadId !== child.threadId || !directChild(parent, t)
-        || page && (t.activeRunId ?? null) !== run) {
+        || page && currentRun !== run) {
         incomplete?.()
         return []
       }
       if (!page) remember?.(child.threadId)
       if (!t.pendingRequestCount || t.archived || t.settled || t.movedTo != null) return []
-      run = t.activeRunId ?? null
+      run = currentRun
       for (const key of approvalKeys(t, items)) keys.add(key)
       if (!hasMore || keys.size >= t.pendingRequestCount) break
       if (nextPosition == null || nextPosition <= (after ?? -1)) {
@@ -266,10 +267,14 @@ export async function verifiedApprovalKeys(parent: Parent, listed: (Child | null
 type ApprovalItem = { type: string; runId?: string | null; sourceThreadId: string; visibility: string
   status: string; itemId: string }
 
-function approvalKeys(thread: Child & { activeRunId?: string | null }, items: ApprovalItem[]) {
-  return items.filter(i => i.type === 'approval_request' && (i.runId ?? null) === (thread.activeRunId ?? null)
+const CHILD_REQUEST_TYPES = new Set(['approval_request', 'user_input_request', 'secret_request'])
+
+function approvalKeys(thread: Child & { activeRunId?: string | null; latestRunId?: string | null },
+  items: ApprovalItem[]) {
+  const runId = thread.activeRunId ?? thread.latestRunId ?? null
+  return items.filter(i => CHILD_REQUEST_TYPES.has(i.type) && (i.runId ?? null) === runId
     && i.sourceThreadId === thread.threadId && i.visibility === 'local' && ['pending', 'waiting'].includes(i.status))
-    .map(i => fingerprint([thread.threadId, thread.activeRunId, i.itemId]))
+    .map(i => fingerprint([thread.threadId, runId, i.itemId]))
 }
 
 type BranchThreadHeader = {

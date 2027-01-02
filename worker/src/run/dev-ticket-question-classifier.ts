@@ -108,8 +108,8 @@ export async function classifyTicketQuestions(db: PrismaClient, client: DevT3Cli
   if (!candidates.length && !recheck.length) return
   const work = await validateCoordinator(db, session, link)
   // Claim before doing inference. Concurrent checks cannot bill the same question
-  // twice. An interrupted read or model outage gets one delayed retry.
-  const leaseUntil = new Date(Date.now() + 120_000)
+  // twice. An interrupted read or model outage gets one short delayed retry.
+  const leaseUntil = new Date(Date.now() + 20_000)
   const claimed = await db.$transaction(async tx => {
     const current = await lockedCoordination(tx, writer, link, routes)
     if (current.id !== session.id) return []

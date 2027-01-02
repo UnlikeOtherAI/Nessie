@@ -1,6 +1,6 @@
 import { Prisma, type DevThreadLink, type DevTicketCoordination, type PrismaClient } from '@prisma/client'
 import { DelegationReadDenied } from './delegation/records.js'
-import { activeTicketTurn, type DevT3Client, type ticketTimeline } from '@nessie/mcp-manage'
+import { activeTicketTurn, waitingTicketTurn, type DevT3Client, type ticketTimeline } from '@nessie/mcp-manage'
 import { APPROVAL_ACTIONS } from '@nessie/schemas'
 import { updateApprovalCardsStatus } from '@nessie/team-admin'
 import {
@@ -144,7 +144,7 @@ export function protectedRequests(writer: TicketWriter, session: CoordinationRow
   if (!runId) return rows
   if (childApproval) rows.push({ ...base, runId, key: childNoticePrefix + digest([writer.sessionId, runId]),
     kind: 'question', status: 'human', verdict: 'approval' })
-  if (activeTicketTurn(page, runId) && page.thread.pendingRequestCount) {
+  if (waitingTicketTurn(page, runId) && page.thread.pendingRequestCount) {
     for (const item of page.items) {
       if (item.runId !== runId || !['pending', 'waiting'].includes(item.status)) continue
       const verdict = item.type === 'secret_request' ? 'secret' : item.type === 'approval_request' ? 'approval' : null
@@ -163,10 +163,11 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
   const rows: Prisma.DevTicketCoordinationCreateManyInput[] = []
   const runId = writer.lastRunId
   const active = activeTicketTurn(page, runId)
+  const awaitingTurn = waitingTicketTurn(page, runId)
   if (runId && page.thread.latestRunId !== runId && !active
     && !(terminal && finishedBehindQueue(writer, page))) return []
   const classifiedKeys: string[] = []
-  if (runId && active && pending.length) {
+  if (runId && awaitingTurn && pending.length) {
     const where = { ...scope, runId, kind: 'question', status: 'classified', requestId: { in: pending } }
     const eligible = await tx.devTicketCoordination.updateManyAndReturn({
       where: { ...where, verdict: 'engineering', questionDigest: { not: null } },
@@ -174,10 +175,25 @@ export async function recordCoordinationObservations(tx: Prisma.TransactionClien
     })
     classifiedKeys.push(...eligible.map(row => row.key))
     // Older workers left uncertain requests open. Route those to a person
-    // too, without reclassifying them or consuming a concurrent technical verdict.
-    await tx.devTicketCoordination.updateMany({ where: {
+    // too, without reclassifying them or consuming a concurrent technical verdict,
+    // and wake the ticket agent with a content-free human-decision notice.
+    const humanRouted = await tx.devTicketCoordination.updateManyAndReturn({ where: {
       ...where, status: { in: ['classified', 'open'] }, verdict: { in: ['scope', 'spend', 'unknown'] },
-    }, data: { status: 'human' } })
+    }, data: { status: 'human' }, select: { id: true, requestId: true } })
+    classifiedKeys.push(...humanRouted.map(row => 'human-question:' + (row.requestId ?? row.id)))
+    // If classification failed or deferred, still wake the ticket agent immediately
+    // with a content-free pending notice so no pending question goes silent.
+    const currentRows = await tx.devTicketCoordination.findMany({
+      where: { ...scope, runId, kind: 'question', requestId: { in: pending } },
+      select: { requestId: true, status: true, verdict: true },
+    })
+    const byRequestId = new Map(currentRows.map(row => [row.requestId, row]))
+    for (const requestId of pending) {
+      const row = byRequestId.get(requestId)
+      if (!row || (row.status === 'open' && !row.verdict)) {
+        classifiedKeys.push('question-pending:' + requestId)
+      }
+    }
   }
   if (terminal && runId) rows.push({ ...base, key: 'turn:' + runId, kind: 'turn', status: terminal, runId })
   if (runId) await endCoordinationItems(tx, {

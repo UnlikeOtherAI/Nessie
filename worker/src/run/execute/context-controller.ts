@@ -25,7 +25,7 @@ import { isExpandableSpan } from './context-evidence-retirement.js'
 import { compactWorkingContext, initialContextBlocks, orderManagedContextEdit,
   trimWorkingContext } from './context-working-view.js'
 import { goalAttachedInstructionContext, goalContextBlocks, inheritProtectedRunContext, readRunGoalAssignment, runContextScope } from './context-assignment.js'
-import { currentContextSourceReceipt, authorizeContextSources } from './context-source-authority.js'
+import { currentContextSourceReceipt, authorizeContextSources, createContextAuthoritySession } from './context-source-authority.js'
 import { receiptsForContextBlocks } from './context-source-dependencies.js'
 import {
   commitContextView, ContextDurabilityError, readContextEvidence, readContextView, retainContextEvidence,
@@ -401,7 +401,10 @@ export const createRunContextController = async (deps: ExecutionDependencies,
   }
   const execute = async (args: Record<string, unknown>, callId: string) => {
     if (!view) throw new ContextDurabilityError('Context has not been admitted')
-    await authorize(view)
+    await refreshGoal()
+    const authSession = await createContextAuthoritySession(deps, payload, context)
+    await authSession.authorize(receiptsFor(view))
+    await authorizeViewInvestigations(view)
     if (args.action === 'plan') return workLog.plan(args)
     if (args.action === 'work_log') return workLog.workLog(args)
     if (args.action === 'inspect') return inspectContextPage(view, args)
@@ -411,24 +414,22 @@ export const createRunContextController = async (deps: ExecutionDependencies,
     }
     if (args.action === 'evidence_directory') {
       const page = EvidenceDirectoryPage.parse(args)
-      const authorize = (receipts: ContextSourceReceipt[]) => authorizeContextSources(deps, payload, context, receipts)
+      const authorizeEvidence = (receipts: ContextSourceReceipt[]) => authSession.authorize(receipts)
       if (page.assignmentId) return { success: true, output: JSON.stringify(await listReturnedWorkerEvidence({
         deps, payload, context, assignmentId: page.assignmentId, cursor: page.cursor, limit: page.limit,
-        authorize, authorizeInvestigations })) }
+        authorize: authorizeEvidence, authorizeInvestigations })) }
       if (!page.parentEvidenceId) return { success: true, output: JSON.stringify(await listInheritedContextEvidence({
         prisma: deps.prisma, runId: context.run.id, contextKey, scope, cursor: page.cursor,
-        limit: page.limit, authorize, authorizeInvestigations })) }
+        limit: page.limit, authorize: authorizeEvidence, authorizeInvestigations })) }
       const location = await inlineEvidenceScope(page.parentEvidenceId)
       return { success: true, output: JSON.stringify(await listInlineEvidencePage({ prisma: deps.prisma,
-        location, cursor: page.cursor, limit: page.limit, authorize, authorizeInvestigations })) }
+        location, cursor: page.cursor, limit: page.limit, authorize: authorizeEvidence, authorizeInvestigations })) }
     }
     if (args.action === 'evidence' && typeof args.evidenceId === 'string') {
       const { offset, limit, ...route } = EvidencePage.parse(args)
       let receipts: ContextSourceReceipt[] = []
       const evidence = await resolveEvidence(args.evidenceId, route, async admitted => {
-          await authorizeContextSources(deps, payload, context, admitted)
-          receipts = admitted
-        })
+        await authSession.authorize(admitted); receipts = admitted })
       const content = JSON.stringify(evidence)
       // Only an authorized, integrity-checked read can disclose a length. A bad
       // cursor neither advances the working view nor proves the tail was read.

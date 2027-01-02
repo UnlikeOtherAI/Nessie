@@ -102,8 +102,10 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
           AND w.withdrawn_at IS NULL AND l.environment_id = ${row.id}::uuid AND w.team_id = ${teamId}::uuid
           AND w.agent_id = ${context.agentId}::uuid AND w.task_id = ${work.taskId}::uuid`
         if (active) {
-          const writer = await readWriter(context.prisma, active.sessionId)
-          const link = await context.prisma.devThreadLink.findUnique({ where: { id: active.sessionId } })
+          const [writer, link] = await Promise.all([
+            readWriter(context.prisma, active.sessionId),
+            context.prisma.devThreadLink.findUnique({ where: { id: active.sessionId } }),
+          ])
           if (writer && link) try {
             await currentWriter(context.prisma, writer, link, readRoutes)
             item.writer = active
@@ -112,19 +114,24 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
       }
       // A filter only narrows the catalogue. An authorised peer's subscription
       // can still be empty, even when that T3 server cannot be reached.
-      const observation = machineId && machineId === auth.env.machineId && routesOnHost.length
-        ? { ...await ticketAccountObserver(context, auth.env), routes: routesOnHost, local: false } : undefined
+      const observationPromise = machineId && machineId === auth.env.machineId && routesOnHost.length
+        ? ticketAccountObserver(context, auth.env).then(obs => ({ ...obs, routes: routesOnHost, local: false }))
+        : Promise.resolve(undefined)
       if (!details(row.id, machineId)) {
         return {
           environment: item.writer ? { machineId, item } : null,
-          observation,
+          observation: await observationPromise,
           allowanceEntries: [] as Array<() => CatalogAllowanceGroup>,
         }
       }
       const allowanceEntries: Array<() => CatalogAllowanceGroup> = []
+      let observation: Awaited<typeof observationPromise>
       try {
-        const { client } = await connect(context.prisma, context.mcpSecrets!.resolver,
-          auth.organizationId, auth.env.instanceId, auth.triggerId)
+        const [{ client }, resolvedObservation] = await Promise.all([
+          connect(context.prisma, context.mcpSecrets!.resolver, auth.organizationId, auth.env.instanceId, auth.triggerId),
+          observationPromise,
+        ])
+        observation = resolvedObservation
         if (work && routesOnHost.length) {
           const ids = t3ProjectId ? [t3ProjectId] : routesOnHost.some(route => route.isolation === 'stock')
             ? (await client.projects(routesExpectedRepositories(routesOnHost)))
@@ -157,7 +164,7 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
                   envKey: row.id,
                   choices: workspace.choices,
                   ids,
-                  usage: observation.usage,
+                  usage: observation!.usage,
                   sources: route.quotaSources,
                   all: observations.flatMap(peer => peer.routes.some(r => sameAccountScope(r, route))
                     ? peer.usage.readings : []),
@@ -168,7 +175,10 @@ export const runDevMachines = async (context: BuiltinToolRuntimeContext,
             item.repositoryCheckout = 'matched'
           }
         }
-      } catch (error) { if (!(error instanceof DevT3Error)) throw error }
+      } catch (error) {
+        if (!(error instanceof DevT3Error)) throw error
+        observation ??= await observationPromise.catch(() => undefined)
+      }
       return { environment: { machineId, item }, observation, allowanceEntries }
     })
     for (const entry of probed) {

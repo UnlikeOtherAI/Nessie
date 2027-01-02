@@ -136,7 +136,7 @@ export const loadTicketWorkDigest = async (
         configured: true,
         coordination: {
           where: { kind: 'question', status: { in: ['open', 'human'] } },
-          select: { id: true },
+          select: { id: true, status: true, verdict: true },
         },
       },
     }),
@@ -178,7 +178,7 @@ export const loadTicketWorkDigest = async (
         db.devThreadLink
           ? db.devThreadLink.findMany({
               where: { id: { in: writerIds } },
-              select: { id: true, environmentId: true, state: true, organizeState: true, lastCheckedAt: true },
+              select: { id: true, environmentId: true, state: true, waitingKind: true, organizeState: true, lastCheckedAt: true },
             })
           : Promise.resolve([]),
         typeof db.devTicketTurn?.findMany === 'function'
@@ -336,9 +336,22 @@ export const loadTicketWorkDigest = async (
     const transferPending = showSettlement && hasTransferPending(
       row.intent, row.feedbackState, row.workUnitId, row.prNumber, transferredKeysByWriter.get(row.id) ?? [],
     )
+    const engineeringQuestions = row.coordination.filter(
+      (q) => q.status === 'open' && q.verdict === 'engineering',
+    ).length
+    const humanQuestions = row.coordination
+      .filter((q) => q.status === 'human')
+      .map((q) => q.verdict ?? 'unknown')
+    const pendingQuestions = row.coordination.filter(
+      (q) => q.status === 'open' && q.verdict !== 'engineering',
+    ).length
+    const questionBreakdown = row.coordination.length > 0
+      ? { engineering: engineeringQuestions, human: humanQuestions, pending: pendingQuestions }
+      : undefined
     return {
       sessionId: row.id,
       state: linkState,
+      ...(link?.waitingKind ? { waitingKind: link.waitingKind } : {}),
       branch: row.branch,
       model: extractModel(row.intent, row.configured),
       prNumber: row.prNumber,
@@ -357,6 +370,7 @@ export const loadTicketWorkDigest = async (
       ...(receipts?.importSettledSha ? { importSettledSha: receipts.importSettledSha } : {}),
       ...(transferPending ? { transferPending: true } : {}),
       openQuestions: row.coordination.length,
+      ...(questionBreakdown ? { questionBreakdown } : {}),
       snoozedUntil,
       ...(usage ? { usage } : {}),
     }

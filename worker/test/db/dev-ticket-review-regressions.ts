@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { ticketReferences } from '../../src/run/dev-ticket-references.js'
 import { questionNoticeTests } from './dev-ticket-question-notices.js'
+import { registerTriggerCoverageTests } from './dev-ticket-trigger-coverage.js'
 import { referenceTests } from './dev-ticket-references.js'
 import { randomUUID } from 'node:crypto'
 import { Prisma } from '@prisma/client'
@@ -33,6 +34,7 @@ async function readyWriter(parent: Parent, seed: TicketWorkSeed) {
 export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: TicketWorkSeed }) {
   referenceTests(fixture)
   questionNoticeTests(fixture)
+  registerTriggerCoverageTests(fixture)
   it('preserves the full 20,000 characters for a stock coordinated brief and tester result', async () => {
     const { ctx, seed } = fixture()
     const f = await coordinationFixture(ctx, seed, 'stock-backend')
@@ -182,7 +184,8 @@ export function registerTicketRepairTests(fixture: () => { ctx: Parent; seed: Ti
     assert.equal(current?.status, 'human')
     assert.ok(current?.approvalId)
     assert.equal(f.classificationInputs.length, 2)
-    assert.equal(await f.wakes(), before)
+    assert.equal(await f.wakes(), before + 2, 'wakes on pending failure and on final human routing without exposing text')
+    for (const notice of f.wakeNotices.slice(-2)) assert.ok(!notice.includes(f.remote.question!))
   })
 
   it('requires the independent verdict before exposing or answering a writer request', async () => {
