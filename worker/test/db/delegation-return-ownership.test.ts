@@ -223,7 +223,7 @@ runDatabaseTest('a failed final handover notice recovers once after the last que
   assert.deepEqual(await pushes(), [])
 })
 
-type CheckpointSource = 'basis' | 'disclosure' | 'receipt' | 'investigation'
+type CheckpointSource = 'basis' | 'disclosure' | 'receipt' | 'message' | 'investigation'
 
 const successor = async (research: Research, kind: CheckpointSource, pause = false) => {
   const { prisma, organizationId, userId, teamId, projectId, runId, deps, payload } = research
@@ -311,13 +311,17 @@ for (const kind of ['basis', 'disclosure'] as const) {
 
 // Change access as loadRunContext starts, after delegation admission. The
 // stored view is valid, so an absent predecessor cannot explain a refusal.
-for (const kind of ['basis', 'disclosure', 'receipt', 'investigation'] as const) {
+for (const kind of ['basis', 'disclosure', 'receipt', 'message', 'investigation'] as const) {
   runDatabaseTest('successor setup stops on unreadable checkpoint ' + kind + ' after admission', async t => {
     const research = await pending(t)
     const { prisma, runId, teamId, userId, agentId } = research
     const { next, revoke, extra, queued } = await successor(research, kind)
     const sink = createConsumedSourceSink()
     if (kind === 'receipt') sink.add({ scopeType: 'channel', scopeId: extra.id })
+    if (kind === 'message') {
+      // The retained message is gone. No channel-level basis alone can detect this.
+      sink.recordAdmittedVersion?.({ kind: 'message', id: randomUUID(), version: '1', hash: 'b'.repeat(64) })
+    }
     const scope = { principal: `user:${userId}`, team: teamId, work: runId }
     const receipts = kind === 'investigation' ? [{
       questionId: randomUUID(), sourceMessageId: randomUUID(), evidenceHash: 'a'.repeat(64),
@@ -352,6 +356,18 @@ for (const kind of ['basis', 'disclosure', 'receipt', 'investigation'] as const)
     })
     const pipeline = await startMockPipeline({ workers: 0 })
     t.after(() => pipeline.stop())
+    if (kind === 'receipt') {
+      // An interrupted source lookup is not a decision to cancel the specialist.
+      const { admitClaimedCheckpointSources } = await import('../../src/run/execute/checkpoint-source-admission.js')
+      const interrupted = new Error('interrupted authority read')
+      let checks = 0
+      const claimed = await loadRunContext(prisma, queued)
+      assert(claimed?.conversationReturn)
+      await assert.rejects(admitClaimedCheckpointSources(pipeline.deps, queued, {
+        ...claimed, assertHumanAuthority: async () => { if (++checks === 2) throw interrupted },
+      }, { sourceRunId: runId, basisScopes: [], disclosureSources: [] },
+      { kind: 'user', userId, teamId, scopes: [] }), error => error === interrupted)
+    }
     await executeRunJob({ ...pipeline.deps, prisma: db }, queued, { attempt: 1, maxAttempts: 3 })
     assert(admitted && readClaim)
     assert.equal(inference, before)

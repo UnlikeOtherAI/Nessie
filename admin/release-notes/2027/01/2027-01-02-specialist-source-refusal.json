@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "audience": "internal",
+  "title": "Stop specialist returns when a checkpoint source loses access",
+  "changes": [
+    "If a retained channel or message becomes unreadable during setup, the specialist return now stops before inference. An interrupted lookup remains eligible for retry."
+  ]
+}

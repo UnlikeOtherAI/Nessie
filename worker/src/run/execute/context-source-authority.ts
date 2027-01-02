@@ -21,6 +21,9 @@ import { resolveRunLiveEntitlements } from '../run-live-authority.js'
 import { buildSpaceViewerPrincipal, resolveEffectiveUserId } from '../pa-tools/access.js'
 import { authorizeRunSkillMetadata } from './run-skill-index.js'
 
+// An explicit refusal is distinct from a lookup that never returned a decision.
+export class ContextSourceDenied extends Error {}
+
 export const currentContextSourceReceipt = (context: RunContext): ContextSourceReceipt =>
   sourceReceiptFromSink(`run-source:${context.run.id}`, context.consumedSources)
 
@@ -48,7 +51,7 @@ export const authorizeContextSources = async (
   // outside the default membership list even when it contains no Dev data.
   const viewer = await resolveDisclosureViewer(deps.prisma, payload, context.channel.organizationId,
     teamId, liveEntitlements, effectiveUserId ? receipts.flatMap(receipt => receipt.basis) : undefined)
-  if (viewer.kind === 'denied') throw new Error('Context authority was revoked')
+  if (viewer.kind === 'denied') throw new ContextSourceDenied('Context authority was revoked')
   // A team trigger can continue using its own admitted tool result. This never
   // gives an agent Dev access to a transcript, a delegated brief or another run.
   const ownBuildRead = needsDev && viewer.kind === 'agent' && viewer.agentId === context.agent.id
@@ -85,7 +88,7 @@ export const authorizeContextSources = async (
     if (shared.some(source => source.sharedIntoChannelId !== context.channel.id
       || grants.get(source.id) !== source.sharedByUserId
       || hashJsonValue(sharedMessages.find(message => message.id === source.id)?.content) !== source.hash)) {
-      throw new Error('A retained conversation share was revoked')
+      throw new ContextSourceDenied('A retained conversation share was revoked')
     }
     const impliedByShares = new Set(receipt.sharedScopes.map(scope => `${scope.scopeType}:${scope.scopeId}`))
     const pageShareIds = new Set(receipt.versions.flatMap(source =>
@@ -101,7 +104,7 @@ export const authorizeContextSources = async (
       || !viewerSatisfiesBasis(ordinaryBasis, sourceViewer, shared.length ? impliedByShares : new Set())
       || privateSources.some(source =>
         !basis.some(scope => scope.scopeType === 'channel' && scope.scopeId === source.sourceChannelId))) {
-      throw new Error('A retained context source was revoked or cannot be traced')
+      throw new ContextSourceDenied('A retained context source was revoked or cannot be traced')
     }
     for (const source of receipt.versions ?? []) {
       if (source.kind === 'finance_native') {
@@ -127,10 +130,10 @@ export const authorizeContextSources = async (
         await authorizePublishedPlatformSkillVersion(deps.prisma, source)
         const version = await deps.prisma.platformSkillVersion.findUnique({ where: { id: source.id },
           select: { page: { select: { skillId: true } } } })
-        if (!version) throw new Error('A retained platform skill is unavailable')
+        if (!version) throw new ContextSourceDenied('A retained platform skill is unavailable')
         if (context.admittedSkillReleases
           && context.admittedSkillReleases[version.page.skillId] !== source.version) {
-          throw new Error('A retained platform skill was not admitted at this release')
+          throw new ContextSourceDenied('A retained platform skill was not admitted at this release')
         }
         await assertAgentSkillAllowed(deps.prisma, context.agent.id, version.page.skillId, context.admittedSkillIds)
         checkedSkills.add(key)
@@ -143,7 +146,7 @@ export const authorizeContextSources = async (
         include: { basisScopes: true, disclosureSources: true } })
         if (!message || hashJsonValue(message.content) !== source.hash
           || partitionByDisclosure([message], viewer).visible.length !== 1) {
-          throw new Error('An admitted conversation source was revoked or changed')
+          throw new ContextSourceDenied('An admitted conversation source was revoked or changed')
         }
         continue
       }
@@ -154,13 +157,13 @@ export const authorizeContextSources = async (
       let releasedBody = false
       if (source.disclosureGrantId && row) {
         if (context.emailTriggerReply && context.emailTriggerReply.scope.projectId !== row.page.projectId) {
-          throw new Error('An admitted project body is outside this reviewed email scope')
+          throw new ContextSourceDenied('An admitted project body is outside this reviewed email scope')
         }
         const readRelease = await preparePublishedBodyDisclosureRead(deps.prisma, {
           organizationId: context.channel.organizationId, versionId: source.id, viewer,
         })
         const release = await readRelease(deps.prisma)
-        if (release?.id !== source.disclosureGrantId) throw new Error('An admitted document body share was revoked')
+        if (release?.id !== source.disclosureGrantId) throw new ContextSourceDenied('An admitted document body share was revoked')
         releasedBody = true
       }
       const share = source.knowledgePageShare
@@ -176,7 +179,7 @@ export const authorizeContextSources = async (
         || source.knowledgeSpaceId !== undefined && row.page.spaceId !== source.knowledgeSpaceId
         || String(row.versionNumber) !== source.version
         || !knowledgeVersionBodyHolds(row, source)
-        || !releasedBody && !canReadKnowledgePageVersion(row, viewer)) throw new Error('An admitted document version was revoked')
+        || !releasedBody && !canReadKnowledgePageVersion(row, viewer)) throw new ContextSourceDenied('An admitted document version was revoked')
     }
   }
   onAuthorizedRole?.(spaceViewer.organizationRole)
